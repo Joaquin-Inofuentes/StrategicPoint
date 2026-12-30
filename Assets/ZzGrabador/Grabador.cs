@@ -122,6 +122,8 @@ public partial class Grabador : MonoBehaviour
 
     string EstadoTxt()
     {
+        var sn = SalNegraDirector.Activo;
+        if (sn != null && sn.Nivel != null) return $" fase={(sn.Terminado ? (sn.Victoria ? "victoria" : "derrota") : sn.Nivel.Fase.ToString())} {sn.Nivel.TextoDelObjetivo()} bajas={sn.Nivel.Bajas}";
         if (juegoZ != null) return $" fase={juegoZ.Nivel.Fase} {juegoZ.Nivel.TextoDelObjetivo()} bajas={juegoZ.Nivel.Bajas}";
         if (juegoO != null) return $" estado={juegoO.Arena.Estado} ola={juegoO.Arena.Ola} bajas={juegoO.Arena.Bajas} chapas={juegoO.Arena.Chapas}";
         var gn = GuiaDeNivel.Actual; if (gn != null) return $" fase={gn.Clave}";
@@ -186,16 +188,75 @@ public partial class Grabador : MonoBehaviour
     IEnumerator Zombi(string escena)
     {
         GuardadoZombi.RutaDePrueba = salida + ".partida.json";
+        // Los capitulos los juega la escuadra (SalNegraDirector): su bot maneja el cuerpo de la persona, igual que con "-salnegra".
+        // Antes este piloto solo conocia el motor viejo (JuegoZombi): sin "-salnegra" no jugaba nadie, y con "-salnegra" esperaba 400 s
+        // de reloj al motor viejo y cortaba ahi, sin mirar "-tope" ni si el capitulo habia terminado.
+        if (modo.Length == 2) { SalNegraDirector.Automatica = true; SalNegraDirector.SinCine = Array.IndexOf(Environment.GetCommandLineArgs(), "-concine") < 0; }
         SceneLoader.Cargar(escena);
         float l = Time.realtimeSinceStartup + 400f;
         while (juegoZ == null && juegoO == null && Time.realtimeSinceStartup < l)
         {
             yield return null;
             if (SceneManager.GetActiveScene().name != escena) continue;
+            if (SalNegraDirector.Activo != null) { yield return Escuadra(); yield break; }
             var z = FindFirstObjectByType<JuegoZombi>(); if (z != null && z.Hud != null) juegoZ = z;
             var o = FindFirstObjectByType<JuegoDeOlas>(); if (o != null && o.Hud != null) juegoO = o;
         }
         if (juegoZ != null) yield return Capitulo(); else if (juegoO != null) yield return Olas(); else Log("ERROR: no aparecio el juego zombi");
+    }
+
+    // Sal Negra con la escuadra. Corta en la victoria, en la derrota o en el tope, y deja dicho como quedo cada uno.
+    //   -tumbar <s>: a los s segundos de capitulo caen los cuatro (para ver la derrota).   -reintentar <n>: aprieta REINTENTAR n veces tras perder.
+    IEnumerator Escuadra()
+    {
+        var d = SalNegraDirector.Activo;
+        while (d.Nivel == null || d.Hud == null) yield return null;
+        var n = d.Nivel;
+        float tumbar = Arg("-tumbar") != null ? float.Parse(Arg("-tumbar"), System.Globalization.CultureInfo.InvariantCulture) : -1f;
+        int reintentos = Arg("-reintentar") != null ? int.Parse(Arg("-reintentar")) : 0;
+        Log($"Capitulo {n.Capitulo} con la escuadra: {n.TituloDelCapitulo}; semilla {n.Semilla}; tope {tope:0} s");
+        float tFase = Time.time, tAviso = 0f; string clave = "", gente = ""; int c0 = cuadros; string resultado = null;
+        while (resultado == null && (cuadros - c0) / Fps < tope)
+        {
+            yield return null;
+            if (d.Terminado)
+            {
+                resultado = d.Victoria ? "VICTORIA" : "DERROTA (" + d.MotivoDeDerrota + ")";
+                var res = SP.Presentation.GameOutcomeController.Activo;
+                if (d.Victoria || reintentos <= 0 || res == null) break;
+                Log($"Capitulo {n.Capitulo} {resultado} en {Etapa(n)}, punto de control {n.PuntoAlcanzado}; {Gente(n)}. Se aprieta REINTENTAR");
+                for (int i = 0; i < Fps * 3; i++) yield return null;   // que la pantalla de derrota se vea
+                reintentos--; resultado = null; tumbar = -1f;
+                var viejo = d; res.OnRetryClicked();
+                float limite = Time.realtimeSinceStartup + 120f;
+                while ((SalNegraDirector.Activo == null || SalNegraDirector.Activo == viejo || SalNegraDirector.Activo.Hud == null) && Time.realtimeSinceStartup < limite) yield return null;
+                d = SalNegraDirector.Activo;
+                if (d == null || d == viejo) { resultado = "REINTENTAR NO CARGO EL CAPITULO"; break; }
+                n = d.Nivel; clave = gente = ""; posValida = false;
+                Log($"Capitulo {n.Capitulo} retomado en {Etapa(n)}, punto de control {n.PuntoAlcanzado}; {Gente(n)}");
+                continue;
+            }
+            if (d.Cine.Activa) { posValida = false; continue; }
+            if (tumbar >= 0f && n.Tiempo >= tumbar)
+            {
+                tumbar = -1f; Log("PRUEBA -tumbar: caen los cuatro");
+                foreach (var s in n.Supervivientes) { s.Salud.Invulnerable = false; s.Salud.TakeDamage(1000000, -1); }
+            }
+            string k = Etapa(n);
+            if (k != clave) { clave = k; tFase = Time.time; Log($"Fase: {k} -> {n.TextoDelObjetivo()} (bajas {n.Bajas}, caidas {n.Caidas}, reanimados {n.Reanimados})"); }
+            string g = Gente(n);
+            if (g != gente) { gente = g; Log("Escuadra: " + g); }
+            if (Time.time - tFase > 120f && Time.time > tAviso) { tAviso = Time.time + 30f; Log($"ATASCO? {Time.time - tFase:0}s en {k}; lider en {d.Yo.transform.position}; {n.TextoDelObjetivo()}"); }
+        }
+        Log($"Capitulo {n.Capitulo} resultado={resultado ?? "TOPE DE TIEMPO, sin victoria ni derrota"} fase={Etapa(n)} tiempo={n.Tiempo:0}s bajas={n.Bajas} caidas={n.Caidas} reanimados={n.Reanimados}; {Gente(n)}");
+    }
+
+    static string Etapa(NivelZombi n) => n.Fase + (n is NivelDePuzles dp ? " etapa " + dp.EtapaActual : "");
+    static string Gente(NivelZombi n)
+    {
+        string t = "";
+        foreach (var s in n.Supervivientes) t += (t.Length > 0 ? ", " : "") + s.Nombre + " " + (s.EnPie ? (s.AgarradoPor != null ? "agarrado" : "en pie") : s.Vivo ? "caido" : "muerto");
+        return t;
     }
 
     Vector3 posPrevia; bool posValida;
