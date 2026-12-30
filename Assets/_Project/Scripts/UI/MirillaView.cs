@@ -247,7 +247,7 @@ namespace SP.UI
             var tex = new Texture2D(Lado, Lado, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, anisoLevel = 4, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
             var px = new Color32[Lado * Lado];
             float h = Lado * 0.5f;
-            System.Threading.Tasks.Parallel.For(0, Lado, y =>
+            void Fila(int y)
             {
                 for (int x = 0; x < Lado; x++)
                 {
@@ -255,7 +255,14 @@ namespace SP.UI
                     float a = Pintar(estilo, p, h);
                     px[y * Lado + x] = new Color32(255, 255, 255, (byte)(Mathf.Clamp01(a) * 255f));
                 }
-            });
+            }
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // En el navegador no hay hilos: Parallel.For se queda esperando tareas que nunca corren y la partida no arranca
+            // (visto en el depurador: MirillaView.Generar -> Parallel.For -> Task.Wait sin fin). Ahi se pinta fila por fila.
+            for (int y = 0; y < Lado; y++) Fila(y);
+#else
+            System.Threading.Tasks.Parallel.For(0, Lado, Fila);
+#endif
             tex.SetPixels32(px); tex.Apply(true);
             var sp = Sprite.Create(tex, new Rect(0, 0, Lado, Lado), new Vector2(0.5f, 0.5f), Lado / 2.56f, 0, SpriteMeshType.FullRect);
             sp.name = "Mirilla_" + estilo;
