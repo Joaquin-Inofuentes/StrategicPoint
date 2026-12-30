@@ -1,0 +1,365 @@
+Processor: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 core(s) @ 2300 MHz 
+Available Memory: 16087 MB 
+Linux Kernel and distribution: Linux 6.18 Ubuntu 24.04 64bit
+System Language: en
+System has not been booted with systemd as init system (PID 1). Can't operate.
+Failed to connect to bus: Host is down
+Keyboard Layout: default
+Selected window backend: x11 
+Mono path[0] = '/opt/spbuild2/StrategicPoint_Data/Managed'
+Mono config path = '/opt/spbuild2/StrategicPoint_Data/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+Display 0 'screen': 960x540 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 960 x 540 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Initialize engine version: 6000.6.2f1 (770e33f6875c)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /opt/spbuild2/StrategicPoint_Data/UnitySubsystems
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_texture_buffer_range GL_A
+RB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ATI_blend
+_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT
+_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 492878080
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.009 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 0
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+requesting resize 960 x 540
+resizing window to 960 x 540
+Desktop is 960 x 540 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+Disable old input system
+UnloadTime: 0.696769 ms
+[FLUJO] Pantalla de menu cargada
+[BOT] Audio offline=True 48000 Hz 2 canales
+[FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
+[BOT] Grabando 960x540 rgb24
+requesting resize 960 x 540
+Using native desktop resolution 960 x 540
+requesting fullscreen 960 x 540 at 0/1 Hz
+Desktop is 960 x 540 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+[BOT] Cargando SC_Dominio
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 6.430421 ms
+Unloading 281 unused Assets to reduce memory usage. Loaded Objects now: 12933.
+Total: 16.458647 ms (FindLiveObjects: 0.298268 ms CreateObjectMapping: 0.480538 ms MarkObjects: 15.440298 ms  DeleteObjects: 0.103628 ms)
+
+[FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
+Unloading 8 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 0.546564 ms
+[FLUJO] Se repararon 11 barras de la interfaz (Filled sin sprite)
+[FLUJO] Menu de ordenes listo ([Q] sostenido)
+[FLUJO] Dificultad MEDIO: vida ajustada en 0 soldados
+[FLUJO] Demolicion lista en 1 soldado(s) de asalto
+[FLUJO] Se registraron 403 puntos de cobertura
+[FLUJO] Se agregaron 82 obstaculos al minimapa
+[FLUJO] Se armaron 85 etiquetas de unidad
+[FLUJO] Se armaron 3 carteles de revivir
+[FLUJO] Inicio partida
+[FLUJO] Cargo la escena
+[NavService] Grilla lista: 129x129 nodos, 11635 bloqueados, spacing 2, area (-128.00, 0.00, -128.00) .. (128.00, 0.00, 128.00)
+[FLUJO] [Nivel] Fase DOMINIO/dominio: TOMA LAS BANDERAS
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_1 es oficial (1/12)
+[FLUJO] El aliado Rival_Fusilero_7 se subió al vehículo Ligero_E_6 como conductor
+[FLUJO] El aliado Rival_Fusilero_8 se subió al vehículo Ligero_E_6 como metralleta
+[BOT] Jugador listo: True
+Unloading 54 unused Assets to reduce memory usage. Loaded Objects now: 38022.
+Total: 23.432792 ms (FindLiveObjects: 1.226653 ms CreateObjectMapping: 0.624112 ms MarkObjects: 19.845006 ms  DeleteObjects: 1.424772 ms)
+
+[FLUJO] Precalentado de combate: sprites=16 sonidos=80 adornos=1356 (3 ms) ms=10705 cuadros=40
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_9 es oficial (1/12)
+[BOT] Familia Apoyo: AMETRALLADORA PESADA, MORTERISTA, ANTITANQUE, GRANADERO ROTATIVO, OBSERVADOR
+[FLUJO] HEADSHOT
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 es oficial (2/12)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] Rival_Fusilero_12 deja de dispararle a una pared: descarta a Recluta_AmetralladorPesado_18 8 s
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [Dominio] Enemy toma la bandera C
+[FLUJO] [Tropa] Rival_Fusilero_13 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_9 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = DispararCubierto (costo 2.5)
+[BOT] marca de tiempo del video; escena=SC_Dominio fase=DOMINIO/banderas1-C
+[FLUJO] HEADSHOT
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_7 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_9 EliminarAmenaza = DispararCubierto (costo 2.5)
+[BOT]   AMETRALLADORA PESADA: mando 124 cuadros (montando,barriendo)
+[BOT]   MORTERISTA: mando 118 cuadros (bombardeando)
+[BOT]   ANTITANQUE: mando 115 cuadros (acechando,apuntando,reubicandose)
+[BOT]   GRANADERO ROTATIVO: mando 86 cuadros (descargando,despegandose)
+[BOT]   OBSERVADOR: mando 82 cuadros (alejandose,pidiendo_fuego,observando)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_8 es oficial (1/12)
+[MilJuego] decorado de SC_Dominio: 185 objetos, 263142 triangulos
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_8 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[BOT] Familia Asalto: FUSILERO DE SALTO, GRANADERO DE MANO, BRECHERO, TIRADOR DESIGNADO, AMETRALLADOR LIGERO, LANZACOHETES MULTIPLE
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_8 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [Tropa] Rival_Fusilero_11 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Rival_Fusilero_8 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_8 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.2)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [Tropa] Rival_Fusilero_15 murio: nadie lo levanto en 10 s
+[FLUJO] [Dominio] Player neutraliza la bandera C
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_8 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [Tropa] Rival_Fusilero_12 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Recluta_GranaderoRotativo_21 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Fusilero_7 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_8 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_8 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_8 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_23 es oficial (1/12)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_23 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[BOT]   FUSILERO DE SALTO: mando 132 cuadros (apuntando,cubriendo,saltando)
+[BOT]   GRANADERO DE MANO: mando 130 cuadros (acercandose,cocinando,midiendo,pistola)
+[BOT]   BRECHERO: mando 138 cuadros (entrando,escopetazo)
+[BOT]   TIRADOR DESIGNADO: mando 140 cuadros (esperando herido,rematando,viendo caer)
+[BOT]   AMETRALLADOR LIGERO: mando 137 cuadros (barriendo en marcha)
+[BOT]   LANZACOHETES MULTIPLE: mando 86 cuadros (alineandose,apuntando)
+[FLUJO] [Tropa] Rival_Fusilero_24 murio: nadie lo levanto en 10 s
+[BOT] Familia Reconocimiento: RASTREADOR, TIRADOR DE NIDO, TELEMETRISTA, COMANDO NOCTURNO, PARACAIDISTA, MACHETERO
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_36 es oficial (1/12)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_37 es oficial (2/12)
+[FLUJO] [Tropa] Recluta_LanzacohetesMultiple_35 murio: nadie lo levanto en 10 s
+Failed to create agent because it is not close enough to the NavMesh
+[FLUJO] [Tropa] Rival_Fusilero_27 murio: nadie lo levanto en 10 s
+[FLUJO] [CAIDA] Recluta_Paracaidista_51 cae 7.8 m: 119 de dano
+[FLUJO] [Tropa] Rival_Fusilero_26 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Fusilero_25 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Fusilero_8 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Recluta_Brechero_32 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] Rival_Fusilero_44 ayuda a Rival_Fusilero_43: ataca a Recluta_Machetero_52
+[FLUJO] Recluta_Fusilero_46 deja de dispararle a una pared: descarta a Rival_Fusilero_41 8 s
+[BOT] marca de tiempo del video; escena=SC_Dominio fase=DOMINIO/banderas1-C
+[FLUJO] HEADSHOT
+[FLUJO] Rival_Fusilero_38 deja de dispararle a una pared: descarta a Recluta_Paracaidista_51 8 s
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[BOT]   RASTREADOR: mando 158 cuadros (senalando,replegandose,leyendo_huellas,rastreando)
+[BOT]   TIRADOR DE NIDO: mando 160 cuadros (al_acecho,apuntando,reptando_a_otro_nido,acomodandose)
+[BOT]   TELEMETRISTA: mando 155 cuadros (retrasandose,vigilando,midiendo)
+[BOT]   COMANDO NOCTURNO: mando 155 cuadros (rodeando,acercandose_por_la_espalda)
+[BOT]   PARACAIDISTA: mando 159 cuadros (esperando,saltando,cayendo,rodando,vaciando,avanzando)
+[BOT]   MACHETERO: mando 127 cuadros (acechando,tajando)
+[FLUJO] [Tropa] Rival_Fusilero_40 murio: nadie lo levanto en 10 s
+[BOT] Familia Ingenieros: MINADOR, DESMINADOR, DEMOLEDOR, FORTIFICADOR, MECANICO, LANZALLAMAS
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_54 es oficial (1/12)
+[FLUJO] [Tropa] Rival_Fusilero_44 murio: nadie lo levanto en 10 s
+[FLUJO] [Dominio] Player toma la bandera C
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_54 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [Tropa] Rival_Fusilero_43 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Recluta_Machetero_52 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Fusilero_41 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] !
+[FLUJO] [Tropa] Rival_Fusilero_42 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] RECLUTA_FUSILERO_59: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_59 esta herido (59/150): se repliega
+[FLUJO] [FB] SOLDADO_1_VEGA VA A CURAR A RECLUTA_FUSILERO_59
+[FLUJO] Soldado_1_Vega va a atender a Recluta_Fusilero_59
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_54 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] Recluta_Fusilero_59 se queda quieto: lo estan curando
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Rival_Fusilero_54 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_54 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_54 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.1)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_55 es oficial (1/12)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] RECLUTA_LANZALLAMAS_65: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Lanzallamas_65 esta herido (2/171): se repliega
+[BOT]   DEMOLEDOR: mando 150 cuadros (acercandose,colocando,desenrollando,esperando)
+[BOT]   DESMINADOR: mando 8 cuadros (apartandose)
+[BOT]   DEMOLEDOR: mando 150 cuadros (acercandose,colocando,desenrollando,esperando)
+[BOT]   FORTIFICADOR: mando 119 cuadros (interponiendose)
+[BOT]   MECANICO: mando 30 cuadros (defendiendose)
+[BOT]   LANZALLAMAS: mando 124 cuadros (avanzando,apuntando_lanza,rociando,cuidando_el_fuego,huyendo)
+[BOT] Familia Sanidad: PARAMEDICO, CAMILLERO, MUNICIONERO, RADIOOPERADOR, ABASTECEDOR
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_66 es oficial (1/12)
+[FLUJO] [Tropa] Recluta_Fusilero_59 murio: nadie lo levanto en 10 s
+[BOT] marca de tiempo del video; escena=SC_Dominio fase=DOMINIO/defender2-C
+[FLUJO] [Dominio] Enemy neutraliza la bandera C
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_66 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [Dominio] Enemy toma la bandera C
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Rival_Fusilero_66 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_66 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_66 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_67 es oficial (1/12)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_67 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_67 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[BOT]   PARAMEDICO: mando 151 cuadros (a_cubierto,acudiendo,transfundiendo)
+[BOT]   CAMILLERO: mando 158 cuadros (atento,yendo_al_herido)
+[BOT]   RADIOOPERADOR: mando 143 cuadros (transmitiendo,al_centro,escuchando)
+[BOT]   RADIOOPERADOR: mando 143 cuadros (transmitiendo,al_centro,escuchando)
+[BOT]   ABASTECEDOR: mando 133 cuadros (cargando_fardo,descargando,a_retaguardia,en_retaguardia)
+[BOT] Familia Mando: TENIENTE, SARGENTO, ABANDERADO, POLICIA MILITAR, MENSAJERO, OPERADOR DE DRON
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_78 es oficial (1/12)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_78 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [Tropa] Rival_Fusilero_66 murio: nadie lo levanto en 10 s
+[FLUJO] [Dominio] Player neutraliza la bandera C
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_78 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_78 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Rival_Fusilero_78 pide refuerzos (0 acuden)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_78 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_78 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [FB] RECLUTA_FUSILERO_84: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_84 esta herido (59/150): se repliega
+[FLUJO] [FB] SOLDADO_1_VEGA VA A CURAR A RECLUTA_FUSILERO_84
+[FLUJO] Soldado_1_Vega va a atender a Recluta_Fusilero_84
+[FLUJO] Recluta_Fusilero_84 se queda quieto: lo estan curando
+[FLUJO] Recluta_OperadorDeDron_90 ayuda a Recluta_Fusilero_84: ataca a Rival_Fusilero_81
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_78 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.3)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_78 Sobrevivir = Retirarse (costo 2.0)
+[BOT]   TENIENTE: mando 165 cuadros (estudiando,adelantandose,senalando,foco_ordenado)
+[BOT]   SARGENTO: mando 167 cuadros (midiendo,arengando,poniendose_delante,sosteniendo_linea)
+[BOT]   ABANDERADO: mando 164 cuadros (avanzando_bandera,ondeando)
+[BOT]   POLICIA MILITAR: mando 115 cuadros (controlando,cortando_el_paso,alto)
+[BOT]   MENSAJERO: mando 70 cuadros (tomando_parte,llevando_parte)
+[BOT]   OPERADOR DE DRON: mando 129 cuadros (escondiendose,despegando,volando_dron,marcando,soltando_carga)
+[BOT] marca de tiempo del video; escena=SC_Dominio fase=DOMINIO/banderas1-C
+[BOT] Familia Especiales: ESCUDERO DE PAVES, GUIA DE PERRO, DESCONTAMINADOR, CAZADOR DE TANQUES, GUARDIA DE ELITE, INTERROGADOR
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_91 es oficial (1/12)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Dominio] Player toma la bandera C
+[FLUJO] [Tropa] Recluta_Fusilero_84 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Fusilero_81 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_91 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_92 es oficial (1/12)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_92 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_92 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [FB] RECLUTA_FUSILERO_96: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_96 esta herido (59/150): se repliega
+[FLUJO] [FB] SOLDADO_1_VEGA VA A CURAR A RECLUTA_FUSILERO_96
+[FLUJO] Soldado_1_Vega va a atender a Recluta_Fusilero_96
+[FLUJO] Recluta_Fusilero_96 se queda quieto: lo estan curando
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_92 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] Recluta_Fusilero_97 ayuda a Recluta_Fusilero_96: ataca a Rival_Fusilero_92
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_92 Sobrevivir = Retirarse (costo 2.0)
+[BOT]   ESCUDERO DE PAVES: mando 122 cuadros (interponiendose,mazazo,cubriendo)
+[BOT]   CAZADOR DE TANQUES: mando 0 cuadros ()
+[BOT]   DESCONTAMINADOR: mando 127 cuadros (atento,acompaniando,cegando)
+[BOT]   CAZADOR DE TANQUES: mando 0 cuadros ()
+[BOT]   GUARDIA DE ELITE: mando 126 cuadros (al_puesto,defendiendo,de_guardia)
+[BOT]   INTERROGADOR: mando 128 cuadros (rondando,deslumbrando,capturando,interrogando)
+[FLUJO] [Tropa] Rival_Fusilero_95 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Fusilero_91 murio: nadie lo levanto en 10 s
+[BOT] Familia Tripulaciones: TANQUISTA, PILOTO DERRIBADO, ARTILLERO DE AFUSTE, LANZADOR DE CARGA
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_104 es oficial (1/12)
+[FLUJO] [Tropa] Rival_Fusilero_93 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Tropa] Rival_Fusilero_94 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Recluta_Fusilero_96 murio: nadie lo levanto en 10 s
+[FLUJO] HEADSHOT
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [Tropa] Rival_Fusilero_92 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_104 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_104 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.5)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_104 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] HEADSHOT
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Rival_Fusilero_104 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_104 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] HEADSHOT
+[BOT] marca de tiempo del video; escena=SC_Dominio fase=DOMINIO/banderas2-D
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_104 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_104 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [FB] RECLUTA_FUSILERO_109: ¡ESTOY HERIDO, ME REPLIEGO!
+[FLUJO] Recluta_Fusilero_109 esta herido (59/150): se repliega
+[FLUJO] [FB] SOLDADO_1_VEGA VA A CURAR A RECLUTA_FUSILERO_109
+[FLUJO] Soldado_1_Vega va a atender a Recluta_Fusilero_109
+[FLUJO] Recluta_Fusilero_109 se queda quieto: lo estan curando
+[FLUJO] [Tropa] Rival_Fusilero_107 murio: nadie lo levanto en 10 s
+[BOT]   TANQUISTA: mando 143 cuadros (espiando,llevando_eslabones)
+[BOT]   PILOTO DERRIBADO: mando 110 cuadros (defendiendose,alejandose)
+[BOT]   ARTILLERO DE AFUSTE: mando 113 cuadros (clavando,barriendo_sector,guardando_sector)
+[BOT]   LANZADOR DE CARGA: mando 47 cuadros (catapultando,despegandose,cargando)
+[FLUJO] [Tropa] Rival_Fusilero_105 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Fusilero_108 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_115 es oficial (1/12)
+[BOT] Familia Irregulares: VECINO ARMADO, GUERRILLERO, MERCENARIO, SABOTEADOR, CENTINELA, RECLUTA
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_117 es oficial (2/12)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_119 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Rival_Fusilero_119 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_119 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [Tropa] Rival_Fusilero_104 murio: nadie lo levanto en 10 s
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ¡A CUBIERTO!
+[BOT]   VECINO ARMADO: mando 113 cuadros (cargando,en_turba,buscando_vecinos)
+[BOT]   GUERRILLERO: mando 115 cuadros (tendiendo,provocando,escabulliendose,agazapado)
+[BOT]   MERCENARIO: mando 113 cuadros (cobrando,yendo_al_premio)
+[BOT]   SABOTEADOR: mando 112 cuadros (quieto_como_barril,infiltrando)
+[BOT]   CENTINELA: mando 130 cuadros (tocando_alarma,volviendo,disparando,de_ronda)
+[BOT]   RECLUTA: mando 121 cuadros (imitando)
+[BOT] Tipos: 48 de 50 hicieron lo suyo en la partida
+[FLUJO] [Tropa] Rival_Fusilero_123 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Fusilero_122 murio: nadie lo levanto en 10 s
+[FLUJO] [Tropa] Rival_Fusilero_120 murio: nadie lo levanto en 10 s
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_117 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.4)
+[FLUJO] [GOAP] modo dominio: Rival_Fusilero_117 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [Tropa] Rival_Fusilero_121 murio: nadie lo levanto en 10 s
+[BOT] marca de tiempo del video; escena=SC_Dominio fase=DOMINIO/banderas2-D
+[BOT] FIN
+[VFXF_SpRoot] AudioService: liberado (0 sonidos, 0 por enfriamiento, 0 por voces).
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+CodeReloadManager destroyed

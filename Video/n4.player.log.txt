@@ -1,0 +1,456 @@
+Processor: Intel(R) Xeon(R) Processor @ 2.30GHz, 4 core(s) @ 2300 MHz 
+Available Memory: 16087 MB 
+Linux Kernel and distribution: Linux 6.18 Ubuntu 24.04 64bit
+System Language: en
+System has not been booted with systemd as init system (PID 1). Can't operate.
+Failed to connect to bus: Host is down
+Keyboard Layout: default
+Selected window backend: x11 
+Mono path[0] = '/opt/spbuild2/StrategicPoint_Data/Managed'
+Mono config path = '/opt/spbuild2/StrategicPoint_Data/MonoBleedingEdge/etc'
+CodeReloadManager initialized
+Input System module state changed to: Initialized.
+Display 0 'screen': 960x540 (primary device).
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+Desktop is 960 x 540 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Initialize engine version: 6000.6.2f1 (770e33f6875c)
+[EntityIdStore] init: VM path (explicit commit), pageSize=4096, blockCount=1048576, entitiesPerBlock=256, slots reserved=4294967296 bytes
+[Subsystems] Discovering subsystems at path /opt/spbuild2/StrategicPoint_Data/UnitySubsystems
+kGfxThreadingModeClientWorkerNativeJobs is not supported on OpenGL Core. Reverting to kGfxThreadingModeClientWorkerJobs instead.
+GfxDevice: creating device client; kGfxThreadingModeClientWorkerJobs
+Renderer: llvmpipe (LLVM 20.1.2, 256 bits)
+Vendor:   Mesa
+Version:  4.5 (Core Profile) Mesa 25.2.8-0ubuntu0.24.04.5
+GLES:     0
+ GL_3DFX_texture_compression_FXT1 GL_AMD_conservative_depth GL_AMD_draw_buffers_blend GL_AMD_gpu_shader_int64 GL_AMD_multi_draw_indirect GL_AMD_pinned_memory GL_AMD_query_buffer_object GL_AMD_seamless_cubemap_per_texture GL_AMD_shader_stencil_export GL_AMD_shader_trinary_minmax GL_AMD_texture_texture4 GL_AMD_vertex_shader_layer GL_AMD_vertex_shader_viewport_index GL_ANGLE_texture_compression_dxt3 GL_ANGLE_texture_compression_dxt5 GL_ARB_ES2_compatibility GL_ARB_ES3_1_compatibility GL_ARB_ES3_2_compatibility GL_ARB_ES3_compatibility GL_ARB_arrays_of_arrays GL_ARB_base_instance GL_ARB_blend_func_extended GL_ARB_buffer_storage GL_ARB_clear_buffer_object GL_ARB_clear_texture GL_ARB_clip_control GL_ARB_compressed_texture_pixel_storage GL_ARB_compute_shader GL_ARB_conditional_render_inverted GL_ARB_conservative_depth GL_ARB_copy_buffer GL_ARB_copy_image GL_ARB_cull_distance GL_ARB_debug_output GL_ARB_depth_buffer_float GL_ARB_depth_clamp GL_ARB_derivative_control GL_ARB_direct_state_access GL_ARB_draw_buffers GL_A
+RB_draw_buffers_blend GL_ARB_draw_elements_base_vertex GL_ARB_draw_indirect GL_ARB_draw_instanced GL_ARB_enhanced_layouts GL_ARB_explicit_attrib_location GL_ARB_explicit_uniform_location GL_ARB_fragment_coord_conventions GL_ARB_fragment_layer_viewport GL_ARB_fragment_shader GL_ARB_framebuffer_no_attachments GL_ARB_framebuffer_object GL_ARB_framebuffer_sRGB GL_ARB_get_program_binary GL_ARB_get_texture_sub_image GL_ARB_gl_spirv GL_ARB_gpu_shader5 GL_ARB_gpu_shader_fp64 GL_ARB_gpu_shader_int64 GL_ARB_half_float_pixel GL_ARB_half_float_vertex GL_ARB_indirect_parameters GL_ARB_instanced_arrays GL_ARB_internalformat_query GL_ARB_internalformat_query2 GL_ARB_invalidate_subdata GL_ARB_map_buffer_alignment GL_ARB_map_buffer_range GL_ARB_multi_bind GL_ARB_multi_draw_indirect GL_ARB_occlusion_query2 GL_ARB_parallel_shader_compile GL_ARB_pipeline_statistics_query GL_ARB_pixel_buffer_object GL_ARB_point_sprite GL_ARB_polygon_offset_clamp GL_ARB_post_depth_coverage GL_ARB_program_interface_query GL_ARB_provoking_vertex GL
+_ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness GL_ARB_sample_shading GL_ARB_sampler_objects GL_ARB_seamless_cube_map GL_ARB_seamless_cubemap_per_texture GL_ARB_separate_shader_objects GL_ARB_shader_atomic_counter_ops GL_ARB_shader_atomic_counters GL_ARB_shader_ballot GL_ARB_shader_bit_encoding GL_ARB_shader_clock GL_ARB_shader_draw_parameters GL_ARB_shader_group_vote GL_ARB_shader_image_load_store GL_ARB_shader_image_size GL_ARB_shader_objects GL_ARB_shader_precision GL_ARB_shader_stencil_export GL_ARB_shader_storage_buffer_object GL_ARB_shader_subroutine GL_ARB_shader_texture_image_samples GL_ARB_shader_texture_lod GL_ARB_shader_viewport_layer_array GL_ARB_shading_language_420pack GL_ARB_shading_language_include GL_ARB_shading_language_packing GL_ARB_spirv_extensions GL_ARB_stencil_texturing GL_ARB_sync GL_ARB_tessellation_shader GL_ARB_texture_barrier GL_ARB_texture_border_clamp GL_ARB_texture_buffer_object GL_ARB_texture_buffer_object_rgb32 GL_ARB_texture_buffer_range GL_A
+RB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ATI_blend
+_equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT
+_texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 546711392
+Begin MonoManager ReloadAssembly
+- Finished resetting the current domain, in  0.009 seconds
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Default vsync count 0
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+requesting resize 960 x 540
+resizing window to 960 x 540
+Desktop is 960 x 540 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+Disable old input system
+UnloadTime: 0.719860 ms
+[FLUJO] Pantalla de menu cargada
+[BOT] Audio offline=True 48000 Hz 2 canales
+[FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
+[BOT] Grabando 960x540 rgb24
+requesting resize 960 x 540
+Using native desktop resolution 960 x 540
+requesting fullscreen 960 x 540 at 0/1 Hz
+Desktop is 960 x 540 @ 0 Hz
+Could not fetch DPI for display (screen): Couldn't get DPI
+Could not fetch DPI for display (screen): Couldn't get DPI
+[BOT] Cargando SC_Nivel4
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 6.391841 ms
+Unloading 281 unused Assets to reduce memory usage. Loaded Objects now: 12933.
+Total: 16.711778 ms (FindLiveObjects: 0.289809 ms CreateObjectMapping: 0.484976 ms MarkObjects: 15.701005 ms  DeleteObjects: 0.098868 ms)
+
+[FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 0.600072 ms
+[FLUJO] [Ambiente] Helicoptero en SC_Nivel4
+[FLUJO] Se repararon 11 barras de la interfaz (Filled sin sprite)
+[FLUJO] Menu de ordenes listo ([Q] sostenido)
+[FLUJO] 4 ametralladoras fijas listas ([E] para usarlas)
+[FLUJO] Dificultad FACIL: vida ajustada en 7 soldados
+[FLUJO] Demolicion lista en 1 soldado(s) de asalto
+[FLUJO] Se registraron 400 puntos de cobertura
+[FLUJO] Se agregaron 116 obstaculos al minimapa
+[FLUJO] Se armaron 123 etiquetas de unidad
+[FLUJO] Se armaron 3 carteles de revivir
+[FLUJO] Inicio partida
+[FLUJO] Cargo la escena
+[NavService] Grilla lista: 119x119 nodos, 10932 bloqueados, spacing 2, area (-118.00, 0.00, -118.00) .. (118.00, 0.00, 118.00)
+[FLUJO] [Nivel] Fase N4/infiltrar: INFILTRATE EN SILENCIO: PORTÓN SUR O BRECHA AL OESTE
+[FLUJO] [GOAP] modo nivel: Enemigo_Centinela_1 es oficial (1/12)
+[BOT] Jugador listo: True
+Unloading 54 unused Assets to reduce memory usage. Loaded Objects now: 32641.
+Total: 19.260313 ms (FindLiveObjects: 1.443936 ms CreateObjectMapping: 0.373858 ms MarkObjects: 15.745257 ms  DeleteObjects: 1.358053 ms)
+
+[FLUJO] Modo dios ACTIVADO
+[BOT] Modo dios ACTIVADO para el piloto automatico
+[FLUJO] Precalentado de combate: sprites=16 sonidos=81 adornos=1502 (3 ms) ms=10610 cuadros=39
+[BOT] Objetivo nuevo: N4/infiltrar
+[FLUJO] [Nivel] Fase N4/vigias: EN SILENCIO: CALLÁ A LOS 2 VIGÍAS DE LA ENTRADA CON EL CUCHILLO [F]
+[BOT] Objetivo nuevo: N4/vigias
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_Centinela_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] cuchillo: blanco=Enemigo_Centinela_1 vida_antes=90 matado=True pesado_golpes=0 tapado=False
+[FLUJO] [FB] ¡CUCHILLADA!
+[FLUJO] [GOAP] modo nivel: Enemigo_Centinela_3 es oficial (1/12)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Nivel] N4: alarma (Enemigo_Centinela_2 detecto a Soldado_3_Doc a 4 m)
+[FLUJO] [FB] !
+[FLUJO] cuchillo: blanco=Enemigo_Centinela_2 vida_antes=90 matado=True pesado_golpes=0 tapado=False
+[FLUJO] [FB] ¡CUCHILLADA!
+[FLUJO] [Nivel] Fase N4/sabotear_1: COLOCÁ LA CARGA EN EL TANQUE 1 DE 3
+[FLUJO] [FB] !
+[BOT] Objetivo nuevo: N4/sabotear_1
+[BOT] N4 entrada en silencio: NO, sono la alarma
+[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_Centinela_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [FB] !
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo nivel: Enemigo_Centinela_3 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[BOT] marca de tiempo del video; escena=SC_Nivel4 fase=N4/sabotear_1
+[FLUJO] [GOAP] modo nivel: Enemigo_Centinela_3 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Enemigo_Centinela_3 pide refuerzos (0 acuden)
+[MilJuego] decorado de SC_Nivel4: 188 objetos, 307120 triangulos
+[FLUJO] [GOAP] modo nivel: Enemigo_Centinela_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.8)
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_1 es oficial (1/12)
+[FLUJO] [Nivel] N4: carga 1/3 colocada
+[FLUJO] [Nivel] Fase N4/planos: COPIÁ LOS PLANOS EN LA SALA DE BOMBAS DEL OESTE CON [E]
+[BOT] Objetivo nuevo: N4/planos
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_1 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_2 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_2 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_2 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_2 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [Ambiente] pasada de helicoptero 1
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Enemigo_Refuerzo_2 pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_2 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_2 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_2 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_2 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 9.9 m (MAX 4.5 m)
+[FLUJO] [GOAP] modo nivel: Enemigo_Refuerzo_2 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [Nivel] N4: planos copiados
+[FLUJO] [Nivel] Fase N4/sabotear_2: COLOCÁ LA CARGA EN EL TANQUE 2 DE 3
+[BOT] Objetivo nuevo: N4/sabotear_2
+[FLUJO] [FB] ¡A CUBIERTO!
+[BOT] marca de tiempo del video; escena=SC_Nivel4 fase=N4/sabotear_2
+[FLUJO] [Nivel] N4: carga 2/3 colocada
+[FLUJO] [Nivel] Fase N4/generador: CORTÁ LA CORRIENTE: APAGÁ LOS REFLECTORES EN EL GENERADOR CON [E]
+[BOT] Objetivo nuevo: N4/generador
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_Generador_1 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_Generador_1 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [GOAP] modo nivel: Enemigo_Generador_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Generador_1 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo nivel: Enemigo_Generador_2 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_Generador_2 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] Soldado_1_Vega no puede acercarse mas: el destino esta bloqueado
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Enemigo_Generador_2 pide refuerzos (0 acuden)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [Nivel] N4: corriente cortada, reflectores apagados
+[FLUJO] [Nivel] Fase N4/sabotear_3: COLOCÁ LA CARGA EN EL TANQUE 3 DE 3
+[BOT] Objetivo nuevo: N4/sabotear_3
+[FLUJO] [FB] ESTO NO SE VUELA CON UNA CARGA DE DEMOLICIÓN
+[FLUJO] [Nivel] N4: carga 3/3 colocada
+[FLUJO] [Nivel] Fase N4/patio_oeste: ARMADAS. LA GUARNICIÓN SALE: LIMPIÁ EL PATIO DEL OESTE
+[BOT] Objetivo nuevo: N4/patio_oeste
+[FLUJO] [Asalto] Enemigo_patio_oeste: oleada 1/4 (4)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_1 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[BOT] marca de tiempo del video; escena=SC_Nivel4 fase=N4/patio_oeste
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_2 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_2 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [Asalto] Enemigo_patio_oeste: oleada 2/4 (4)
+[FLUJO] [FB] !
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_7 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Ambiente] pasada de helicoptero 2
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_8 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_8 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Asalto] Enemigo_patio_oeste: oleada 3/4 (5)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Asalto] Enemigo_patio_oeste: oleada 4/4 (5)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_14 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_14 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_18 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_18 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_oeste_18 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [Nivel] Fase N4/noroeste: LIMPIÁ LA SALA DE BOMBAS: DE AHÍ SALEN LOS REFUERZOS
+[BOT] Objetivo nuevo: N4/noroeste
+[FLUJO] [Asalto] Enemigo_noroeste: oleada 1/4 (4)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_1 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [Asalto] Enemigo_noroeste: oleada 2/4 (4)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_3 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_3 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] HEADSHOT
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_3 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_6 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_6 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Asalto] Enemigo_noroeste: oleada 3/4 (5)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_6 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_10 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_10 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] HEADSHOT
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_13 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_13 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_13 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [Asalto] Enemigo_noroeste: oleada 4/4 (5)
+[FLUJO] [FB] !
+[BOT] marca de tiempo del video; escena=SC_Nivel4 fase=N4/noroeste
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_14 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_14 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_14 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.2)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_16 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_18 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_18 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_noroeste_18 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [Nivel] Fase N4/explanada: CRUZÁ LA EXPLANADA DEL SUR Y BARRÉ LA PATRULLA PESADA
+[BOT] Objetivo nuevo: N4/explanada
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 es oficial (1/12)
+[FLUJO] [Asalto] Enemigo_explanada: oleada 1/4 (4)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] Enemigo_explanada_4 deja de dispararle a una pared: descarta a Soldado_2_Kes 8 s
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [Asalto] Enemigo_explanada: oleada 2/4 (4)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] HEADSHOT
+[FLUJO] [Asalto] Enemigo_explanada: oleada 3/4 (5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [Asalto] Enemigo_explanada: oleada 4/4 (5)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [GOAP] modo nivel: Enemigo_explanada_14 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_explanada_14 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_explanada_14 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [Nivel] Fase N4/patio_este: LIMPIÁ LA CASETA DE CONTROL DEL ESTE PARA LIBERAR EL PORTÓN
+[FLUJO] [Asalto] Enemigo_patio_este: oleada 1/4 (4)
+[BOT] Objetivo nuevo: N4/patio_este
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_1 es oficial (1/12)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] HEADSHOT
+[BOT] marca de tiempo del video; escena=SC_Nivel4 fase=N4/patio_este
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_3 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_3 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Asalto] Enemigo_patio_este: oleada 2/4 (4)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Ambiente] pasada de helicoptero 3
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_6 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_6 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] Enemigo_patio_este_5 deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[FLUJO] [Asalto] Enemigo_patio_este: oleada 3/4 (5)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] HEADSHOT
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_6 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_13 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_13 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_13 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [Asalto] Enemigo_patio_este: oleada 4/4 (5)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_14 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_14 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_18 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_patio_este_18 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Nivel] Fase N4/muelle: EL MUELLE DE CARGA DEL ESTE PIDE REFUERZOS: CALLALO
+[BOT] Objetivo nuevo: N4/muelle
+[FLUJO] [Asalto] Enemigo_muelle: oleada 1/4 (4)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] HEADSHOT
+[FLUJO] [Asalto] Enemigo_muelle: oleada 2/4 (4)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] MASCARA ROTA
+[FLUJO] Enemigo_Oficial1_2 deja de dispararle a una pared: descarta a Soldado_1_Vega 8 s
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Asalto] Enemigo_muelle: oleada 3/4 (5)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_2 es oficial (2/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_2 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[BOT] marca de tiempo del video; escena=SC_Nivel4 fase=N4/muelle
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_2 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] [Asalto] Enemigo_muelle: oleada 4/4 (5)
+[FLUJO] [FB] !
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] HEADSHOT
+[FLUJO] [GOAP] modo nivel: Enemigo_muelle_12 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_muelle_12 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo nivel: Enemigo_muelle_12 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo nivel: Enemigo_muelle_14 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_muelle_14 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo nivel: Enemigo_muelle_18 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_muelle_18 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] HEADSHOT
+[FLUJO] [Nivel] Fase N4/brecha: TE CIERRAN LA RETIRADA: LIMPIÁ LA BRECHA DEL SUDOESTE
+[BOT] Objetivo nuevo: N4/brecha
+[FLUJO] [Asalto] Enemigo_brecha: oleada 1/4 (4)
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_1 es oficial (1/12)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_3 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_3 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_3 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] HEADSHOT
+[FLUJO] [Asalto] Enemigo_brecha: oleada 2/4 (4)
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_6 es oficial (1/12)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_6 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_6 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] Enemigo_brecha_6 deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[FLUJO] [Ambiente] pasada de helicoptero 4
+[FLUJO] HEADSHOT
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_8 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_8 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Asalto] Enemigo_brecha: oleada 3/4 (5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[BOT] marca de tiempo del video; escena=SC_Nivel4 fase=N4/brecha
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_12 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_12 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_13 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_13 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Asalto] Enemigo_brecha: oleada 4/4 (5)
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_14 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_14 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] Soldado_2_Kes deja de dispararle a una pared: descarta a Enemigo_brecha_17 8 s
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_14 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.2)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_18 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_brecha_18 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [Nivel] Fase N4/porton: ÚLTIMA DEFENSA: DESPEJÁ EL PORTÓN NORTE
+[BOT] Objetivo nuevo: N4/porton
+[FLUJO] [Asalto] Enemigo_porton: oleada 1/4 (4)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [Asalto] Enemigo_porton: oleada 2/4 (4)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Asalto] Enemigo_porton: oleada 3/4 (5)
+[FLUJO] [FB] !
+[BOT] marca de tiempo del video; escena=SC_Nivel4 fase=N4/porton
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [Asalto] Enemigo_porton: oleada 4/4 (5)
+[FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 Recargar = TomarCobertura>RecargarCubierto (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] Enemigo_Oficial1_1 deja de dispararle a una pared: descarta a Soldado_2_Kes 8 s
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [Nivel] Fase N4/huir: DETONADORES ACTIVOS: HUÍ POR EL PORTÓN NORTE
+[FLUJO] [GOAP] modo nivel: Enemigo_Oficial1_1 EliminarAmenaza = DispararCubierto (costo 2.5)
+[BOT] Objetivo nuevo: N4/huir
+[FLUJO] [Nivel] Fase N4/extraer: EXTRAÉ EN EL PUNTO DE SALIDA
+[BOT] Objetivo nuevo: N4/extraer
+[FLUJO] [FB] ESTO NO SE PUEDE DEMOLER
+[FLUJO] [Nivel] N4: victoria
+[FLUJO] [Progreso] Nivel 4 completado en 04:02 (mejor 03:55)
+[FLUJO] Ganaste
+[FLUJO] Pantalla de ganar activa
+[BOT] Objetivo nuevo: N4/victoria
+[BOT] Punteria: 134 blancos tomados, 4 cambios entre blancos vivos y 15 vaivenes de camara en 2890 cuadros
+[BOT] Nivel terminado: N4/victoria terminado=True
+[BOT] FIN
+[FLUJO] [Ambiente] Helicoptero pasadas=4 tiros=120 aciertos=41
+[VFXF_SpRoot] AudioService: liberado (0 sonidos, 0 por enfriamiento, 0 por voces).
+[Physics::Module] Cleanup current backend.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input Polling Thread exited.
+Input System module state changed to: Shutdown.
+CodeReloadManager destroyed

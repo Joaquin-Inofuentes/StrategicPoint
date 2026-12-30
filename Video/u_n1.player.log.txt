@@ -30,9 +30,9 @@ _ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness 
 RB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ATI_blend
 _equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT
 _texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
-OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 192211408
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 441042736
 Begin MonoManager ReloadAssembly
-- Finished resetting the current domain, in  0.009 seconds
+- Finished resetting the current domain, in  0.010 seconds
 [Physics::Module] Selected backend.
 [Physics::Module] Name: PhysX
 [Physics::Module] Id: 0xf2b8ea05
@@ -49,7 +49,7 @@ Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 Disable old input system
-UnloadTime: 2.139906 ms
+UnloadTime: 2.122424 ms
 [FLUJO] Pantalla de menu cargada
 [BOT] Audio offline=True 48000 Hz 2 canales
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
@@ -61,31 +61,31 @@ Desktop is 960 x 540 @ 0 Hz
 Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 [BOT] Cargando SC_Gameplay
-Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 4.697474 ms
-Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 11689.
-Total: 8.835596 ms (FindLiveObjects: 0.249252 ms CreateObjectMapping: 0.235285 ms MarkObjects: 8.192515 ms  DeleteObjects: 0.044644 ms)
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 6.506269 ms
+Unloading 281 unused Assets to reduce memory usage. Loaded Objects now: 12933.
+Total: 19.739289 ms (FindLiveObjects: 0.303716 ms CreateObjectMapping: 0.436033 ms MarkObjects: 18.723417 ms  DeleteObjects: 0.118767 ms)
 
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
 Unloading 4 Unused Serialized files (Serialized files now loaded: 0)
 The tree P_Env_ArbolA_DetailProto must use the Nature/Soft Occlusion shader. Otherwise billboarding/lighting will not work correctly.
 The tree P_Env_ArbolB_DetailProto must use the Nature/Soft Occlusion shader. Otherwise billboarding/lighting will not work correctly.
-UnloadTime: 0.702725 ms
+UnloadTime: 1.051051 ms
 [FLUJO] Se repararon 11 barras de la interfaz (Filled sin sprite)
-[FLUJO] Se apoyaron 11 soldados que estaban flotando o hundidos
+[FLUJO] Se apoyaron 10 soldados que estaban flotando o hundidos
 [FLUJO] Menu de ordenes listo ([Q] sostenido)
 [FLUJO] 12 ametralladoras fijas listas ([E] para usarlas)
 [FLUJO] Dificultad FACIL: vida ajustada en 37 soldados
 [FLUJO] 4 enemigos que arrancaban entre arbustos se corrieron al claro (solo atacan afuera del monte)
 [FLUJO] Demolicion lista en 1 soldado(s) de asalto
-[FLUJO] Se registraron 3120 puntos de cobertura
+[FLUJO] Se registraron 2741 puntos de cobertura
 [FLUJO] Se agregaron 2187 obstaculos al minimapa
 [FLUJO] Se agregaron 4 vehiculos libres al minimapa
 [FLUJO] Se armaron 2228 etiquetas de unidad
 [FLUJO] Se armaron 3 carteles de revivir
 [FLUJO] Inicio partida
 [FLUJO] Cargo la escena
-[NavService] Grilla lista: 64x165 nodos, 6439 bloqueados, spacing 2, area (-58.92, 0.00, -26.30) .. (67.32, 0.00, 301.90)
+[NavService] Grilla lista: 64x165 nodos, 6410 bloqueados, spacing 2, area (-58.92, 0.00, -26.30) .. (67.32, 0.00, 301.70)
 [FLUJO] Mision: lineas enemigas listas (4 + 3)
 [FLUJO] Mision iniciada (dificultad FACIL)
 [FLUJO] [FB] VEGA Y KES TE SIGUEN
@@ -103,351 +103,308 @@ UnloadTime: 0.702725 ms
 [FLUJO] [GOAP] modo nivel1: Enemigo_Servicio_1 es oficial (5/12)
 [FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_3 es oficial (6/12)
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
-Unloading 60 unused Assets to reduce memory usage. Loaded Objects now: 106960.
-Total: 24.215676 ms (FindLiveObjects: 4.625291 ms CreateObjectMapping: 2.498553 ms MarkObjects: 14.500074 ms  DeleteObjects: 1.573008 ms)
+Unloading 57 unused Assets to reduce memory usage. Loaded Objects now: 108154.
+Total: 27.720720 ms (FindLiveObjects: 4.151220 ms CreateObjectMapping: 1.600889 ms MarkObjects: 19.283108 ms  DeleteObjects: 1.558093 ms)
 
 [FLUJO] Limpieza de nivel: bajados=0 flotantes apagados=0 duplicados=0 dentro de edificios=0 sobre la ruta=0 materiales=14
 [FLUJO] civiles en SC_Gameplay: 24
 [BOT] Jugador listo: True
-[FLUJO] Precalentado de combate: sprites=16 sonidos=78 adornos=5522 (8 ms) ms=41890 cuadros=40
+[FLUJO] Precalentado de combate: sprites=16 sonidos=78 adornos=5488 (7 ms) ms=39851 cuadros=39
 [FLUJO] Modo dios ACTIVADO
 [BOT] Modo dios ACTIVADO para el piloto automatico
 [BOT] Objetivo nuevo: Infiltrar
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
 [FLUJO] [FB] BLOQUE 2 · CAMPO DE TIRO
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] [FB] !
+[FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] HEADSHOT
-[FLUJO] [FB] BLOQUE 3 · PASO DEL CAÑON
 The tree P_Env_ArbolA_DetailProto must use the Nature/Soft Occlusion shader. Otherwise billboarding/lighting will not work correctly.
 The tree P_Env_ArbolB_DetailProto must use the Nature/Soft Occlusion shader. Otherwise billboarding/lighting will not work correctly.
-[FLUJO] HEADSHOT
 [FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[MilJuego] decorado de SC_Gameplay: 210 objetos, 323829 triangulos
-[FLUJO] [FB] BLOQUE 4 · ALDEA
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[MilJuego] decorado de SC_Gameplay: 210 objetos, 315641 triangulos
+[FLUJO] [FB] BLOQUE 3 · PASO DEL CAÑON
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] HEADSHOT
+[FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
 [FLUJO] Mision: fase Resistir
 [BOT] Objetivo nuevo: Resistir
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 12.0 m (MAX 4.5 m)
-[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] BLOQUE 4 · ALDEA
 [FLUJO] Mision: oleada 1 (3 enemigos)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 49.4 m (MAX 4.5 m)
-[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 11.7 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 38.8 m (MAX 4.5 m)
+[FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] Tanque_Enemigo_1 aplasto un obstaculo a 9.0 m/s
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 32.1 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 25.9 m (MAX 4.5 m)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
 [BOT] marca de tiempo del video; escena=SC_Gameplay fase=Resistir
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] [FB] MURO DEMASIADO GRANDE PARA UNA CARGA
-[FLUJO] [GOAP] modo nivel1: Enemigo_Servicio_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] Soldado_1_Vega deja de dispararle a una pared: descarta a Enemigo 8 s
 [FLUJO] [FB] MURO DEMASIADO GRANDE PARA UNA CARGA
+[FLUJO] [FB] MURO DEMASIADO GRANDE PARA UNA CARGA
+[FLUJO] [FB] MURO DEMASIADO GRANDE PARA UNA CARGA
+[FLUJO] [FB] MURO DEMASIADO GRANDE PARA UNA CARGA
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
 [FLUJO] Mision: oleada 2 (4 enemigos)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 42.2 m (MAX 4.5 m)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Servicio_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] HEADSHOT
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.9 m (MAX 4.5 m)
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 79.8 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 36.9 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 94.1 m (MAX 4.5 m)
+Reduced additional punctual light shadows resolution by 2 to make 18 shadow maps fit in the 4096x4096 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.9 m (MAX 4.5 m)
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 59.1 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.3 m (MAX 4.5 m)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 58.2 m (MAX 4.5 m)
 [FLUJO] Mision: oleada 3 (4 enemigos)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 49.4 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 12.0 m (MAX 4.5 m)
-[FLUJO] HEADSHOT
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 33.0 m (MAX 4.5 m)
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 34.5 m (MAX 4.5 m)
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 19.3 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 25.9 m (MAX 4.5 m)
 [FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 23.3 m (MAX 4.5 m)
+[FLUJO] Enemigo_Oleada3_3 no puede acercarse mas: el destino esta bloqueado
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Puesto EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 7.2 m (MAX 4.5 m)
+[FLUJO] Enemigo_Oleada3_3 no puede acercarse mas: el destino esta bloqueado
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 25.6 m (MAX 4.5 m)
 [FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
-[FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] Mision: el civil sale de su refugio
 [FLUJO] Mision: el civil esta custodiado (2 puestos y el refugio)
 [FLUJO] Mision: fase Rescatar
 [BOT] Objetivo nuevo: Rescatar
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Puesto EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
-[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Puesto EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Puesto EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] [FB] BLOQUE 5 · PUESTO AVANZADO
 [FLUJO] [FB] ¡HAY UN TANQUE ENEMIGO EN ESTE BLOQUE!
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Puesto EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Puesto Recargar = RecargarCubierto (costo 1.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Puesto PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] ¡REFUERZOS!
-[FLUJO] [goap] Enemigo pide refuerzos (1 acuden)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Puesto EliminarAmenaza = DispararCubierto (costo 2.5)
-[BOT] marca de tiempo del video; escena=SC_Gameplay fase=Rescatar
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] HEADSHOT
 [FLUJO] [Asalto] Enemigo_Puesto_Oeste: oleada 1/4 (4)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
 [FLUJO] Mision: carril de ida = Oeste
-[FLUJO] [FB] BLOQUE 6 · CHICANE
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] HEADSHOT
-[FLUJO] [Asalto] Enemigo_Puesto_Oeste: oleada 2/4 (4)
-[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] PLANTANDO CARGA…
-[FLUJO] HEADSHOT
-[FLUJO] [FB] CARGA CANCELADA: SOLTASTE [E]
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [Asalto] Enemigo_Puesto_Oeste: oleada 3/4 (4)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-Reduced additional punctual light shadows resolution by 2 to make 18 shadow maps fit in the 4096x4096 shadow atlas. To avoid this, increase shadow atlas size, decrease big shadow resolutions, or reduce the number of shadow maps active in the same frame
-[FLUJO] [Asalto] Enemigo_Puesto_Oeste: oleada 4/4 (5)
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 Recargar = RecargarCubierto (costo 1.0)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] !
-[FLUJO] Soldado_2_Kes no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [FB] !
-[FLUJO] [FB] !
-[FLUJO] HEADSHOT
-[FLUJO] HEADSHOT
-[FLUJO] HEADSHOT
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] !
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] NavMesh: se rehace tras un derrumbe
 [BOT] marca de tiempo del video; escena=SC_Gameplay fase=Rescatar
-[FLUJO] Enemigo_Oficial1_2 no puede acercarse mas: el destino esta bloqueado
-[FLUJO] HEADSHOT
-[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 Recargar = RecargarCubierto (costo 1.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] [FB] !
 [FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] BLOQUE 6 · CHICANE
+[FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [Asalto] Enemigo_Puesto_Oeste: oleada 2/4 (4)
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo nivel1: Enemigo_Chicane_2 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [Asalto] Enemigo_Puesto_Oeste: oleada 3/4 (4)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] Enemigo_Puesto_Oeste_12 ayuda a Enemigo_Puesto_Oeste_10: ataca a Soldado_3_Doc
+[FLUJO] HEADSHOT
+[FLUJO] HEADSHOT
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [Asalto] Enemigo_Puesto_Oeste: oleada 4/4 (5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] !
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
+[FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
 [FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [Asalto] Enemigo_Puesto_Este: oleada 1/4 (4)
 [FLUJO] [FB] !
 [FLUJO] [FB] BLOQUE 7 · FORTIN
 [FLUJO] [FB] ¡HAY UN TANQUE ENEMIGO EN ESTE BLOQUE!
+[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
+[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [FLUJO] [FB] !
+[FLUJO] [GOAP] modo nivel1: Enemigo_Chicane_2 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [Asalto] Enemigo_Puesto_Este: oleada 2/4 (4)
 [FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] [FB] !
-[FLUJO] [Asalto] Enemigo_Puesto_Este: oleada 3/4 (4)
 [FLUJO] NavMesh: se rehace tras un derrumbe
+[BOT] marca de tiempo del video; escena=SC_Gameplay fase=Rescatar
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[FLUJO] [FB] !
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] !
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo nivel1: Enemigo_Chicane_2 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [Asalto] Enemigo_Puesto_Este: oleada 4/4 (5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 27.0 m (MAX 4.5 m)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] HEADSHOT
 [FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [Asalto] Enemigo_Puesto_Este: oleada 3/4 (4)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Fortin_2 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] HEADSHOT
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] !
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[FLUJO] HEADSHOT
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Asalto] Enemigo_Puesto_Este: oleada 4/4 (5)
+[FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
+[FLUJO] HEADSHOT
+[FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
+[FLUJO] [FB] !
+[FLUJO] HEADSHOT
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 10.9 m (MAX 4.5 m)
 [FLUJO] [FB] PLANTANDO CARGA…
 [FLUJO] [FB] CARGA CANCELADA: SOLTASTE [E]
-[BOT] marca de tiempo del video; escena=SC_Gameplay fase=Rescatar
-[FLUJO] HEADSHOT
-[FLUJO] [FB] !
+[FLUJO] [FB] PLANTANDO CARGA…
 [FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[FLUJO] [FB] !
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
 [FLUJO] [Asalto] Enemigo_Refugio: oleada 1/4 (4)
 [FLUJO] [FB] !
-[FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
-[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_3 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_3 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] HEADSHOT
-[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] HEADSHOT
-[FLUJO] HEADSHOT
-[FLUJO] [CAIDA] Enemigo_Oficial1_1 cae 3.5 m: 13 de dano
+[BOT] marca de tiempo del video; escena=SC_Gameplay fase=Rescatar
+[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
 [FLUJO] [Asalto] Enemigo_Refugio: oleada 2/4 (4)
 [FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [FB] BLOQUE 8 · REFUGIO DEL REHEN
-[FLUJO] [FB] ¡HAY UN TANQUE ENEMIGO EN ESTE BLOQUE!
+[FLUJO] Enemigo deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Deposito_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
 [FLUJO] [Asalto] Enemigo_Refugio: oleada 3/4 (4)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] Enemigo_Refugio_11 ayuda a Enemigo_Refugio_12: ataca a Soldado_3_Doc
 [FLUJO] [FB] ¡A CUBIERTO!
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] Enemigo_Refugio_10 ayuda a Enemigo_Refugio_11: ataca a Soldado_1_Vega
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [FLUJO] [Asalto] Enemigo_Refugio: oleada 4/4 (5)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 es oficial (2/12)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 Reanimar = Reanimar (costo 1.0)
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
 [BOT] marca de tiempo del video; escena=SC_Gameplay fase=Rescatar
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] BLOQUE 8 · REFUGIO DEL REHEN
+[FLUJO] [FB] ¡HAY UN TANQUE ENEMIGO EN ESTE BLOQUE!
+[FLUJO] [FB] MURO DEMASIADO GRANDE PARA UNA CARGA
 [FLUJO] Mision: carril cerrado = Oeste (3 guardias)
 [FLUJO] Mision: refuerzos por radio (3)
 [FLUJO] Mision: refuerzos desde el bosque (4) y el camino de servicio (2)
 [FLUJO] Mision: fase Escapar
+[FLUJO] [FB] MURO DEMASIADO GRANDE PARA UNA CARGA
 [FLUJO] Rehen: el jugador esta cerca
 [BOT] Objetivo nuevo: Escapar
-[NavService] Grilla lista: 64x180 nodos, 5399 bloqueados, spacing 2, area (-58.92, 0.00, -26.30) .. (67.32, 0.00, 332.20)
-[FLUJO] [FB] CIVIL TE SIGUE
-[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 Reanimar = Reanimar (costo 1.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_LineaA_3 es oficial (3/12)
-[FLUJO] [GOAP] modo nivel1: Enemigo_LineaA_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_LineaA_3 Reanimar = Reanimar (costo 1.0)
-[FLUJO] [Composicion] N1Escape: 2 enemigos especiales en el camino
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
-[FLUJO] [GOAP] modo nivel1: Enemigo_LineaA_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 Reanimar = Reanimar (costo 1.0)
-[FLUJO] Rehen: el jugador esta cerca
-[FLUJO] [GOAP] modo nivel1: Enemigo_LineaA_3 Reanimar = Reanimar (costo 1.0)
+[NavService] Grilla lista: 64x180 nodos, 5578 bloqueados, spacing 2, area (-58.92, 0.00, -26.30) .. (67.32, 0.00, 332.23)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Francotirador_4 es oficial (2/12)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 es oficial (3/12)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Francotirador_4 PedirRefuerzos = PedirRefuerzos (costo 1.0)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] CIVIL TE SIGUE
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Enemigo pide refuerzos (0 acuden)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Cierre_1 es oficial (3/12)
+[FLUJO] [Composicion] N1Escape: 2 enemigos especiales en el camino
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] ¡TANQUE ENEMIGO A LA VISTA!
 [FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 Reanimar = Reanimar (costo 1.0)
-[FLUJO] Enemigo_Bosque_1 no puede acercarse mas: el destino esta bloqueado
-[FLUJO] Mision: oleada de asalto 2 desde el bosque (2)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 es oficial (4/12)
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
-[FLUJO] Enemigo_Bosque_1 no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 Reanimar = IrAlCaido>Reanimar (costo 3.0)
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 Reanimar = Reanimar (costo 1.0)
-[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
-[FLUJO] Rehen: el jugador esta cerca
-[BOT] marca de tiempo del video; escena=SC_Gameplay fase=Escapar
+[FLUJO] Enemigo_Bosque_3 no puede acercarse mas: el destino esta bloqueado
 [FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] Enemigo_Asalto2_2 no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [GOAP] modo nivel1: Enemigo_LineaA_3 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 Recargar = RecargarCubierto (costo 1.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] Enemigo_Bosque_3 no puede acercarse mas: el destino esta bloqueado
+[FLUJO] Mision: oleada de asalto 2 desde el bosque (2)
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] [FB] !
+[FLUJO] HEADSHOT
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [FB] ¡A CUBIERTO!
+[BOT] marca de tiempo del video; escena=SC_Gameplay fase=Escapar
+[FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] Mision: oleada de asalto 3 desde el bosque (2)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] Rehen: el jugador esta cerca
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] Enemigo_Asalto2_2 no puede acercarse mas: el destino esta bloqueado
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo nivel1: Enemigo_LineaA_3 EliminarAmenaza = DispararDeFlanco (costo 1.5)
-[FLUJO] Enemigo_LineaA_4 deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 Recargar = RecargarCubierto (costo 1.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_LineaA_2 es oficial (4/12)
-[FLUJO] [GOAP] modo nivel1: Enemigo_LineaA_2 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Vigia_Torre_3 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] HEADSHOT
-[FLUJO] [GOAP] modo nivel1: Enemigo_LineaA_4 es oficial (4/12)
-[FLUJO] [GOAP] modo nivel1: Enemigo_LineaA_4 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] Rehen: el jugador esta cerca
-[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] HEADSHOT
-[FLUJO] [GOAP] modo nivel1: Enemigo_Cierre_1 es oficial (3/12)
-[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
-[FLUJO] [GOAP] modo nivel1: Enemigo_Cierre_2 es oficial (3/12)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Cierre_2 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [FLUJO] [GOAP] modo nivel1: Enemigo_Cierre_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Cierre_1 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 3.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Cierre_2 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [FLUJO] HEADSHOT
-[FLUJO] [GOAP] modo nivel1: Enemigo_Cierre_3 es oficial (3/12)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Cierre_3 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] Enemigo_Asalto3_1 no puede acercarse mas: el destino esta bloqueado
-[FLUJO] Enemigo_Asalto3_2 no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [GOAP] modo nivel1: Enemigo_Cierre_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] Mision: oleada de asalto 4 desde el bosque (2)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Cierre_3 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_1 es oficial (3/12)
 [FLUJO] Mision: horda (4)
-[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo nivel1: Enemigo_Cierre_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_2 es oficial (3/12)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[BOT] marca de tiempo del video; escena=SC_Gameplay fase=Escapar
-[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
-[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] SUMINISTROS: YA ESTAS COMPLETO
+[FLUJO] HEADSHOT
 [FLUJO] Rehen: el jugador esta cerca
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_3 es oficial (3/12)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_1 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_2 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_3 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_3 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 3.0)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo nivel1: Tanque_Enemigo_1_Conductor es oficial (3/12)
+[FLUJO] [GOAP] modo nivel1: Tanque_Enemigo_1_Conductor EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] Soldado_1_Vega deja de dispararle a una pared: descarta a Enemigo_Asalto4_2 8 s
+[FLUJO] Enemigo_Horda_3 no puede acercarse mas: el destino esta bloqueado
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] Enemigo_Bosque_2 deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[FLUJO] HEADSHOT
 [FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] HEADSHOT
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_3 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_3 EliminarAmenaza = Avanzar>DispararDeFlanco (costo 3.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_3 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_1 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 Recargar = TomarCobertura>RecargarCubierto (costo 1.5)
+[FLUJO] Mision: oleada de asalto 4 desde el bosque (2)
+[FLUJO] [GOAP] modo nivel1: Tanque_Enemigo_1_Conductor EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [GOAP] modo nivel1: Tanque_Enemigo_1_Conductor EliminarAmenaza = DispararCubierto (costo 2.5)
 [FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo nivel1: Tanque_Enemigo_1_Conductor EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] Soldado_1_Vega no puede acercarse mas: el destino esta bloqueado
 [FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] NavMesh: se rehace tras un derrumbe
 [FLUJO] Rehen: el jugador esta cerca
-[FLUJO] [GOAP] modo nivel1: Enemigo_Bosque_3 es oficial (2/12)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Bosque_3 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_3 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 3.0)
-[FLUJO] [FB] ¡REFUERZOS!
-[FLUJO] [goap] Enemigo_Bosque_3 pide refuerzos (0 acuden)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Bosque_3 EliminarAmenaza = DispararCubierto (costo 2.5)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_3 EliminarAmenaza = DispararDeFlanco (costo 1.5)
-[BOT] Nivel terminado: Escapar terminado=False
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_3 Recargar = RecargarCubierto (costo 1.0)
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_3 EliminarAmenaza = DispararDeFlanco (costo 1.5)
-[FLUJO] Rehen: el jugador esta cerca
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_3 PedirRefuerzos = PedirRefuerzos (costo 1.0)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo nivel1: Enemigo_Radio_3 Recargar = RecargarCubierto (costo 1.0)
 [BOT] marca de tiempo del video; escena=SC_Gameplay fase=Escapar
+[FLUJO] Soldado_1_Vega deja de dispararle a una pared: descarta a Enemigo_Bosque_1 8 s
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo nivel1: Tanque_Enemigo_1_Conductor EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] Enemigo no puede acercarse mas: el destino esta bloqueado
+[FLUJO] [FB] !
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Enemigo pide refuerzos (0 acuden)
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 EliminarAmenaza = Avanzar>DispararCubierto (costo 4.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] Rehen: el jugador esta cerca
+[FLUJO] Enemigo_Horda_3 deja de dispararle a una pared: descarta a Soldado_3_Doc 8 s
+[FLUJO] [GOAP] modo nivel1: Enemigo_Sendero_1 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.8)
+[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[FLUJO] Rehen: el jugador esta cerca
+[FLUJO] Mision: fase Victoria
+[FLUJO] Mision: llegaron al helicoptero con el civil
+[FLUJO] [Progreso] Nivel 1 completado en 03:37 (mejor 03:37)
+[BOT] Punteria: 142 blancos tomados, 23 cambios entre blancos vivos y 85 vaivenes de camara en 2558 cuadros
+[BOT] Nivel terminado: Victoria terminado=True
+[FLUJO] HEADSHOT
 [BOT] FIN
-[VFXF_SpRoot] AudioService: liberado (478 sonidos, 4 por enfriamiento, 10 por voces).
+[VFXF_SpRoot] AudioService: liberado (498 sonidos, 3 por enfriamiento, 10 por voces).
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05
 Input System module state changed to: ShutdownInProgress.

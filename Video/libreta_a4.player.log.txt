@@ -30,7 +30,7 @@ _ARB_query_buffer_object GL_ARB_robust_buffer_access_behavior GL_ARB_robustness 
 RB_texture_compression_bptc GL_ARB_texture_compression_rgtc GL_ARB_texture_cube_map_array GL_ARB_texture_filter_anisotropic GL_ARB_texture_filter_minmax GL_ARB_texture_float GL_ARB_texture_gather GL_ARB_texture_mirror_clamp_to_edge GL_ARB_texture_multisample GL_ARB_texture_non_power_of_two GL_ARB_texture_query_levels GL_ARB_texture_query_lod GL_ARB_texture_rectangle GL_ARB_texture_rg GL_ARB_texture_rgb10_a2ui GL_ARB_texture_stencil8 GL_ARB_texture_storage GL_ARB_texture_storage_multisample GL_ARB_texture_swizzle GL_ARB_texture_view GL_ARB_timer_query GL_ARB_transform_feedback2 GL_ARB_transform_feedback3 GL_ARB_transform_feedback_instanced GL_ARB_transform_feedback_overflow_query GL_ARB_uniform_buffer_object GL_ARB_vertex_array_bgra GL_ARB_vertex_array_object GL_ARB_vertex_attrib_64bit GL_ARB_vertex_attrib_binding GL_ARB_vertex_buffer_object GL_ARB_vertex_shader GL_ARB_vertex_type_10f_11f_11f_rev GL_ARB_vertex_type_2_10_10_10_rev GL_ARB_viewport_array GL_ARM_shader_framebuffer_fetch_depth_stencil GL_ATI_blend
 _equation_separate GL_ATI_meminfo GL_ATI_texture_float GL_ATI_texture_mirror_once GL_EXT_EGL_image_storage GL_EXT_EGL_image_storage_compression GL_EXT_EGL_sync GL_EXT_abgr GL_EXT_blend_equation_separate GL_EXT_debug_label GL_EXT_draw_buffers2 GL_EXT_draw_instanced GL_EXT_framebuffer_blit GL_EXT_framebuffer_multisample GL_EXT_framebuffer_multisample_blit_scaled GL_EXT_framebuffer_object GL_EXT_framebuffer_sRGB GL_EXT_memory_object GL_EXT_memory_object_fd GL_EXT_packed_depth_stencil GL_EXT_packed_float GL_EXT_pixel_buffer_object GL_EXT_polygon_offset_clamp GL_EXT_provoking_vertex GL_EXT_shader_clock GL_EXT_shader_framebuffer_fetch GL_EXT_shader_framebuffer_fetch_non_coherent GL_EXT_shader_image_load_formatted GL_EXT_shader_integer_mix GL_EXT_texture_array GL_EXT_texture_compression_dxt1 GL_EXT_texture_compression_rgtc GL_EXT_texture_compression_s3tc GL_EXT_texture_filter_anisotropic GL_EXT_texture_filter_minmax GL_EXT_texture_integer GL_EXT_texture_mirror_clamp GL_EXT_texture_sRGB GL_EXT_texture_sRGB_R8 GL_EXT
 _texture_sRGB_RG8 GL_EXT_texture_sRGB_decode GL_EXT_texture_shadow_lod GL_EXT_texture_shared_exponent GL_EXT_texture_snorm GL_EXT_texture_storage GL_EXT_texture_swizzle GL_EXT_timer_query GL_EXT_transform_feedback GL_EXT_vertex_array_bgra GL_EXT_vertex_attrib_64bit GL_IBM_multimode_draw_arrays GL_INTEL_shader_atomic_float_minmax GL_KHR_blend_equation_advanced GL_KHR_blend_equation_advanced_coherent GL_KHR_context_flush_control GL_KHR_debug GL_KHR_no_error GL_KHR_parallel_shader_compile GL_KHR_robust_buffer_access_behavior GL_KHR_robustness GL_KHR_texture_compression_astc_ldr GL_KHR_texture_compression_astc_sliced_3d GL_MESA_framebuffer_flip_y GL_MESA_pack_invert GL_MESA_shader_integer_functions GL_MESA_texture_signed_rgba GL_NVX_gpu_memory_info GL_NV_alpha_to_coverage_dither_control GL_NV_conditional_render GL_NV_copy_image GL_NV_depth_clamp GL_NV_packed_depth_stencil GL_NV_shader_atomic_float GL_NV_texture_barrier GL_OES_EGL_image GL_OVR_multiview GL_OVR_multiview2 GL_S3_s3tc
-OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 869495664
+OPENGL LOG: Creating OpenGL 4.5 graphics device ; Context level  <OpenGL 4.5> ; Context handle 90396864
 Begin MonoManager ReloadAssembly
 - Finished resetting the current domain, in  0.009 seconds
 [Physics::Module] Selected backend.
@@ -49,7 +49,7 @@ Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 Disable old input system
-UnloadTime: 0.639356 ms
+UnloadTime: 0.684330 ms
 [FLUJO] Pantalla de menu cargada
 [BOT] Audio offline=True 48000 Hz 2 canales
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
@@ -61,14 +61,14 @@ Desktop is 960 x 540 @ 0 Hz
 Could not fetch DPI for display (screen): Couldn't get DPI
 Could not fetch DPI for display (screen): Couldn't get DPI
 [BOT] Cargando SC_Bandera_Rio
-Unloading 6 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 4.980044 ms
-Unloading 15 unused Assets to reduce memory usage. Loaded Objects now: 11689.
-Total: 8.984931 ms (FindLiveObjects: 0.320562 ms CreateObjectMapping: 0.193197 ms MarkObjects: 8.301597 ms  DeleteObjects: 0.045413 ms)
+Unloading 7 Unused Serialized files (Serialized files now loaded: 0)
+UnloadTime: 5.722999 ms
+Unloading 281 unused Assets to reduce memory usage. Loaded Objects now: 12933.
+Total: 15.852824 ms (FindLiveObjects: 0.322673 ms CreateObjectMapping: 0.484678 ms MarkObjects: 14.817546 ms  DeleteObjects: 0.097779 ms)
 
 [FLUJO] [HudPulido] sin HUD de juego en esta escena (normal en el menu principal): se desactiva
 Unloading 9 Unused Serialized files (Serialized files now loaded: 0)
-UnloadTime: 0.335833 ms
+UnloadTime: 0.585656 ms
 [FLUJO] [Campana] a4c1m1 LA COLA DEL AGUA en SC_Bandera_Rio (Niebla)
 [FLUJO] Se repararon 11 barras de la interfaz (Filled sin sprite)
 [FLUJO] Menu de ordenes listo ([Q] sostenido)
@@ -80,112 +80,127 @@ UnloadTime: 0.335833 ms
 [FLUJO] Se armaron 3 carteles de revivir
 [FLUJO] Inicio partida
 [FLUJO] Cargo la escena
-[NavService] Grilla lista: 65x85 nodos, 1497 bloqueados, spacing 2, area (-64.00, 0.00, -84.00) .. (64.00, 0.00, 84.00)
+[NavService] Grilla lista: 65x85 nodos, 1488 bloqueados, spacing 2, area (-64.00, 0.00, -84.00) .. (64.00, 0.00, 84.00)
 [FLUJO] [Nivel] Fase a4c1m1/limpiar0: SACÁ A LOS TIRADORES DEL ESTE
 [FLUJO] [Asalto] Rival_a4c1m1: oleada 1/2 (2)
 [BOT] Jugador listo: True
-Unloading 21 unused Assets to reduce memory usage. Loaded Objects now: 28987.
-Total: 12.870303 ms (FindLiveObjects: 0.869061 ms CreateObjectMapping: 0.827168 ms MarkObjects: 10.582037 ms  DeleteObjects: 0.332666 ms)
+Unloading 21 unused Assets to reduce memory usage. Loaded Objects now: 30230.
+Total: 17.334331 ms (FindLiveObjects: 0.957321 ms CreateObjectMapping: 0.384000 ms MarkObjects: 15.403796 ms  DeleteObjects: 0.338876 ms)
 
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_1 es oficial (1/12)
 [FLUJO] [Campana] a4c1m1: 14 vecinos y 6 animales
 [FLUJO] Modo dios ACTIVADO
 [BOT] Modo dios ACTIVADO para el piloto automatico
+[FLUJO] Precalentado de combate: sprites=16 sonidos=81 adornos=1257 (2 ms) ms=6849 cuadros=39
 [BOT] Objetivo nuevo: a4c1m1/limpiar0
-[FLUJO] Precalentado de combate: sprites=16 sonidos=81 adornos=1257 (2 ms) ms=7711 cuadros=40
+[FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_1 PedirRefuerzos = PedirRefuerzos (costo 1.0)
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_1 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] HEADSHOT
 [FLUJO] [Asalto] Rival_a4c1m1: oleada 2/2 (2)
 [FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_2 es oficial (1/12)
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_2 PedirRefuerzos = PedirRefuerzos (costo 1.0)
+[FLUJO] [FB] ¡REFUERZOS!
+[FLUJO] [goap] Rival_a4c1m1_2 pide refuerzos (0 acuden)
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_2 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
 [FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_3 es oficial (1/12)
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_3 Recargar = RecargarCubierto (costo 1.0)
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_2 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
 [MilJuego] decorado de SC_Bandera_Rio: 84 objetos, 120104 triangulos
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_2 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 3.0)
+[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=a4c1m1/limpiar0
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_2 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_2 EliminarAmenaza = DispararDeFlanco (costo 1.5)
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_2 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 2.1)
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_2 EliminarAmenaza = DispararDeFlanco (costo 1.5)
 [FLUJO] [Nivel] Fase a4c1m1/limpiar1: SACÁ A LOS TIRADORES DEL OESTE
 [BOT] Objetivo nuevo: a4c1m1/limpiar1
 [FLUJO] [Asalto] Rival_a4c1m1: oleada 1/2 (2)
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_5 es oficial (1/12)
-[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=a4c1m1/limpiar1
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] [Asalto] Rival_a4c1m1: oleada 2/2 (2)
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_2 EliminarAmenaza = Avanzar>DispararDeFlanco (costo 3.5)
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_2 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] Rival_a4c1m1_2 deja de dispararle a una pared: descarta a Soldado_2_Kes 8 s
+[FLUJO] [FB] !
 [FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_5 es oficial (1/12)
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_5 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_5 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_5 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] ¡COBERTURA DESTRUIDA!
+[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [Asalto] Rival_a4c1m1: oleada 2/2 (2)
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_6 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_6 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_6 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [Campana] manada completa: 4 infectados
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_6 Sobrevivir = Retirarse (costo 2.0)
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_7 es oficial (1/12)
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_7 Sobrevivir = Retirarse (costo 2.0)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] NavMesh: se rehace tras un derrumbe
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_7 EliminarAmenaza = TomarCobertura>DispararDeFlanco (costo 3.0)
 [FLUJO] HEADSHOT
+[FLUJO] [FB] MANTENÉ [E] QUIETO 4 s PARA DEMOLER
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_7 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_7 PedirRefuerzos = PedirRefuerzos (costo 1.0)
 [FLUJO] [Nivel] Fase a4c1m1/aguantar2: CUBRÍ LA COLA DEL AGUA
 [BOT] Objetivo nuevo: a4c1m1/aguantar2
 [FLUJO] [FB] !
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_9 es oficial (1/12)
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_9 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [FB] !
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 29.4 m (MAX 4.5 m)
 [FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_9 es oficial (1/12)
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_9 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[FLUJO] [FB] !
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_10 es oficial (1/12)
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_10 PedirRefuerzos = PedirRefuerzos (costo 1.0)
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_10 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 44.7 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 44.7 m (MAX 4.5 m)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 44.7 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 47.8 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 47.8 m (MAX 4.5 m)
 [FLUJO] [FB] !
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_11 es oficial (1/12)
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_11 Sobrevivir = Retirarse (costo 2.0)
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_11 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
+[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=a4c1m1/aguantar2
+[FLUJO] [FB] ¡A CUBIERTO!
+[FLUJO] [FB] !
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_12 es oficial (1/12)
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_12 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [FB] ¡A CUBIERTO!
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 26.5 m (MAX 4.5 m)
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_12 EliminarAmenaza = DispararCubierto (costo 2.5)
+[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_12 EliminarAmenaza = Flanquear>DispararDeFlanco (costo 2.5)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 29.5 m (MAX 4.5 m)
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_13 es oficial (1/12)
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_13 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
 [FLUJO] [GOAP] modo nivel: Rival_a4c1m1_13 PedirRefuerzos = PedirRefuerzos (costo 1.0)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.6 m (MAX 4.5 m)
-[FLUJO] [FB] ¡REFUERZOS!
-[FLUJO] [goap] Rival_a4c1m1_13 pide refuerzos (0 acuden)
-[FLUJO] [GOAP] modo nivel: Rival_a4c1m1_13 EliminarAmenaza = TomarCobertura>DispararCubierto (costo 4.0)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.6 m (MAX 4.5 m)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 23.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
 [BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=a4c1m1/aguantar2
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 23.3 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] NavMesh: se rehace tras un derrumbe
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
-[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 22.8 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
+[FLUJO] [FB] ACERCATE AL MURO: ESTAS A 24.3 m (MAX 4.5 m)
 [FLUJO] [Nivel] a4c1m1: victoria
-[FLUJO] [Progreso] Nivel 1027 completado en 01:16 (mejor 01:16)
+[FLUJO] [Progreso] Nivel 1027 completado en 01:26 (mejor 01:16)
 [FLUJO] Ganaste
 [FLUJO] Pantalla de ganar activa
 [BOT] Objetivo nuevo: a4c1m1/victoria
+[BOT] Punteria: 17 blancos tomados, 2 cambios entre blancos vivos y 1 vaivenes de camara en 1019 cuadros
 [BOT] Nivel terminado: a4c1m1/victoria terminado=True
-[BOT] marca de tiempo del video; escena=SC_Bandera_Rio fase=a4c1m1/victoria
 [BOT] FIN
 [Physics::Module] Cleanup current backend.
 [Physics::Module] Id: 0xf2b8ea05
