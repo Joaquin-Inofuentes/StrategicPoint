@@ -64,6 +64,9 @@ namespace SP.Vida.Plaga
 
         static void Guardar(ZombiVida z)
         {
+            // Para el registro de soldados, guardado es lo mismo que destruido (lo que pasaba antes): ni figura ni lo levanta el barrido,
+            // que mira tambien lo apagado. Un cuerpo recien armado lleva la vida entera: sin esto contaria como un rival vivo.
+            if (z.Anfitrion != null) { SP.Core.ActorRegistry.Unregister(z.Anfitrion); z.Anfitrion.EnReserva = true; }
             if (!reserva.TryGetValue(z.Ficha.Id, out var pila)) reserva[z.Ficha.Id] = pila = new Stack<ZombiVida>();
             pila.Push(z);
         }
@@ -76,6 +79,7 @@ namespace SP.Vida.Plaga
                 var z = pila.Pop();
                 if (z == null) continue;   // se fue con su escena
                 z.Renumerar(3000 + indice);   // el mismo numero que le daria ZombiVida.Crear: en red es el que nombra al zombi
+                if (z.Anfitrion != null) z.Anfitrion.EnReserva = false;
                 if (z.transform.parent != padre) z.transform.SetParent(padre, false);
                 return z;
             }

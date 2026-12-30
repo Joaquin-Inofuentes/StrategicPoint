@@ -35,7 +35,14 @@ namespace SP.Bestiario
             int n = 0;
             var todos = CatalogoDeEnemigos.Todos;
             for (int i = 0; i < todos.Count; i++)
-                for (int k = 0; k < todos[i].TopeSimultaneo; k++) Devolver(InfectadoDeBestiario.Crear(almacen, todos[i], PrimerIndiceDeReserva + n++));
+                for (int k = 0; k < todos[i].TopeSimultaneo; k++)
+                {
+                    var b = InfectadoDeBestiario.Crear(almacen, todos[i], PrimerIndiceDeReserva + n++);
+                    // Con la escuadra de campana lleva adentro un soldado rival con la vida entera: sin esta marca el barrido del registro
+                    // (ActorRegistry.Rebarrer, que mira tambien lo apagado) lo daba de alta y contaba como un rival vivo sin haber aparecido.
+                    if (b.Anfitrion != null) b.Anfitrion.EnReserva = true;
+                    Devolver(b);
+                }
             Precalentados = n;
         }
 
@@ -52,6 +59,7 @@ namespace SP.Bestiario
                         b.transform.SetParent(padre, false);                              // armado de antemano: pasa a la partida
                     }
                     b.Renumerar(indice);                  // id nuevo: para la red y las cuentas es otro enemigo
+                    if (b.Anfitrion != null) b.Anfitrion.EnReserva = false;
                     return b;
                 }
             return InfectadoDeBestiario.Crear(padre, f, indice);
