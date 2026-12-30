@@ -85,6 +85,18 @@ Editor (en el clon de build, con el código de esta rama):
 | Coherencia `-coh UNI-CAIDA-0` | 9 de 9 OK |
 | Coherencia `-coh COH-ZOM` | 36 de 36 OK |
 
+## Después de fusionar `claude/coord-total` (`ed21c9a2`, con el arreglo del blanco suelto `b14b09ce`)
+
+Fusión `0b5b8a36`, sin conflictos. Una corrida de cada una, ejecutable de esa fusión:
+
+| Qué | Resultado |
+|---|---|
+| `piloto.sh z5 600` | **Victoria** a los 72 s, 75 bajas, 0 caídas |
+| `piloto.sh z1 600` | **Victoria** a los 123 s, 183 bajas, 0 caídas |
+| Coherencia `-coh SAL-` | 11 de 11 OK |
+| Coherencia `-coh UNI-CAIDA-PLAY-SALNEGRA` | OK |
+| Suite `RunAll` | **exit 1**, por un check que no es de esta rama: `MisionDirector.cs` línea 703 usa `Camera.main` (entra con `ed21c9a2`). No lo toqué |
+
 ## Lo que no está bien o no se sabe
 
 - **Capítulo 1: el piloto perdió una de tres corridas.** En esa corrida mueren Malena (138 s), Inés (168 s) y Elías (181 s) en la alarma y el refugio final. Tano queda solo y se queda quieto
