@@ -21,6 +21,8 @@ namespace SP.Dominio
             var t = hud.Selector;
             if (kb.pageUpKey.wasPressedThisFrame) hud.ElegirSeccion(t.Seccion, -1);
             if (kb.pageDownKey.wasPressedThisFrame) hud.ElegirSeccion(t.Seccion, 1);
+            if (kb.commaKey.wasPressedThisFrame) hud.PasarFamilia(-1);
+            if (kb.periodKey.wasPressedThisFrame) hud.PasarFamilia(1);
             if (kb.upArrowKey.wasPressedThisFrame) hud.MoverCursor(-1);
             if (kb.downArrowKey.wasPressedThisFrame) hud.MoverCursor(1);
             if (kb.leftArrowKey.wasPressedThisFrame) hud.PasarDestino(-1);

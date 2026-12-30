@@ -66,6 +66,7 @@ namespace SP.Tropa
             {
                 s.Brain.SetPatrolWaypoints(null);   // el prefab del rival trae una ronda fija a (20,20)-(30,30): sin orden, se iban todos ahi
                 if (p.Vision > 0f) s.Brain.ConfigurarAlcances(p.Vision, p.Ataque);
+                AlcancesDelTipo(s);
                 if (Application.isPlaying) s.Brain.ReactivarNavegacion();
             }
             Creados++;
@@ -117,6 +118,15 @@ namespace SP.Tropa
             w.Loadout.AddRange(mismasArmas ? ficha.Arsenal : ficha.ArsenalPara(s.Team));
             w.EquipFromLoadout(0);
             w.ReponerGranadas(ficha.Granadas);
+            Tipos.SoldadoDeTipo.Poner(s, ficha);
+        }
+
+        // El tipo especializado ve al menos hasta donde trabaja; con el arma comun (ordenes de ataque) no se aleja mas de lo que rinde.
+        static void AlcancesDelTipo(Soldier s)
+        {
+            var tipo = CatalogoDeTropa.Existe(s.Clase) ? CatalogoDeTropa.De(s.Clase).Tipo : null;
+            if (tipo == null) return;
+            s.Brain.ConfigurarAlcances(Mathf.Clamp(tipo.Alcance + 6f, 22f, 45f), Mathf.Clamp(tipo.Alcance, 8f, 22f));
         }
 
         // Baja definitiva del cuerpo: deja de existir para la IA, los conteos y el auxilio.
@@ -125,6 +135,7 @@ namespace SP.Tropa
             if (s == null) return;
             ActorRegistry.Unregister(s);
             Retirados++;
+            Tipos.SoldadoDeTipo.Quitar(s);
             if (!ReservaDeSoldados.Devolver(s)) Quitar(s.gameObject);
         }
 

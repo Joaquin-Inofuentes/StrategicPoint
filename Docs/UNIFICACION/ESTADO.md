@@ -70,6 +70,11 @@ al azul: con bandos parejos, un reparto así o más inclinado al azul saldría u
 
 El límite es 16 ms. No hay comparación con el commit base en la misma máquina: Sal Negra cuesta más que con el motor viejo, porque ahora sus soldados e infectados son los de la campaña.
 
+**Vaivén de cámara en los videos de Sal Negra** (capítulo 3, `vaiven_video.py`: de 32 cuadros, con tramos de hasta 7 seguidos, a 6 sueltos). Era el bot que lleva la
+cámara, no le pasa a una persona. Pasaba de largo las esquinas del camino y volvía, cuadro por medio; entre toque y toque de una perilla miraba al infectado; al
+cambiar de destino seguía por el camino viejo; y se daba vuelta apenas un pilar tapaba al blanco. Además se quedaba clavado tirándole a uno que no podía alcanzar.
+Lo cuida `SAL-RUMBO-01`. Para medir sin grabar: `PartidaDeSalNegra -paso 0.0833 -rastro x.csv` y `Tools/Linux/vaiven_rastro.py x.csv`.
+
 **Minimapa de Sal Negra, verificado en el ejecutable** (`470dffd8`; el título de ese commit dice que falta verlo, y ya se vio). Se dibuja sin niebla en todos los modos.
 Capturas de los capítulos 2 a 7 con el arreglo: mapa con sus colores. Portón rápido en verde. Si sale un gris liso, revisar que las imágenes de
 `Resources/Minimapas` no sean punteros de Git LFS (unos 130 bytes): `git lfs pull` y armar de nuevo.

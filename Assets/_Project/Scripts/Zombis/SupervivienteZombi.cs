@@ -220,12 +220,12 @@ namespace SP.Zombis
             Vector3 dir = Quaternion.Euler(-c.Elevacion, c.Rumbo, 0f) * Vector3.forward;
             dir = SP.Ambiente.Viento.DesviarTiro(ojos, dir);   // [sub12] sin peligros de ambiente no cambia nada
             // El primer golpe que no sea otro superviviente (sin fuego amigo en esta version).
-            int n = Physics.RaycastNonAlloc(ojos, dir, golpes, 80f, ~0, QueryTriggerInteraction.Ignore);
+            int n = Vision.Golpes(ojos, dir, 80f, golpes, out var tocados);   // con mas de 24 en la linea no se pierde el mas cercano
             int mejor = -1;
             for (int i = 0; i < n; i++)
-                if (!(golpes[i].collider is CharacterController) && (mejor < 0 || golpes[i].distance < golpes[mejor].distance)) mejor = i;
+                if (!(tocados[i].collider is CharacterController) && (mejor < 0 || tocados[i].distance < tocados[mejor].distance)) mejor = i;
             if (mejor < 0) { AlDisparar?.Invoke(this, ojos, ojos + dir * 60f); return; }
-            var h = golpes[mejor];
+            var h = tocados[mejor];
             AlDisparar?.Invoke(this, ojos, h.point);
             if (h.collider.TryGetComponent<Infectado>(out var inf))
             {

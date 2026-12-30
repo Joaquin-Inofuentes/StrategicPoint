@@ -305,7 +305,7 @@ namespace SP.EditorTools
             Auxiliar(yo, dt);
         }
 
-        public static void SoltarPasoExterno() { nivel = null; mision = null; fase = ""; ultimaOrden = 0f; OperacionTerminal.PruebaMantenerE = false; }
+        public static void SoltarPasoExterno() { nivel = null; mision = null; fase = ""; ultimaOrden = 0f; frenadoPor = dejado = null; OperacionTerminal.PruebaMantenerE = false; }
 
         // Sin teclado PlayerInputDriver no corre (camara de muerte, cambio de cuerpo): se pone uno que nadie aprieta.
         static void Teclado()
@@ -331,6 +331,29 @@ namespace SP.EditorTools
         static Soldier blancoFirme;
         static int vidaDelBlanco, ultimoLado = -1;
         static float sinDanoDesde;
+        public const float SegundosDeFrenoSinDano = 8f;
+        public static int FrenosDejados;
+        static Soldier frenadoPor, dejado;
+        static int vidaDelFreno;
+        static float frenoSinDanoDesde, dejadoHasta;
+
+        // Para el log: donde esta el otro, si se lo puede herir, que hay entre los dos, que lo rodea y si la malla lo une conmigo.
+        static string Entorno(Soldier yo, Soldier otro)
+        {
+            var sb = new StringBuilder();
+            var a = yo.transform.position + Vector3.up * 0.6f; var b = otro.transform.position + Vector3.up * 0.4f;
+            sb.Append($"{otro.name} en {otro.transform.position} vida={otro.Health.Current} invulnerable={otro.Health.Invulnerable} activo={otro.gameObject.activeInHierarchy} yo={yo.transform.position} entre=");
+            foreach (var h in Physics.RaycastAll(a, (b - a).normalized, Vector3.Distance(a, b), ~0, QueryTriggerInteraction.Ignore).OrderBy(x => x.distance))
+                if (h.collider.GetComponentInParent<Soldier>() == null) sb.Append($"{h.collider.transform.root.name}/{h.collider.name}@{h.distance:0.0} ");
+            sb.Append("lo rodea=");
+            foreach (var c in Physics.OverlapSphere(otro.transform.position, 2f, ~0, QueryTriggerInteraction.Ignore))
+                if (c.GetComponentInParent<Soldier>() == null && !(c is TerrainCollider)) sb.Append($"{c.transform.root.name}/{c.name} ");
+            var ruta = new NavMeshPath();
+            bool m1 = NavMesh.SamplePosition(otro.transform.position, out var p1, 3f, NavMesh.AllAreas), m2 = NavMesh.SamplePosition(yo.transform.position, out var p2, 3f, NavMesh.AllAreas);
+            if (m1 && m2 && NavMesh.CalculatePath(p1.position, p2.position, NavMesh.AllAreas, ruta)) sb.Append($"malla={ruta.status} esquinas={ruta.corners.Length} fin={(ruta.corners.Length > 0 ? ruta.corners[ruta.corners.Length - 1].ToString() : "-")}");
+            else sb.Append($"malla: el otro={m1} ({(m1 ? Vector3.Distance(p1.position, otro.transform.position).ToString("0.0") : "-")} m) yo={m2}");
+            return sb.ToString();
+        }
 
         static Soldier EnemigoEn(Vector3 punto)
         {
@@ -396,8 +419,16 @@ namespace SP.EditorTools
             {
                 rodear = true;
                 int lado = (int)((Time.time - sinDanoDesde - 8f) / 4f);
-                if (lado != ultimoLado) { ultimoLado = lado; Debug.Log($"[Piloto] rodeo a {blancoDeMeta.name}, sin dano hace {Time.time - sinDanoDesde:0} s (lado {lado % 4})"); }
-                meta += Quaternion.Euler(0f, lado * 90f, 0f) * Vector3.forward * 4f;
+                if (lado != ultimoLado)
+                {
+                    ultimoLado = lado; Debug.Log($"[Piloto] rodeo a {blancoDeMeta.name}, sin dano hace {Time.time - sinDanoDesde:0} s (lado {lado % 4})");
+                    if (lado % 8 == 2) Debug.Log("[PilotoDiag] rodeo: " + Entorno(yo, blancoDeMeta) + $" le tira a={(enemigo != null ? enemigo.name : "-")}");
+                }
+                // La primera vuelta es la de siempre (4 m, cuatro costados). Si ninguno sirvio (el Fogonero pegado a un arbol entre otros
+                // dos: 492 s de vueltas sin un tiro limpio en una partida de n1), cada vuelta siguiente se abre 2 m, hasta 10, y arranca
+                // corrida 45 grados: otros angulos y mas lejos del chorro.
+                int vuelta = lado / 4;
+                meta += Quaternion.Euler(0f, lado * 90f + vuelta * 45f, 0f) * Vector3.forward * (4f + 2f * Mathf.Min(3, vuelta));
                 plano = meta - yo.transform.position; plano.y = 0f;
                 llego = plano.magnitude <= 0.6f;
             }
@@ -412,7 +443,19 @@ namespace SP.EditorTools
             uso = aTiroDeUso && (fase.Contains("sabotear") || fase.Contains("barricada") || fase.Contains("cargas") || fase.Contains("generador") || fase.Contains("puesto") || fase.Contains("morteros") || fase.Contains("planos"));
 
             // Con un enemigo encima se frena a pelear; si no, avanza.
-            if (llego || (!rodear && enemigo != null && Vector3.Distance(enemigo.transform.position, yo.transform.position) < 9f))
+            bool frenar = !rodear && enemigo != null && Vector3.Distance(enemigo.transform.position, yo.transform.position) < 9f;
+            // Frenado frente a uno al que no le entra ningun tiro (se lo ve por arriba de una cobertura y la bala, que sale mas abajo, pega
+            // en ella): la campana quedo asi 700 s en N1/Escapar hasta el tope. Como una persona: a los 8 s sin hacerle dano deja de frenarse
+            // por ese enemigo y sigue su camino 12 s (le sigue tirando si lo ve). Queda anotado.
+            if (!frenar) frenadoPor = null;
+            else if (enemigo != frenadoPor || enemigo.Health.Current != vidaDelFreno) { frenadoPor = enemigo; vidaDelFreno = enemigo.Health.Current; frenoSinDanoDesde = Time.time; }
+            else if (Time.time - frenoSinDanoDesde > SegundosDeFrenoSinDano)
+            {
+                dejado = enemigo; dejadoHasta = Time.time + 12f; frenadoPor = null; FrenosDejados++;
+                Debug.Log($"[Piloto] deja de frenarse por {enemigo.name}: {SegundosDeFrenoSinDano:0} s tirandole sin hacerle dano, en {fase} en {yo.transform.position}");
+            }
+            if (frenar && enemigo == dejado && Time.time < dejadoHasta) frenar = false;
+            if (llego || frenar)
             {
                 posDeTrabado = yo.transform.position; trabadoDesde = Time.time;
                 return;
@@ -439,6 +482,18 @@ namespace SP.EditorTools
                 if (NavMesh.SamplePosition(salto, out var h, 4f, NavMesh.AllAreas)) yo.transform.position = h.position + Vector3.up * SoldierMotor.PivoteSobrePiso;
                 Physics.SyncTransforms();
                 fases.AppendLine($"  trabado en {fase} a t={Time.time - inicio:0} s en {yo.transform.position} hacia {meta}");
+                Debug.Log($"[Piloto] trabado 6 s en {fase} en {yo.transform.position} hacia {meta}: se lo corre 3 m");
+                {
+                    var sb = new StringBuilder("[PilotoDiag] ");
+                    bool a = NavMesh.SamplePosition(yo.transform.position, out var d1, 3f, NavMesh.AllAreas);
+                    bool b = NavMesh.SamplePosition(meta, out var d2, 8f, NavMesh.AllAreas);
+                    sb.Append($"desde={a} {(a ? d1.position.ToString() : "-")} hasta={b} {(b ? d2.position.ToString() : "-")} estado={camino.status} esquinas={camino.corners.Length}");
+                    if (camino.corners.Length > 0) sb.Append($" ultima={camino.corners[camino.corners.Length - 1]} paso={paso}");
+                    sb.Append($" salto={salto} civil={(mision != null && mision.Civil != null ? Entorno(yo, mision.Civil) : "-")} cerca=");
+                    foreach (var c in Physics.OverlapSphere(yo.transform.position, 3f, ~0, QueryTriggerInteraction.Ignore))
+                        if (c.GetComponentInParent<Soldier>() == null && !(c is TerrainCollider)) sb.Append(c.transform.root.name + "/" + c.name + (c.GetComponentInParent<ObstacleMarker>() != null ? "(marcador)" : "") + " ");
+                    Debug.Log(sb.ToString());
+                }
                 trabadoDesde = Time.time;
             }
         }

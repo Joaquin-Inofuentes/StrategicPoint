@@ -590,12 +590,14 @@ namespace SP.Presentation
             Texto(panelDominio.transform, font, "Mas banderas, mas puntos. Gana quien llega a la meta o va arriba al final.", 19, new Vector2(0.5f, 0.81f), new Vector2(860f, 26f), SP.UI.UiKit.TextoSuave);
             Texto(panelDominio.transform, font, "Toca una opcion para cambiarla. La dificultad cambia cuanto gana y aguanta el enemigo.", 16, new Vector2(0.5f, 0.755f), new Vector2(860f, 22f), SP.UI.UiKit.TextoSuave);
 
-            Opcion(font, "Duracion", 0.65f, () => "DURACION: " + SP.Dominio.AjustesDePartida.Minutos + " MIN",
+            Opcion(font, "Duracion", 0.68f, () => "DURACION: " + SP.Dominio.AjustesDePartida.Minutos + " MIN",
                 () => SP.Dominio.AjustesDePartida.Minutos = SP.Dominio.AjustesDePartida.Siguiente(SP.Dominio.AjustesDePartida.Duraciones, SP.Dominio.AjustesDePartida.Minutos));
-            Opcion(font, "Meta", 0.53f, () => "META: " + SP.Dominio.AjustesDePartida.Meta + " PUNTOS",
+            Opcion(font, "Meta", 0.58f, () => "META: " + SP.Dominio.AjustesDePartida.Meta + " PUNTOS",
                 () => SP.Dominio.AjustesDePartida.Meta = SP.Dominio.AjustesDePartida.Siguiente(SP.Dominio.AjustesDePartida.Metas, SP.Dominio.AjustesDePartida.Meta));
-            Opcion(font, "Dificultad", 0.41f, () => "DIFICULTAD: " + Dificultad.Datos(SP.Dominio.AjustesDePartida.Dificultad).Nombre,
+            Opcion(font, "Dificultad", 0.48f, () => "DIFICULTAD: " + Dificultad.Datos(SP.Dominio.AjustesDePartida.Dificultad).Nombre,
                 () => SP.Dominio.AjustesDePartida.Dificultad = (NivelDificultad)(((int)SP.Dominio.AjustesDePartida.Dificultad + 1) % 3));
+
+            Opcion(font, "Especialistas", 0.38f, () => SP.Tropa.EspecialistasDelRival.Texto, () => SP.Tropa.EspecialistasDelRival.Activos = !SP.Tropa.EspecialistasDelRival.Activos);
 
             BotonDeDominio(font, "Empezar", "EMPEZAR", 0.25f, SP.UI.UiKit.Primario, IniciarDominio);
             BotonDeDominio(font, "Volver", "VOLVER", 0.10f, new Color(0.3f, 0.3f, 0.34f), () => panelDominio.SetActive(false));

@@ -23,7 +23,7 @@ using SP.Zombis;
 using SP.Zombis.Olas;
 using Debug = UnityEngine.Debug;
 
-// Solo para la copia de compilacion: -bot menu|tutorial|n1|n2|n3|n4|n5|dominio|z1..z7|zolas[_Arena] -video salida.mp4 [-tope segundos]
+// Solo para la copia de compilacion: -bot menu|tutorial|n1|n2|n3|n4|n5|dominio|tipos|z1..z7|zolas[_Arena] -video salida.mp4 [-tope segundos]
 public partial class Grabador : MonoBehaviour
 {
     int Fps = 12;
@@ -108,7 +108,7 @@ public partial class Grabador : MonoBehaviour
             case "n3": return "SC_Nivel3";
             case "n4": return "SC_Nivel4";
             case "n5": return "SC_Nivel5";
-            case "dominio": return "SC_Dominio"; case "exhibicion": case "bruma": return "SC_DominioBruma";
+            case "dominio": case "tipos": return "SC_Dominio"; case "exhibicion": case "bruma": return "SC_DominioBruma";
             case "desfile": return SP.Bestiario.DesfileDeBestiario.Escena;
             case "poligono": return MenuDeOlas.Escena(MenuDeOlas.Arenas[0]);
             case "vias": case "temporal": return EscenaDeClima(modo);   // [sub12]
@@ -167,7 +167,7 @@ public partial class Grabador : MonoBehaviour
         }
         Log("Jugador listo: " + (PlayerInputDriver.Activo != null));
         yield return Espera(3f);
-        if (modo == "exhibicion") yield return Desfile(); else if (modo == "tutorial") yield return Tutorial(); else if (modo == "dominio" || modo == "bruma") yield return Dominio(); else yield return Nivel();
+        if (modo == "exhibicion") yield return Desfile(); else if (modo == "tipos") yield return Tipos(); else if (modo == "tutorial") yield return Tutorial(); else if (modo == "dominio" || modo == "bruma") yield return Dominio(); else yield return Nivel();
         yield return Cerrar();
     }
 

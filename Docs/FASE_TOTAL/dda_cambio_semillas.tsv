@@ -1,0 +1,26 @@
+# TOT-DDA-CAMBIO en 20 semillas: experto hasta la ola 6, despues novato. Pasa si el nivel al cambiar es >= 0,40 y el final <= -0,20.
+# Medido el 29/12 sobre 23e00762 con el mismo codigo y un interruptor temporal en BotDeOlas.Mirar (blanco firme si/no).
+# La columna 'firme' se regenera con: unity_cola.sh dda -nographics -executeMethod SP.EditorTools.ChecksCoherencia.MedirCambioDeJugador
+# La columna 'viejo' solo se repite con los bots anteriores a 18240cd1 (por ejemplo en e5c7a317).
+semilla	viejo_al_cambiar	viejo_final	viejo_olas	viejo_pasa	firme_al_cambiar	firme_final	firme_olas	firme_pasa
+100	0.51	-0.28	8	si	0.48	0.45	6	no
+101	0.51	-0.40	8	si	0.51	-0.04	8	no
+102	0.48	0.03	8	no	0.48	-0.10	8	no
+103	0.51	-0.31	8	si	0.48	-0.28	8	si
+104	0.51	-0.55	9	si	0.51	0.51	7	no
+105	0.51	0.63	7	no	0.48	-0.28	9	si
+106	0.51	-0.24	8	si	0.51	-0.27	8	si
+107	0.51	-0.15	8	no	0.51	0.48	6	no
+108	0.48	0.75	8	no	0.48	0.24	6	no
+109	0.54	-0.24	8	si	0.51	0.03	8	no
+110	0.48	0.75	8	no	0.48	0.03	8	no
+111	0.48	0.27	6	no	0.48	-0.33	9	si
+112	0.48	-0.09	8	no	0.48	-0.44	9	si
+113	0.48	0.45	7	no	0.45	0.60	7	no
+114	0.51	-0.09	8	no	0.48	-0.34	9	si
+115	0.45	-0.30	8	si	0.45	0.00	8	no
+116	0.45	0.00	8	no	0.45	0.12	8	no
+117	0.48	-0.39	9	si	0.48	-0.43	9	si
+118	0.51	-0.18	8	no	0.48	-0.64	9	si
+119	0.48	0.27	6	no	0.51	0.30	6	no
+# pasan: viejo 8 de 20, firme 8 de 20

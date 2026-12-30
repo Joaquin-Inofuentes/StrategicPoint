@@ -81,7 +81,7 @@ namespace SP.Dominio
         MandoDeDominio mando;
 
         Font fuente;
-        Text puntosPropios, puntosRivales, reloj, creditos, aviso, objetivoTexto, resultadoTexto, destinoTexto, detalleTexto, cupoTexto;
+        Text puntosPropios, puntosRivales, reloj, creditos, aviso, objetivoTexto, resultadoTexto, destinoTexto, detalleTexto, familiaTexto, cupoTexto;
         RectTransform tiendaPanel, resultado;
         Canvas lienzo;
         readonly Ficha[] fichas = new Ficha[ReglasDeDominio.CantidadDeBanderas];
@@ -263,6 +263,8 @@ namespace SP.Dominio
             Refrescar();
         }
 
+        public void PasarFamilia(int paso) { Selector.PasarFamilia(paso); Refrescar(); }
+
         public void PasarDestino(int paso)
         {
             int n = banderas.Length + 1;   // -1 (conmigo) y los puntos
@@ -365,6 +367,7 @@ namespace SP.Dominio
             if (!TiendaAbierta) return;
             Poner(destinoTexto, Destino < 0 ? "LOS REFUERZOS VAN: CONMIGO" : "LOS REFUERZOS VAN A " + Rotulos.Frase[Destino]);
             Selector.Actualizar();
+            Poner(familiaTexto, Selector.Seccion == SeccionDeTienda.Tropa ? "TROPA " + OfertaDeReclutamiento.NombresDeFamilia[(int)Selector.Familia] : "RECLUTAR");
             Poner(detalleTexto, QueHace(Selector.Elegido));
             for (int i = 0; i < pestanas.Count; i++) pestanas[i].color = i == (int)Selector.Seccion ? UiKit.Primario : Boton;
             if (tienda != null)
@@ -521,7 +524,11 @@ namespace SP.Dominio
             tiendaPanel.localScale = new Vector3(0.92f, 0.92f, 1f);   // no pisa la escuadra ni el panel del arma
             UiKit.Redondear(tiendaPanel.GetComponent<Image>());
             var arriba = new Vector2(0.5f, 1f);
-            Texto(tiendaPanel, "RECLUTAR", 24, arriba, new Vector2(0f, -8f), new Vector2(300f, 28f)).color = PaletaDeCampo.Objetivo;
+            // El titulo es la pagina de tropa que se esta viendo; las flechas pasan de familia.
+            familiaTexto = Texto(tiendaPanel, "", 22, arriba, new Vector2(0f, -8f), new Vector2(228f, 28f));
+            familiaTexto.color = PaletaDeCampo.Objetivo;
+            BotonConTexto(tiendaPanel, "<", arriba, new Vector2(-124f, -8f), new Vector2(24f, 28f), () => PasarFamilia(-1));
+            BotonConTexto(tiendaPanel, ">", arriba, new Vector2(124f, -8f), new Vector2(24f, 28f), () => PasarFamilia(1));
             destinoTexto = Texto(tiendaPanel, "", 16, arriba, new Vector2(0f, -40f), new Vector2(560f, 20f));
             destinos.Clear();
             destinos.Add(FondoDe(BotonConTexto(tiendaPanel, "CONMIGO", arriba, new Vector2(-170f, -64f), new Vector2(130f, 30f), () => FijarDestino(-1))));
@@ -556,7 +563,7 @@ namespace SP.Dominio
             detalleTexto = Texto(tiendaPanel, "", 15, arriba, new Vector2(0f, -322f), new Vector2(570f, 18f));
             cupoTexto = Texto(tiendaPanel, "", 15, new Vector2(0f, 1f), new Vector2(14f, -12f), new Vector2(150f, 22f));
             cupoTexto.alignment = TextAnchor.MiddleLeft; cupoTexto.color = UiKit.TextoSuave;
-            Texto(tiendaPanel, "FLECHAS: ELEGIR Y ENVIAR    RE PAG / AV PAG: SECCION    ENTER: COMPRAR    Ñ: CERRAR", 14, arriba, new Vector2(0f, -344f), new Vector2(560f, 18f)).color = Apagado;
+            Texto(tiendaPanel, "FLECHAS: ELEGIR Y ENVIAR    , .: FAMILIA    RE PAG / AV PAG: SECCION    ENTER: COMPRAR    Ñ: CERRAR", 14, arriba, new Vector2(0f, -344f), new Vector2(560f, 18f)).color = Apagado;
             tiendaPanel.gameObject.SetActive(false);
         }
 
