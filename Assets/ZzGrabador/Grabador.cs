@@ -415,7 +415,10 @@ public partial class Grabador : MonoBehaviour
         foreach (var a in ActorRegistry.All)
         {
             if (a == null || a.Team != TeamId.Enemy || a.Health == null || !a.Health.IsAlive || !a.gameObject.activeInHierarchy) continue;
-            var p = a.transform.position + Vector3.up * 0.3f; float d = Vector3.Distance(ojo, p); if (d > (firme != null ? tope : md)) continue;
+            // Con blanco firme la distancia se mide desde el soldado, no desde la camara: la camara va unos metros detras y gira con el,
+            // asi que con un enemigo a cada lado el "mas cercano" era siempre el que quedaba a la espalda, y el blanco cambiaba cada
+            // medio segundo sin llegar a apuntarle a ninguno (rastro de sub32, 1.er piso de la mansion: 23 s quieto entre dos enemigos).
+            var p = a.transform.position + Vector3.up * 0.3f; float d = Vector3.Distance(firme != null ? yo.position + Vector3.up * 0.7f : ojo, p); if (d > (firme != null ? tope : md)) continue;
             if (Vector3.Distance(p, yo.position) > maxDesdeYo) continue;
             var desde = yo.position + Vector3.up * 0.7f;
             bool tapado = Physics.Linecast(desde, p, out var h, ~0, QueryTriggerInteraction.Ignore) && h.collider.GetComponentInParent<Soldier>() == null && h.collider.GetComponentInParent<Vehicle>() == null;
@@ -519,6 +522,36 @@ public partial class Grabador : MonoBehaviour
         else { Log("SALTADO: no pude completar la ultima fase"); tope = 0; }
     }
 
+    // Metros que avanza el soldado en un cuadro si corre (con modo dios, el que se maneja corre x4: 34 m/s, 2,8 m por cuadro a 12 cps).
+    static float PasoCorriendo(Soldier yo)
+    {
+        float v = yo.Motor.MoveSpeed;
+        if (!yo.Motor.Corriendo) v *= SoldierMotor.FactorDeCarrera * (ModoDios.Activo ? ModoDios.FactorDeCarreraDelModoDios : 1f);
+        return v * Time.deltaTime;
+    }
+
+    // Donde termina el camino hacia la meta. NavMesh.SamplePosition con 12 m de radio devuelve a veces un punto de OTRO piso (rastro de
+    // sub32: con la meta en la terminal de las celdas, 2.o piso, dio un punto del 1.er piso, 6,5 m abajo; el piloto bajo la escalera tras
+    // el y se quedo 232 s debajo de la terminal). Si la muestra cae en otro piso se busca malla a la altura de la meta, acercandose al
+    // piloto de a 1,5 m. Devuelve true cuando hubo que hacerlo. Si no aparece nada, queda la muestra de siempre.
+    static bool MuestraDeLaMeta(Vector3 meta, Vector3 yo, out NavMeshHit b)
+    {
+        if (!NavMesh.SamplePosition(meta, out b, 12f, NavMesh.AllAreas) || Mathf.Abs(b.position.y - meta.y) <= CaminoDelPiloto.AlturaDelMismoPiso) return false;
+        var hacia = yo - meta; hacia.y = 0f; float largo = hacia.magnitude; if (largo > 0.01f) hacia /= largo;
+        for (float k = 0f; k <= Mathf.Min(largo, 18f); k += 1.5f)
+            if (NavMesh.SamplePosition(meta + hacia * k, out var h, 1.5f, NavMesh.AllAreas) && Mathf.Abs(h.position.y - meta.y) <= 1.5f) { b = h; return true; }
+        return true;
+    }
+
+    // ¿La meta esta en el piso del soldado, a menos de 20 m y sin una pared en el medio?
+    static bool MetaALaVista(Soldier yo, Vector3 meta)
+    {
+        var pies = yo.transform.position + Vector3.down * SoldierMotor.PivoteSobrePiso;
+        if (Mathf.Abs(pies.y - meta.y) > 1.5f || CaminoDelPiloto.DistanciaEnElPlano(meta, pies) > 20f) return false;
+        var desde = pies + Vector3.up * 0.7f;
+        return !Physics.Linecast(desde, new Vector3(meta.x, desde.y, meta.z), out var h, ~0, QueryTriggerInteraction.Ignore) || h.collider.GetComponentInParent<Soldier>() != null;
+    }
+
     IEnumerator Nivel()
     {
         // -sindios: la misma partida sin modo dios, para medir hasta donde llega el piloto (A09-03).
@@ -527,18 +560,22 @@ public partial class Grabador : MonoBehaviour
         Log(sinDios ? "SIN modo dios: el piloto puede caer" : "Modo dios ACTIVADO para el piloto automatico");
         float tEstadoEscuadra = 0f, tTajo = 0f; bool llamada = false, sigiloContado = false;
         var path = new NavMeshPath(); float inicio = Time.time, tClave = Time.time, tAvance = Time.time, tE = 0, tPath = 0, tSkip = 0; string clave = "";
-        Vector3 ultima = default; int esquina = 1, trabas = 0;
+        Vector3 ultima = default, metaDelCamino = default, conRuta = default; int esquina = 1, trabas = 0; float sinRutaDesde = -1f, sinRutaTotal = -1f, volviendoHasta = 0f, tAvisoDeMuestra = 0f; bool hayConRuta = false;
         var frenados = new System.Collections.Generic.HashSet<Soldier>();
         int cuadroInicio = cuadros;
         int cajasUsadas = CajaDeSuministros.Recogidas; float tArma = 0f; Soldier caidoAntes = null;
         // Punteria firme (PunteriaDelPiloto) y su medida: un "vaiven" es la camara girando mas de 8 grados para un lado y, al cuadro
         // siguiente, mas de 8 para el otro. Queda en el log del clip.
         var punteria = new PunteriaDelPiloto(); int vaivenes = 0; float rumboAntes = float.NaN, giroAntes = 0f;
+        // -rastro <archivo>: una linea por cuadro (cuadro; t; fase; rumbo de camara; giro; lugar y rumbo del soldado; camina; pelea; blanco;
+        // esquina del camino; punto al que mira; meta; distancia). Con eso se midio el giro de 180 grados de la Operacion (sub32).
+        StreamWriter rastro = Arg("-rastro") != null ? new StreamWriter(Arg("-rastro")) { AutoFlush = true } : null; string rastroCtx = "";
         while (!Terminado() && Time.time - inicio < tope && (cuadros - cuadroInicio) / Fps < tope)
         {
             yield return null;
             { var camV = PlayerInputDriver.Activo != null && PlayerInputDriver.Activo.Rig != null ? PlayerInputDriver.Activo.Rig.Cam : null;
-              if (camV != null) { float rumbo = camV.transform.eulerAngles.y; if (!float.IsNaN(rumboAntes)) { float giro = Mathf.DeltaAngle(rumboAntes, rumbo); if (PunteriaDelPiloto.EsVaiven(giroAntes, giro)) vaivenes++; giroAntes = giro; } rumboAntes = rumbo; } }
+              if (camV != null) { float rumbo = camV.transform.eulerAngles.y; if (!float.IsNaN(rumboAntes)) { float giro = Mathf.DeltaAngle(rumboAntes, rumbo); if (PunteriaDelPiloto.EsVaiven(giroAntes, giro)) vaivenes++; giroAntes = giro; } rumboAntes = rumbo;
+                if (rastro != null) rastro.WriteLine($"{cuadros};{Time.time:0.000};{Clave()};{rumbo:0.0};{giroAntes:0.0};{rastroCtx}"); } }
             if (Time.time > tSkip) { tSkip = Time.time + 2.5f; In.Apretar(Key.Enter); yield return null; In.Soltar(Key.Enter); }
             var drv = PlayerInputDriver.Activo; if (drv == null || drv.Brain == null || drv.Brain.Current == null || drv.Rig == null) continue;
             var yo = drv.Brain.Current; var cam = drv.Rig.Cam.transform;
@@ -603,7 +640,7 @@ public partial class Grabador : MonoBehaviour
             // N3/avanzar ahora exige el blindado en la zona y el piloto no maneja: al llegar a pie, se lo acerca.
             if (hayGol && clave == "N3/avanzar" && GuiaDeNivel.Actual is Nivel3_PuenteCortado n3 && n3.blindado != null && Vector3.ProjectOnPlane(meta - yo.transform.position, Vector3.up).magnitude < 5f)
             { n3.blindado.transform.position = new Vector3(meta.x - 4f, n3.blindado.transform.position.y, meta.z); Physics.SyncTransforms(); Log("Blindado llevado a la zona"); }
-            Vector3 mirar = default; bool quiereMirar = false, disparar = false, caminar = false;
+            Vector3 mirar = default; bool quiereMirar = false, disparar = false, caminar = false, correr = true, quieto = false;
             if (enemigo != null) { mirar = blanco; quiereMirar = true; }
             float dist = hayGol ? Vector3.ProjectOnPlane(meta - yo.transform.position, Vector3.up).magnitude : 0f;
             // En la mansion, estar debajo del objetivo (otro piso) no es haber llegado.
@@ -628,14 +665,75 @@ public partial class Grabador : MonoBehaviour
             {
                 if (Time.time > tPath)
                 {
-                    tPath = Time.time + 1f; esquina = 1;
+                    // Cuatro veces por segundo (antes una): corriendo a 34 m/s, en un segundo el piloto subia por la escalera exterior de
+                    // servicio de la mansion y seguia en el 1.er piso, en planta, el camino calculado para la planta baja.
+                    tPath = Time.time + 0.25f; esquina = 1;
                     if (!NavMesh.SamplePosition(yo.transform.position + Vector3.down * 0.8f, out var a, 2f, NavMesh.AllAreas)) NavMesh.SamplePosition(yo.transform.position, out a, 8f, NavMesh.AllAreas);   // desde los pies: con 8 m tomaba el piso de abajo
-                    NavMesh.SamplePosition(meta, out var b, 12f, NavMesh.AllAreas);
+                    bool otroPiso = MuestraDeLaMeta(meta, yo.transform.position, out var b);
+                    if (otroPiso && Time.time > tAvisoDeMuestra) { tAvisoDeMuestra = Time.time + 5f; NavMesh.SamplePosition(meta, out var b12, 12f, NavMesh.AllAreas); Log($"La meta {meta} no tiene malla en su piso (la muestra de 12 m cae en {b12.position}): se va hacia {(b.hit ? b.position.ToString() : "nada")}"); }
                     if (a.hit && b.hit) NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, path);
+                    metaDelCamino = meta;
+                    if (a.hit && b.hit && path.status == NavMeshPathStatus.PathComplete && Time.time >= volviendoHasta) { conRuta = yo.transform.position; hayConRuta = true; sinRutaTotal = -1f; }
                 }
                 var cs = path.corners; var sig = meta;
-                if (cs.Length > 1) { while (esquina < cs.Length - 1 && Vector3.ProjectOnPlane(cs[esquina] - yo.transform.position, Vector3.up).magnitude < 0.8f) esquina++; sig = cs[Mathf.Min(esquina, cs.Length - 1)]; }
+                // Las esquinas se siguen con CaminoDelPiloto: la que quedo atras esta pasada (antes se la volvia a buscar girando 180
+                // grados, cuadro por medio) y a una esquina cerrada o a la ultima se llega caminando, no corriendo.
+                if (Time.time < volviendoHasta)
+                {
+                    sig = conRuta; correr = false;
+                    if (CaminoDelPiloto.DistanciaEnElPlano(conRuta, yo.transform.position) < 0.5f) { volviendoHasta = 0f; tPath = 0f; }
+                }
+                else if (cs.Length > 1)
+                {
+                    esquina = CaminoDelPiloto.Esquina(cs, esquina, yo.transform.position);
+                    if (CaminoDelPiloto.Terminado(cs, esquina, yo.transform.position))
+                    {
+                        // Fin del camino y la meta sigue lejos. Si es la misma meta, desde aca no hay por donde acercarse mas: se espera
+                        // ahi, sin empujar contra el obstaculo (el centro de la plaza esta fuera de la malla, bajo el monumento). Si la
+                        // meta se movio, derecho a ella y camino nuevo enseguida.
+                        if (CaminoDelPiloto.DistanciaEnElPlano(metaDelCamino, meta) < 0.5f && MetaALaVista(yo, meta))
+                        {
+                            // La meta esta en este piso, cerca y sin nada en el medio, pero fuera de la malla (rastro de sub32: la terminal
+                            // de las celdas): se camina derecho a ella, como una persona.
+                            sinRutaDesde = -1f;
+                            correr = CaminoDelPiloto.DistanciaEnElPlano(meta, yo.transform.position) > PasoCorriendo(yo) * CaminoDelPiloto.MargenDePaso;
+                        }
+                        else if (CaminoDelPiloto.DistanciaEnElPlano(metaDelCamino, meta) < 0.5f)
+                        {
+                            quieto = true; if (sinRutaDesde < 0f) sinRutaDesde = Time.time;
+                            // Y si el camino quedo cortado (una isla de la malla: la losa sobre la torre A de la mansion, a la que se entra
+                            // desde la escalera de servicio, o el hueco bajo un tramo de escalera al que se cae si lo empujan en plena
+                            // pelea; rastros de sub32, 232 s parado en cada uno), a los 2 s se vuelve caminando al ultimo lugar desde
+                            // el que habia camino entero, como haria una persona que se metio en un rincon sin salida. Si a los 10 s
+                            // sigue sin ruta (hay una pared en el medio), se lo lleva a ese lugar con el mismo teletransporte de las
+                            // trabas, que queda anotado.
+                            if (path.status != NavMeshPathStatus.PathComplete && hayConRuta)
+                            {
+                                if (sinRutaTotal < 0f) sinRutaTotal = Time.time;
+                                if (Time.time - sinRutaTotal > 10f)
+                                {
+                                    Log($"TELEPORT por traba (sin ruta 10 s en {yo.transform.position}) hacia {conRuta}");
+                                    yo.transform.position = conRuta; Physics.SyncTransforms();
+                                    sinRutaTotal = -1f; sinRutaDesde = -1f; volviendoHasta = 0f; tPath = 0f; tAvance = Time.time;
+                                }
+                                else if (Time.time - sinRutaDesde > 2f)
+                                {
+                                    volviendoHasta = Time.time + 4f; sinRutaDesde = -1f; sig = conRuta; correr = false; quieto = false;
+                                    Log($"Sin ruta en {yo.transform.position}: vuelve a {conRuta}");
+                                }
+                            }
+                        }
+                        else
+                        {
+                            sinRutaDesde = -1f; tPath = Mathf.Min(tPath, Time.time + 0.25f);
+                            correr = CaminoDelPiloto.DistanciaEnElPlano(meta, yo.transform.position) > PasoCorriendo(yo) * CaminoDelPiloto.MargenDePaso;
+                        }
+                    }
+                    else { sinRutaDesde = -1f; sig = cs[esquina]; correr = CaminoDelPiloto.Correr(cs, esquina, yo.transform.position, PasoCorriendo(yo)); }
+                }
                 mirar = sig + Vector3.up * 1.4f; quiereMirar = true; caminar = true;
+                // Parado justo encima del punto no hay direccion que seguir (cualquier giro seria ruido): quieto, mirando al blanco si lo hay.
+                if (quieto || CaminoDelPiloto.DistanciaEnElPlano(sig, yo.transform.position) <= 0.15f) { caminar = false; quiereMirar = enemigo != null; mirar = blanco; }
             }
             if (quiereMirar)
             {
@@ -648,9 +746,10 @@ public partial class Grabador : MonoBehaviour
                 // Solo se tira apuntando al blanco: caminando "yaw" es hacia la esquina del camino, y antes se tiraba a la nada.
                 disparar = enemigo != null && !caminar && Mathf.Abs(yaw) < 6f;
             }
+            if (rastro != null) rastroCtx = $"{yo.transform.position.x:0.00};{yo.transform.position.y:0.00};{yo.transform.position.z:0.00};{yo.transform.eulerAngles.y:0.0};{(caminar ? 1 : 0)};{(pelea ? 1 : 0)};{(enemigo != null ? enemigo.Id : -1)};{esquina}/{path.corners.Length};{mirar.x:0.00};{mirar.y:0.00};{mirar.z:0.00};{meta.x:0.0};{meta.y:0.0};{meta.z:0.0};{dist:0.0}";
             In.BotonIzquierdo(disparar && Time.time % 2.5f < 1.9f);
             if (!enVehiculo && yo.Weapon != null && yo.Weapon.CurrentAmmo <= 0 && !yo.Weapon.IsReloading) { In.Apretar(Key.R); yield return null; In.Soltar(Key.R); }
-            Teclas(caminar, Key.W, Key.LeftShift);
+            Teclas(caminar, Key.W); Teclas(caminar && correr, Key.LeftShift);
             // usar: [E] mantenida 4 s y soltada 1 s cuando estamos junto al objetivo
             bool usar = !sigilo && hayGol && dist < 6.5f && !enVehiculo && (Time.time % 5f) < 4f;
             // Objetivo de otro rol (la carga solo la pone el Asalto): como un jugador, se manda al que puede ([Q] sobre el objeto).
@@ -681,7 +780,7 @@ public partial class Grabador : MonoBehaviour
                 Physics.SyncTransforms(); tAvance = Time.time; tPath = 0;
             }
         }
-        In.SoltarTodo(); EntradaVirtual.IgnorarHumano = false;
+        In.SoltarTodo(); EntradaVirtual.IgnorarHumano = false; if (rastro != null) rastro.Close();
         Log($"Punteria: {punteria.Tomas} blancos tomados, {punteria.Cambios} cambios entre blancos vivos y {vaivenes} vaivenes de camara en {cuadros - cuadroInicio} cuadros");
         Log($"Nivel terminado: {Clave()} terminado={Terminado()}");
         if (sinDios)
