@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
 using SP.CameraSystem;
 using SP.Combat;
 using SP.Core;
@@ -18,7 +17,6 @@ namespace SP.Operacion
         const float Holgura = 0.4f;
         MeshRenderer[] renders;
         float[] bajoY;
-        ShadowCastingMode[] sombras;
         float proximo;
         int nivelRecortado = int.MinValue;   // nivel cuyo cielo raso se esta recortando (int.MinValue = nada oculto)
 
@@ -80,14 +78,14 @@ namespace SP.Operacion
             var lista = new List<MeshRenderer>();
             foreach (var r in FindObjectsByType<MeshRenderer>()) if (EsDelEdificio(r)) lista.Add(r);
             renders = lista.ToArray();
-            bajoY = new float[renders.Length]; sombras = new ShadowCastingMode[renders.Length];
-            for (int i = 0; i < renders.Length; i++) { bajoY[i] = renders[i].bounds.min.y; sombras[i] = renders[i].shadowCastingMode; }
+            bajoY = new float[renders.Length];
+            for (int i = 0; i < renders.Length; i++) bajoY[i] = renders[i].bounds.min.y;
         }
 
         void Restaurar()
         {
             if (renders == null || nivelRecortado == int.MinValue) return;
-            for (int i = 0; i < renders.Length; i++) if (renders[i] != null) renders[i].shadowCastingMode = sombras[i];
+            for (int i = 0; i < renders.Length; i++) SP.Presentation.OcultacionDeRenders.Pedir(renders[i], SP.Presentation.OcultacionDeRenders.PorPlantaDeMansion, false);
             nivelRecortado = int.MinValue; Ocultos = 0;
         }
 
@@ -122,7 +120,9 @@ namespace SP.Operacion
             {
                 if (renders[i] == null) continue;
                 bool ocultar = bajoY[i] >= techo - Holgura;
-                renders[i].shadowCastingMode = ocultar ? ShadowCastingMode.ShadowsOnly : sombras[i];
+                // Interiores (sub35): la pieza se oculta y se devuelve por la vista comun (OcultacionDeRenders), que lleva la cuenta de quien la pidio;
+                // asi el recorte de plantas y el ocultado de techos no se pisan el modo de sombra cuando coinciden sobre la misma pieza.
+                SP.Presentation.OcultacionDeRenders.Pedir(renders[i], SP.Presentation.OcultacionDeRenders.PorPlantaDeMansion, ocultar);
                 if (ocultar) n++;
             }
             Ocultos = n;
