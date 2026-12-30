@@ -67,7 +67,7 @@ namespace SP.Zombis.Olas
             float cerca = blanco != null ? Vector3.Distance(blanco.transform.position, pos) : float.MaxValue;
 
             Vector3 meta = arena.Puestos[yo.Jugador].position;
-            bool moverse = false, usar = false, mantener = false;
+            bool moverse = false, usar = false, mantener = false, sinBalas = false;
             if (yo.EnPie && yo.AgarradoPor == null)
             {
                 var caido = arena.CaidoMasCercano(yo);
@@ -76,14 +76,14 @@ namespace SP.Zombis.Olas
                     if (Vector3.Distance(caido.transform.position, pos) < 1.8f) usar = mantener = true;
                     else { meta = caido.transform.position; moverse = true; }
                 }
-                else if (comprador && !SP.Bestiario.BestiarioPoligono.Activo && cerca > 5f && (SinBalas(out var donde, out bool sostener) || arena.Estado == EstadoDeOlas.Preparacion && Compra(out donde, out sostener)))
+                else if (comprador && !SP.Bestiario.BestiarioPoligono.Activo && ((sinBalas = SinBalas(out var donde, out bool sostener)) || cerca > 5f && arena.Estado == EstadoDeOlas.Preparacion && Compra(out donde, out sostener)))
                 {
                     if (Plano(donde - pos).magnitude > 0.7f) { meta = donde; moverse = true; }
                     else { usar = true; mantener = sostener; }
                 }
                 else moverse = Plano(meta - pos).magnitude > 1f;
                 // Tomar distancia del que se viene encima (0 = no lo hace).
-                if (!usar && blanco != null && cerca < Retroceso) { meta = pos + Plano(pos - blanco.transform.position).normalized * 2f; moverse = true; }
+                if (!usar && !sinBalas && blanco != null && cerca < Retroceso) { meta = pos + Plano(pos - blanco.transform.position).normalized * 2f; moverse = true; }   // sin balas no retrocede: va a la caja
                 if (!yo.EsSoldado && yo.Botiquines > 0 && yo.Salud.Current < CurarBajo && cerca > 5f && !usar) { c.Habilidad = true; moverse = false; }
                 if (cerca < 1.7f && azar.NextDouble() < Empujones * dt) c.Empujar = true;
             }

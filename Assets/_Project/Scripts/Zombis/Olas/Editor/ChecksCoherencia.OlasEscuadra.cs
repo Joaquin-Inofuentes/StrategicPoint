@@ -41,6 +41,7 @@ namespace SP.EditorTools
                     });
                     var z = s.gameObject.AddComponent<SupervivienteZombi>();
                     z.Jugador = i; z.Nombre = NivelZombi.Nombres[i];
+                    z.CargadoresDeMas = WeaponHolder.CargadoresDeReserva;   // como OlasDirector
                     z.Encarnar(s);
                     z.Teletransportar(arena.Salidas[i].position);
                     return z;
@@ -124,6 +125,12 @@ namespace SP.EditorTools
             if (s.Reserva >= SupervivienteZombi.ReservaMaxima) f.Add("gastada una bala la arena no ve el arma incompleta");
             if (!a.ComprarMunicion(s)) f.Add("con balas gastadas no vende municion");
             if (!w.MunicionCompleta() || s.Reserva != SupervivienteZombi.ReservaMaxima) f.Add("la municion comprada no rearma el arma");
+            int doble = w.MagazineSize * WeaponHolder.CargadoresDeReserva * 2;
+            if (w.ReservaActual != doble) f.Add($"la caja no deja la reserva doble: {w.ReservaActual} de {doble}");
+            typeof(WeaponHolder).GetProperty("CurrentAmmo").SetValue(w, w.MagazineSize);
+            var reservas = (int[])typeof(WeaponHolder).GetField("reservaPorArma", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).GetValue(w);
+            reservas[(int)w.CurrentWeaponKind] = doble / 2;
+            if (s.Reserva >= SupervivienteZombi.ReservaMaxima || s.Reserva < SupervivienteZombi.ReservaMaxima / 2 - 1 || s.Reserva > SupervivienteZombi.ReservaMaxima / 2 + 1) f.Add($"con media reserva la arena lee {s.Reserva} de {SupervivienteZombi.ReservaMaxima}: la caja no se ofreceria a tiempo");
             if (a.Chapas != antes - a.Precio(FormulaDeOlas.PrecioDeMunicion)) f.Add($"la municion cobro {antes - a.Chapas}");
         });
 

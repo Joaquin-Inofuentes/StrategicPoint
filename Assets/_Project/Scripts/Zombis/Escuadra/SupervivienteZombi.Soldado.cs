@@ -36,8 +36,11 @@ namespace SP.Zombis
             get
             {
                 var w = Cuerpo.Weapon;
-                if (!w.UsaReservas || w.MunicionCompleta()) return ReservaMaxima;
-                return Mathf.Clamp(Mathf.RoundToInt(ReservaMaxima * w.ReservaActual / (float)Mathf.Max(1, w.MagazineSize * WeaponHolder.CargadoresDeReserva)), 0, ReservaMaxima - 1);
+                if (!w.UsaReservas || (CargadoresDeMas == 0 && w.MunicionCompleta())) return ReservaMaxima;
+                // Con cargadores de mas (arenas de olas) "lleno" es la reserva entera: si no, con media carga la caja no se ofrecia.
+                int lleno = w.MagazineSize * (WeaponHolder.CargadoresDeReserva + CargadoresDeMas);
+                if (CargadoresDeMas > 0 && w.ReservaActual >= lleno && w.CurrentAmmo >= w.MagazineSize) return ReservaMaxima;
+                return Mathf.Clamp(Mathf.RoundToInt(ReservaMaxima * w.ReservaActual / (float)Mathf.Max(1, lleno)), 0, ReservaMaxima - 1);
             }
         }
 
