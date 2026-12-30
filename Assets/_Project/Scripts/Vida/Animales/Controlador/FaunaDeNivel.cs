@@ -111,7 +111,7 @@ namespace SP.Vida.Fauna
             foreach (var a in Animales)
             {
                 if (a == null || !a.Vida.IsAlive) continue;
-                if ((a.transform.position - desde).sqrMagnitude <= AnimalVida.OidoDeDisparo * AnimalVida.OidoDeDisparo) a.Estimular(Estimulo.Disparo, desde, 1f);
+                if (SP.Ambiente.Oido.Llega(a.transform.position, desde, AnimalVida.OidoDeDisparo)) a.Estimular(Estimulo.Disparo, desde, 1f);
                 if (Cruza(a, desde, hasta)) a.Vida.TakeDamage(SP.Zombis.SupervivienteZombi.DanoPorTiro, -1);
             }
         }

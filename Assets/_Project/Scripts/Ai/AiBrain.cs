@@ -641,9 +641,8 @@ namespace SP.Ai
 
             // Bug #235 ("si un enemigo escucha disparos en su zona que vaya de donde escucho el disparo"): los enemigos libres OYEN mas lejos
             // (RadioDeOido) y van hacia donde sono el tiro aunque no vean a nadie; al llegar, la vista (Chase) hace el resto.
-            float d = Vector3.Distance(self.transform.position, shooter.transform.position);
-            float oido = (self.Team == SP.Combat.TeamId.Enemy || SP.Combat.Projectile.BandosIguales ? RadioDeOidoEnemigo : alertRadius) * SP.Efectos.InfluenciaDeCampo.OidoEfectivo;
-            if (d > oido) return;
+            float oido = self.Team == SP.Combat.TeamId.Enemy || SP.Combat.Projectile.BandosIguales ? RadioDeOidoEnemigo : alertRadius;
+            if (!SP.Ambiente.Oido.Llega(self.transform.position, shooter.transform.position, oido)) return;
 
             target = shooter;
             hasOrder = false;

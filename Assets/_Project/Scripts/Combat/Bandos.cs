@@ -6,5 +6,7 @@ namespace SP.Combat
     {
         public static bool ComoPropio(TeamId t) => t == TeamId.Player || Projectile.BandosIguales;
         public static bool ComoRival(TeamId t) => !ComoPropio(t);
+        // Lo que la campana le regala solo a tu bando (canon del tanque, vida de los livianos): con bandos iguales no lo tiene nadie.
+        public static bool ConVentaja(TeamId t) => t == TeamId.Player && !Projectile.BandosIguales;
     }
 }

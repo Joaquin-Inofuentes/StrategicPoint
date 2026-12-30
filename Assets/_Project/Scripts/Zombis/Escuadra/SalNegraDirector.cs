@@ -108,10 +108,11 @@ namespace SP.Zombis
 
         // El motor de campana camina en plano: sin la marca, una cuesta es una pared (el techo del archivo, la caja del camion).
         public const float InclinacionMinima = 4f, InclinacionMaxima = 45f;
-        public static List<RampaCaminable> MarcarRampas(NivelZombi nivel)
+        public static List<RampaCaminable> MarcarRampas(NivelZombi nivel) => MarcarRampas(nivel.Arena);
+        public static List<RampaCaminable> MarcarRampas(Transform arena)
         {
             var l = new List<RampaCaminable>();
-            foreach (var c in nivel.Arena.GetComponentsInChildren<BoxCollider>(true))
+            foreach (var c in arena.GetComponentsInChildren<BoxCollider>(true))
             {
                 if (c.isTrigger || c.name != "Rampa") continue;
                 float grados = Vector3.Angle(c.transform.up, Vector3.up);

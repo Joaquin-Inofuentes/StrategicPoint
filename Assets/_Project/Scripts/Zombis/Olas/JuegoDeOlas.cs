@@ -16,8 +16,14 @@ namespace SP.Zombis.Olas
         public ArenaDeOlas Arena;
         public Camera Camara;
 
-        public HudDeOlas Hud { get; private set; }
-        public SupervivienteZombi Yo => Arena.Supervivientes[Sesion.JugadorLocal];
+        // Sin red, la arena la juega tu escuadra con el motor de la campana (OlasDirector). Este driver queda para el cooperativo y sus pruebas;
+        // sigue siendo la puerta de los que lo buscaban (grabadores y pruebas en Play): su HUD, su Yo y su Avanzar pasan al director.
+        public OlasDirector Director { get; private set; }
+        void Awake() { if (OlasDirector.Corresponde) Director = OlasDirector.Montar(this); }
+
+        HudDeOlas hud;
+        public HudDeOlas Hud { get => Director != null ? Director.Hud : hud; private set => hud = value; }
+        public SupervivienteZombi Yo => Director != null ? Director.Yo : Arena.Supervivientes[Sesion.JugadorLocal];
         public JuegoEnRed Red { get; private set; }
         float corte;
         public bool Pausado { get; private set; }
@@ -170,6 +176,7 @@ namespace SP.Zombis.Olas
         // Un cuadro: comando del jugador local, simulacion y presentacion.
         public void Avanzar(in ComandoDeJugador comando, float dt)
         {
+            if (Director != null) { Director.ComandoDeFuera(comando); return; }   // el paso lo da el director en su cuadro
             if (!Arena.Automatico) Sesion.Actual.EnviarComando(Sesion.JugadorLocal, comando);
             Arena.Paso(dt);
             Red?.Paso(dt);

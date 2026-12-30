@@ -47,6 +47,9 @@ namespace SP.Zombis.Olas
         public bool RecordNuevo { get; private set; }
         public int Compras { get; private set; }
         public bool Automatico;
+        // Con la escuadra de campana (OlasDirector): de donde salen los cuatro y quien le da el comando a cada puesto. Null = lo de siempre.
+        public Func<ArenaDeOlas, int, SupervivienteZombi> Reparto;
+        public Func<int, BotDeOlas, float, ComandoDeJugador> Manejo;
         public bool Preparado { get; private set; }
         public int Semilla { get; private set; }
 
@@ -100,6 +103,13 @@ namespace SP.Zombis.Olas
             especiales.SetParent(transform, false);
             for (int i = 0; i < Jugadores; i++)
             {
+                if (Reparto != null)
+                {
+                    var soldado = Reparto(this, i);
+                    soldado.DarBotiquin();
+                    Supervivientes.Add(soldado); Horda.Supervivientes.Add(soldado);
+                    continue;
+                }
                 var go = new GameObject("Superviviente_" + NivelZombi.Nombres[i]);
                 go.transform.SetParent(transform, false);
                 go.transform.position = Salidas[i].position;
@@ -114,7 +124,7 @@ namespace SP.Zombis.Olas
                 Horda.Supervivientes.Add(s);
                 go.AddComponent<CuerpoDeSuperviviente>().Armar(s, i);
             }
-            for (int i = 0; i < Jugadores; i++)
+            for (int i = 0; i < Jugadores && Reparto == null; i++)
                 for (int j = i + 1; j < Jugadores; j++)
                     Physics.IgnoreCollision(Supervivientes[i].GetComponent<CharacterController>(), Supervivientes[j].GetComponent<CharacterController>());
             bots = new BotDeOlas[Jugadores];
@@ -161,7 +171,22 @@ namespace SP.Zombis.Olas
         }
 
         public bool ComprarMunicion(SupervivienteZombi s) => s.Reserva < SupervivienteZombi.ReservaMaxima && Cobrar(FormulaDeOlas.PrecioDeMunicion) && s.DarMunicion();
-        public bool ComprarBotiquin(SupervivienteZombi s) => s.Botiquines == 0 && Cobrar(FormulaDeOlas.PrecioDeBotiquin) && s.DarBotiquin();
+        public bool ComprarBotiquin(SupervivienteZombi s) => s.EsSoldado ? HayHeridosCerca(s) && Cobrar(FormulaDeOlas.PrecioDeBotiquin) && CurarCerca(s)
+            : s.Botiquines == 0 && Cobrar(FormulaDeOlas.PrecioDeBotiquin) && s.DarBotiquin();
+
+        // El botiquin de la campana no se guarda en el bolsillo: se abre ahi y cura a los que esten al lado (como en Sal Negra). Sirve tambien en plena ola.
+        public const float RadioDeBotiquin = NivelZombi.RadioDeBotiquin;
+        bool AlLado(SupervivienteZombi s, SupervivienteZombi o) => o.EnPie && (o.transform.position - s.transform.position).sqrMagnitude <= RadioDeBotiquin * RadioDeBotiquin;
+        public bool HayHeridosCerca(SupervivienteZombi s)
+        {
+            foreach (var o in Supervivientes) if (AlLado(s, o) && o.Salud.Current < o.Salud.MaxHealth) return true;
+            return false;
+        }
+        bool CurarCerca(SupervivienteZombi s)
+        {
+            foreach (var o in Supervivientes) if (AlLado(s, o)) o.CurarDelTodo();
+            return true;
+        }
 
         public bool ComprarBarricada(int k)
         {
@@ -193,8 +218,8 @@ namespace SP.Zombis.Olas
             Usables.Add(new Usable
             {
                 Donde = () => Botiquin.position,
-                Disponible = s => s.Botiquines == 0 && Estado == EstadoDeOlas.Preparacion,
-                Texto = s => $"[E] Botiquin ({Precio(FormulaDeOlas.PrecioDeBotiquin)} chapas)",
+                Disponible = s => s.EsSoldado ? HayHeridosCerca(s) : s.Botiquines == 0 && Estado == EstadoDeOlas.Preparacion,
+                Texto = s => s.EsSoldado ? $"[E] Botiquín: cura a los que están cerca ({Precio(FormulaDeOlas.PrecioDeBotiquin)} chapas)" : $"[E] Botiquin ({Precio(FormulaDeOlas.PrecioDeBotiquin)} chapas)",
                 Accion = s => ComprarBotiquin(s)
             });
             for (int i = 0; i < Entradas.Length; i++)
@@ -391,7 +416,8 @@ namespace SP.Zombis.Olas
             if (!Preparado || !Sesion.TengoAutoridad || Estado == EstadoDeOlas.Terminada) return;
             if (!Application.isPlaying) Physics.SyncTransforms();
             Tiempo += dt;
-            for (int i = Automatico ? 0 : 1; i < Jugadores; i++) if (!Sesion.Actual.EsRemoto(i)) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, i == 0));
+            if (Manejo != null) for (int i = 0; i < Jugadores; i++) Sesion.Actual.EnviarComando(i, Manejo(i, bots[i], dt));
+            else for (int i = Automatico ? 0 : 1; i < Jugadores; i++) if (!Sesion.Actual.EsRemoto(i)) Sesion.Actual.EnviarComando(i, bots[i].Comando(dt, i == 0));
             for (int i = 0; i < Jugadores; i++)
             {
                 var s = Supervivientes[i];
@@ -401,6 +427,8 @@ namespace SP.Zombis.Olas
                 s.Paso(dt);
                 if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Caido) { Avisar(s.Nombre + " cayo"); Sonar("caida"); }
                 if (s.Estado != antes && s.Estado == EstadoDeSuperviviente.Muerto) Avisar(s.Nombre + " murio");
+                // Al soldado lo levanta la campana (el [E] de quien juega, un companero o el medico): aca se cuenta y se avisa.
+                if (s.EsSoldado && antes == EstadoDeSuperviviente.Caido && s.EnPie) { Reanimados++; Avisar(s.Nombre + " volvio a ponerse en pie"); Sonar("reanimar"); }
             }
             for (int i = 0; i < Jugadores; i++) Interactuar(Supervivientes[i], dt);
             Horda.Paso(dt);
@@ -515,7 +543,7 @@ namespace SP.Zombis.Olas
             if (caido != null)
             {
                 atendiendo[k] = caido; usando[k] = null;
-                if (caido.Reanimar(dt)) { Reanimados++; Avisar($"{s.Nombre} reanimo a {caido.Nombre}"); Sonar("reanimar"); atendiendo[k] = null; }
+                if (caido.Reanimar(dt)) { if (!caido.EsSoldado) { Reanimados++; Avisar($"{s.Nombre} reanimo a {caido.Nombre}"); Sonar("reanimar"); } atendiendo[k] = null; }
                 return;
             }
             atendiendo[k] = null;

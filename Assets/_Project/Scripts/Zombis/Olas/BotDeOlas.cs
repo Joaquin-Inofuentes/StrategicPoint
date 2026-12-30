@@ -9,6 +9,7 @@ namespace SP.Zombis.Olas
     public sealed class BotDeOlas
     {
         const float Vista = 30f;
+        public const float LejosConFusil = 12f, TiroLargoConFusil = 18f;
         // Habilidad (los valores de siempre por defecto; los bots novato/medio/experto de la calibracion adaptativa los cambian).
         public float Reaccion = 0.3f, Punteria = 2.0f, Empujones = 4f, Retroceso = 0f;
         public int CurarBajo = 50;
@@ -35,7 +36,7 @@ namespace SP.Zombis.Olas
             sostener = false; donde = default;
             int chapas = arena.Chapas;
             if (yo.Reserva < 120 && chapas >= arena.Precio(FormulaDeOlas.PrecioDeMunicion)) { donde = arena.Municion.position; return true; }
-            if (yo.Botiquines == 0 && chapas >= arena.Precio(FormulaDeOlas.PrecioDeBotiquin)) { donde = arena.Botiquin.position; return true; }
+            if (yo.EsSoldado ? yo.Salud.Current < CurarBajo && chapas >= arena.Precio(FormulaDeOlas.PrecioDeBotiquin) : yo.Botiquines == 0 && chapas >= arena.Precio(FormulaDeOlas.PrecioDeBotiquin)) { donde = arena.Botiquin.position; return true; }
             for (int i = 0; i < arena.Barricadas.Count; i++)
             {
                 var b = arena.Barricadas[i];
@@ -50,6 +51,13 @@ namespace SP.Zombis.Olas
             return false;
         }
 
+        // Con el arma de la campana las balas se acaban en plena ola: sin ninguna, va a la caja aunque no sea la preparacion.
+        bool SinBalas(out Vector3 donde, out bool sostener)
+        {
+            donde = arena.Municion.position; sostener = false;
+            return yo.EsSoldado && yo.Balas == 0 && yo.Reserva == 0 && arena.Chapas >= arena.Precio(FormulaDeOlas.PrecioDeMunicion);
+        }
+
         public ComandoDeJugador Comando(float dt, bool comprador)
         {
             var c = new ComandoDeJugador { Rumbo = rumbo };
@@ -60,7 +68,7 @@ namespace SP.Zombis.Olas
             float cerca = blanco != null ? Vector3.Distance(blanco.transform.position, pos) : float.MaxValue;
 
             Vector3 meta = arena.Puestos[yo.Jugador].position;
-            bool moverse = false, usar = false, mantener = false;
+            bool moverse = false, usar = false, mantener = false, sinBalas = false;
             if (yo.EnPie && yo.AgarradoPor == null)
             {
                 var caido = arena.CaidoMasCercano(yo);
@@ -69,15 +77,18 @@ namespace SP.Zombis.Olas
                     if (Vector3.Distance(caido.transform.position, pos) < 1.8f) usar = mantener = true;
                     else { meta = caido.transform.position; moverse = true; }
                 }
-                else if (comprador && !SP.Bestiario.BestiarioPoligono.Activo && arena.Estado == EstadoDeOlas.Preparacion && cerca > 5f && Compra(out var donde, out bool sostener))
+                else if (comprador && !SP.Bestiario.BestiarioPoligono.Activo && ((sinBalas = SinBalas(out var donde, out bool sostener)) || cerca > 5f && arena.Estado == EstadoDeOlas.Preparacion && Compra(out donde, out sostener)))
                 {
                     if (Plano(donde - pos).magnitude > 0.7f) { meta = donde; moverse = true; }
                     else { usar = true; mantener = sostener; }
                 }
                 else moverse = Plano(meta - pos).magnitude > 1f;
                 // Tomar distancia del que se viene encima (0 = no lo hace).
-                if (!usar && blanco != null && cerca < Retroceso) { meta = pos + Plano(pos - blanco.transform.position).normalized * 2f; moverse = true; }
-                if (yo.Botiquines > 0 && yo.Salud.Current < CurarBajo && cerca > 5f && !usar) { c.Habilidad = true; moverse = false; }
+                // Con el arma de la campana (balas con dispersion, no un rayo) de lejos no acierta: en la cola de la ola va a buscar al que queda.
+                if (yo.EsSoldado && !usar && !sinBalas && blanco != null && cerca > LejosConFusil && arena.Estado == EstadoDeOlas.Ola && arena.Pendientes == 0 && arena.VivosDeLaOla <= 4)
+                { meta = blanco.transform.position; moverse = true; }
+                if (!usar && !sinBalas && blanco != null && cerca < Retroceso) { meta = pos + Plano(pos - blanco.transform.position).normalized * 2f; moverse = true; }   // sin balas no retrocede: va a la caja
+                if (!yo.EsSoldado && yo.Botiquines > 0 && yo.Salud.Current < CurarBajo && cerca > 5f && !usar) { c.Habilidad = true; moverse = false; }
                 if (cerca < 1.7f && azar.NextDouble() < Empujones * dt) c.Empujar = true;
             }
 
@@ -98,7 +109,7 @@ namespace SP.Zombis.Olas
                 rumbo = Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg + (float)(azar.NextDouble() * 2.0 - 1.0) * Punteria;
                 c.Elevacion = Mathf.Atan2(v.y, new Vector2(v.x, v.z).magnitude) * Mathf.Rad2Deg;
                 apuntado += dt; rafaga += dt;
-                c.Disparar = apuntado > Reaccion && rafaga % 0.9f < 0.55f && arena.Cegado(yo.Jugador) <= 0f
+                c.Disparar = !(yo.EsSoldado && cerca > TiroLargoConFusil) && apuntado > Reaccion && rafaga % 0.9f < 0.55f && arena.Cegado(yo.Jugador) <= 0f
                     && !(blanco is InfectadoOdre && cerca < InfectadoOdre.RadioDelEstallido) && (SP.Bestiario.BestiarioPoligono.PuedeTirar(blanco) || yo.Jugador == 0 && SP.Bestiario.BestiarioPoligono.ElPilotoTira);
             }
             else
@@ -155,6 +166,26 @@ namespace SP.Zombis.Olas
             }
         }
 
+        // A que esquina del camino se va. La esquina que ya se alcanzo (a menos de 0,4 m) no se vuelve a buscar: con la regla de antes
+        // ("la primera que quede a mas de 0,4 m"), al doblar una esquina cerrada ir a la siguiente alejaba de la anterior, se la volvia
+        // a elegir y el rumbo (y la camara de quien lo mira) saltaba entre las dos cuadro por medio.
+        public const float RadioDeEsquina = 0.4f, RadioAlRecalcular = 0.6f;
+        public static int EsquinaSiguiente(Vector3[] esquinas, int cuantas, Vector3 pos, int siguiente, float radio = RadioDeEsquina)
+        {
+            if (siguiente < 1) siguiente = 1;
+            while (siguiente < cuantas - 1 && Plano(esquinas[siguiente] - pos).sqrMagnitude <= radio * radio) siguiente++;
+            return siguiente;
+        }
+
+        // La regla vieja, para que la prueba muestre el defecto que tenia.
+        public static int EsquinaSinMemoria(Vector3[] esquinas, int cuantas, Vector3 pos)
+        {
+            for (int i = 1; i < cuantas; i++) if (Plano(esquinas[i] - pos).sqrMagnitude > RadioDeEsquina * RadioDeEsquina) return i;
+            return cuantas;
+        }
+
+        int siguiente = 1;
+
         Vector3 Hacia(Vector3 meta, float dt)
         {
             proximoCamino -= dt;
@@ -164,11 +195,14 @@ namespace SP.Zombis.Olas
                 proximoCamino = 0.4f; cuantas = 0;
                 if (NavMesh.SamplePosition(pos, out var a, 2f, NavMesh.AllAreas) && NavMesh.SamplePosition(meta, out var b, 2.5f, NavMesh.AllAreas)
                     && NavMesh.CalculatePath(a.position, b.position, NavMesh.AllAreas, camino)) cuantas = camino.GetCornersNonAlloc(esquinas);
+                // El camino nuevo arranca donde esta parado: la esquina que estaba doblando puede quedar apenas afuera del radio.
+                siguiente = EsquinaSiguiente(esquinas, cuantas, pos, 1, RadioAlRecalcular);
             }
-            for (int i = 1; i < cuantas; i++)
+            siguiente = EsquinaSiguiente(esquinas, cuantas, pos, siguiente);
+            if (siguiente < cuantas)
             {
-                Vector3 d = Plano(esquinas[i] - pos);
-                if (d.sqrMagnitude > 0.16f) return d.normalized;
+                Vector3 d = Plano(esquinas[siguiente] - pos);
+                if (d.sqrMagnitude > RadioDeEsquina * RadioDeEsquina || siguiente < cuantas - 1) return d.normalized;
             }
             return Plano(meta - pos).normalized;
         }

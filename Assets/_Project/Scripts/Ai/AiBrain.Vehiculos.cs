@@ -185,7 +185,7 @@ namespace SP.Ai
             // Sin esto, con un vehiculo rival cerca y ningun soldado a la vista, su conducta no se consultaba nunca.
             if (!ordenado && Conducta is SP.Tropa.Tipos.ConductaDeTipo && TickConducta(dt)) { RestaurarArmaTrasCohete(); TickSeparacion(dt); return true; }
 
-            if (!deJugador) self.Motor.SetCrouching(true);
+            if (Bandos.ComoRival(self.Team)) self.Motor.SetCrouching(true);
             self.Motor.LookTowards(vehiculoAmenaza.transform.position, dt);
             self.Weapon.Tick(dt);
 

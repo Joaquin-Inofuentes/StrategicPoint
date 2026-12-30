@@ -36,14 +36,24 @@ namespace SP.Zombis
             get
             {
                 var w = Cuerpo.Weapon;
-                if (!w.UsaReservas || w.MunicionCompleta()) return ReservaMaxima;
-                return Mathf.Clamp(Mathf.RoundToInt(ReservaMaxima * w.ReservaActual / (float)Mathf.Max(1, w.MagazineSize * WeaponHolder.CargadoresDeReserva)), 0, ReservaMaxima - 1);
+                if (!w.UsaReservas || (CargadoresDeMas == 0 && w.MunicionCompleta())) return ReservaMaxima;
+                // Con cargadores de mas (arenas de olas) "lleno" es la reserva entera: si no, con media carga la caja no se ofrecia.
+                int lleno = w.MagazineSize * (WeaponHolder.CargadoresDeReserva + CargadoresDeMas);
+                if (CargadoresDeMas > 0 && w.ReservaActual >= lleno && w.CurrentAmmo >= w.MagazineSize) return ReservaMaxima;
+                return Mathf.Clamp(Mathf.RoundToInt(ReservaMaxima * w.ReservaActual / (float)Mathf.Max(1, lleno)), 0, ReservaMaxima - 1);
             }
         }
+
+        // Arenas de olas: la caja de municion deja el doble de reserva. El fusil de la campana lleva 24 + 96 balas y el de las olas viejas
+        // llevaba 30 + 240: con la carga comun no alcanzaba para una ola. Solo cuenta para quien maneja la persona (a los demas no se les acaban).
+        public int CargadoresDeMas;
+
+        public void Abastecer() { if (EsSoldado) Pertrechar(); }
 
         void Pertrechar()
         {
             Cuerpo.Weapon.ReponerMunicion();
+            if (CargadoresDeMas > 0) Cuerpo.Weapon.AgregarMunicion(CargadoresDeMas);
             if (CatalogoDeTropa.Existe(Cuerpo.Clase)) Cuerpo.Weapon.ReponerGranadas(CatalogoDeTropa.De(Cuerpo.Clase).Granadas);
         }
 

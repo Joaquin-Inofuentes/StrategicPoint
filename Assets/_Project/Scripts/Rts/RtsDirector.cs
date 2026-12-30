@@ -53,6 +53,8 @@ namespace SP.Rts
         int numero;
         bool preparado;
         float proximoAvisoDeAtaque;
+        readonly List<RtsUnidad> turno = new List<RtsUnidad>(128);
+        bool alReves;
         public ProjectilePool Pool { get; private set; }
         public CaidasDeTropa Caidas { get; private set; }   // 10 s para levantar al caido; despues muere de verdad
 
@@ -188,13 +190,16 @@ namespace SP.Rts
                 // Un cuadro mas largo que dos intervalos se cobra entero de una vez.
                 float paso = -relojDeOrdenes < IntervaloDeOrdenes ? IntervaloDeOrdenes : IntervaloDeOrdenes - relojDeOrdenes;
                 relojDeOrdenes += paso;
-                for (int i = Unidades.Count - 1; i >= 0; i--) TickUnidad(Unidades[i], paso);
+                // Sentido sorteado, por lo mismo que WorldSimulationDriver: el orden de la lista no puede ser una ventaja.
+                turno.Clear(); turno.AddRange(Unidades);
+                alReves = UnityEngine.Random.value < 0.5f;
+                for (int i = 0; i < turno.Count; i++) TickUnidad(turno[alReves ? turno.Count - 1 - i : i], paso);
                 MandarGolpes();
             }
             Caidas.Tick(dt);
             relojDeNiebla -= dt;
             if (relojDeNiebla <= 0f) { relojDeNiebla = IntervaloDeNiebla; ActualizarNiebla(); ActualizarFactores(); }
-            foreach (var c in Comandantes) c.Tick(dt);
+            for (int i = 0; i < Comandantes.Count; i++) Comandantes[alReves ? Comandantes.Count - 1 - i : i].Tick(dt);
             SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
             RevisarFinal();
         }

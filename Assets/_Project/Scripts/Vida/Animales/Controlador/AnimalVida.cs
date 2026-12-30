@@ -69,7 +69,7 @@ namespace SP.Vida.Fauna
             var quien = ActorRegistry.FindById(e.ShooterId);
             if (quien == null) return;
             var p = quien.transform.position;
-            if ((p - transform.position).sqrMagnitude <= OidoDeDisparo * OidoDeDisparo) Estimular(Estimulo.Disparo, p, 1f);
+            if (SP.Ambiente.Oido.Llega(transform.position, p, OidoDeDisparo)) Estimular(Estimulo.Disparo, p, 1f);
         }
 
         public void Estimular(Estimulo que, Vector3 origen, float intensidad)

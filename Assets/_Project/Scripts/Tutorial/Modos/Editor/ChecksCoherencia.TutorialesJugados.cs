@@ -10,8 +10,8 @@ namespace SP.EditorTools
     // porque es otra corrida del Editor en Play.
     public static partial class ChecksCoherencia
     {
-        // RTS y bandera estan en carpetas que trabaja la sesion de unificacion: se suman cuando termine (Dominio no tiene tutorial).
-        static readonly string[] TutDeLaUnificacion = { "rts", "bandera" };
+        // Dominio no tiene tutorial. El RTS lleva una fila mas: la partida entera, hasta voltear el centro rival.
+        const int FilaDePartidaDeRts = 8;
 
         public static List<string> CompararJugado(string informe, string sello, string commit, Dictionary<string, int> pasos)
         {
@@ -29,18 +29,22 @@ namespace SP.EditorTools
             return f;
         }
 
-        [Coherencia("TOT-TUT-02B cada paso se cumple jugando (8 modos; rts y bandera: unificacion)")]
+        [Coherencia("TOT-TUT-02B cada paso se cumple jugando (10 modos)")]
         static List<string> TutJugados() => SinTocarGuardado(() =>
         {
             var pasos = new Dictionary<string, int>();
             TutTodos((t, _) => { pasos[t.Id] = t.Pasos.Count; return null; });
             var f = new List<string>();
-            foreach (var id in GuardadoDeModos.Ids.Except(TutDeLaUnificacion))
+            foreach (var id in GuardadoDeModos.Ids)
                 if (!pasos.ContainsKey(id)) f.Add("falta el modo " + id);
-            foreach (var id in TutDeLaUnificacion) pasos.Remove(id);
             f.AddRange(CompararJugado(JugarTutoriales.Informe, JugarTutoriales.Sello, CommitActual(), pasos));
             return f;
         });
+
+        // A02-71: COH-RTS-05 revisa las reglas con el estado puesto a mano; esta exige una partida jugada con los controles, sin regalos.
+        [Coherencia("TOT-RTS-PARTIDA una partida de RTS jugada: juntar, levantar, entrenar, atacar y voltear el centro rival")]
+        static List<string> RtsJugado() =>
+            CompararJugado(JugarTutoriales.Informe, JugarTutoriales.Sello, CommitActual(), new Dictionary<string, int> { { "rts", FilaDePartidaDeRts } });
 
         [Coherencia("COH-TUT-JUGADO sin partida fresca no hay verde, y un paso sin cumplir se nombra")]
         static List<string> TutJugadoCompara()

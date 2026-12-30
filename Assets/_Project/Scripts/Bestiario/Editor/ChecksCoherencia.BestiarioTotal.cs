@@ -227,6 +227,32 @@ namespace SP.EditorTools
             return ir;
         }
 
+        // A02-12: los numeros son de cada ficha y mandan en la bestia de verdad (antes salian de la silueta).
+        [Coherencia("TOT-BES-FICHA cada tipo declara vida, velocidad, dano, tope, costo y voz, y la bestia los usa")]
+        static List<string> TotBesFicha()
+        {
+            var f = new List<string>();
+            foreach (var t in CatalogoDeEnemigos.Todos)
+                if (t.VidaPropia < 20 || t.VidaPropia > 600 || t.VelocidadPropia < 1f || t.VelocidadPropia > 8f || t.DanoPropio < 1 || t.DanoPropio > 60
+                    || t.TopePropio < 1 || t.TopePropio > 4 || t.CostoPropio < 1 || t.CostoPropio > 3 || t.TonoPropio < 40f || t.TonoPropio > 1200f)
+                    f.Add($"{t.Id}: vida {t.VidaPropia}, velocidad {t.VelocidadPropia}, dano {t.DanoPropio}, tope {t.TopePropio}, costo {t.CostoPropio}, voz {t.TonoPropio}");
+            // Dos iguales salvo los numeros: si la bestia no los leyera, saldrian identicas.
+            var padre = new GameObject("FichaDePrueba").transform;
+            try
+            {
+                FichaDeEnemigo Copia() => Sin(CatalogoDeEnemigos.Todos[0], -1);
+                var floja = Copia(); var fuerte = Copia();
+                floja.VidaPropia = 50; fuerte.VidaPropia = 200; floja.VelocidadPropia = 2f; fuerte.VelocidadPropia = 4f; floja.DanoPropio = 5; fuerte.DanoPropio = 15;
+                var a = InfectadoDeBestiario.Crear(padre, floja, 1); var b = InfectadoDeBestiario.Crear(padre, fuerte, 2);
+                a.Aparecer(Vector3.zero); b.Aparecer(Vector3.right * 5f);
+                if (a.Salud.MaxHealth != 50 || b.Salud.MaxHealth != 200) f.Add($"la vida no es la de la ficha: {a.Salud.MaxHealth} y {b.Salud.MaxHealth}");
+                if (!Mathf.Approximately(b.Rapidez, a.Rapidez * 2f)) f.Add($"la velocidad no es la de la ficha: {a.Rapidez} y {b.Rapidez}");
+                if (a.DanoDeAtaque != 5 || b.DanoDeAtaque != 15) f.Add($"el dano no es el de la ficha: {a.DanoDeAtaque} y {b.DanoDeAtaque}");
+            }
+            finally { UnityEngine.Object.DestroyImmediate(padre.gameObject); }
+            return f;
+        }
+
         static FichaDeEnemigo Sin(FichaDeEnemigo f, int casilla) => new FichaDeEnemigo
         {
             Indice = f.Indice, Id = f.Id, Nombre = f.Nombre, Lema = f.Lema, Paleta = f.Paleta, Silueta = f.Silueta, Adorno = f.Adorno,

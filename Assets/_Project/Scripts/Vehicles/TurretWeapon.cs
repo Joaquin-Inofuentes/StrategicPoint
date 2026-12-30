@@ -101,7 +101,7 @@ namespace SP.Vehicles
             get
             {
                 var v = vehicle != null ? vehicle : GetComponentInParent<Vehicle>();
-                return v != null && v.Bando == SP.Combat.TeamId.Player && v.TorretaCanon == this ? SpeedMultiplier * FactorDeVelocidadDelJugador : SpeedMultiplier;
+                return v != null && SP.Combat.Bandos.ConVentaja(v.Bando) && v.TorretaCanon == this ? SpeedMultiplier * FactorDeVelocidadDelJugador : SpeedMultiplier;
             }
         }
         public float FactorDeCadencia
@@ -109,7 +109,7 @@ namespace SP.Vehicles
             get
             {
                 var v = vehicle != null ? vehicle : GetComponentInParent<Vehicle>();
-                return v != null && v.Bando == SP.Combat.TeamId.Player && v.TorretaCanon == this ? FactorDeCadenciaDelJugador : 1f;
+                return v != null && SP.Combat.Bandos.ConVentaja(v.Bando) && v.TorretaCanon == this ? FactorDeCadenciaDelJugador : 1f;
             }
         }
         public float EffectiveCooldown => fireCooldown * (1f + Heat * 1.6f / FactorDeCadencia) / FactorDeCadencia;
@@ -441,8 +441,8 @@ namespace SP.Vehicles
             // no quede corto.
             pool.Spawn(spawnPos, fireDir, shooterId, team, CurrentDamage,
                 CurrentProjectileColor, ExplosionRadius, ProjectileGravity, vehicle, speedMultiplier: MultiplicadorDeVelocidad,
-                multiplicadorVsVehiculo: team == SP.Combat.TeamId.Player ? 2f : 1f,   // #85 (15/12): el canon del jugador hace el DOBLE de dano a los vehiculos enemigos
-                mataLivianos: team == SP.Combat.TeamId.Player);   // Bug #25 (14/12): "que mi ataque como tanque mate de 1 disparo a los vehiculos"
+                multiplicadorVsVehiculo: SP.Combat.Bandos.ConVentaja(team) ? 2f : 1f,   // #85 (15/12): el canon del jugador hace el DOBLE de dano a los vehiculos enemigos
+                mataLivianos: SP.Combat.Bandos.ConVentaja(team));   // Bug #25 (14/12): "que mi ataque como tanque mate de 1 disparo a los vehiculos"
             cooldownTimer = EffectiveCooldown;
             Heat = Mathf.Clamp01(Heat + HeatPerShot);
 

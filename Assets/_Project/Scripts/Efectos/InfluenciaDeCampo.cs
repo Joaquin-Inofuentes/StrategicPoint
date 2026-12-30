@@ -241,7 +241,7 @@ namespace SP.Efectos
             centro = Vector3.zero;
             id = desdeId;
             if (!Activa) return false;
-            float oido = OidoEfectivo;
+            float oido = SP.Ambiente.Oido.Factor(oyente);
             for (int i = 0; i < cantidad; i++)
             {
                 if (zonas[i].Tipo != TipoDeInfluencia.Ruido || zonas[i].Id <= id || !Contiene(zonas[i], oyente, zonas[i].Radio * oido)) continue;
