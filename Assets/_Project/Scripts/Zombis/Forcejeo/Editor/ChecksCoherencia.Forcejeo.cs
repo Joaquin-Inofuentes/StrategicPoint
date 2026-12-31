@@ -238,6 +238,27 @@ namespace SP.EditorTools
             return f;
         }
 
+        // La Plaga: el que abraza (ataque 32) agarra con el mismo AgarradoPor, asi que vale la misma regla.
+        [Coherencia("FORCEJEO-PLAGA")]
+        static List<string> ForcejeoPlaga()
+        {
+            var f = new List<string>();
+            using (var sala = new Sala())
+            {
+                var o = sala.Superviviente(Vector3.zero);
+                var ficha = SP.Vida.Plaga.FabricaZombi.Fichas.Todos.First(x => x.Ataque == 32);
+                var z = SP.Vida.Plaga.ZombiVida.Crear(sala.Raiz, ficha, 0);
+                z.Aparecer(new Vector3(0f, 0f, 4f));
+                Physics.SyncTransforms();
+                ForcejeoDeSuperviviente("plaga", o, z,
+                    () => { for (int i = 0; i < 400 && o.AgarradoPor != z; i++) { z.Paso(0.05f, sala.Objetivos); Physics.SyncTransforms(); } return o.AgarradoPor == z; },
+                    () => o.AgarradoPor != null,
+                    (cuenta, dt) => { Sesion.Actual.EnviarComando(o.Jugador, new ComandoDeJugador { Rumbo = 180f, Pulsos = cuenta }); o.Paso(dt); z.Paso(dt, sala.Objetivos); Physics.SyncTransforms(); }, f);
+            }
+            CerrarVistaDeForcejeo();
+            return f;
+        }
+
         // Horda (soldados de la campana): la misma regla. El que no maneja la persona se suelta solo a ritmo de bot; el de la persona,
         // con sus pulsaciones, y mientras tanto la vista esta en pantalla. Recien suelto, no lo eligen de nuevo.
         [Coherencia("FORCEJEO-HORDA")]

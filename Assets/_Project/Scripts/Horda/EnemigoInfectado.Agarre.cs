@@ -26,7 +26,7 @@ namespace SP.Horda
         static void ReiniciarPresas() { presas.Clear(); gracia.Clear(); reloj = 0f; cuadroDelReloj = -1; }
 
         // Forcejeo: la misma regla y la misma vista que en Sal Negra y las arenas (SP.Zombis.ForcejeoDeAgarre). Si la presa es el soldado
-        // que maneja la persona, cuentan sus pulsaciones; si no, forcejea a ritmo de persona. Recien soltado, nadie lo elige un instante.
+        // que maneja la persona, cuentan sus pulsaciones; si no, forcejea a ritmo de persona. Recien soltado, un instante nadie lo agarra.
         public SP.Zombis.ForcejeoDeAgarre Forcejeo;
         public static int Zafadas { get; private set; }
         static readonly Dictionary<Soldier, float> gracia = new Dictionary<Soldier, float>();
@@ -83,7 +83,8 @@ namespace SP.Horda
             if (!Avisando) { Avisar(SfxKind.EnemySpotted, 0.9f); return true; }
             if (!Disparar(AvisoDeAgarre)) return true;
             mira = Blanco;
-            if (Especie == EspecieDeInfectado.Anzuelo) { Agarrar(mira); return true; }
+            // La gracia de recien soltado se mira al agarrar, no al elegir: el aviso se ve igual, pero el cable (o el salto) falla.
+            if (Especie == EspecieDeInfectado.Anzuelo) { if (EnGracia(mira)) recargaDeAgarre = 2f; else Agarrar(mira); return true; }
             if (!NavMesh.SamplePosition(mira.transform.position, out var piso, 2f, NavMesh.AllAreas)) { recargaDeAgarre = 2f; return true; }
             desdeDondeSalta = transform.position; dondeCae = new Vector3(piso.position.x, transform.position.y + piso.position.y - Pies(transform.position).y, piso.position.z);
             vuelo = 0.0001f;
@@ -93,8 +94,7 @@ namespace SP.Horda
         static Vector3 Pies(Vector3 p) => p - Vector3.up * SoldierMotor.PivoteSobrePiso;
 
         // A quien maneja otra persona en red no se lo agarra: su maquina decide como se mueve.
-        static bool Libre(Soldier s) => s != null && s.Health.IsAlive && s.Motor != null && !presas.Contains(s) && !SP.Red.CampanaEnRed.EsDeOtroJugador(s);
-        static bool Sirve(Soldier s) => Libre(s) && !EnGracia(s);
+        static bool Sirve(Soldier s) => s != null && s.Health.IsAlive && s.Motor != null && !presas.Contains(s) && !SP.Red.CampanaEnRed.EsDeOtroJugador(s);
 
         void Volar(float dt)
         {
@@ -103,14 +103,14 @@ namespace SP.Horda
             transform.position = Vector3.Lerp(desdeDondeSalta, dondeCae, k) + Vector3.up * (2.2f * 4f * k * (1f - k));
             if (k < 1f) return;
             vuelo = 0f; recargaDeAgarre = 3f;
-            if (mira != null && Sirve(mira) && Plano(mira.transform.position - transform.position) < 1.7f) Agarrar(mira);   // el que se corrio a tiempo, zafo
+            if (mira != null && Sirve(mira) && !EnGracia(mira) && Plano(mira.transform.position - transform.position) < 1.7f) Agarrar(mira);   // el que se corrio a tiempo, zafo
         }
 
         static float Plano(Vector3 v) { v.y = 0f; return v.magnitude; }
 
         public void Agarrar(Soldier s)
         {
-            if (!Libre(s)) return;
+            if (!Sirve(s)) return;
             Presa = s; presas.Add(s);
             Forcejeo.Empezar(); pulsoVisto = SP.Zombis.MandoDeForcejeo.Cuenta;
             llevaAgarrado = 0f; mordida = 0.5f; vidaAlAgarrar = Soldado.Health.Current;

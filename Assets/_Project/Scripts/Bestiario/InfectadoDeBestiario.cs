@@ -55,7 +55,7 @@ namespace SP.Bestiario
         public SupervivienteZombi Presa { get; private set; }
 
         float curando, espera, recargaHabilidad, avisoHabilidad, sinDano, carrera, rumboZigzag, especial, recargaEspecial, tope, ventana, espinas, mordida, escalaBase = 1f, proximaVoz;
-        int rafaga, vidaVista, vidaAlAgarrar, esquivas, fase;   // fase de la locomocion especial: 0 libre, 1 aviso, 2 en curso
+        int rafaga, vidaVista, vidaAlAgarrar, zafadasDeLaPresa, esquivas, fase;   // fase de la locomocion especial: 0 libre, 1 aviso, 2 en curso
         bool renacio, murio;
         Vector3 direccion, salida, llegada, impulso, origenDeEspinas;
         LineRenderer linea;
@@ -459,9 +459,9 @@ namespace SP.Bestiario
                     Salud.TakeDamage(Salud.Current, Id);
                     break;
                 case Ataque.Cable:
-                    if (!o.Agarrable) break;   // recien se solto forcejeando (o lo agarro otro durante el aviso)
+                    if (o.GraciaDeAgarre > 0f) break;   // recien se solto forcejeando: el gancho no prende
                     if (!Vision.Libre(Pecho, o.transform.position)) break;   // si se cubrio durante el aviso, el gancho pega en la pared
-                    Presa = o; vidaAlAgarrar = Salud.Current; mordida = 0f; espera = a.Enfriamiento;
+                    Presa = o; vidaAlAgarrar = Salud.Current; zafadasDeLaPresa = o.Zafadas; mordida = 0f; espera = a.Enfriamiento;
                     o.Agarrado(this);
                     break;
                 case Ataque.Rayo: if (Vision.Libre(Pecho, o.transform.position)) o.Salud.TakeDamage(Pega(a.Dano), Id); break;   // cortar la vista mientras carga lo anula
@@ -489,7 +489,7 @@ namespace SP.Bestiario
 
         void Arrastrando(float dt, IReadOnlyList<SupervivienteZombi> objetivos)
         {
-            if (!Presa.EnPie || Presa.AgarradoPor != this || Salud.Current <= vidaAlAgarrar - 30) { Soltar(); Linea(false); return; }
+            if (!Presa.EnPie || Presa.Zafadas != zafadasDeLaPresa || Salud.Current <= vidaAlAgarrar - 30) { Soltar(); Linea(false); return; }
             Vector3 d = transform.position - Presa.transform.position; d.y = 0f;
             if (d.magnitude > Forma.Radio + 1f) Presa.Arrastrar(d.normalized * (2.6f * dt));
             mordida += dt;

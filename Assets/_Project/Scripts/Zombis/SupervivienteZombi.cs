@@ -117,9 +117,9 @@ namespace SP.Zombis
             if (!Forcejeo.Paso(dt, n)) return;
             var quien = AgarradoPor;
             quien.Empujar(transform.position);   // todos los que agarran sueltan al ser apartados
-            AgarradoPor = null;                  // y si alguno no lo hiciera, ve que ya no es suyo y lo suelta en su paso
+            AgarradoPor = null;
             GraciaDeAgarre = ForcejeoDeAgarre.Gracia;
-            Zafadas++;
+            Zafadas++;                           // todo el que lo tuviera (aunque fueran dos a la vez) ve que la cuenta cambio y lo deja en su paso
             AlZafar?.Invoke(this);
         }
 

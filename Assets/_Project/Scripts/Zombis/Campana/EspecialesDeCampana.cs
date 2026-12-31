@@ -18,7 +18,7 @@ namespace SP.Zombis
         public int Saltos { get; private set; }
         public bool Saltando => vuelo > 0f;
         float recarga, agazapado, vuelo, zarpa;
-        int vidaAlClavar;
+        int vidaAlClavar, zafadas;
         Vector3 desde, hasta;
         SupervivienteZombi mira;
 
@@ -78,7 +78,7 @@ namespace SP.Zombis
             recarga -= dt;
             if (Presa != null)
             {
-                if (!Presa.EnPie || Presa.AgarradoPor != this || Salud.Current <= vidaAlClavar - DanoParaSoltar) { Soltar(); return; }
+                if (!Presa.EnPie || Presa.Zafadas != zafadas || Salud.Current <= vidaAlClavar - DanoParaSoltar) { Soltar(); return; }
                 zarpa += dt;
                 if (zarpa >= 0.8f) { zarpa = 0f; Presa.Salud.TakeDamage(Mathf.RoundToInt(DanoPorZarpazo * Fuerza), Id); }
                 return;
@@ -92,7 +92,7 @@ namespace SP.Zombis
                 vuelo = 0f; recarga = Recarga;
                 Vector3 d = mira.transform.position - transform.position; d.y = 0f;
                 if (!mira.EnPie || !mira.Agarrable || d.magnitude > 1.5f) { recarga = 3f; return; }
-                Presa = mira; vidaAlClavar = Salud.Current; zarpa = 0.4f;
+                Presa = mira; vidaAlClavar = Salud.Current; zarpa = 0.4f; zafadas = mira.Zafadas;   // si se suelta forcejeando, la deja
                 Presa.Agarrado(this);
                 AlClavar?.Invoke(this);
                 return;
