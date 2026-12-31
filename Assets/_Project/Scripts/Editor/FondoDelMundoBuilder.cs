@@ -59,7 +59,7 @@ namespace SP.EditorTools
 
             AssetDatabase.SaveAssets();
             EditorSceneManager.MarkSceneDirty(go.scene);
-            Debug.Log($"[FondoDelMundo] Terreno de fondo {Lado} m con {arboles.Count} arboles, lomas de hasta {AlturaLomas} m.");
+            Debug.Log($"[FondoDelMundo] Terreno de fondo {Lado} m con {td.treeInstanceCount} arboles, lomas de hasta {AlturaLomas} m.");
         }
 
         // Fase 4 (A3): el .asset estaba dañado en el repositorio (6 bytes menos: Git le cambio saltos de linea a un binario) y Unity tiraba
