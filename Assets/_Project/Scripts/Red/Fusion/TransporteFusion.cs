@@ -67,7 +67,7 @@ namespace SP.Red
                     runner.ReliableDataSendRate = 60;   // con el valor de fabrica pasan unos 10 mensajes por segundo, del tamano que sean
                 }
             }
-            catch (Exception e) { Fallar("No se pudo conectar: " + e.Message); }
+            catch (Exception e) { Fallar(SinConexion(e.Message)); }
         }
 
         public static void PorDonde(ref StartGameArgs args)
@@ -87,7 +87,7 @@ namespace SP.Red
             ShutdownReason.GameNotFound => "No hay ninguna sala con el código " + codigo,
             ShutdownReason.GameClosed => "La sala se cerró",
             ShutdownReason.MaxCcuReached => "Hay demasiada gente conectada. Probá de nuevo en unos minutos.",
-            _ => "No se pudo conectar: " + r,
+            _ => SinConexion(r.ToString()),
         };
 
         void Fallar(string motivo) => entrada.Enqueue(new Paquete { Tipo = TipoDePaquete.Fallo, Motivo = motivo });
@@ -248,7 +248,10 @@ namespace SP.Red
         }
 
         public void OnDisconnectedFromServer(NetworkRunner r, NetDisconnectReason reason) => Fallar("Desconectado: " + reason);
-        public void OnConnectFailed(NetworkRunner r, NetAddress remoteAddress, NetConnectFailedReason reason) => Fallar("No se pudo conectar: " + reason);
+        // Al jugador, que hacer; el motivo tecnico queda en el registro.
+        static string SinConexion(string motivo) { Debug.LogWarning("[Fusion] sin conexion: " + motivo); return "No se pudo conectar. Revisá tu internet y probá de nuevo."; }
+
+        public void OnConnectFailed(NetworkRunner r, NetAddress remoteAddress, NetConnectFailedReason reason) => Fallar(SinConexion(reason.ToString()));
         public void OnConnectedToServer(NetworkRunner r) { }
         public void OnConnectRequest(NetworkRunner r, NetworkRunnerCallbackArgs.ConnectRequest request, byte[] token) { }
         public void OnCustomAuthenticationResponse(NetworkRunner r, Dictionary<string, object> data) { }
