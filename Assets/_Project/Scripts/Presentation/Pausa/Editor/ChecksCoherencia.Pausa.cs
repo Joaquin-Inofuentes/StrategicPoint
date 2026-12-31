@@ -242,6 +242,16 @@ namespace SP.EditorTools
                 if (!pc.IsPaused) f.Add("perder la captura del mouse no abre la pausa");
                 else if (Pausa.UltimoMotivo != Pausa.PorPuntero || p.Eventos.Count == 0 || p.Eventos[p.Eventos.Count - 1] != (EventosDeMetricas.Pausa, Pausa.PorPuntero, true)) f.Add("la pausa por puntero no lleva el motivo 'puntero'");
                 if (Time.timeScale != 0f) f.Add("la pausa por puntero no frena el tiempo");
+                // Con la pausa abierta el puntero queda libre y nadie lo vuelve a capturar: si algo lo captura (en Chromium, un
+                // clic sobre el lienzo lo recapturaba con el menu abierto), la pausa lo suelta en ese mismo cuadro.
+                if (pedidos.Count != 1 || pedidos[0]) f.Add("al abrirse por puntero la pausa no deja el puntero libre (" + string.Join(",", pedidos) + ")");
+                for (int cuadro = 0; cuadro < 5; cuadro++) pc.SostenerPunteroLibre();
+                capturado = true;   // el navegador lo recaptura con un clic fuera de los botones
+                pc.VigilarAhora(); pc.SostenerPunteroLibre();
+                if (!pc.IsPaused) f.Add("recapturar el puntero con la pausa abierta la cierra");
+                if (pedidos.Count < 2 || pedidos.Contains(true)) f.Add("con la pausa abierta y el puntero recapturado, la pausa no lo vuelve a soltar (" + string.Join(",", pedidos) + ")");
+                capturado = false;
+                pedidos.Clear(); pedidos.Add(false);
                 pc.OnContinueClicked();
                 // Al continuar se vuelve a pedir la captura; mientras el navegador no la conceda no hay nada que perder.
                 // (En el Editor por lotes no hay ventana y Cursor.lockState no se sostiene: se mira el pedido que hace la pausa.)

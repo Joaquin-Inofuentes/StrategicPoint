@@ -331,8 +331,12 @@ namespace SP.EditorTools
                 capturado = false;
                 yield return Cuadros(3);
                 bool pauso = pc.IsPaused;
-                punteroBien = pauso == loQuiere && (!pauso || (Pausa.UltimoMotivo == Pausa.PorPuntero && Time.timeScale == 0f));
-                puntero = loQuiere ? (pauso ? "pausa (el juego lo queria)" : "NO pausa y el juego lo queria") : (pauso ? "PAUSA con cursor libre" : "no pausa (cursor libre a proposito)");
+                // Con la pausa abierta por puntero, varios cuadros despues el puntero sigue libre (nadie lo repone en su Update).
+                bool libre = true;
+                if (pauso) for (int i = 0; i < 12; i++) { yield return null; if (Cursor.lockState != CursorLockMode.None) libre = false; }
+                punteroBien = pauso == loQuiere && libre && (!pauso || (Pausa.UltimoMotivo == Pausa.PorPuntero && Time.timeScale == 0f));
+                if (!libre) Debug.LogError("[PausaEscenas] " + escena + ": con la pausa abierta por puntero algo volvio a capturar el mouse");
+                puntero = !libre ? "PAUSA PERO EL PUNTERO VUELVE A CAPTURARSE" : loQuiere ? (pauso ? "pausa (el juego lo queria)" : "NO pausa y el juego lo queria") : (pauso ? "PAUSA con cursor libre" : "no pausa (cursor libre a proposito)");
                 VigiaDePausa.JugadorRealDePrueba = null; VigiaDePausa.CapturadoDePrueba = null;
                 if (pauso) { pc.OnContinueClicked(); yield return Cuadros(15); }
             }

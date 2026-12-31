@@ -126,6 +126,16 @@ Tabla por escena del recorrido con Esc real: `sub42_pausa_escenas.tsv`; por tama
 `TOT-SEC-CAMPANA` (abandonar misión: antes por los botones de la ventana propia, ahora por la interfaz que usa la pausa común),
 `RecorridoSecuencia` y `EntradaSimuladaMoba` (hacen clic en los botones de la pausa común en vez de los de la ventana propia).
 
+### Después del ensayo de la unión (coordinador, Chromium)
+
+- El coordinador probó en Chromium la pausa por puntero: **anda** (`exitPointerLock` → pausa con motivo `puntero`).
+- Encontró un defecto: con ese menú abierto, un clic fuera de los botones volvía a capturar el mouse (sin cursor para apretar
+  nada). Corregido: al abrir, la pausa escribe siempre "puntero libre" (aunque el motor ya lo diga) y lo sostiene libre al final
+  de cada cuadro mientras esté abierta. TOT-PAUSA-PUNTERO lo cubre (recaptura simulada → la pausa lo suelta y no se cierra) y el
+  recorrido de escenas mira 12 cuadros de `Cursor.lockState` tras pausar por puntero en cada modo: 28 escenas bien.
+  **No se sabe** si en Chromium alcanza: lo probé con la captura simulada, no en el navegador.
+- REINICIAR de catástrofes carga por `SceneLoader` (prueba de la sesión de la carga).
+
 ## Lo que no está bien o no se sabe
 
 - **No probé nada en un navegador.** No hice el build web (así lo pedía el encargo). Todo lo de "sin tecla" está probado con la

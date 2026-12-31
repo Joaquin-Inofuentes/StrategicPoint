@@ -366,7 +366,15 @@ namespace SP.Presentation
             if (velo != null && velo.enabled != ver) { velo.enabled = ver; velo.raycastTarget = ver; }
             AjustarHudAlAnchoDeLaPantalla();
             AjustarLienzoDePausa();
-            if (Application.isPlaying && Activo == this) Vigilar();
+            if (Application.isPlaying && Activo == this) { Vigilar(); SostenerPunteroLibre(); }
+        }
+
+        // Con la pausa abierta nadie captura el puntero: se sostiene libre cada cuadro, al final (despues de cualquier Update
+        // que lo haya repuesto). Solo CONTINUAR o Esc cierran, y recien ahi se vuelve a capturar.
+        public void SostenerPunteroLibre()
+        {
+            if (!IsPaused) return;
+            if (Cursor.lockState != CursorLockMode.None || !Cursor.visible || VigiaDePausa.Capturado) VigiaDePausa.PedirCaptura(false);
         }
 
         // ---------------------------------------------------------------- fase 3: todo entra (celular vertical)
@@ -658,12 +666,11 @@ namespace SP.Presentation
             transform.SetAsLastSibling();
             // En una sesion de red la pausa de uno no calla la partida de todos.
             AudioListener.pause = anf == null || !anf.EnRed;
-            if (anf != null)
-            {
-                // Los modos con anfitrion no tienen un PlayerInputDriver que suelte el puntero al ver la pausa.
-                VigiaDePausa.PedirCaptura(false);
-                anf.AlCambiarLaPausa(true);
-            }
+            // El puntero queda libre SIEMPRE, y se escribe aunque el motor ya diga "libre": en el navegador, cuando la captura la
+            // solto el propio navegador (Esc), Unity seguia con su pedido de captura en pie y el primer clic sobre el lienzo
+            // volvia a capturar el mouse con el menu de pausa abierto (visto en Chromium: sin cursor para apretar los botones).
+            VigiaDePausa.PedirCaptura(false);
+            if (anf != null) anf.AlCambiarLaPausa(true);
             capturadoAntes = false;
             if (Application.isPlaying) SP.UI.UiKit.Elegir(BuscarHijo.Ruta(pausePanel.transform, "ContinueButton"));   // teclado y mando: hay desde donde moverse
             GameLog.Line("Se puso en pausa el juego (" + motivo + ")");
