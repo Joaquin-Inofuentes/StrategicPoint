@@ -264,7 +264,11 @@ namespace SP.UI.Modos
             return nueva;
         }
 
+#if SP_FUSION
+        public const string NotaDeCooperativo = "Armá una sala y pasales el código a tus compañeros para jugar por internet.";
+#else
         public const string NotaDeCooperativo = "Armá una sala y practicá con compañeros en esta compu. El juego por internet todavía no está disponible.";
+#endif
 
         // La sala cooperativa es de otro modulo: aca se la viste como las pantallas nuevas (fondo, titulo dorado, botones con reaccion) y
         // se cambia lo que el jugador no tiene por que leer (avisos de desarrollo, rutas de archivos, textos sin tilde).
