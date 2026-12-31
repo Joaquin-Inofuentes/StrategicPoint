@@ -170,6 +170,23 @@ namespace SP.UI
                 Poner("RestablecerDano", x, y, col, AltoBoton);
                 return y + AltoBoton;
             }
+            // Fase 3: PRIVACIDAD (interruptor de estadisticas anonimas y su aviso, que ocupa las lineas que necesite).
+            float Privacidad(float x, float y)
+            {
+                if (SP.Core.BuscarHijo.Ruta(panel, PanelAjustesExtra.FilaEstadisticas + "_Toggle") == null) return y - HuecoSecciones;
+                Poner("Sec_" + PanelAjustesExtra.SeccionPrivacidad, x, y, col, 24f, TextAnchor.MiddleLeft);
+                Poner("SecSep_" + PanelAjustesExtra.SeccionPrivacidad, x, y + 26f, col, 2f);
+                y += AltoSeccion;
+                Poner(PanelAjustesExtra.FilaEstadisticas + "_Toggle", x, y + 4f, col, 34f);
+                y += AltoInterruptor;
+                var avisoTr = SP.Core.BuscarHijo.Ruta(panel, PanelAjustesExtra.AvisoDeEstadisticas);
+                var aviso = avisoTr != null ? avisoTr.GetComponent<Text>() : null;
+                if (aviso == null) return y;
+                aviso.rectTransform.sizeDelta = new Vector2(col, 20f);
+                float altoAviso = Mathf.Ceil(aviso.preferredHeight) + 4f;
+                Poner(PanelAjustesExtra.AvisoDeEstadisticas, x, y, col, altoAviso, TextAnchor.UpperLeft);
+                return y + altoAviso;
+            }
             float ControlYPantalla(float x, float y)
             {
                 y = Seccion("Control", x, y, Control, Interruptores);
@@ -192,7 +209,7 @@ namespace SP.UI
             float finIzq, finDer;
             if (tres)
             {
-                float y1 = Danos(xIzq, Seccion("Sonido", xIzq, yInicio, Sonido, null) + HuecoSecciones);
+                float y1 = Privacidad(xIzq, Danos(xIzq, Seccion("Sonido", xIzq, yInicio, Sonido, null) + HuecoSecciones) + HuecoSecciones);
                 float y2 = ControlYPantalla(xDer, yInicio);
                 float y3 = Graficos(xTres, Interfaces(xTres, yInicio) + HuecoSecciones);
                 finIzq = y1; finDer = Mathf.Max(y2, y3);
@@ -200,7 +217,7 @@ namespace SP.UI
             else
             {
                 finIzq = Graficos(xIzq, Interfaces(xIzq, Seccion("Sonido", xIzq, yInicio, Sonido, null) + HuecoSecciones) + HuecoSecciones);
-                finDer = Danos(xDer, ControlYPantalla(xDer, yInicio) + HuecoSecciones);
+                finDer = Privacidad(xDer, Danos(xDer, ControlYPantalla(xDer, yInicio) + HuecoSecciones) + HuecoSecciones);
             }
 
             float alto = Mathf.Max(finIzq, finDer) + 14f + altoNota + 10f + 50f + 22f;

@@ -190,10 +190,17 @@ namespace SP.Secuencias
             Ver(Vector3.Angle(mira, s.Camara.transform.forward) > 3f, $"{s.Id}: el mouse gira la mira ({Vector3.Angle(mira, s.Camara.transform.forward):0} grados)");
         }
 
+        // Fase 3: la ventana de pausa es la comun de todo el juego (PauseController). Antes este recorrido buscaba los botones de
+        // la ventana propia del modo por su rotulo ("CONTINUAR", "MENU PRINCIPAL"); ahora los fijos se llaman como en la pausa
+        // comun (ContinueButton, MenuButton y la confirmacion YesButton) y los propios del modo (REINICIAR, HORIZONTE ESTABLE)
+        // conservan su rotulo como nombre. Se mide lo mismo: Esc abre y frena, Esc y CONTINUAR reanudan, el horizonte cambia sin
+        // salir, REINICIAR recarga y la salida vuelve al menu sin dejar el juego frenado (ahora, ademas, confirmando).
+        const string BotonContinuar = "ContinueButton", BotonSalir = "MenuButton", BotonConfirmarSalida = "YesButton";
+
         IEnumerator Pausar(Secuencia s)
         {
             yield return Tecla(Key.Escape);
-            Ver(s.Pausado && Time.timeScale == 0f && Buscar("CONTINUAR") != null, s.Id + ": ESC abre la pausa y frena el juego");
+            Ver(s.Pausado && Time.timeScale == 0f && Buscar(BotonContinuar) != null, s.Id + ": ESC abre la pausa y frena el juego");
         }
 
         // El tramo largo: lo vuela el piloto y despues se le devuelve el control a la persona.
@@ -244,7 +251,7 @@ namespace SP.Secuencias
             yield return Tecla(Key.Escape);
             Ver(!s.Pausado && Time.timeScale == 1f, "ESC otra vez la cierra");
             yield return Pausar(s);
-            yield return Clic("CONTINUAR");
+            yield return Clic(BotonContinuar);
             Ver(!s.Pausado && Time.timeScale == 1f, "CONTINUAR reanuda");
             yield return Pausar(s);
             bool comodidad = s.Comodidad;
@@ -294,7 +301,8 @@ namespace SP.Secuencias
             s = Mision();
             yield return SaltarCinematica(s, FaseDeSecuencia.Jugando);
             yield return Pausar(s);
-            yield return Clic("MENU PRINCIPAL");
+            yield return Clic(BotonSalir);
+            yield return Clic(BotonConfirmarSalida);
             yield return Esperar(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && Time.timeScale == 1f && !AudioListener.pause, "desde la pausa vuelve al menu sin quedar frenado");
 
             // Desde la historia: sin menu, y con aviso de como termino.

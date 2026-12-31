@@ -882,6 +882,9 @@ namespace SP.Player
         // escena breve se siente como una interrupción rara, no
         // intencional.
         public bool IsHandlingDeath => handlingDeath;
+        // Fase 3 (pausa): el juego quiere el puntero capturado en este cuadro. Si la captura se pierde con esto en true, no la
+        // solto el juego (fue el navegador con Esc) y la pausa se abre sola.
+        public bool QuiereElPuntero { get; private set; }
 
         // Bug #12: si la camara de muerte ya habia pasado a RTS y DESPUES te reanimaban (medico o rescatista), te quedabas en
         // RTS con tu soldado de pie y sin saberlo. Ahora al revivir volves solo a primera persona con un aviso.
@@ -1196,6 +1199,7 @@ namespace SP.Player
             // Orbitando la camara RTS (tecla de rotar apretada) el cursor tambien se bloquea y se esconde.
             if (Rig.Mode != ControlMode.Rts || modalShowing) orbitandoRts = false;
             bool wantsLock = (Rig.Mode == ControlMode.Fps || orbitandoRts) && !modalShowing;
+            QuiereElPuntero = wantsLock;
 
             if (wantsLock)
             {

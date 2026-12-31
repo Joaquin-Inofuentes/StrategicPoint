@@ -68,7 +68,7 @@ namespace SP.Secuencias
     // Base de las tres misiones en vehiculo: avance por un recorrido, puntos de control, enemigos que avisan antes de tirar (se esquivan
     // moviendose), arma que recalienta, cinematicas de entrada y salida, y piloto automatico. Toda la partida corre por Paso(), que funciona
     // igual en Play y en las comprobaciones sin modo Play.
-    public abstract class Secuencia : MonoBehaviour
+    public abstract class Secuencia : MonoBehaviour, SP.Presentation.IAnfitrionDePausa
     {
         public const float TiempoDeAviso = 0.9f;
 
@@ -780,7 +780,7 @@ namespace SP.Secuencias
             Armar();
             GameLog.Line("[Secuencia] mision " + Id + " semilla " + Semilla);
             if (Automatico) gameObject.AddComponent<AutoSecuencia>().Iniciar(this);
-            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); }
+            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); SP.Presentation.Pausa.Registrar(this); }
         }
 
         protected virtual void MostrarPrimerosPasos() { }
@@ -791,7 +791,6 @@ namespace SP.Secuencias
             var t = Keyboard.current;
             var r = Mouse.current;
             var pad = Gamepad.current;
-            if (Fase != FaseDeSecuencia.Completada && ((t != null && t.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame))) Pausar(!Pausado);
             if (Pausado) return;
             float dt = Time.deltaTime;
             var c = new Control();
@@ -830,14 +829,28 @@ namespace SP.Secuencias
             Paso(AComando(c), Mathf.Min(dt, 0.05f));
         }
 
-        public void Pausar(bool si)
+        // Fase 3: la pausa es la comun (PauseController). Antes este modo leia Esc / Start y SecuenciaHud armaba su propia
+        // ventana (CONTINUAR, HORIZONTE ESTABLE, REINICIAR, MENU PRINCIPAL o ABANDONAR MISION); ahora esos botones propios
+        // se le pasan a la pausa comun.
+        public void Pausar(bool si) => SP.Presentation.Pausa.Poner(si);
+        bool SP.Presentation.IAnfitrionDePausa.PuedePausar => Hud != null && !Automatico && Fase != FaseDeSecuencia.Completada;
+        bool SP.Presentation.IAnfitrionDePausa.QuiereElPuntero => Hud != null && !Automatico && Fase != FaseDeSecuencia.Completada && !Pausado;
+        bool SP.Presentation.IAnfitrionDePausa.EnRed => false;
+        bool SP.Presentation.IAnfitrionDePausa.AtrasAntesDePausar() => false;
+        void SP.Presentation.IAnfitrionDePausa.AlCambiarLaPausa(bool abierta)
         {
-            Pausado = si;
-            RelojDeJuego.PedirEscala(si ? 0f : 1f);
-            AudioListener.pause = si;
-            Cursor.lockState = si ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = si;
-            Hud.Pausa(si);
+            Pausado = abierta;
+            if (Hud != null) Hud.Pausa(abierta);
+        }
+        void SP.Presentation.IAnfitrionDePausa.AccionesDePausa(System.Collections.Generic.List<SP.Presentation.AccionDePausa> lista)
+        {
+            lista.Add(new SP.Presentation.AccionDePausa(Comodidad ? "HORIZONTE ESTABLE: SI" : "HORIZONTE ESTABLE: NO", () => PonerComodidad(!Comodidad), false));
+            lista.Add(new SP.Presentation.AccionDePausa("REINICIAR", () => Salir(gameObject.scene.name)));
+        }
+        string SP.Presentation.IAnfitrionDePausa.RotuloDeSalida => MisionDeCampana.Es(Id) ? "ABANDONAR MISIÓN" : "VOLVER AL MENÚ";
+        void SP.Presentation.IAnfitrionDePausa.Salir()
+        {
+            if (MisionDeCampana.Es(Id)) VolverALaHistoria(false); else Salir("SC_MainMenu");
         }
 
         // Vuelta a la historia: deja el juego sin pausa y con el mouse libre, y avisa.
@@ -872,6 +885,6 @@ namespace SP.Secuencias
                 if (f.sharedMesh != null && f.sharedMesh.hideFlags == HideFlags.DontSave) Piezas.Borrar(f.sharedMesh);
         }
 
-        void OnDestroy() { Liberar(); if (Pausado) { RelojDeJuego.PedirEscala(1f); AudioListener.pause = false; } }
+        void OnDestroy() { SP.Presentation.Pausa.Quitar(this); Liberar(); if (Pausado) { RelojDeJuego.PedirEscala(1f); AudioListener.pause = false; } }
     }
 }

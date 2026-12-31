@@ -13,7 +13,7 @@ namespace SP.Zombis
     // Driver del modo zombi en red (solo primera persona): pasa teclado, mouse o mando a ComandoDeJugador, avanza el nivel, mueve la camara y el
     // arma en mano, y corre las cinematicas, la pausa y el final. No usa PlayerInputDriver, CameraRig ni directores de la campana.
 
-    public sealed class JuegoZombi : MonoBehaviour
+    public sealed class JuegoZombi : MonoBehaviour, SP.Presentation.IAnfitrionDePausa
     {
         public NivelZombi Nivel;
         public Camera Camara;
@@ -53,7 +53,7 @@ namespace SP.Zombis
             var red = Sesion.Red;
             Armar(automatico ? 7 : red != null ? red.Semilla : System.Environment.TickCount & 0x7fffffff);
             if (automatico) gameObject.AddComponent<AutoPartidaZombi>().Iniciar(this, args);
-            else { if (red == null || !red.EntroEnPartida) MostrarCinematica(Nivel.Intro, false); Cursor.lockState = CursorLockMode.Locked; }
+            else { if (red == null || !red.EntroEnPartida) MostrarCinematica(Nivel.Intro, false); Cursor.lockState = CursorLockMode.Locked; SP.Presentation.Pausa.Registrar(this); }
         }
 
         public void Armar(int semilla)
@@ -211,15 +211,20 @@ namespace SP.Zombis
         public void Siguiente() { if (Sesion.EnRed) return; RelojDeJuego.PedirEscala(1f); GuardadoZombi.Continuando = true; SceneLoader.Cargar(ModoZombi.Escena(Nivel.Capitulo + 1)); }
         public void AlMenu() { if (Sesion.EnRed) { Sesion.Cerrar(); corte = float.MinValue; } RelojDeJuego.PedirEscala(1f); Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); }
 
-        public void Pausar(bool si)
+        // Fase 3: la pausa es la comun (PauseController). Antes este modo leia Esc / Start y armaba su propia ventana
+        // (CONTINUAR, REINICIAR CAPITULO, MENU PRINCIPAL); ahora solo le cuenta a la pausa lo suyo.
+        public void Pausar(bool si) => SP.Presentation.Pausa.Poner(si);
+        bool SP.Presentation.IAnfitrionDePausa.PuedePausar => Nivel != null && Nivel.Preparado && !finalMostrado && !EnCinematica && corte == 0f;
+        bool SP.Presentation.IAnfitrionDePausa.QuiereElPuntero => Nivel != null && Nivel.Preparado && !finalMostrado && corte == 0f && !Pausado;
+        bool SP.Presentation.IAnfitrionDePausa.EnRed => Sesion.EnRed;
+        bool SP.Presentation.IAnfitrionDePausa.AtrasAntesDePausar() => false;
+        void SP.Presentation.IAnfitrionDePausa.AlCambiarLaPausa(bool abierta) => Pausado = abierta;
+        void SP.Presentation.IAnfitrionDePausa.AccionesDePausa(System.Collections.Generic.List<SP.Presentation.AccionDePausa> lista)
         {
-            Pausado = si;
-            RelojDeJuego.PedirEscala(si ? 0f : 1f);
-            AudioListener.pause = si && !Sesion.EnRed;
-            Cursor.lockState = si ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = si;
-            Hud.Pausa(si, () => Pausar(false), Sesion.EnRed ? null : (System.Action)(() => { Pausar(false); Reiniciar(); }), () => { Pausar(false); AlMenu(); });
+            if (!Sesion.EnRed) lista.Add(new SP.Presentation.AccionDePausa("REINICIAR CAPÍTULO", Reiniciar));
         }
+        string SP.Presentation.IAnfitrionDePausa.RotuloDeSalida => "VOLVER AL MENÚ";
+        void SP.Presentation.IAnfitrionDePausa.Salir() => AlMenu();
 
         // ------------------------------------------------------------ cuadro
         void Update()
@@ -228,7 +233,6 @@ namespace SP.Zombis
             if (Red != null && !PasoDeRed(Time.unscaledDeltaTime)) return;
             var t = Keyboard.current;
             var pad = Gamepad.current;
-            if (!finalMostrado && !EnCinematica && ((t != null && t.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame))) Pausar(!Pausado);
             // En red el juego no se detiene por la pausa de uno.
             if (finalMostrado || (Pausado && Red == null)) { Red?.Paso(Time.deltaTime); return; }
             float dt = Time.deltaTime;
@@ -367,6 +371,7 @@ namespace SP.Zombis
 
         void OnDestroy()
         {
+            SP.Presentation.Pausa.Quitar(this);
             AudioListener.pause = false;
             if (Pausado) RelojDeJuego.PedirEscala(1f);
         }
