@@ -142,6 +142,23 @@ namespace SP.EditorTools
             return m.Actual == PantallaDeLobby.Vista.Entrada && m.TextoDeAviso.Contains("el creador se fue") ? null : $"{m.Actual} '{m.TextoDeAviso}'";
         });
 
+        [Coherencia("F4-I-26 los textos que llegan por la red se leen con tope, con el mismo formato con que el juego los escribe, y nadie usa ReadString")]
+        static string LobbyTextosConTope()
+        {
+            foreach (var t in new[] { "", "Ñandú · 7", new string('a', 127), new string('é', 400), new string('x', 20000) })
+            {
+                var m = new System.IO.MemoryStream(); var w = new System.IO.BinaryWriter(m); w.Write(t); w.Write(77); w.Flush(); m.Position = 0;
+                var r = new System.IO.BinaryReader(m);
+                if (TextoDeRed.Leer(r) != t || r.ReadInt32() != 77) return "no lee igual un texto de " + t.Length;
+            }
+            foreach (var malo in new[] { new byte[] { 255, 255, 255, 255, 7, 65 }, new byte[] { 255, 255, 255, 255, 255, 255 }, new byte[] { 5, 65 }, new byte[0] })
+                try { TextoDeRed.Leer(new System.IO.BinaryReader(new System.IO.MemoryStream(malo))); return "acepta un largo inventado"; }
+                catch (System.IO.EndOfStreamException) { }
+            var usan = System.IO.Directory.GetFiles("Assets/_Project/Scripts", "*.cs", System.IO.SearchOption.AllDirectories)
+                .Where(f => !f.Replace('\\', '/').Contains("/Editor/") && System.IO.File.ReadAllText(f).Contains(".ReadString()")).Select(System.IO.Path.GetFileName);
+            return string.Join(", ", usan);
+        }
+
         [Coherencia("F4-I-25 carteles de invitacion: tres a la vez con creador, cupo y barra; al contestar uno entra el siguiente, y suena el sonido propio")]
         static string LobbyCarteles()
         {
@@ -174,14 +191,18 @@ namespace SP.EditorTools
                 float barra = avisos.Carteles[0].Barra.rectTransform.sizeDelta.x; Pasar(5f);
                 if (avisos.Carteles[0].Barra.rectTransform.sizeDelta.x > barra * 0.85f) return "la barra no baja";
                 for (int i = 1; i < 3; i++) if (avisos.Carteles[i - 1].Caja.anchoredPosition.y - avisos.Carteles[i].Caja.anchoredPosition.y < avisos.Carteles[i].Caja.sizeDelta.y) return "se pisan";
-                avisos.Carteles[0].No.onClick.Invoke(); Pasar(1f);
+                string Rotulo(int i, bool si) => (si ? avisos.Carteles[i].Si : avisos.Carteles[i].No).GetComponentInChildren<Text>().text;
+                if (!Rotulo(0, true).EndsWith("(Y)") || !Rotulo(0, false).EndsWith("(N)") || Rotulo(1, true) != "ACEPTAR") return "el atajo no se ve en el primero: " + Rotulo(0, true) + " / " + Rotulo(1, true);
+                avisos.Contestar(false); Pasar(1f);   // con la tecla: contesta el primero
                 if (avisos.Carteles.Count != 3 || SeLee(avisos, "CREADOR 0") || !SeLee(avisos, "CREADOR 3")) return "no entra el que esperaba";
                 foreach (var tam in LienzosDeLobby)
                 {
                     avisos.Pintar(0f, tam);
                     foreach (var c in avisos.Carteles) { var p = c.Caja.anchoredPosition; var s = c.Caja.sizeDelta; if (p.x + s.x * 0.5f > tam.x * 0.5f || p.y - s.y * 0.5f < -tam.y * 0.5f) return "se sale en " + tam; }
                 }
-                avisos.Carteles[1].Si.onClick.Invoke(); Pasar(0.1f);
+                if (!Rotulo(0, true).EndsWith("(Y)")) return "el atajo no pasa al siguiente";
+                avisos.Contestar(true); Pasar(0.1f);
+                avisos.Contestar(false);   // ya acepto: la tecla no lo deshace
                 return n.Lobby.EsperandoEntrar && SeLee(avisos, "ENTRANDO") ? null : "aceptar no espera la entrada";
             }
             finally { Sesion.Reiniciar(); Salas.Servicio = servicio; Canales.Abrir = abrir; IdentidadGuardada.AllowInvites = permiso; UnityEngine.Object.DestroyImmediate(raiz); }

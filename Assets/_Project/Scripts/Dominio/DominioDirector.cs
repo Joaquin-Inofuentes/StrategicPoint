@@ -401,7 +401,7 @@ namespace SP.Dominio
             {
                 case AvisoDeApoyo: TiendaDeUnidades.MostrarApoyo((TipoDeCompra)r.ReadByte(), LeerPunto(r)); break;
                 case AvisoDeImpacto: CB24_Mortero.Impactar(LeerPunto(r)); break;
-                case AvisoDeCartel: AvisoUnico.Mostrar(r.ReadString(), r.ReadSingle(), Bandera.ColorDe((TeamId)r.ReadByte()), r.ReadInt32()); break;
+                case AvisoDeCartel: AvisoUnico.Mostrar(SP.Red.TextoDeRed.Leer(r), r.ReadSingle(), Bandera.ColorDe((TeamId)r.ReadByte()), r.ReadInt32()); break;
             }
         }
         static Vector3 LeerPunto(System.IO.BinaryReader r) => new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
