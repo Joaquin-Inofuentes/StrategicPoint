@@ -122,19 +122,25 @@ Todo en el contenedor (Unity 6000.6.2f1, sin GPU, Editor en modo batch; hora por
 - `Bug130` (prueba vieja del mapa en la carga): OK en los tres destinos; informa 1 error de consola que no identifiqué (ver abajo).
 - **Capturas** en `Docs/FASE_TOTAL/sub/sub41_capturas/`: 25 PNG (campaña, MOBA, zombis, RTS y vuelta al menú × 1280x720, 960x540,
   1920x1080, 844x390 táctil y 390x844 táctil), sacadas con `CapturasDeCarga` (dibuja el lienzo de SC_Loading en una textura de ese tamaño).
-- **Piloto del ejecutable: NO hecho.** Lancé el build de Linux en un clon aparte a las 07:02 UTC y a las 08:53 seguía compilando
-  variantes de shaders (primer build del contenedor). Sin ejecutable no hay video ni captura del juego corriendo.
+- **Piloto del ejecutable** (build de Linux en un clon aparte, 6812 s de build; `PILOTO_EXTRA=-cargacompleta Tools/Linux/piloto.sh zolas 45`):
+  entró por el menú, cargó SC_ZombiOlas_Estacion y jugó hasta la ola 2, `LISTO zolas`, sin excepciones en el registro. En el video:
+  menú → negro → carga con boxeador, ficha de zombis y barra subiendo (20 %, 42 %, 64 %, 85 %) → negro → partida. Del pedido de carga
+  (3,17 s) a la escena lista (8,83 s) pasaron **5,7 s** con fundidos y mínimo encendidos. Hoja de cuadros en
+  `sub41_capturas/piloto_zolas_carga.jpg` y un cuadro entero en `piloto_zolas_carga_960x540.png`. El piloto no pega (GOLPES 0).
+  En el audio grabado el volumen medio sube en los dos fundidos (−27 y −28 dB contra −35 dB del menú y −39 dB durante la carga):
+  coincide con los sonidos de transición, pero con la música de fondo no alcanza para afirmarlo.
 
 ## Lo que no está bien o no se sabe
 
 - **No probado en navegador (WebGL) ni en un celular real.** El código no usa hilos ni esperas bloqueantes y el táctil lee
   `Touchscreen`, pero cuánto se traba la animación mientras el navegador integra la escena no lo medí: los 12–14 ms son del Editor.
   `backgroundLoadingPriority = Low` debería acortar los tirones a costa de una carga algo más larga; es una suposición razonable, no un dato.
-- **No oí ningún sonido.** El contenedor no tiene dispositivo de audio y en modo batch los sonidos nuevos no se reproducen (se cuentan,
-  no suenan). Lo comprobado es que los 8 clips existen, no son mudos y son distintos. El volumen relativo contra la música y contra el
+- **No oí ningún sonido.** En modo batch los sonidos nuevos no se reproducen (se cuentan, no suenan) y del ejecutable solo tengo la
+  medida de volumen de arriba. El puño y la patada no sonaron en ninguna corrida (el piloto no pega). Lo comprobado es que los 8 clips existen, no son mudos y son distintos. El volumen relativo contra la música y contra el
   himno de victoria de los niveles 1 y 2 (que ya sonaba antes del panel) hay que escucharlo: puede quedar encimado o fuerte.
-- **Las capturas no son del juego corriendo**: son el lienzo real de SC_Loading dibujado fuera de Play. `ScreenCapture` no escribe
-  archivo en este contenedor (tampoco actualiza las capturas viejas de `Bug130`), así que no hay foto de la prueba jugada.
+- **Las 25 capturas por tamaño no son del juego corriendo**: son el lienzo real de SC_Loading dibujado fuera de Play. Del juego
+  corriendo solo hay el video del piloto a 960x540 (sin golpes). `ScreenCapture` no escribe archivo en el Editor de este contenedor,
+  así que no hay foto de la prueba jugada `Bug841a` ni del boxeador pegando en vivo.
 - **Los recorridos automáticos no pasan por el camino del jugador**: en batch no hay mínimo ni fundido de escena, a propósito. El camino
   completo solo lo ejercita `Bug841a` (menú → MOBA → menú). No jugué con fundidos cada modo ni cada pantalla de fin: que los carteles de
   MOBA, RTS, bandera, dominio, secuencias, zombi clásico y olas entren con fundido está conectado y compilado, **no visto en pantalla**.
@@ -142,7 +148,8 @@ Todo en el contenedor (Unity 6000.6.2f1, sin GPU, Editor en modo batch; hora por
   capítulo igual que antes (misma escena = reintento), pero no lo jugué.
 - `Bug130` informa "errores de consola: 1" y no encontré cuál es en el registro (no hay excepción ni `LogError` con pila). `Bug841a`,
   que carga por el mismo camino, no informa ninguno. No verifiqué si ese error ya estaba antes de mi cambio.
-- La campaña jugada no ejercita los fundidos ni el mínimo (corre en batch).
+- La campaña y los tutoriales no ejercitan los fundidos ni el mínimo (corren en batch). Con `-cargacompleta` solo corrí un piloto (zolas).
+- La carga completa le suma ~2,5 s a cada cambio de escena de un piloto que la encienda; sin ese argumento los pilotos no cambian.
 - Durante el fundido a negro (0,25 s) el juego de atrás sigue corriendo y los clics quedan bloqueados por el velo; si la partida estaba
   en pausa sigue en pausa. No encontré un caso que se rompa, pero es un cuarto de segundo nuevo entre el clic y la carga.
 - El contador de golpes no se guarda ni tiene récord: solo viaja en la métrica.
