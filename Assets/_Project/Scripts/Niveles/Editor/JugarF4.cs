@@ -456,6 +456,8 @@ namespace SP.EditorTools
                     bool pauso = Pausa.Abierta && Time.timeScale == 0f;
                     yield return Tecla(Key.Escape); yield return Cuadros(4);
                     Anotar(pauso && !Pausa.Abierta && !s.Cerrada && s.Indice == linea, $"{id}: Esc pausa y continua en la misma linea (pauso={pauso}, abierta={Pausa.Abierta}, cerrada={s.Cerrada})");
+                    yield return Segundos(0.6f);   // la pausa se va con un fundido y mientras tanto tapa los clics
+                    Anotar(Cursor.lockState != CursorLockMode.Locked, $"{id}: al continuar el puntero queda libre ({Cursor.lockState})");
                     yield return Clic(centro);
                 }
                 else if (n % 3 == 1) yield return Clic(centro); else yield return Toque(centro);
