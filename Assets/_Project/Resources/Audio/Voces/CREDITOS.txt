@@ -1,0 +1,14 @@
+Voces sintetizadas (carpetas Voces, Historia, Cine y las n*_*.ogg de Zombis). No imitan a ninguna persona.
+Herramienta: Piper 1.9.3 (paquete piper-tts, GPL-3.0; la licencia del programa no alcanza al audio que genera), local.
+Generador: Tools/Sonido/generar_voces.py. Frases y personaje de cada archivo: lista.tsv. Castellano, no rioplatense de origen:
+no se uso la unica voz argentina (es_AR-daniela) porque se entreno a partir de un corpus con licencia solo para investigacion.
+Se fuerza el sonido "sh" para ll/y.
+
+Modelos, de https://huggingface.co/rhasspy/piper-voices (licencia del conjunto de datos segun su MODEL_CARD):
+- es_ES-davefx-medium: datos CC0 (https://github.com/OHF-Voice/voice-datasets); base "rdh", CC0.
+  Personajes: Aldana, Krell, narrador, comandante de las cinematicas.
+- es_MX-ald-medium: datos Unlicense (https://huggingface.co/datasets/rmcpantoja/Ald_Mexican_Spanish_speech_dataset); base "rdh", CC0.
+  Personajes: Vega, Tano, ordenes.
+- es_ES-sharvard-medium: Sharvard Corpus, CC BY 3.0 (https://datashare.ed.ac.uk/handle/10283/574), Universidad de Edimburgo;
+  base entrenada con Hi-Fi TTS (voz 92), CC BY 4.0 (https://www.openslr.org/109/).
+  Personajes: Kes, Doc, Tadeo, Ines, Vera, Elias, Malena, avisos y ordenes.
