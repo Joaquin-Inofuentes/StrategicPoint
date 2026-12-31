@@ -22,6 +22,9 @@ namespace SP.Red.Lobby
         NetworkRunner runner;
         bool cerrado, dentro;
 
+        // Las pruebas usan un canal propio: en el de todos se cruzarian entre ellas y les aparecerian a los jugadores.
+        public static string Aparte = "";
+
         public static CanalFusion Abrir()
         {
             var go = new GameObject("CanalFusion");
@@ -43,7 +46,7 @@ namespace SP.Red.Lobby
                     var este = runner = hijo.AddComponent<NetworkRunner>();
                     este.ProvideInput = false;
                     este.AddCallbacks(this);
-                    var args = new StartGameArgs { GameMode = GameMode.Shared, SessionName = $"SP-MENU-{SesionEnRed.Protocolo}.{ProtocoloDeLobby.Version}-{n}", PlayerCount = PorSesion, IsVisible = false };
+                    var args = new StartGameArgs { GameMode = GameMode.Shared, SessionName = $"SP-MENU-{SesionEnRed.Protocolo}.{ProtocoloDeLobby.Version}{Aparte}-{n}", PlayerCount = PorSesion, IsVisible = false };
                     TransporteFusion.PorDonde(ref args);
                     var r = await este.StartGame(args);
                     if (cerrado) { if (r.Ok) _ = este.Shutdown(); return; }

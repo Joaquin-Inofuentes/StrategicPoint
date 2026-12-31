@@ -35,7 +35,11 @@ namespace SP.UI.Lobby
             if (Application.isEditor || !Hay(ServicioDeLobby.ArgumentoDePrueba)) return;
             quien = Arg(ServicioDeLobby.ArgumentoDePrueba, "anfitrion"); carpeta = Arg("-redsalida", "."); vuelta = int.Parse(Arg("-redvuelta", "1"));
             Directory.CreateDirectory(carpeta);
-            ServicioDeLobby.IdentidadDePrueba = new IdentidadDeCliente { ClientId = Path.GetFileName(carpeta.TrimEnd('/')) + "-" + quien, Nombre = quien.ToUpperInvariant(), Instancia = vuelta };
+            string corrida = Arg("-redcanal", Path.GetFileName(carpeta.TrimEnd('/')));   // unica por corrida, tambien entre maquinas
+#if SP_FUSION
+            CanalFusion.Aparte = "-prueba-" + corrida;
+#endif
+            ServicioDeLobby.IdentidadDePrueba = new IdentidadDeCliente { ClientId = corrida + "-" + quien, Nombre = quien.ToUpperInvariant(), Instancia = vuelta };
             if (!Hay("-redphoton")) { Canales.Abrir = () => CanalLocal.Abrir(); Salas.Servicio = new SalasLocales(); }
             var go = new GameObject("PruebaDeLobby"); DontDestroyOnLoad(go); go.AddComponent<PruebaDeLobby>();
         }
@@ -70,8 +74,18 @@ namespace SP.UI.Lobby
             Terminar();
         }
 
+        // Todo lo que decide si a alguien se lo puede invitar, para entender una falla sin repetirla.
+        string Estado(string c)
+        {
+            var f = P != null ? De(c) : null; var l = N.Lobby;
+            if (f == null) return c + " sin fila";
+            var r = l.Registro(f.ClientId);
+            return $"{c}: fila {f.ClientId}, boton {f.Invitar.gameObject.activeSelf}, texto '{f.Estado.text}', registro {(r == null ? "ninguno" : r.Estado + " de hace " + (l.Ahora - r.Desde).ToString("0.0") + " s, n " + r.InviteId)}, puedo {l.PuedoInvitar(f.ClientId)}, ocupados {l.Ocupados}, personas {l.Sala?.Personas.Count}, canal {l.Conectado}";
+        }
+
         IEnumerator Anfitrion()
         {
+            N.Bus.Suscribir<CambioLaInvitacion>(x => Hito($"      {x.Registro.ClientId} n {x.Registro.InviteId} -> {x.Registro.Estado}"));
             var raiz = MainMenuController.Activo.transform.parent;
             PantallaDeLobby.Abrir(raiz, Partida); yield return new WaitForSecondsRealtime(0.5f);
             P.BotonCrear.onClick.Invoke();
@@ -103,6 +117,7 @@ namespace SP.UI.Lobby
 
             yield return Esperar(() => De("CLIENTE2") != null && De("CLIENTE2").Invitar.gameObject.activeSelf, 40f);
             float paso = Time.realtimeSinceStartup - rechazo;
+            Hito("      " + Estado("CLIENTE2"));
             Ver(paso > 28f && paso < 33f, $"se puede reinvitar al que rechazo a los {paso:0.0} s");
             P.BotonTodos.onClick.Invoke();
             Ver(!P.BotonTodos.interactable && SeLee("INVITAR A TODOS (1"), "INVITAR A TODOS con cuenta regresiva");

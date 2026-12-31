@@ -359,6 +359,32 @@ namespace SP.EditorTools
             return de.Intentos == 2 && a.S.Fase == FaseDeSala.Afuera && a.L.Lugar == P.AVAILABLE && a.S.UltimoAviso == "no abre" ? null : $"si no abre nunca: {de.Intentos} intentos, {a.S.Fase}, '{a.S.UltimoAviso}'";
         }
 
+        [Coherencia("F4-I-18 un aviso de 'disponible' que llega tarde no saca de la sala al que acaba de entrar; el de una pagina recargada si libera su lugar")]
+        static string LobbyAvisoAtrasado()
+        {
+            var m = new Mesa(); var a = m.Creador(); var b = m.Sumar("BETO"); m.Pasar(2);
+            m.Presencia.Latencia = 1.5f;   // el canal comun va mas lento que la sala
+            b.L.AllowInvites = false; b.L.AllowInvites = true;   // manda "disponible" y entra enseguida
+            b.S.Unirse(a.S.Red.Codigo); m.Pasar(1);
+            var falla = Tiene(a, "ANA", "BETO"); if (falla != null) return "antes del aviso, " + falla;
+            m.Pasar(4);
+            falla = Tiene(a, "ANA", "BETO"); if (falla != null) return "tras el aviso atrasado, " + falla;
+            if (b.S.Fase != FaseDeSala.Adentro) return "lo sacaron de la sala: " + string.Join("/", b.Avisos);
+            m.Matar(b, true); m.Sumar("BETO", b.Id, 2); m.Pasar(5);
+            return Tiene(a, "ANA") ?? (Lista(a) == "BETO" ? null : "la recarga no libera su lugar: " + Lista(a));
+        }
+
+        [Coherencia("F4-I-19 dos personas con el mismo nombre son dos: el rechazo de una no alcanza a la otra ni se pierde porque llegue la otra")]
+        static string LobbyMismoNombre()
+        {
+            var m = new Mesa(); var a = m.Creador(); var b = m.Sumar("BETO"); m.Pasar(1);
+            a.L.Invitar(b.Id); m.Pasar(1); b.L.Rechazar(b.Cartel); m.Pasar(12);
+            var otro = m.Sumar("BETO", "otro-beto"); m.Pasar(1);
+            if (Lista(a) != "BETO,BETO") return "disponibles: " + Lista(a);
+            if (a.L.EstadoDe(b.Id) != E.REJECTED || a.L.PuedoInvitar(b.Id)) return "se perdio el rechazo: " + a.L.EstadoDe(b.Id);
+            return a.L.PuedoInvitar(otro.Id) && a.L.InvitarATodos() == 1 ? null : "no deja invitar al otro";
+        }
+
         [Coherencia("F4-I-16 lo que llega de otra maquina no rompe nada: basura, respuestas ajenas, nombres con etiquetas y codigos inventados")]
         static string LobbyBasura()
         {
