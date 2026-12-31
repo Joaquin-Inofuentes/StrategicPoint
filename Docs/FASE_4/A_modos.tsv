@@ -1,38 +1,38 @@
-modo	mapa	escena	inicia	jugo_s	final	vuelve	visto	errores
-tutorial	simple	SC_Tutorial	si	71	termino (ok 10, saltados 0, fallidos 0)	pausa	1.00	0
-tutorial	completo	SC_Tutorial	si	150	sigue en juego	directo	0.99	0
-campana	nivel3	SC_Nivel3	si	97	sigue en juego	pausa	0.97	0
-campana	nivel4	SC_Nivel4	si	117	sigue en juego	pausa	0.96	0
-campana	nivel5	SC_Nivel5	si	135	sigue en juego	pausa	0.98	0
-libreta	mision_01	SC_Bandera_Rio	si	164	sigue en juego	pausa	0.95	0
-libreta	mision_04	SC_Dominio	si	158	sigue en juego	pausa	0.96	0
-libreta	mision_07	SC_Bandera_Cantera	si	166	sigue en juego	pausa	0.97	0
-libreta	mision_16	SC_DominioBruma	si	154	sigue en juego	pausa	0.99	0
-campana	nivel1	SC_Gameplay	si	17	sigue en juego	pausa	0.99	0
-campana	nivel2	SC_Operacion	si	31	sigue en juego	directo	0.99	0
-zombis	sal_negra_1	SC_Zombi_N1	si	105	victoria	directo	0.97	0
-zombis	sal_negra_2	SC_Zombi_N2	si	108	victoria	directo	0.94	0
-zombis	sal_negra_3	SC_Zombi_N3	si	105	victoria	directo	0.96	0
-zombis	sal_negra_4	SC_Zombi_N4	si	126	victoria	directo	0.95	0
-zombis	sal_negra_5	SC_Zombi_N5	si	96	victoria	directo	0.95	0
-zombis	sal_negra_6	SC_Zombi_N6	si	92	victoria	directo	0.98	0
-zombis	sal_negra_7	SC_Zombi_N7	si	136	sigue en juego	pausa	0.96	0
-olas	escuadra_la_cantera	SC_Bandera_Cantera	si	127	sigue en juego	pausa	0.68	0
-olas	escuadra_el_cruce	SC_Dominio	si	117	sigue en juego	pausa	0.95	0
-olas	escuadra_el_rio	SC_Bandera_Rio	si	126	sigue en juego	pausa	0.66	0
-olas	escuadra_el_valle	SC_DominioBruma	si	128	sigue en juego	pausa	0.99	0
-olas	arena_estacion	SC_ZombiOlas_Estacion	si	111	sigue en juego	pausa	0.95	0
-olas	arena_playa	SC_ZombiOlas_Playa	si	133	sigue en juego	pausa	0.95	0
-olas	arena_represa	SC_ZombiOlas_Represa	si	135	sigue en juego	pausa	0.95	0
-bandera	paso_del_rio	SC_Bandera_Rio	si	135	sigue en juego	pausa	0.97	0
-bandera	la_cantera	SC_Bandera_Cantera	si	135	sigue en juego	pausa	0.98	0
-puestos	dominio	SC_Dominio	si	132	sigue en juego	pausa	0.97	0
-puestos	ciudadela_bruma	SC_DominioBruma	si	132	sigue en juego	pausa	1.00	0
-moba	cruce_de_vias	SC_Moba	si	118	sigue en juego	pausa	1.00	0
-rts	valle_partido	SC_RTS	si	138	sigue en juego	pausa	0.96	0
-rts	cantera_roja	SC_RTS	si	141	sigue en juego	pausa	0.96	0
-vehiculos	moto	Secuencia_Moto	si	41	victoria	pausa	1.00	0
-vehiculos	lancha	Secuencia_Lancha	si	39	victoria	pausa	1.00	0
-vehiculos	artillero	Secuencia_Artillero	si	35	victoria	pausa	1.00	0
-catastrofes	playa_de_maniobras	Amb_Vias	si	35	Ganado	directo	1.00	0
-catastrofes	ojo_del_temporal	Amb_Temporal	si	25	Ganado	directo	0.98	0
+modo	mapa	escena	inicia	jugo_s	partida_sin_forzar	victoria	derrota	errores_de_consola
+tutorial	simple	SC_Tutorial	si	71	terminó sola: termino (ok 10, saltados 0, fallidos 0)	forzada, vuelve: boton	no existe en este modo	0
+tutorial	completo	SC_Tutorial	si	150	cortada	forzada, vuelve: boton	no existe en este modo	0
+campana	nivel3	SC_Nivel3	si	97	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+campana	nivel4	SC_Nivel4	si	117	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+campana	nivel5	SC_Nivel5	si	135	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+libreta	mision_01	SC_Bandera_Rio	si	164	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+libreta	mision_04	SC_Dominio	si	158	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+libreta	mision_07	SC_Bandera_Cantera	si	166	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+libreta	mision_16	SC_DominioBruma	si	154	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+campana	nivel1	SC_Gameplay	si	17	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+campana	nivel2	SC_Operacion	si	31	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+zombis	sal_negra_1	SC_Zombi_N1	si	105	terminó sola: victoria	forzada, vuelve: boton	forzada, vuelve: boton	0
+zombis	sal_negra_2	SC_Zombi_N2	si	108	terminó sola: victoria	forzada, vuelve: boton	forzada, vuelve: boton	0
+zombis	sal_negra_3	SC_Zombi_N3	si	105	terminó sola: victoria	forzada, vuelve: boton	forzada, vuelve: boton	0
+zombis	sal_negra_4	SC_Zombi_N4	si	126	terminó sola: victoria	forzada, vuelve: boton	forzada, vuelve: boton	0
+zombis	sal_negra_5	SC_Zombi_N5	si	96	terminó sola: victoria	forzada, vuelve: boton	forzada, vuelve: boton	0
+zombis	sal_negra_6	SC_Zombi_N6	si	92	terminó sola: victoria	forzada, vuelve: boton	forzada, vuelve: boton	0
+zombis	sal_negra_7	SC_Zombi_N7	si	136	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+olas	escuadra_la_cantera	SC_Bandera_Cantera	si	127	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+olas	escuadra_el_cruce	SC_Dominio	si	117	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+olas	escuadra_el_rio	SC_Bandera_Rio	si	126	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+olas	escuadra_el_valle	SC_DominioBruma	si	128	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+olas	arena_estacion	SC_ZombiOlas_Estacion	si	111	cortada	no existe en este modo	forzada, vuelve: boton	0
+olas	arena_playa	SC_ZombiOlas_Playa	si	133	cortada	no existe en este modo	forzada, vuelve: boton	0
+olas	arena_represa	SC_ZombiOlas_Represa	si	135	cortada	no existe en este modo	forzada, vuelve: boton	0
+bandera	paso_del_rio	SC_Bandera_Rio	si	135	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+bandera	la_cantera	SC_Bandera_Cantera	si	135	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+puestos	dominio	SC_Dominio	si	132	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+puestos	ciudadela_bruma	SC_DominioBruma	si	132	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+moba	cruce_de_vias	SC_Moba	si	118	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+rts	valle_partido	SC_RTS	si	138	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+rts	cantera_roja	SC_RTS	si	141	cortada	forzada, vuelve: boton	forzada, vuelve: boton	0
+vehiculos	moto	Secuencia_Moto	si	41	terminó sola: victoria	forzada, vuelve: boton	no existe en este modo	0
+vehiculos	lancha	Secuencia_Lancha	si	39	terminó sola: victoria	forzada, vuelve: boton	no existe en este modo	0
+vehiculos	artillero	Secuencia_Artillero	si	35	terminó sola: victoria	forzada, vuelve: boton	no existe en este modo	0
+catastrofes	playa_de_maniobras	Amb_Vias	si	35	terminó sola: Ganado	forzada, vuelve: toque	forzada, vuelve: Esc	0
+catastrofes	ojo_del_temporal	Amb_Temporal	si	25	terminó sola: Ganado	forzada, vuelve: toque	forzada, vuelve: Esc	0

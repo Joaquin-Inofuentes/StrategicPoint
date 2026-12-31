@@ -151,7 +151,7 @@ namespace SP.Presentation
             if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
             if (clip.loadState != AudioDataLoadState.Loaded || clip.samples <= 0) return false;
             var d = new float[clip.samples * clip.channels];
-            if (!clip.GetData(d, 0)) return false;
+            if (!AudioDirector.SePuedeLeer(clip) || !clip.GetData(d, 0)) return false;
             datos = d;
             return true;
         }

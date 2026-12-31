@@ -208,6 +208,9 @@ namespace SP.Presentation
             return Mathf.Clamp(Mathf.Pow(10f, (RmsReferenciaDb - rmsDb) / 20f), RecorteMinimo, 1f);
         }
 
+        // De un clip que queda comprimido en memoria no se pueden leer muestras: GetData tira un error de consola en cada intento.
+        public static bool SePuedeLeer(AudioClip clip) => clip != null && clip.loadType == AudioClipLoadType.DecompressOnLoad;
+
         public static float RecorteDe(AudioClip clip)
         {
             if (clip == null) return 1f;
@@ -222,7 +225,7 @@ namespace SP.Presentation
                 // cachea el 1 provisorio (se mide en la proxima reproduccion); cachearlo lo dejaria sin nivelar para siempre.
                 if (clip.loadState == AudioDataLoadState.Unloaded) { clip.LoadAudioData(); return 1f; }
                 if (clip.loadState == AudioDataLoadState.Loading) return 1f;
-                if (n > 0 && clip.loadState == AudioDataLoadState.Loaded)
+                if (n > 0 && SePuedeLeer(clip) && clip.loadState == AudioDataLoadState.Loaded)
                 {
                     var datos = new float[clip.samples * clip.channels];
                     if (clip.GetData(datos, 0))
