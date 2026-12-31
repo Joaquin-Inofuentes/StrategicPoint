@@ -132,9 +132,9 @@ namespace SP.EditorTools
                 pc.OnSettingsBackClicked();
                 if (Activo(pc.PanelDeAjustes) || !Activo(pc.PanelDePausa) || !pc.IsPaused) f.Add("volver de CONFIGURACIONES no deja la pausa a la vista");
                 pc.OnControlsClicked();
-                if (!Activo(pc.PanelDeControles)) f.Add("CONTROLES no abre su panel");
+                if (!Activo(pc.PanelDeControles) || Activo(pc.PanelDePausa)) f.Add("CONTROLES no reemplaza al panel de pausa");
                 pc.OnControlsBackClicked();
-                if (Activo(pc.PanelDeControles) || !pc.IsPaused) f.Add("volver de CONTROLES cierra la pausa o deja el panel");
+                if (Activo(pc.PanelDeControles) || !pc.IsPaused || !Activo(pc.PanelDePausa)) f.Add("volver de CONTROLES no deja la pausa a la vista");
                 pc.OnMenuClicked();
                 if (!Activo(pc.PanelDeConfirmacion)) f.Add("VOLVER AL MENU no pide confirmacion");
                 pc.OnConfirmExitNo();

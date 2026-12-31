@@ -867,6 +867,9 @@ namespace SP.Presentation
         {
             if (controlsPanel == null || Abierto(controlsPanel)) return;
             Mostrar(controlsPanel);
+            // Igual que con Configuraciones: el menu de pausa se esconde mientras se ve CONTROLES (en vertical, y con los
+            // botones propios de un modo, la columna asomaba por arriba y por abajo de la tarjeta).
+            if (IsPaused && pausePanel != null) Ocultar(pausePanel);
             transform.SetAsLastSibling();
             RefreshControlsList();
             GameLog.Line("Se entro a controles");
@@ -876,6 +879,7 @@ namespace SP.Presentation
         {
             if (!Abierto(controlsPanel)) return;
             Ocultar(controlsPanel);
+            if (IsPaused && pausePanel != null && !Abierto(settingsPanel) && !Abierto(confirmExitPanel)) Mostrar(pausePanel);
             GameLog.Line("Se salio de controles");
         }
 

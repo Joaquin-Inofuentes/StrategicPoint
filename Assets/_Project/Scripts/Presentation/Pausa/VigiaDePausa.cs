@@ -27,7 +27,8 @@ namespace SP.Presentation
                 if (Apagado) return false;
                 if (JugadorRealDePrueba.HasValue) return JugadorRealDePrueba.Value;
 #if UNITY_WEBGL && !UNITY_EDITOR
-                return true;
+                // Las capturas automaticas del build web pueden pedir que no se pause sola: ...?pausaauto=0 en la direccion.
+                return !(Application.absoluteURL ?? "").Contains("pausaauto=0");
 #else
                 if (Application.isEditor || Application.isBatchMode) return false;
                 return Environment.GetCommandLineArgs().Length <= 1;
