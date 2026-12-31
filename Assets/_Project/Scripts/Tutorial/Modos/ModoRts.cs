@@ -31,7 +31,7 @@ namespace SP.Tutorial.Modos
                     () => () => d.Unidades.Exists(Entrenado)),
                 new Paso("ATACÁ AVANZANDO", "SIN ORDEN SE DEFIENDEN SOLOS. PARA ATACAR: F2, A Y CLIC.", "F2 A + LMB",
                     () => () => d.Unidades.Exists(u => Militar(u) && u.Orden == Orden.AtacarMover)),
-                new Paso("MIRÁ LAS MEJORAS", "T ABRE EL ARBOL. SE INVESTIGAN EN EL ARSENAL.", "T",
+                new Paso("MIRÁ LAS MEJORAS", "T ABRE EL ARBOL. SE INVESTIGAN EN EL ARSENAL (OBRERO ELEGIDO: Z).", "T",
                     () => () => c.Arbol),
                 new Paso("ROMPÉ SU BASE", "DERRIBÁ UN EDIFICIO ENEMIGO. SIN CENTRO DE MANDO, PIERDE.", "A + LMB",
                     () => () => d.Bando(rival).EdificiosPerdidos > 0),

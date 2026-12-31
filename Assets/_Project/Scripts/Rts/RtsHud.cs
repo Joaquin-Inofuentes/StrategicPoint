@@ -59,8 +59,8 @@ namespace SP.Rts
             aviso = Texto(Nodo(go.transform, "Aviso", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -66f), new Vector2(900f, 34f)), "", 24, TextAnchor.MiddleCenter);
             aviso.color = new Color(1f, 0.86f, 0.3f);
             textoModo = Texto(Nodo(go.transform, "Modo", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(900f, 28f)), "", 18, TextAnchor.MiddleCenter);
-            ayuda = Texto(Nodo(go.transform, "Ayuda", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(150f, -78f), new Vector2(284f, 126f)), "", 13, TextAnchor.UpperLeft);
-            ayuda.text = "Flechas/bordes: camara  Rueda: zoom\nG+1-9 grupo  F1 obrero libre  F2 ejercito\nA atacar  P patrullar  S parar  H mantener\nT arbol de mejoras  Espacio base  Esc pausa\nCada 30 s sale un miliciano. Sin orden, defienden solos";
+            ayuda = Texto(Nodo(go.transform, "Ayuda", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(150f, -86f), new Vector2(284f, 142f)), "", 13, TextAnchor.UpperLeft);
+            ayuda.text = "Flechas/bordes: camara  Rueda: zoom\nG mantenida + 1-9 guarda grupo\nF1 obrero libre  F2 ejercito  Z arsenal\nA atacar  P patrullar  S parar  H mantener\nT arbol de mejoras  Espacio base  Esc pausa\nCada 30 s sale un miliciano. Sin orden, defienden solos";
 
             var mm = Panel(go.transform, "Minimapa", new Vector2(0f, 0f), new Vector2(113f, 113f), new Vector2(218f, 218f), 1f);
             PanelDelMinimapa = mm as RectTransform;

@@ -415,13 +415,15 @@ namespace SP.Rts
             for (int i = 1; i <= 9; i++)
                 if (kb[Key.Digit1 + i - 1].wasPressedThisFrame)
                 {
-                    if (guardar) GuardarGrupo(i);
+                    // Con [G] y sin nada elegido no se pisa el grupo guardado.
+                    if (guardar) { if (Seleccion.Count > 0) GuardarGrupo(i); }
                     else SeleccionarGrupo(i, shift);
                 }
             if (kb.spaceKey.wasPressedThisFrame) Foco = Director.Mapa.Bases[(int)Mio];
             if (kb.f1Key.wasPressedThisFrame) SeleccionarObreroLibre();
             if (kb.f2Key.wasPressedThisFrame) SeleccionarEjercito();
             if (kb.tKey.wasPressedThisFrame) AlternarArbol();
+            if (guardar) return;   // con [G] apretada una letra no da ordenes sin querer
             foreach (var c in Comandos())
                 if (kb[c.Tecla].wasPressedThisFrame) { c.Accion(); break; }
         }
