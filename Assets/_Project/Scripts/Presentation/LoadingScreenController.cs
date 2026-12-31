@@ -162,7 +162,7 @@ namespace SP.Presentation
 
         // Fase 4 (A4): la escena se activa DEBAJO de esta pantalla, que se queda al menos SegundosEncima con el juego (o la cinematica) ya
         // corriendo atras, y se va con un fundido. De paso tapa los cuadros largos del arranque. Lo que se aprieta sigue siendo del boxeador.
-        public const float SegundosEncima = 2f, TopeEncima = 6f, CuadroParejo = 0.1f;
+        public const float SegundosEncima = 2f, TopeEncima = 6f, TopeDeTrabajo = 12f, CuadroParejo = 0.1f;
         public const string NombreEncima = "PantallaDeCarga";
         public static bool Encima { get; private set; }
         public static float UltimosSegundosEncima { get; private set; }
@@ -181,7 +181,7 @@ namespace SP.Presentation
             lienzo.sortingOrder = 31000;             // arriba de todo menos el velo negro
             encima = lienzo;
             var grupo = lienzo.gameObject.AddComponent<CanvasGroup>();
-            Encima = true;
+            Encima = SP.Core.TrabajoDeArranque.Tapado = true;
             TomarEntradas(true);
             op.allowSceneActivation = true;
             while (!op.isDone) yield return null;
@@ -189,6 +189,11 @@ namespace SP.Presentation
             yield return null;
             float desde = Time.realtimeSinceStartup, previo = desde;
             int parejos = 0;
+            float activa = desde;
+            // Primero termina de armarse el nivel (decorado, sonidos, piletas); recien ahi arranca la cinematica y corren los 2 s.
+            while (SP.Core.TrabajoDeArranque.Hay && Time.realtimeSinceStartup - activa < TopeDeTrabajo && SceneManager.GetActiveScene() == escena) yield return null;
+            SP.Core.TrabajoDeArranque.Tapado = false;
+            desde = previo = Time.realtimeSinceStartup;
             while (!PuedeIrse(Time.realtimeSinceStartup - desde, parejos) && SceneManager.GetActiveScene() == escena)
             {
                 yield return null;
@@ -211,7 +216,7 @@ namespace SP.Presentation
         void OnDestroy()
         {
             TomarEntradas(false);
-            if (encima != null) { Encima = false; Destroy(encima.gameObject); }
+            if (encima != null) { Encima = SP.Core.TrabajoDeArranque.Tapado = false; Destroy(encima.gameObject); }
         }
 
         // Mientras esta encima, clics y teclas no llegan al juego de atras (saltearian la cinematica o dispararian): se leen aca y van al boxeador.

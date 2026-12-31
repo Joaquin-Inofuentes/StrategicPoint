@@ -230,6 +230,7 @@ namespace SP.Mision
 
             var cam = SP.Core.CamaraPrincipal.Actual != null ? SP.Core.CamaraPrincipal.Actual : (driver != null && driver.Rig != null ? driver.Rig.Cam : null);
 
+            while (TrabajoDeArranque.Esperar) yield return null;   // el nivel se termina de armar tapado por la carga
             // Barras de cine adentro (0.5 s).
             float tFade = 0f;
             while (tFade < 0.5f)
@@ -267,7 +268,7 @@ namespace SP.Mision
 
                 while (t < duracion)
                 {
-                    bool skipPressed = (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
+                    bool skipPressed = (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) || Toque.Empezo;
                     if (skipPressed)
                     {
                         skipping = true;
@@ -311,7 +312,7 @@ namespace SP.Mision
                 float te = 0f;
                 while (te < espera && !skipping)
                 {
-                    bool skipPressed = (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
+                    bool skipPressed = (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) || Toque.Empezo;
                     if (skipPressed) { skipping = true; SonarSalteoDeToma(); break; }
                     te += Time.deltaTime;
                     yield return null;
@@ -362,7 +363,7 @@ namespace SP.Mision
                 var kb = Keyboard.current;
                 var ms = Mouse.current;
                 bool escPressed = kb != null && kb.escapeKey.wasPressedThisFrame;
-                if ((kb != null && kb.anyKey.wasPressedThisFrame && !escPressed) || (ms != null && ms.leftButton.wasPressedThisFrame)) break;
+                if ((kb != null && kb.anyKey.wasPressedThisFrame && !escPressed) || (ms != null && ms.leftButton.wasPressedThisFrame) || Toque.Empezo) break;
                 float parpadeo = 0.65f + 0.35f * Mathf.Sin(Time.time * 4f);
                 cartelFinal.color = new Color(1f, 1f, 1f, parpadeo);
                 yield return null;

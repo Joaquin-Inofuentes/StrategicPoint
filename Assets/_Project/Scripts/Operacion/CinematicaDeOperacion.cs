@@ -438,7 +438,7 @@ namespace SP.Operacion
         // Mantener [Espacio] 1 s salta toda la cinematica; true = ya termino.
         bool RevisarSalto()
         {
-            bool espacio = PruebaMantenerEspacio || PruebaTecla || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed);
+            bool espacio = PruebaMantenerEspacio || PruebaTecla || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed) || Toque.Apretado;
             if (espacio) ProgresoDeSalto = Mathf.Min(1f, ProgresoDeSalto + Time.unscaledDeltaTime / SegundosParaSaltar);
             else ProgresoDeSalto = Mathf.Max(0f, ProgresoDeSalto - Time.unscaledDeltaTime * 2f);
             if (anillo != null) anillo.fillAmount = ProgresoDeSalto;

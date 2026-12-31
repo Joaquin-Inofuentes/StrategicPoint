@@ -38,7 +38,7 @@ namespace SP.EditorTools
         static readonly List<string> informe = new List<string>();
         static readonly List<string> errores = new List<string>();
         static string fase = "arranque";
-        static bool propio = true;   // el cuadro lo alargo esta herramienta (foto, analisis): no cuenta
+        static int ajenos = 2;   // el cuadro lo alargo esta herramienta (foto, analisis): no cuenta
         static readonly List<(string fase, float ms, float t)> cuadros = new List<(string, float, float)>();
         static double previo;
         static readonly StringBuilder arboles = new StringBuilder();
@@ -104,6 +104,7 @@ namespace SP.EditorTools
         static void AlLog(string m, string pila, LogType t)
         {
             if (t != LogType.Error && t != LogType.Exception && t != LogType.Assert) return;
+            if ((m + pila).Contains("UnityEditor.Search")) return;   // el buscador del Editor falla solo al arrancar en batch: no es del juego
             errores.Add(fase + ": " + m.Split('\n')[0] + " | " + string.Join(" < ", pila.Split('\n').Where(l => l.Contains("SP.") || l.Contains("Assets/")).Take(3)));
         }
 
@@ -153,11 +154,11 @@ namespace SP.EditorTools
             double ahora = EditorApplication.timeSinceStartup;
             float ms = (float)((ahora - previo) * 1000.0);
             previo = ahora;
-            if (propio) { propio = false; return; }
+            if (ajenos > 0) { ajenos--; return; }
             cuadros.Add((fase, ms, Time.realtimeSinceStartup));
             if (ms < Analizar || !ProfilerDriver.enabled) return;
             Arbol(ms);
-            propio = true; previo = EditorApplication.timeSinceStartup;
+            ajenos = 2; previo = EditorApplication.timeSinceStartup;
         }
 
         static void Arbol(float ms)
@@ -235,7 +236,7 @@ namespace SP.EditorTools
         // ------------------------------------------------------------ fotos: mundo + lienzos, y cuanto se ve (para detectar el negro)
         static float Foto(string nombre, bool guardar = true)
         {
-            propio = true;
+            ajenos = 2;
             const int W = 960, H = 540;
             var mundo = RenderTexture.GetTemporary(W, H, 24); var todo = RenderTexture.GetTemporary(W, H, 24);
             var principal = SP.Core.CamaraPrincipal.Actual != null ? SP.Core.CamaraPrincipal.Actual : Camera.main;
@@ -288,11 +289,13 @@ namespace SP.EditorTools
                 yield return Hasta(() => !LoadingScreenController.Encima, 20f);
                 Anotar(!LoadingScreenController.Encima, $"{id}: la carga se quedo {LoadingScreenController.UltimosSegundosEncima:0.0} s despues de activar la escena");
                 fase = id + "/cinematica";
-                float desde = Time.realtimeSinceStartup; int n = 0;
+                float tope = Time.realtimeSinceStartup + 240f, desde = Time.time, proxima = desde + 0.3f; int n = 0;
                 float dura = float.Parse(Arg("-cine") ?? "16", CultureInfo.InvariantCulture);
-                while (Time.realtimeSinceStartup - desde < dura)
+                while (Time.time - desde < dura && Time.realtimeSinceStartup < tope)
                 {
-                    yield return Segundos(1.5f);
+                    yield return null;
+                    if (Time.time < proxima) continue;
+                    proxima = Time.time + 1.5f;
                     float visto = Foto($"{id}_cine_{n++:00}");
                     if (visto < 0.02f) Anotar(false, $"{id}: pantalla negra en la cinematica, foto {n - 1}");
                 }

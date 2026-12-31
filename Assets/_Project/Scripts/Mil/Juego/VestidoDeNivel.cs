@@ -392,6 +392,9 @@ namespace SP.Mil.Juego
         GameObject raiz;
         readonly System.Diagnostics.Stopwatch reloj = new System.Diagnostics.Stopwatch();
 
+        void OnEnable() => SP.Core.TrabajoDeArranque.Empezar();
+        void OnDisable() => SP.Core.TrabajoDeArranque.Terminar();
+
         void Update()
         {
             if (++cuadros < 3) return;
@@ -410,7 +413,7 @@ namespace SP.Mil.Juego
                 if (raiz != null || cuadros > 600) Destroy(gameObject);
                 return;
             }
-            while (reloj.Elapsed.TotalMilliseconds < MsPorCuadro);
+            while (reloj.Elapsed.TotalMilliseconds < SP.Core.TrabajoDeArranque.Presupuesto(MsPorCuadro));
         }
     }
 }

@@ -40,13 +40,14 @@ namespace SP.UI
 
         static bool? automatico;
         static Action cargaPendiente;
+        static bool destapar;
         static readonly float[] ultimoSonidoDe = new float[6];
         static readonly AudioClip[] clips = new AudioClip[6];
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar()
         {
-            automatico = null; cargaPendiente = null; PasoFijo = null; EnCambioDeEscena = false; ForzarCompletas = false; SonidosPedidos = 0;
+            automatico = null; cargaPendiente = null; PasoFijo = null; EnCambioDeEscena = false; destapar = false; ForzarCompletas = false; SonidosPedidos = 0;
             for (int i = 0; i < clips.Length; i++) { clips[i] = null; ultimoSonidoDe[i] = -10f; }
         }
 
@@ -129,6 +130,10 @@ namespace SP.UI
             Avisar(Tipo.EscenaSale);
             Corredor.CorrerSuelta(FundirEscena());
         }
+
+        // Quien se queda con el pedido de cambio y muestra algo propio en lugar de cargar (la escena de dialogos de la campaña) avisa aca.
+        // Sin esto el velo esperaba 20 s una escena que no venia, en negro y por encima de los dialogos.
+        public static void Destapar() { if (EnCambioDeEscena) destapar = true; }
 
         public static void Avisar(Tipo t)
         {
@@ -219,11 +224,11 @@ namespace SP.UI
             // ahi mismo: nunca queda un pedido sin correr.
             do
             {
-                var cargar = cargaPendiente; cargaPendiente = null; llego = false;
+                var cargar = cargaPendiente; cargaPendiente = null; llego = false; destapar = false;
                 try { cargar?.Invoke(); } catch (Exception e) { Debug.LogException(e); llego = true; }
                 // La escena nueva puede tardar (o no venir nunca si quien pidio el cambio no carga nada): no se queda en negro.
                 float espera = Time.realtimeSinceStartup;
-                while (!llego && cargaPendiente == null && Time.realtimeSinceStartup - espera < 20f) yield return null;
+                while (!llego && !destapar && cargaPendiente == null && Time.realtimeSinceStartup - espera < 20f) yield return null;
             } while (cargaPendiente != null);
             SceneManager.sceneLoaded -= alCargar;
             yield return null;   // un cuadro para que la escena nueva se dibuje debajo del velo

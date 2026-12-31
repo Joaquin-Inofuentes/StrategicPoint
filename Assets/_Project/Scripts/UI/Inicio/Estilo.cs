@@ -136,7 +136,13 @@ namespace SP.UI.Inicio
             {
                 float caja = r.width / r.height, imagen = (float)texture.width / texture.height;
                 var uv = caja > imagen ? new Rect(0f, (1f - imagen / caja) * 0.5f, 1f, imagen / caja) : new Rect((1f - caja / imagen) * 0.5f, 0f, caja / imagen, 1f);
-                if (uvRect != uv) { uvRect = uv; }
+                // La malla se arma aca con ese recorte: cambiar uvRect en plena reconstruccion tiraba un error de consola en cada cambio de tamaño.
+                vh.Clear();
+                Color32 c = color;
+                vh.AddVert(new Vector3(r.xMin, r.yMin), c, new Vector2(uv.xMin, uv.yMin)); vh.AddVert(new Vector3(r.xMin, r.yMax), c, new Vector2(uv.xMin, uv.yMax));
+                vh.AddVert(new Vector3(r.xMax, r.yMax), c, new Vector2(uv.xMax, uv.yMax)); vh.AddVert(new Vector3(r.xMax, r.yMin), c, new Vector2(uv.xMax, uv.yMin));
+                vh.AddTriangle(0, 1, 2); vh.AddTriangle(2, 3, 0);
+                return;
             }
             base.OnPopulateMesh(vh);
         }

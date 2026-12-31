@@ -38,6 +38,17 @@ namespace SP.EditorTools
             return f;
         }
 
+        // A1/A2: si la escena de dialogos entra en medio de un cambio de escena, el velo negro tiene que correrse (tapaba los dialogos 20 s).
+        [Coherencia("F4-A-VELO")]
+        static List<string> F4Velo()
+        {
+            var f = new List<string>();
+            var ruta = Path.Combine(Application.dataPath, "_Project/Scripts/");
+            if (!File.ReadAllText(ruta + "Historia/EscenaDeHistoria.cs").Contains("Transiciones.Destapar();")) f.Add("la escena de dialogos no corre el velo");
+            if (!File.ReadAllText(ruta + "UI/Transiciones.cs").Contains("!llego && !destapar")) f.Add("el velo no atiende el pedido de correrse");
+            return f;
+        }
+
         // A4: la carga se queda 2 s como minimo despues de activar la escena; con cuadros largos espera mas, pero nunca para siempre.
         [Coherencia("F4-A-CARGA-ENCIMA")]
         static List<string> F4CargaEncima()
@@ -47,7 +58,15 @@ namespace SP.EditorTools
             if (LoadingScreenController.PuedeIrse(1.99f, 100)) f.Add("se va antes de los 2 s");
             if (!LoadingScreenController.PuedeIrse(2f, 5)) f.Add("con cuadros parejos no se va a los 2 s");
             if (LoadingScreenController.PuedeIrse(3f, 1)) f.Add("se va en medio de cuadros largos");
-            if (!LoadingScreenController.PuedeIrse(LoadingScreenController.TopeEncima, 0)) f.Add("no tiene tope");
+            if (!LoadingScreenController.PuedeIrse(LoadingScreenController.TopeEncima, 0) || LoadingScreenController.TopeDeTrabajo > 15f) f.Add("no tiene tope");
+            // La cinematica espera a que el nivel termine de armarse, pero solo si la carga lo esta tapando.
+            SP.Core.TrabajoDeArranque.Empezar();
+            if (SP.Core.TrabajoDeArranque.Esperar) f.Add("sin la carga encima la cinematica no arrancaria");
+            SP.Core.TrabajoDeArranque.Tapado = true;
+            if (!SP.Core.TrabajoDeArranque.Esperar) f.Add("la cinematica arranca con el nivel a medio armar");
+            SP.Core.TrabajoDeArranque.Terminar();
+            if (SP.Core.TrabajoDeArranque.Esperar) f.Add("la cinematica se queda esperando");
+            SP.Core.TrabajoDeArranque.Tapado = false;
             var go = new GameObject(LoadingScreenController.NombreEncima, typeof(Canvas));
             if (!SP.UI.HudGuardado.EsIntocable(go.GetComponent<Canvas>())) f.Add("una cinematica la apagaria");
             Object.DestroyImmediate(go);
