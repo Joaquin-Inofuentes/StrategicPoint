@@ -52,3 +52,58 @@ navegador; escritorio queda igual.
 
 Sin diferencias a la vista en menú, modos y Sal Negra 1. No medido: el costo en tiempo de expandir variantes en caliente
 (tirones al ver un material por primera vez) ni el resto de los modos.
+
+## Verificación completa (31/12, 11:32 a 12:59 UTC, sobre el código a06276ba)
+
+| Etapa | Resultado |
+|---|---|
+| Compilación | 0 errores |
+| Suite | exit 0 |
+| Tutoriales jugados | 64 pasos OK de 64 |
+| Tipos de soldado jugados | 200 OK de 200 |
+| Campaña jugada entera | 12 de 12 (Dominio al 5.º intento de 6) |
+| Coherencia entera | 753 OK de 765 |
+
+Las 12 rojas son las conocidas de la línea base, con los mismos números que antes de la fase 3: `TOT-DDA-ACERCA/BANDA/CAMBIO/CONVERGE`;
+`TOT-REN-BANDERA-CANTERA` 46 B, `-BANDERA-RIO` 15 B, `-BASURA-NUEVA`, `-HORDA` 2 B, `-OLAS-BESTIARIO` 160 B, `-RTS` 37 B, `-MEDIANA` y
+`-MEDIANA-VERSIONADA`. Ninguna nueva: las métricas no agregaron basura por cuadro. Las 35 pruebas nuevas de la fase 3 pasan
+(`MET` 13, `TOT-PAUSA` 7, `TOT-INICIO` 7 más, `TOT-CARGA` 8); el total sube de 730 a 765.
+
+## Probado en el navegador con el zip entregado (Chromium sin GPU, 31/12)
+
+Zip: `claude/video-final` cdae4eca, `Builds/web/sp_web.zip`, 189.272.262 bytes, sha256
+`cdd5ab2026302cf5d598ec106f4eaa0eaa517eaec18001a60c16dc89d1a547b8` (código a06276ba). Capturas en `coordinador_fase3_capturas/`.
+
+| Qué | Resultado |
+|---|---|
+| Pantalla inicial | Tres botones (JUGAR, CONFIGURACIONES, CRÉDITOS) y el aviso de estadísticas. Entra en 1280×720, 960×540, 1920×1080, 844×390 y 390×844 |
+| JUGAR | Pregunta SÍ / NO / ATRÁS; la respuesta queda recordada (ESC cuenta como ATRÁS) y la vez siguiente va directo a los modos |
+| Modos | 15 tarjetas con reacción al cursor; la marca NUEVO se va al abrir el modo |
+| Mapas | Cada mapa con su récord ("SIN RÉCORD TODAVÍA"); entran directo zombis, olas, campaña, RTS, bandera, vehículos, catástrofes y MOBA (héroe y dificultad como filas de opción) |
+| Carga | Boxeador con clic = puño y tecla = patada (táctil: izquierda y derecha), barra con el avance, 2,5 a 3,2 s y entra sola; golpes contados en la métrica |
+| Pausa | Abre con ESC, al perder la captura del mouse y con el botón táctil; un clic fuera de los botones no recaptura el mouse; CONTINUAR cierra y recaptura; ESC vuelve un paso (controles → pausa → partida) |
+| CRÉDITOS y CONFIGURACIONES | Cierran con ESC; el interruptor ESTADÍSTICAS ANÓNIMAS está en CONFIGURACIONES |
+| Métricas | El juego manda a Unity (config 200, eventos 200, colecta 204 del entorno `production`). Con el interruptor apagado hay un último vaciado y después ningún envío en 90 s |
+| Memoria | 382 MB en el menú; 650 a 750 MB jugando (zombis, olas, campaña, bandera); 0 caídas por memoria en unas 20 partidas abiertas |
+| Excepciones | 0 en todas las corridas |
+
+## Lo que no está bien o no se sabe
+
+- **Nadie jugó con la mano**: ni un celular real, ni un dedo, ni un mando. El "celular" es Chromium emulado con toques simulados.
+  Tampoco nadie oyó los sonidos del boxeador ni los de las transiciones.
+- **Mis pruebas ensuciaron el panel de métricas**: unas 35 sesiones automáticas de hoy quedaron en `production` (se reconocen
+  por `grafica` con "SwiftShader" y `memoria_mb` 314). Desde las 08:45 de Buenos Aires el guion de pruebas corta esa salida.
+- No vi los eventos en el panel de Unity, solo que el servidor los acepta.
+- El piloto de Dominio gana cada vez menos seguido dentro de la campaña (5.º intento de 6 en la corrida final; en un ensayo previo
+  perdió los 6; jugado solo gana al 1.º o 2.º). No sé si el modo quedó más difícil para una persona.
+- CONFIGURACIONES se lee chico en celular (rótulos de 8 a 9 px): no se rehízo con desplazamiento.
+- Las misiones de historia pasan por su escena "Antes de la misión" (se saltea con ESC); COOPERATIVO y LEER LA LIBRETA conservan su
+  pantalla propia. El pedido decía "entra directo, sin más pantallas".
+- Los fundidos de victoria y derrota de cada modo compilan y tienen prueba de que avisan y terminan, pero no se vieron en pantalla.
+- Con el arreglo de memoria las variantes de sombreador se expanden al usarse: puede haber un tirón la primera vez que aparece un
+  material. No medido.
+- Las fórmulas de puntaje por modo las eligió sub43 (el pedido no las definía); el tutorial del menú manda `partida_fin` con
+  disparos y aciertos en 0; en Sal Negra clásico la caída del grupo cuenta como `jugador_muerte` y no como fin de partida.
+- La pausa por pérdida de foco en el ejecutable de escritorio con una persona delante no se probó.
+- Cooperativo dice "El juego por internet todavía no está disponible": el build con Photon lo arma la sesión principal aparte.
+- Quedan sin corregir las 12 rojas conocidas de la línea base (adaptativa ×4 y basura por cuadro / mediana ×8).
