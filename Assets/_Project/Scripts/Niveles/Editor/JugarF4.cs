@@ -46,6 +46,7 @@ namespace SP.EditorTools
         public static void Correr()
         {
             SessionState.SetBool(Clave, true);
+            ProfilerDriver.deepProfiling = Tiene("-profundo");   // funcion por funcion: para encontrar la causa, no para medir
             EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_MainMenu.unity");
             EditorApplication.isPlaying = true;
         }
@@ -98,7 +99,7 @@ namespace SP.EditorTools
             }
             limite = Time.realtimeSinceStartup + float.Parse(Arg("-tope") ?? "1500", CultureInfo.InvariantCulture);
             string que = Arg("-f4") ?? "campana";
-            rutina = Aplanar(que == "tarjetas" ? Tarjetas() : que == "modos" ? Modos() : que == "pausas" ? Pausas() : Campana());
+            rutina = Aplanar(que == "tarjetas" ? Tarjetas() : que == "modos" ? Modos() : que == "pausas" ? Pausas() : que == "pelea" ? Pelea() : Campana());
             previo = EditorApplication.timeSinceStartup;
         }
 
@@ -132,7 +133,7 @@ namespace SP.EditorTools
             File.WriteAllText(Path.Combine(salida, "arboles.txt"), arboles.ToString());
             File.WriteAllLines(Path.Combine(salida, "cuadros.tsv"), cuadros.Select(c => c.fase + "\t" + c.t.ToString("0.00", CultureInfo.InvariantCulture) + "\t" + c.ms.ToString("0", CultureInfo.InvariantCulture)));
             foreach (var l in informe) Debug.Log("[F4] " + l);
-            DevolverPartidas();
+            DevolverPartidas(); ProfilerDriver.deepProfiling = false;
             SessionState.SetBool(Clave, false);
             EditorApplication.update -= Paso;
             EditorApplication.Exit(fallas == 0 ? 0 : 1);
@@ -189,14 +190,15 @@ namespace SP.EditorTools
 
         static void Bajar(HierarchyFrameDataView v, int id, int prof, float minimo)
         {
-            if (prof > 16) return;
+            if (prof > (Tiene("-profundo") ? 60 : 16)) return;
             var hijos = new List<int>();
             v.GetItemChildren(id, hijos);
             foreach (var h in hijos)
             {
                 float ms = v.GetItemColumnDataAsFloat(h, HierarchyFrameDataView.columnTotalTime);
                 if (ms < minimo) continue;
-                arboles.Append(' ', prof * 2).Append(ms.ToString("0")).Append(" ms ").AppendLine(v.GetItemName(h));
+                arboles.Append(' ', prof * 2).Append(ms.ToString("0")).Append(" ms ").Append(v.GetItemName(h))
+                    .Append("  propio ").Append(v.GetItemColumnDataAsFloat(h, HierarchyFrameDataView.columnSelfTime).ToString("0")).Append(" basura ").AppendLine(v.GetItemColumnData(h, HierarchyFrameDataView.columnGcMemory));
                 Bajar(v, h, prof + 1, minimo);
             }
         }
@@ -321,6 +323,50 @@ namespace SP.EditorTools
                 yield return Hasta(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && !LoadingScreenController.Encima, 60f);
                 yield return Segundos(1f);
                 Anotar(Foto(id + "_menu") > 0.05f, id + ": vuelve al menu");
+            }
+        }
+
+        // A1: la primera pelea de cada nivel, a velocidad real y por el camino del jugador (carga completa): el piloto camina, tira y explota cosas.
+        static IEnumerator Pelea()
+        {
+            SP.UI.Transiciones.ForzarCompletas = true;
+            fase = "menu"; yield return Segundos(1.5f);
+            float dura = float.Parse(Arg("-pelea") ?? "40", CultureInfo.InvariantCulture);
+            var modo = CatalogoDeModos.Todos.First(m => m.Id == "campana");
+            foreach (var id in (Arg("-niveles") ?? "nivel1,nivel2,nivel3,nivel4,nivel5").Split(','))
+            {
+                var mapa = modo.MapaPorId(id);
+                SP.Core.PartidaGuardada.ModoPrueba = true; SP.Operacion.CinematicaDeRapel.YaVista = true;
+                fase = id + "/carga"; SP.Core.SceneLoader.Cargar(mapa.Escena);
+                yield return Hasta(() => SceneManager.GetActiveScene().name == mapa.Escena && LoadingScreenController.Encima, 60f);
+                yield return Hasta(() => !LoadingScreenController.Encima, 40f);
+                fase = id + "/pelea";
+                var piloto = Piloto(modo, mapa);
+                int tiros = 0, explosiones = 0;
+                var oyente1 = SP.Core.EventBus.Instance.Subscribe<SP.Core.ShotFiredEvent>(_ => tiros++);
+                var oyente2 = SP.Core.EventBus.Instance.Subscribe<SP.Core.GrenadeExplodedEvent>(_ => explosiones++);
+                float fin = Time.realtimeSinceStartup + dura, granada = Time.realtimeSinceStartup + 6f;
+                while (Time.realtimeSinceStartup < fin)
+                {
+                    if (piloto() != null) break;
+                    var d = SP.Player.PlayerInputDriver.Activo;
+                    if (Time.realtimeSinceStartup > granada && d != null && d.Brain != null && d.Brain.Current != null)
+                    {
+                        granada = Time.realtimeSinceStartup + 9f;
+                        InputSystem.onBeforeUpdate -= AlActualizar; InputSystem.onBeforeUpdate += AlActualizar;
+                        if (teclado == null || !teclado.added) teclado = InputSystem.AddDevice<Keyboard>("TecladoF4");
+                        cola.Enqueue(() => InputSystem.QueueStateEvent(teclado, new KeyboardState(Key.G)));
+                        for (int i = 0; i < 12; i++) cola.Enqueue(() => { });
+                        cola.Enqueue(() => InputSystem.QueueStateEvent(teclado, new KeyboardState()));
+                    }
+                    yield return null;
+                }
+                InputSystem.onBeforeUpdate -= AlActualizar;
+                oyente1.Dispose(); oyente2.Dispose();
+                Anotar(tiros > 0, $"{id}: hubo pelea (tiros {tiros}, granadas {explosiones})");
+                fase = id + "/volver"; SP.Core.RelojDeJuego.PedirEscala(1f); SP.Core.SceneLoader.Cargar("SC_MainMenu");
+                yield return Hasta(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && !LoadingScreenController.Encima, 60f);
+                yield return Segundos(0.5f);
             }
         }
 

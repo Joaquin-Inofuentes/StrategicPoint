@@ -91,6 +91,27 @@ namespace SP.EditorTools
             return f;
         }
 
+        // A3: un binario de Unity al que git le cambio saltos de linea pierde bytes y tira "Unknown error occurred while loading". El encabezado
+        // dice cuanto mide el archivo: tiene que coincidir.
+        [Coherencia("F4-A-BINARIOS")]
+        static List<string> F4Binarios()
+        {
+            var f = new List<string>();
+            int vistos = 0;
+            foreach (var ruta in Directory.GetFiles(Application.dataPath, "*.*", SearchOption.AllDirectories))
+            {
+                if (!(ruta.EndsWith(".asset") || ruta.EndsWith(".unity") || ruta.EndsWith(".prefab") || ruta.EndsWith(".mat"))) continue;
+                var b = new byte[48];
+                using (var a = File.OpenRead(ruta)) if (a.Read(b, 0, 48) < 48) continue;
+                if (b[0] == '%' || b[8] != 0 || b[9] != 0 || b[10] != 0 || b[11] < 22 || b[11] > 40) continue;   // texto, o puntero de LFS
+                long dice = 0; for (int i = 24; i < 32; i++) dice = dice << 8 | b[i];
+                long mide = new FileInfo(ruta).Length; vistos++;
+                if (dice != mide) f.Add($"{ruta.Substring(Application.dataPath.Length)}: dice {dice} bytes y mide {mide}");
+            }
+            if (vistos == 0) f.Add("no encontro ningun binario: la prueba no mide nada");
+            return f;
+        }
+
         // A5: ningun atajo del juego lee Ctrl (el navegador se queda con Ctrl+W, Ctrl+A...). Quedan: borrar palabra al escribir un reporte de
         // bug (edicion de texto, no es un atajo del juego), el cartel de la herramienta de Unity y el dibujo generico de teclas.
         // Rts/ lo cambia el area F: al integrar su rama hay que sacar esa excepcion de aca.
