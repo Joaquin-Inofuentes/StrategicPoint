@@ -166,7 +166,7 @@ namespace SP.Red
         {
             foreach (var e in escuchas) e.Dispose();
             escuchas.Clear();
-            Projectile.AlExplotar = null;
+            Projectile.AlExplotar -= AvisarExplosion;
             SP.Vehicles.TurretWeapon.AlTirar = null;
         }
 

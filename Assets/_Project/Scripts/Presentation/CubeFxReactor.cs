@@ -186,7 +186,7 @@ namespace SP.Presentation
             // ganancia del canal de efectos. Prioridad un poco por encima
             // del disparo: saber que le pegaste a alguien decide si seguis
             // tirandole o pasas al siguiente.
-            AudioDirector.PlayAt(SfxKind.Wounded, transform.position, 0.6f, 0.65f, PerfilEspacial.Voz);
+            if (!SP.Zombis.SonidosZombi.Dano(soldier, false)) AudioDirector.PlayAt(SfxKind.Wounded, transform.position, 0.6f, 0.65f, PerfilEspacial.Voz);
             StopAllCoroutines();
             StartCoroutine(FlashAndPunch());
         }
@@ -200,7 +200,7 @@ namespace SP.Presentation
             // por soldado, un disparo pasa varias veces por segundo. Si el
             // pool esta saturado, lo que tiene que sobrevivir es esto.
             // Bug #065: la muerte sonaba "al lado" y fuerte. Ahora 3D con perfil de voz (3-60 m, logaritmico) y volumen 0.5.
-            AudioDirector.PlayAt(SfxKind.Death, transform.position, VolumenDeMuerte, 0.8f, PerfilEspacial.Voz);
+            if (!SP.Zombis.SonidosZombi.Dano(soldier, true)) AudioDirector.PlayAt(SfxKind.Death, transform.position, VolumenDeMuerte, 0.8f, PerfilEspacial.Voz);
 
             // Si la muerte llega en medio del flash de daño, StopAllCoroutines
             // corta el lerp a mitad de camino y el material queda pegado en

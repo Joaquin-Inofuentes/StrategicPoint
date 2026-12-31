@@ -12,7 +12,8 @@ namespace SP.Secuencias
         Secuencia s;
         RectTransform juego, cine;
         Text objetivo, cartel, vidaTexto, escoltaTexto, calorTexto, marcador, titulo, quien, subtitulo;
-        Image vida, calor, escolta, avance, dano, mira;
+        Image vida, calor, escolta, avance, dano;
+        public SP.UI.CursorDeCombate Cursor { get; private set; }
         GameObject escoltaFondo, pausa, final;
         float cartelQueda, golpe;
         static Font fuente;
@@ -65,9 +66,8 @@ namespace SP.Secuencias
             calor = Barra(fc.rectTransform, new Color(0.95f, 0.6f, 0.15f), 262f, 14f);
             calorTexto = Texto(juego, 17, abajoDer, new Vector2(-154f, 58f), new Vector2(268f, 24f), Color.white);
 
-            mira = Panel(juego, Color.white, centro, centro, Vector2.zero, new Vector2(5f, 5f));
-            foreach (var d in new[] { Vector2.up, Vector2.down, Vector2.left, Vector2.right })
-                Panel(juego, new Color(1f, 1f, 1f, 0.75f), centro, centro, d * 16f, d.x == 0f ? new Vector2(2f, 10f) : new Vector2(10f, 2f));
+            // El cursor comun con el modo clasico (anillo, impacto, baja y sobrecalentamiento).
+            Cursor = SP.UI.CursorDeCombate.Crear(juego);
 
             cine = Vacio(r, "Cinematica");
             Panel(cine, Color.black, new Vector2(0f, 0.89f), Vector2.one, Vector2.zero, Vector2.zero);
@@ -89,7 +89,7 @@ namespace SP.Secuencias
         public void Subtitulo(string q, string texto, string tit) { quien.text = q; subtitulo.text = texto; titulo.text = tit; }
         public void Cartel(string texto, float segundos) { cartel.text = texto; cartelQueda = segundos; }
         public void Golpe() => golpe = 0.45f;
-        public void Mira(bool sobre) => mira.color = sobre ? new Color(1f, 0.25f, 0.2f) : Color.white;
+        public void Mira(bool sobre) => Cursor.Apuntando(sobre);
 
         static void Llenar(Image barra, float k, float ancho) => barra.rectTransform.sizeDelta = new Vector2(ancho * Mathf.Clamp01(k), barra.rectTransform.sizeDelta.y);
 
@@ -98,6 +98,8 @@ namespace SP.Secuencias
         public void Actualizar(float dt)
         {
             cartelQueda -= dt;
+            Cursor.Calor(s.Calor, s.Recalentado);
+            if (!Application.isPlaying) Cursor.Avanzar(dt);
             if (cartelQueda <= 0f) cartel.text = "";
             golpe = Mathf.MoveTowards(golpe, 0f, dt);
             dano.color = new Color(0.7f, 0f, 0f, s.Fase == FaseDeSecuencia.Caido ? 0.55f : golpe * 0.7f);

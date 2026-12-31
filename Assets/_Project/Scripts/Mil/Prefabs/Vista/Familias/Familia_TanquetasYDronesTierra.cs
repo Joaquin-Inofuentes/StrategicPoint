@@ -49,7 +49,7 @@ namespace SP.Mil.Piezas.Vista
             {
                 c.Cilindro(Mat.LuzAmbar, new Vector3(s * wc * 0.4f, yg + 0.1f, zf + 0.0f), 0.05f, 0.1f, Eje.Z, 8);
                 c.Anillo(Mat.MetalOscuro, new Vector3(s * wc * 0.4f, yg + 0.1f, zf + 0.055f), 0.058f, 0.02f, Eje.Z, 10, 5);
-                c.Caja(Mat.Rojo, new Vector3(s * wc * 0.38f, yg + 0.08f, zc - 0.015f), new Vector3(0.09f, 0.05f, 0.05f));
+                c.Caja(Mat.Rojo, new Vector3(s * wc * 0.38f, yg + 0.08f, zc + 0.04f), new Vector3(0.09f, 0.05f, 0.05f));
             });
             c.Asiento(new Vector3(0f, yd + 0.05f, -0.1f));
 

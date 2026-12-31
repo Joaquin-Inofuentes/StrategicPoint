@@ -110,10 +110,15 @@ namespace SP.Tutorial.Modos
                 };
             }),
             PasosDeSecuencia.Disparar(m),
-            PasosDeSecuencia.Destruir(m, "HUNDÍ UNA AMENAZA", "BAJÁ UNA ESCOLTA O REVENTÁ UNA MINA A TIROS."),
+            PasosDeSecuencia.Destruir(m, "HUNDÍ UNA AMENAZA", "BAJÁ UNA ESCOLTA O REVENTÁ UNA BOMBA CERCA DE ELLAS: LAS HUNDE."),
             PasosDeSecuencia.Esquivar(m, "LUZ ROJA: TE APUNTAN", "PEDÍ LA ESQUIVA ANTES DEL TIRO.", "A D"),
             PasosDeSecuencia.PuntoDeControl(m, PasosDeSecuencia.ControlConPiloto, "A D"),
-            new Paso("HUNDÍ LA BARCAZA", "ES LA URRACA. HUNDILA ANTES DE QUE CRUCE LA FRONTERA.", "LMB",
+            new Paso("LEÉ EL RIO", "ROCAS CON BOYA, OLAS CON PASO, ALETAS: TODO SE VE VENIR. ELEGÍ LA LINEA.", "A D", () =>
+            {
+                float desde = m.Avance;
+                return () => m.Rocas.Exists(r => r.Z > desde && r.Z < m.Avance - 3f && !r.Tocada);
+            }),
+            new Paso("HUNDÍ LA BARCAZA", "ES LA URRACA. TIRALE A ELLA Y A LAS BOMBAS QUE SUELTA.", "LMB",
                 () => () => m.Fase == FaseDeSecuencia.Final || m.Fase == FaseDeSecuencia.Completada),
         });
     }
@@ -134,9 +139,11 @@ namespace SP.Tutorial.Modos
                 };
             }),
             PasosDeSecuencia.Disparar(m),
-            PasosDeSecuencia.Destruir(m, "CUBRÍ AL CONVOY", "LOS CAMIONES DE ABAJO SON TUYOS. BAJÁ UN ENEMIGO."),
-            PasosDeSecuencia.Esquivar(m, "COHETES Y LUCES", "REVENTALOS EN EL AIRE O PEDÍ LA ESQUIVA.", "W A S D"),
-            PasosDeSecuencia.PuntoDeControl(m, PasosDeSecuencia.ControlConPiloto, "W A S D"),
+            PasosDeSecuencia.Destruir(m, "CUBRÍ AL CONVOY", "LOS CAMIONES DE ABAJO SON TUYOS. CADA CONTROL LOS REPARA."),
+            PasosDeSecuencia.Esquivar(m, "COHETES Y LUCES", "BAJALOS O PEDÍ LA ESQUIVA. LOS DRONES VIENEN DE CUALQUIER LADO.", "W A S D"),
+            // Fase 4: ocupa el lugar del paso del control (el tope son siete); lo que ensenaba quedo en CUBRÍ AL CONVOY.
+            new Paso("EL TREN DE CARGA", "BAJÁ A TODOS LOS DE LOS VAGONES: EL TREN FRENA Y QUEDA ATRAS.", "LMB",
+                () => () => m.Carga.Frenadas > 0 || m.Carga.Escapes > 0 || m.TrenDetenido),
             new Paso("EL TREN BLINDADO", "PARÁ LA LOCOMOTORA ANTES DE QUE LLEGUE AL PASO DEL CONVOY.", "LMB",
                 () => () => m.TrenDetenido || m.TrenLlego),
             new Paso("EL HELICOPTERO RIVAL", "DERRIBALO Y PEDÍ ESQUIVAR SUS COHETES.", "LMB W A S D", () =>

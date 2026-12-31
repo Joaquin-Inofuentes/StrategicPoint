@@ -442,7 +442,7 @@ namespace SP.Zombis
             AlCambiarDeFase?.Invoke(f);
         }
 
-        public void Avisar(string s) => AlAvisar?.Invoke(s);
+        public void Avisar(string s) { SP.Sonido.VocesGrabadas.Decir(s); AlAvisar?.Invoke(s); }
         public void Sonar(string id) => AlSonar?.Invoke(id);
 
         // ------------------------------------------------------------ infectados

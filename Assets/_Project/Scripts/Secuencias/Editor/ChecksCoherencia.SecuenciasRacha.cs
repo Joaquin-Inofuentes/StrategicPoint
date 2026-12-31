@@ -12,8 +12,10 @@ namespace SP.EditorTools
     //    no terminaba nunca: un jugador promedio podia quedar volviendo al mismo punto de control sin fin.
     public static partial class ChecksCoherencia
     {
-        const int SemillaDura = 876495681;
-        static readonly int[] SemillasConCaidasEnElTutorial = { SemillaDura, 736202809, 708838221 };   // 8, 2 y 3 caidas decidiendo cada 0,1 s
+        // Fase 4: cambio lo que aparece en la mision y la 876495681 dejo de ser dura (0 caidas del piloto medio). La nueva salio de buscar
+        // entre 60 al azar con el mismo criterio: experto 0 caidas, medio 5, y decidiendo cada 0,1 s tambien 5. La vieja sigue abajo.
+        const int SemillaDura = 566150928;
+        static readonly int[] SemillasConCaidasEnElTutorial = { SemillaDura, 876495681, 736202809, 708838221 };
 
         static (bool termina, int caidas, int seguidas) VolarArtillero(int semilla, bool medio, int pasos, float dt)
         {
