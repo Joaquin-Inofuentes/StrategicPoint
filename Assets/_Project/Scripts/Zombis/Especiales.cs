@@ -92,7 +92,7 @@ namespace SP.Zombis
         public Action<InfectadoAnzuelo> AlLanzar;
         public int Capturas { get; private set; }
         float recarga, apuntando, mordida;
-        int vidaAlAgarrar;
+        int vidaAlAgarrar, zafadas;
         LineRenderer cable;
         Transform punta;
 
@@ -146,7 +146,7 @@ namespace SP.Zombis
             recarga -= dt;
             if (Presa != null)
             {
-                if (!Presa.EnPie || Salud.Current <= vidaAlAgarrar - DanoParaSoltar) { Soltar(); return; }
+                if (!Presa.EnPie || Presa.Zafadas != zafadas || Salud.Current <= vidaAlAgarrar - DanoParaSoltar) { Soltar(); return; }
                 Vector3 d = transform.position - Presa.transform.position; d.y = 0f;
                 if (d.magnitude > 1.6f) Presa.Arrastrar(d.normalized * (VelocidadDeArrastre * dt));
                 mordida += dt;
@@ -158,14 +158,14 @@ namespace SP.Zombis
             if (o == null) return;
             Vector3 hacia = o.transform.position - transform.position; hacia.y = 0f;
             float dist = hacia.magnitude;
-            bool aTiro = dist >= Minimo && dist <= Maximo && recarga <= 0f && o.AgarradoPor == null && Vision.Libre(transform.position + Vector3.up * 1.4f, o.transform.position + Vector3.up * 0.4f);
+            bool aTiro = dist >= Minimo && dist <= Maximo && recarga <= 0f && o.Agarrable && Vision.Libre(transform.position + Vector3.up * 1.4f, o.transform.position + Vector3.up * 0.4f);
             if (aTiro)
             {
                 apuntando += dt;
                 transform.rotation = Quaternion.LookRotation(hacia.normalized);
                 if (apuntando < SegundosDeAviso) return;
                 apuntando = 0f; mordida = 0f; Presa = o; Capturas++;
-                vidaAlAgarrar = Salud.Current;
+                vidaAlAgarrar = Salud.Current; zafadas = o.Zafadas;   // si la presa se suelta forcejeando, la cuenta cambia y el cable la deja
                 o.Agarrado(this);
                 AlLanzar?.Invoke(this);
                 return;

@@ -163,6 +163,7 @@ namespace SP.Zombis
             var usable = yo.EnPie ? n.UsableCercano(yo) : null;
             aviso.text = !yo.Vivo ? "Estas muerto. Un compañero puede rescatarte." : yo.Estado == EstadoDeSuperviviente.Caido ? "Estas caido: seguís disparando. Esperá ayuda."
                 : caido != null ? "Mantené [E] para reanimar a " + caido.Nombre : usable != null ? usable.Texto(yo) : "";
+            if (VistaDeForcejeo.Seguir(yo, dt)) aviso.text = "";   // agarrado: el cartel, la barra y la tecla son de VistaDeForcejeo (igual en todos los modos)
             float p = yo.Curando > 0f ? yo.Curando / SupervivienteZombi.SegundosDeBotiquin : n.Progreso(yo.Jugador);
             progresoFondo.gameObject.SetActive(p > 0.01f);
             progreso.rectTransform.sizeDelta = new Vector2(220f * Mathf.Clamp01(p), 10f);

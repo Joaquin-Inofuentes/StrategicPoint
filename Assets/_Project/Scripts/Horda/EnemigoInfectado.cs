@@ -111,6 +111,7 @@ namespace SP.Horda
         protected override void Pensar(float dt)
         {
             espera -= dt; empujon -= dt;
+            AvanzarReloj(dt);
             if (Agarra && ConAgarre(dt)) return;
             Blanco = KitDeEnemigo.BuscarBlanco(transform.position, Vista, false);
             if (Blanco == null) { CancelarAviso(); return; }

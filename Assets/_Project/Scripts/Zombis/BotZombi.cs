@@ -69,6 +69,7 @@ namespace SP.Zombis
             Vector3 meta = pos;
             bool moverse = false, usar = false, mantener = false;
             Vector3 mira = default;
+            c.Pulsos = yo.PulsosDeBot;   // agarrado, forcejea a ritmo de persona (ForcejeoDeAgarre)
             if (yo.EnPie && yo.AgarradoPor == null)
             {
                 var caido = nivel.CaidoMasCercano(yo);
