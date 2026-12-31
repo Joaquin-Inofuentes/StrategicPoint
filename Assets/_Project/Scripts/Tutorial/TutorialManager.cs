@@ -1707,6 +1707,7 @@ namespace SP.Tutorial
         void EmpezarPaso(int i)
         {
             Indice = i;
+            SP.Metricas.TutorialMedido.Paso(IdDeMetricas, i, pasos.Count);   // fase 3: un evento por paso alcanzado
             var p = pasos[i];
             tPaso = Time.time;
             sinProgreso = 0f;
@@ -1957,9 +1958,14 @@ namespace SP.Tutorial
             return $"OBJETIVO {lado} · {dist:0} m";
         }
 
+        public const string IdDeMetricas = "basico";
+
         public void Finalizar()
         {
             Terminado = true;
+            // Fase 3: el tutorial del menu termina aca. Sin puntaje (no hay record de tutorial).
+            SP.Metricas.TutorialMedido.Fin(IdDeMetricas, true, Indice, pasos.Count);
+            SP.Metricas.Partida.Terminar(true, 0, "tutorial_completado", bajas, -1, -1, -1, TiempoTotal);
             BorrarProgreso();
             SP.UI.MenuDeOrdenes.PonerPista(-1);
             // R19 (punto 1): el TUTORIAL del menu (simple o completo; id 0 de ProgresoDeNiveles) queda marcado como terminado con su mejor tiempo.

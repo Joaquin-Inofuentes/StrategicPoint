@@ -261,6 +261,14 @@ namespace SP.Zombis
         public static bool Perdido(NivelZombi n, float segundosSinNadie) =>
             n.DerrotaFinal && n.Fase == FaseDelNivel.Derrota && n.Lider() == null && segundosSinNadie >= SegundosParaPerder;
 
+        // Fase 3: puntaje del capitulo igual que en Sal Negra clasico: 500 por completarlo + 10 por infectado + 100 por sobreviviente.
+        protected override void AntesDelResultado(bool victoria)
+        {
+            int vivos = 0;
+            foreach (var s in Nivel.Supervivientes) if (s.Vivo) vivos++;
+            SP.Metricas.Partida.FijarPuntaje((victoria ? 500 : 0) + Nivel.Bajas * 10 + vivos * 100, Nivel.Bajas);
+        }
+
         void PerderElCapitulo()
         {
             capituloPorRetomar = Nivel.Capitulo; puntoPorRetomar = Nivel.PuntoAlcanzado;

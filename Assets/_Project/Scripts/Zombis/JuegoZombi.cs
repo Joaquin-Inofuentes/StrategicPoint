@@ -91,6 +91,7 @@ namespace SP.Zombis
                 l.sharedMaterial = mat; l.widthMultiplier = 0.018f; l.positionCount = 2; l.enabled = false;
                 trazos[i] = l;
             }
+            foreach (var s in Nivel.Supervivientes) s.AlCaer += q => { if (q == Yo) SP.Metricas.Partida.Muerte("infectado", q.transform.position); };
             foreach (var s in Nivel.Supervivientes) { s.AlDisparar += Disparo; s.AlDisparar += SP.Vida.Fauna.FaunaDeNivel.TiroDeZombis; s.AlRecargar += q => Sonar(GenericSfx.GetWeaponReload(WeaponKind.Rifle), q == Yo ? 0.8f : 0.25f); s.AlEmpujar += q => Sonar(GenericSfx.Get(SfxKind.KnifeSwing), 0.7f); }
             Yo.GetComponent<CuerpoDeSuperviviente>().Mostrar(false);
             Nivel.AlAvisar += Hud.Cartel;
@@ -200,7 +201,9 @@ namespace SP.Zombis
             int vivos = 0;
             foreach (var s in Nivel.Supervivientes) if (s.Vivo) vivos++;
             bool hayMas = Nivel.Capitulo < ModoZombi.CantidadDeCapitulos && !Sesion.EnRed;
-            Hud.Final("CAPITULO " + Nivel.Capitulo + " COMPLETADO", $"Tiempo {ProgresoDeNiveles.Formato(Nivel.Tiempo)}  ·  Infectados abatidos {Nivel.Bajas}\nSobrevivientes {vivos}/4  ·  Reanimaciones {Nivel.Reanimados}  ·  Caídas del grupo {Nivel.Derrotas}",
+            // Fase 3: fin de partida del capitulo (metricas y record). Puntaje: 500 por completarlo + 10 por infectado + 100 por sobreviviente.
+            bool record = SP.Metricas.Partida.Terminar(true, 500 + Nivel.Bajas * 10 + vivos * 100, "capitulo_completado", Nivel.Bajas, Yo.Caidas, Yo.Tiros, Yo.Impactos, Nivel.Tiempo);
+            Hud.Final("CAPITULO " + Nivel.Capitulo + " COMPLETADO" + (record ? "  ·  " + SP.Metricas.Partida.TextoDeRecord : ""), $"Tiempo {ProgresoDeNiveles.Formato(Nivel.Tiempo)}  ·  Infectados abatidos {Nivel.Bajas}\nSobrevivientes {vivos}/4  ·  Reanimaciones {Nivel.Reanimados}  ·  Caídas del grupo {Nivel.Derrotas}",
                 hayMas ? (System.Action)Siguiente : null, Sesion.EnRed ? null : (System.Action)Reiniciar, AlMenu);
         }
 

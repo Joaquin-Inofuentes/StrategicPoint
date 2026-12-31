@@ -560,7 +560,13 @@ namespace SP.Estandarte
             Avisar($"RONDA {Partida.Ronda} {(ganador == TeamId.Player ? "GANADA" : "PERDIDA")}: {Partida.Rondas(TeamId.Player)} - {Partida.Rondas(TeamId.Enemy)}",
                 ganador);
             SP.Sonido.SonidosDeBandera.RondaGanada(ganador == TeamId.Player);
-            if (Partida.Fase == FaseDeBandera.Terminada) MostrarBanderas();
+            if (Partida.Fase == FaseDeBandera.Terminada)
+            {
+                MostrarBanderas();
+                // Fase 3: fin de partida (metricas y record). Puntaje: 100 por ronda ganada + 25 por captura.
+                if (Application.isPlaying)
+                    SP.Mision.EstadisticasDeMision.TerminarPartida(Partida.Ganador == TeamId.Player, Partida.Rondas(TeamId.Player) * 100 + Partida.CapturasTotales(TeamId.Player) * 25, motivo.ToString());
+            }
         }
 
         // Ronda nueva: todos vivos, cada uno en su base.

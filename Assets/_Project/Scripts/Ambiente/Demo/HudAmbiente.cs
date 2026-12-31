@@ -121,6 +121,8 @@ namespace SP.Ambiente
 
         public void Golpe(float f) => golpe = Mathf.Min(0.5f, golpe + f);
 
+        static readonly string RotuloConRecord = "MISION CUMPLIDA\n" + SP.Metricas.Partida.TextoDeRecord;   // armado una vez: Refrescar corre por cuadro
+
         public void Refrescar(NivelAmbiente n, float dt)
         {
             var j = n.Jugador;
@@ -151,7 +153,7 @@ namespace SP.Ambiente
             if (conBarra) progreso.rectTransform.sizeDelta = new Vector2(220f * u.Avance / u.Segundos, 10f);
             mira.enabled = jugando;
             velo.color = new Color(0f, 0f, 0f, jugando ? 0f : 0.45f);
-            grande.text = jugando ? "" : n.Estado == EstadoAmbiente.Ganado ? "MISION CUMPLIDA" : "CAISTE";
+            grande.text = jugando ? "" : n.Estado == EstadoAmbiente.Ganado ? (SP.Metricas.Partida.UltimaFueRecord ? RotuloConRecord : "MISION CUMPLIDA") : "CAISTE";
             sub.text = !jugando ? Mayus(n.Estado == EstadoAmbiente.Ganado ? "Enter: volver al menu     R: jugar de nuevo" : "R: volver a intentar     Esc: menu")
                 : u != null ? Usar(u.Texto) : "";
         }

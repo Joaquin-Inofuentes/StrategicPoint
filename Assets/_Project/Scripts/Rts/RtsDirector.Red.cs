@@ -177,6 +177,18 @@ namespace SP.Rts
             if (!fin || Terminada) return;
             Terminada = true; Ganador = gano; MotivoDeFin = motivo;
             SP.Sonido.SonidosDeRts.Fin(gano == Vista);
+            MedirFin();
+        }
+
+        // Fase 3: fin de partida (metricas y record). Puntaje: el de la partida (recolectado / 2 + 20 por baja + lo que quedo
+        // en pie). Vive en este archivo y lo llama el HUD al mostrar el final, para no tocar RtsDirector.cs: ese archivo
+        // decide las partidas y su huella invalida la tabla de espejos de IA contra IA.
+        bool finMedido;
+        public void MedirFin()
+        {
+            if (finMedido || !Terminada) return;
+            finMedido = true;
+            SP.Mision.EstadisticasDeMision.TerminarPartida(Ganador == Vista, Puntaje(Vista), MotivoDeFin, Bando(Vista).Bajas, Tiempo);
         }
 
         void LeerEdificios(BinaryReader r)

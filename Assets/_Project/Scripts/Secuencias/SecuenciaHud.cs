@@ -129,7 +129,8 @@ namespace SP.Secuencias
         public void Final()
         {
             juego.gameObject.SetActive(false);
-            string texto = $"MISION CUMPLIDA\n<size=22>{s.Titulo}\nTiempo {Mathf.FloorToInt(s.Tiempo / 60f)}:{Mathf.FloorToInt(s.Tiempo % 60f):00}  ·  Blancos destruidos {s.Bajas}  ·  Reintentos {s.Caidas}</size>";
+            string texto = $"MISION CUMPLIDA\n<size=22>{s.Titulo}\nTiempo {Mathf.FloorToInt(s.Tiempo / 60f)}:{Mathf.FloorToInt(s.Tiempo % 60f):00}  ·  Blancos destruidos {s.Bajas}  ·  Reintentos {s.Caidas}</size>"
+                + (SP.Metricas.Partida.UltimaFueRecord ? "\n<size=22>" + SP.Metricas.Partida.TextoDeRecord + "</size>" : "");
             int i = Array.IndexOf(Catalogo.Escenas, s.gameObject.scene.name);
             var repetir = ("REPETIR", (Action)(() => s.Salir(s.gameObject.scene.name)));
             var menu = ("MENU PRINCIPAL", (Action)(() => s.Salir("SC_MainMenu")));
