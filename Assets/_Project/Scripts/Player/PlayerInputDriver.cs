@@ -387,8 +387,7 @@ namespace SP.Player
             bool bloqueado = TorretaFijaActiva || (OrdenesMenu != null && OrdenesMenu.Abierto) || yo == null || yo.Weapon == null;
             if (bloqueado) { CancelarGranada(); return; }
 
-            var tecla = KeyBindings.Get(KeyBindings.Granada);
-            bool apretada = tecla != Key.None && kb[tecla].isPressed;
+            bool apretada = KeyBindings.IsPressed(KeyBindings.Granada);   // tecla o boton GRANADA de la pantalla tactil
 
             if (!granadaApuntando && KeyBindings.WasPressed(KeyBindings.Granada))
             {
@@ -398,7 +397,7 @@ namespace SP.Player
                     return;
                 }
                 granadaApuntando = true;
-                Feedback.Accion(SfxKind.GrenadePin, "GRANADA LISTA · SOLTA [G] PARA LANZAR", yo.transform.position, Feedback.Warn, aviso: true, pulso: true, volumen: 0.8f);
+                Feedback.Accion(SfxKind.GrenadePin, "GRANADA LISTA · SOLTÁ [G] PARA LANZAR", yo.transform.position, Feedback.Warn, aviso: true, pulso: true, volumen: 0.8f);
             }
             if (!granadaApuntando) return;
 
@@ -1401,6 +1400,20 @@ namespace SP.Player
                 Rig.AddPitch(mandoMirar.y * grados * (InvertLookY ? -1f : 1f));
             }
 
+            // Pantalla tactil: el arrastre del dedo ya viene en grados (no es una velocidad); misma sensibilidad y mismo freno con zoom.
+            var tactilMirar = MandoFps.MirarGrados;
+            if (tactilMirar.sqrMagnitude > 0f)
+            {
+                if (OrdenesMenu != null && OrdenesMenu.Abierto) OrdenesMenu.MoverSeleccion(tactilMirar * 6f);
+                else
+                {
+                    float kTactil = (Rig.EstaConZoom ? 1f / Mathf.Pow(Mathf.Max(1f, Rig.ZoomFactor), 0.75f) : 1f) * (lookSensitivity / 0.15f);
+                    Brain.RotateYaw(tactilMirar.x * kTactil);
+                    if (TorretaFijaActiva) torretaActual.AcotarGiro(Brain.Current);
+                    Rig.AddPitch(tactilMirar.y * kTactil * (InvertLookY ? -1f : 1f));
+                }
+            }
+
             // En la torreta la camara va casi al ojo (los techos de las torres no dejan lugar a 4 m detras).
             Rig.FollowOverShoulder(Brain.Current.transform, distance: TorretaFijaActiva ? 1.4f : 4f, heightOffset: Brain.Current.Motor.EyeHeightDropSuave,
                 ojo: Brain.Current.EyeAnchor != null ? Brain.Current.EyeAnchor.position : (Vector3?)null);
@@ -1426,7 +1439,7 @@ namespace SP.Player
             UnityEngine.Profiling.Profiler.EndSample();
             // Bug #039: [Espacio] a pie SALTA de verdad (con el gesto 'llevar aliado' de [Espacio] apuntando a un aliado no salta,
             // ni con el radial abierto, ni dentro de un vehiculo/torreta, ni mientras te revivian).
-            if (KeyBindings.WasPressed(KeyBindings.Saltar) && !currentSeat.HasValue && !TorretaFijaActiva && !GestoDeMoverAliadoEnCurso
+            if ((KeyBindings.WasPressed(KeyBindings.Saltar) || MandoFps.Saltar) && !currentSeat.HasValue && !TorretaFijaActiva && !GestoDeMoverAliadoEnCurso
                 && !(OrdenesMenu != null && OrdenesMenu.Abierto) && !MovimientoTrabadoPorRevivir && result.Type != AimTargetType.Ally
                 && Brain != null && Brain.Current != null && Brain.Current.Motor != null && Brain.Current.Health != null && Brain.Current.Health.IsAlive)
                 Brain.Current.Motor.Jump();
@@ -1454,7 +1467,7 @@ namespace SP.Player
             // Ronda 11 (punto 14): la habilidad especial pasa a [E] MANTENIDO (>= SostenerParaEspecial); un toque corto de [E] interactua.
             // [Ctrl] queda solo para agacharse. eToque se calcula UNA vez por cuadro: WasTapped consume la pulsacion.
             eToque = KeyBindings.WasTapped(KeyBindings.Interactuar, SostenerParaEspecial);
-            bool ctrlSostenido = KeyBindings.IsHeld(KeyBindings.Interactuar, SostenerParaEspecial) || MandoFps.Agachar;
+            bool ctrlSostenido = KeyBindings.IsHeld(KeyBindings.Interactuar, SostenerParaEspecial) || MandoFps.AgacharDelMando;
             EspecialSostenido = ctrlSostenido;
             UnityEngine.Profiling.Profiler.BeginSample("PID.Habilidad");
             ActualizarHabilidadDeClase(result, ctrlSostenido, moving);
@@ -1487,8 +1500,10 @@ namespace SP.Player
             // clickear una vez por bala incluso con un rifle. Ahora
             // mantener el boton dispara a la cadencia real del arma
             // (fireCooldown), que ya es distinta por WeaponKind.
-            if (mouse != null && mouse.leftButton.wasPressedThisFrame) disparoPedidoHasta = Time.time + MemoriaDeDisparo;
-            if (((mouse != null && mouse.leftButton.isPressed) || MandoFps.Disparar || Time.time < disparoPedidoHasta) && !ReviviendoActivo)
+            // Con dedos en la pantalla el boton del mouse no dispara (hay navegadores que inventan un clic despues de cada toque).
+            bool mouseDispara = mouse != null && !MandoTactil.IgnorarMouse;
+            if (mouseDispara && mouse.leftButton.wasPressedThisFrame) disparoPedidoHasta = Time.time + MemoriaDeDisparo;
+            if (((mouseDispara && mouse.leftButton.isPressed) || MandoFps.Disparar || Time.time < disparoPedidoHasta) && !ReviviendoActivo)
             {
                 bool emptyBeforeFire = Brain.Current.Weapon.CurrentAmmo <= 0 && !Brain.Current.Weapon.IsReloading;
                 // El mismo punto que ya muestra la mira (result.Point): si
@@ -1625,7 +1640,9 @@ namespace SP.Player
 
             // Mantener click derecho apretado: zoom de mirilla (no manda la
             // camioneta hasta que se suelta, eso sigue siendo un click).
-            if (mouse != null) Rig.SetZoomed(mouse.rightButton.isPressed);
+            // Sin mouse ni mando ni pantalla tactil no se toca el zoom (como antes: lo maneja quien lo haya puesto).
+            if (mouse != null) Rig.SetZoomed(mouse.rightButton.isPressed || MandoFps.Apuntar);
+            else if (MandoFps.Conectado || MandoTactil.Activo) Rig.SetZoomed(MandoFps.Apuntar);
             ActualizarPrecisionAlApuntar();
 
             // Pedido explicito: click derecho sobre un aliado lo
@@ -2563,7 +2580,7 @@ namespace SP.Player
             {
                 var relevo = SP.Operacion.MandoTactico.AliadoParaRelevar(Brain.Current);
                 if (relevo != null) TryPossess(relevo);
-                if (ModeToast != null) ModeToast.Show(relevo != null ? "EL OPERADOR SIGUE EN LA RADIO · CONTROLAS A " + relevo.DisplayName.ToUpperInvariant() : SP.Operacion.MandoTactico.TextoDeMantenerParaSoltar, 2.2f);
+                if (ModeToast != null) ModeToast.Show(relevo != null ? "EL OPERADOR SIGUE EN LA RADIO · CONTROLÁS A " + relevo.DisplayName.ToUpperInvariant() : SP.Operacion.MandoTactico.TextoDeMantenerParaSoltar, 2.2f);
             }
 
             if (Rig.Mode == ControlMode.Fps && Brain.Current != null) ReclamarControl(Brain.Current);
@@ -2710,7 +2727,7 @@ namespace SP.Player
                 Rig.SetMode(ControlMode.Fps);
                 EnterPossessedVehicleSeat(role.Value);
 
-                if (ModeToast != null) ModeToast.Show($"CONTROLAS A {target.DisplayName.ToUpperInvariant()}", 1.2f);
+                if (ModeToast != null) ModeToast.Show($"CONTROLÁS A {target.DisplayName.ToUpperInvariant()}", 1.2f);
                 if (previousInVehicle != null && previousInVehicle.Brain != null && !previousInVehicle.Brain.IsPossessedByPlayer)
                     GameLog.Line($"{previousInVehicle.DisplayName} vuelve al control de la IA");
 
@@ -2727,7 +2744,7 @@ namespace SP.Player
             Rig.BeginFollowBlend(PossessBlendSeconds);
             if (Rig.Mode == ControlMode.Rts) Rig.SetMode(ControlMode.Fps);
 
-            if (ModeToast != null) ModeToast.Show($"CONTROLAS A {target.DisplayName.ToUpperInvariant()}", 1.2f);
+            if (ModeToast != null) ModeToast.Show($"CONTROLÁS A {target.DisplayName.ToUpperInvariant()}", 1.2f);
 
             // El anterior recupera su AiBrain y empieza a actuar solo. Sin
             // aviso, el jugador ve moverse a un soldado que creia suyo.
@@ -3081,7 +3098,7 @@ namespace SP.Player
                         if (aliadoAsalto) opciones.Add(0);
                         if (yoAsalto) opciones.Add(1);
                         if (DemoledorAsalto.HayEnCurso) opciones.Add(2);
-                        apunta = "Muro destructible" + (opciones.Count == 0 ? " (necesitas un soldado de ASALTO)" : "");
+                        apunta = "Muro destructible" + (opciones.Count == 0 ? " (necesitás un soldado de ASALTO)" : "");
                         if (opciones.Count > 0) c.Mostrar(MenuDeOrdenes.Demoler, true, opciones.ToArray());
                     }
                     break;
@@ -3279,7 +3296,7 @@ namespace SP.Player
                         // manejas puede, [E]; si no, que rol hace falta y [Q] para mandarlo.
                         pista = yo != null && ord.PuedeOperar(yo)
                             ? $"{ord.VerboDeUso}  ·  O [Q] ENVIAR AL {ord.QuienDebe}"
-                            : $"DEBES SER {ord.QuienDebe}  ·  [Q] ENVIARLO";
+                            : $"DEBÉS SER {ord.QuienDebe}  ·  [Q] ENVIARLO";
                     }
                     else if (aim.HitTransform != null)
                     {

@@ -18,7 +18,7 @@ namespace SP.Tutorial
         // A3: radio REAL con el que el radial sube al tanque en el completo (el texto del paso dice "a menos de 7 m"); en el simple el
         // anillo usa driver.RadioDeInteraccion, que es el radio del [E] generico de esta escena.
         public const float RadioDelRadialAlTanque = 7f;
-        public const string CartelDelTanqueCompleto = "USA [Q] → TANQUE";
+        public const string CartelDelTanqueCompleto = "USÁ [Q] → TANQUE";
 
         bool olaCanonLanzada, seleccionSimpleHecha;
         public bool OlaDelCanonLanzada => olaCanonLanzada;

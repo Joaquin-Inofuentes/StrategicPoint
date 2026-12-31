@@ -132,8 +132,9 @@ namespace SP.Zombis.Olas
             TextoSinBasura.Poner(chapas, texto);
             var caido = yo.EnPie ? a.ParaReanimar(yo) : null;
             var usable = yo.EnPie ? a.UsableCercano(yo) : null;
-            aviso.text = !yo.Vivo ? "Estas muerto. Volves al terminar la ola." : yo.Estado == EstadoDeSuperviviente.Caido ? "Estas caido: seguis disparando. Espera ayuda."
-                : caido != null ? "Mantene [E] para reanimar a " + caido.Nombre : usable != null ? usable.Texto(yo) : "";
+            aviso.text = !yo.Vivo ? "Estas muerto. Volves al terminar la ola." : yo.Estado == EstadoDeSuperviviente.Caido ? "Estas caido: seguís disparando. Esperá ayuda."
+                : caido != null ? "Mantené [E] para reanimar a " + caido.Nombre : usable != null ? usable.Texto(yo) : "";
+            if (VistaDeForcejeo.Seguir(yo, dt)) aviso.text = "";   // agarrado: el cartel, la barra y la tecla son de VistaDeForcejeo (igual en todos los modos)
             float p = yo.Curando > 0f ? yo.Curando / SupervivienteZombi.SegundosDeBotiquin : a.Progreso(yo.Jugador);
             progresoFondo.gameObject.SetActive(p > 0.01f);
             progreso.rectTransform.sizeDelta = new Vector2(220f * Mathf.Clamp01(p), 10f);
@@ -170,7 +171,8 @@ namespace SP.Zombis.Olas
             texto.Append(RecordDeOlas.Texto(a.Id, a.ClaveDeRecord));
             TextoSinBasura.Poner(detalle, texto);
             var usable = enPrimeraPersona && yo.EnPie && a.ParaReanimar(yo) == null ? a.UsableCercano(yo) : null;
-            aviso.text = yo.AgarradoPor != null ? "¡Te agarró! Aguantá: tu gente tiene que pegarle" : usable != null ? usable.Texto(yo) : "";
+            // Agarrado: el cartel, la barra y la tecla son de VistaDeForcejeo (igual en todos los modos).
+            aviso.text = VistaDeForcejeo.Seguir(yo, dt) ? "" : usable != null ? usable.Texto(yo) : "";
             float p = usable != null ? a.Progreso(yo.Jugador) : 0f;
             progresoFondo.gameObject.SetActive(p > 0.01f);
             progreso.rectTransform.sizeDelta = new Vector2(220f * Mathf.Clamp01(p), 10f);

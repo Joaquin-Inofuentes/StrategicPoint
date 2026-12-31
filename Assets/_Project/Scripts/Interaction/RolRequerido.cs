@@ -79,7 +79,7 @@ namespace SP.Interaction
 
         public static string Texto(RoleType rol, string accion, Soldier yo)
         {
-            var t = "DEBES SER " + Nombre(rol) + " PARA " + accion;
+            var t = "DEBÉS SER " + Nombre(rol) + " PARA " + accion;
             var aliado = AliadoCon(rol, yo);
             if (aliado != null) t += "  ·  [Q] ENVIAR A " + NombreCorto(aliado);
             return t;

@@ -15,7 +15,7 @@ namespace SP.Zombis
     {
         const byte AvisoDeTexto = 1, AvisoDeSonido = 2;
         const byte PedidoDeManos = 1, PedidoDeGolpe = 2;
-        const byte Empuja = 1, SinLuz = 2;
+        const byte Empuja = 1, SinLuz = 2;   // y en los bits 2 y 3, el contador de pulsaciones de forcejeo modulo 4
         const float RefrescoDeManos = 0.5f;
 
         sealed class DeOtro { public bool Usa; public byte Manos; }
@@ -64,7 +64,7 @@ namespace SP.Zombis
         ComandoDeJugador OrdenDeOtro(SupervivienteZombi s)
         {
             var o = De(s);
-            var c = new ComandoDeJugador { Rumbo = s.transform.eulerAngles.y, Empujar = (o.Manos & Empuja) != 0, SinLuz = (o.Manos & SinLuz) != 0 };
+            var c = new ComandoDeJugador { Rumbo = s.transform.eulerAngles.y, Empujar = (o.Manos & Empuja) != 0, SinLuz = (o.Manos & SinLuz) != 0, Pulsos = (byte)((o.Manos >> 2) & 3) };
             c.Usar = o.Usa && Nivel.ParaReanimar(s) == null;   // levantar a un caido lo pide aparte
             s.Linterna = !c.SinLuz;
             o.Usa = false;
@@ -96,7 +96,7 @@ namespace SP.Zombis
         {
             Nivel.PasoDeCliente(dt);
             var teclado = Keyboard.current;
-            byte manos = (byte)((EnPrimeraPersona && teclado != null && teclado.vKey.isPressed ? Empuja : 0) | (linternaPrendida ? 0 : SinLuz));
+            byte manos = (byte)((EnPrimeraPersona && teclado != null && teclado.vKey.isPressed ? Empuja : 0) | (linternaPrendida ? 0 : SinLuz) | ((MandoDeForcejeo.Cuenta & 3) << 2));
             relojDeManos += dt;
             if (manos == manosMandadas && relojDeManos < RefrescoDeManos) return;
             manosMandadas = manos; relojDeManos = 0f;

@@ -246,7 +246,7 @@ namespace SP.Zombis.Olas
             {
                 Donde = () => Radio.position, Radio = 1.8f, Sostener = 1f,
                 Disponible = s => Estado == EstadoDeOlas.Preparacion,
-                Texto = s => "Mantene [E] para llamar la ola ya",
+                Texto = s => "Mantené [E] para llamar la ola ya",
                 Accion = s => EmpezarOla()
             });
         }

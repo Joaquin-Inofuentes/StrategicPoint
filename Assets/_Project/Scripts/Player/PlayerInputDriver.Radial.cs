@@ -409,14 +409,14 @@ namespace SP.Player
                 case MenuDeOrdenes.Interactuar:
                 {
                     var o = OrdenableEnLaMira(aim);
-                    if (o == null) { RejectOrder("APUNTA A UN PANEL O A LA COMPUTADORA"); return false; }
+                    if (o == null) { RejectOrder("APUNTÁ A UN PANEL O A LA COMPUTADORA"); return false; }
                     return EnviarAInteractuar(o, sub);
                 }
                 case 6: // POSEER
                 {
                     if (sub == 4)
                     {
-                        if (aim.Type != AimTargetType.Ally || aim.Soldier == null) { RejectOrder("APUNTA A UN ALIADO"); return false; }
+                        if (aim.Type != AimTargetType.Ally || aim.Soldier == null) { RejectOrder("APUNTÁ A UN ALIADO"); return false; }
                         return TryPossess(aim.Soldier);
                     }
                     if (sub >= 3) { CycleLivingAlly(+1); return true; }
@@ -480,7 +480,7 @@ namespace SP.Player
                     return false;
                 case 3: // REVIVIR al aliado caido que apunto
                 {
-                    if (aim.Type != AimTargetType.Caido || aim.Soldier == null) { RejectOrder("APUNTA A UN ALIADO CAIDO"); return false; }
+                    if (aim.Type != AimTargetType.Caido || aim.Soldier == null) { RejectOrder("APUNTÁ A UN ALIADO CAIDO"); return false; }
                     bool okR = yo.Role == RoleType.Medic
                         ? PedidoDeCuracion.SolicitarReanimar(aim.Soldier, yo)
                         : PedidoDeCuracion.SolicitarReanimar(aim.Soldier);
@@ -550,7 +550,7 @@ namespace SP.Player
                     // igual que [T], se toma el suelo que toca el rayo de la camara del asiento.
                     if (currentSeat.HasValue && Rig != null && Rig.Cam != null)
                     {
-                        if (!TryGroundPointBehindVehicle(Rig.GetForwardRay(), out punto)) { RejectOrder("APUNTA AL SUELO PARA MANDAR EL VEHICULO"); return false; }
+                        if (!TryGroundPointBehindVehicle(Rig.GetForwardRay(), out punto)) { RejectOrder("APUNTÁ AL SUELO PARA MANDAR EL VEHICULO"); return false; }
                     }
                     else punto = PuntoApuntadoParaOrdenes(aim);
                     // Igual que [T]: si nadie maneja (el jugador esta en el canon), un aliado a bordo toma el volante.
@@ -636,7 +636,7 @@ namespace SP.Player
                 return true;
             }
             var t = aim.Type == AimTargetType.Torreta ? aim.Torreta : TorretaFija.MasCercana(Brain.Current.transform.position, TorretaFija.AlcanceDeUso * 3f);
-            if (t == null) { RejectOrder("APUNTA A UNA TORRETA FIJA"); return false; }
+            if (t == null) { RejectOrder("APUNTÁ A UNA TORRETA FIJA"); return false; }
 
             // Pedido explicito: "en torreta falta en Q la orden de que lo
             // monten" -- antes la unica opcion del radial montaba al
@@ -722,7 +722,7 @@ namespace SP.Player
             }
 
             var marcador = Demolicion.MarcadorApuntado(aim.HitTransform, aim.Point);
-            if (marcador == null) { RejectOrder("APUNTA A UN MURO O COBERTURA"); return false; }
+            if (marcador == null) { RejectOrder("APUNTÁ A UN MURO O COBERTURA"); return false; }
             string motivo;
             if (!Demolicion.EsDemolible(marcador, out motivo)) { RejectOrder(motivo); return false; }
 

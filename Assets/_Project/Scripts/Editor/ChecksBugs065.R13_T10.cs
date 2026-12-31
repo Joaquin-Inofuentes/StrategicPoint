@@ -15,7 +15,7 @@ namespace SP.EditorTools
     // solo sale el cartel unico «DEBES VOLVER A LA GUERRA» (CartelVolverView, canvas sin collider).
     public static partial class ChecksBugs065
     {
-        const string TextoDeVolver = "DEBES VOLVER A LA GUERRA";
+        const string TextoDeVolver = "DEBÉS VOLVER A LA GUERRA";
 
         static bool CartelDeVolverVisible(out string texto)
         {

@@ -73,7 +73,7 @@ namespace SP.Operacion
                 {
                     HalconesCreados++;
                     Halcon.AlDerribarse += () => HalconesDerribados++;
-                    Aviso("¡UN HELICOPTERO ENEMIGO!\nTIENE UN LIMITE DE ELEVACION: APUNTA ARRIBA CON EL CANON");
+                    Aviso("¡UN HELICOPTERO ENEMIGO!\nTIENE UN LIMITE DE ELEVACION: APUNTÁ ARRIBA CON EL CANON");
                 }
             }
             if (hud == null) return;

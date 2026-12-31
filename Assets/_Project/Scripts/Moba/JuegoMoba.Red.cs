@@ -279,7 +279,7 @@ namespace SP.Moba
             if (suya == mia) { SumasIguales++; return; }
             if (SumasDistintas++ > 0) return;
             GameLog.Line($"[Moba] la partida se separo de la del anfitrion en el paso {p}");
-            Hud.Anuncio("PARTIDA DESINCRONIZADA: SALI Y VOLVE A ENTRAR", Color.red);
+            Hud.Anuncio("PARTIDA DESINCRONIZADA: SALÍ Y VOLVÉ A ENTRAR", Color.red);
         }
 
         uint Suma()

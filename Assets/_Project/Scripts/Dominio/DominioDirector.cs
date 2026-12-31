@@ -357,7 +357,7 @@ namespace SP.Dominio
         protected override void DefinirFases()
         {
             Preparar();
-            faseDeJuego = AgregarFase("dominio", "TOMA LAS BANDERAS",
+            faseDeJuego = AgregarFase("dominio", "TOMÁ LAS BANDERAS",
                 () => PosicionDe(BanderaObjetivo(TeamId.Player)),
                 dt =>
                 {

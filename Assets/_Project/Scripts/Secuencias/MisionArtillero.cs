@@ -197,7 +197,7 @@ namespace SP.Secuencias
                 vagones.Add(b);
                 if (i == 0) Locomotora = b;
             }
-            Hud.Cartel("¡TREN BLINDADO! Para la locomotora antes de que llegue al paso", 4f);
+            Hud.Cartel("¡TREN BLINDADO! Pará la locomotora antes de que llegue al paso", 4f);
         }
 
         static readonly string[] clavesDelTren = { "tren0", "tren1", "tren2", "tren3", "tren4" };

@@ -23,9 +23,9 @@ namespace SP.Core
             // menu principal
             { "JUGAR", "PLAY" }, { "TUTORIAL", "TUTORIAL" }, { "SALIR", "QUIT" },
             { "COMANDO TACTICO EN PRIMERA PERSONA", "FIRST-PERSON TACTICAL COMMAND" },
-            { "¿Primera vez? Empieza por el TUTORIAL. En partida: [Esc] pausa, con la lista de CONTROLES", "First time? Start with the TUTORIAL. In game: [Esc] pauses, with the CONTROLS list" },
+            { "¿Primera vez? Empezá por el TUTORIAL. En partida: [Esc] pausa, con la lista de CONTROLES", "First time? Start with the TUTORIAL. In game: [Esc] pauses, with the CONTROLS list" },
             // dificultad
-            { "ELEGI LA DIFICULTAD", "CHOOSE THE DIFFICULTY" },
+            { "ELEGÍ LA DIFICULTAD", "CHOOSE THE DIFFICULTY" },
             { "Cambia la vida y el dano de los enemigos, de tu escuadra y el tuyo.", "Changes the health and damage of enemies, your squad and yourself." },
             { "FACIL", "EASY" }, { "MEDIO", "MEDIUM" }, { "DIFICIL", "HARD" },
             { "Para aprender: enemigos debiles y tu escuadra aguanta mucho mas.", "For learning: weak enemies and a very tough squad." },
@@ -33,7 +33,7 @@ namespace SP.Core
             { "¿Salir del juego?", "Quit the game?" }, { "SALIR DEL JUEGO", "QUIT GAME" }, { "SEGUIR JUGANDO", "KEEP PLAYING" },
             { "¿Volver al menu?\nSe pierde el progreso sin guardar.", "Back to menu?\nUnsaved progress will be lost." },
             { "ENTENDIDO", "GOT IT" }, { "PAGINA", "PAGE" }, { "DE", "OF" },
-            { "Toca una opcion para cambiarla. La dificultad cambia cuanto gana el enemigo.", "Tap an option to change it. Difficulty changes how much the enemy earns." },
+            { "Tocá una opcion para cambiarla. La dificultad cambia cuanto gana el enemigo.", "Tap an option to change it. Difficulty changes how much the enemy earns." },
             { "PAUSA", "PAUSED" }, { "CONTINUAR", "CONTINUE" }, { "CONFIGURACIONES", "SETTINGS" }, { "CONTROLES", "CONTROLS" },
             { "VOLVER AL MENU", "BACK TO MENU" }, { "VOLVER", "BACK" }, { "RESTAURAR", "RESET" },
             { "REMAPEAR", "REBIND" }, { "CANCELAR", "CANCEL" }, { "REINTENTAR", "RETRY" },

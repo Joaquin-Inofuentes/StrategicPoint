@@ -115,7 +115,7 @@ namespace SP.Operacion
                 {
                     danoAcumuladoAlCivil -= d;
                     h.TakeDamage(d, 0);
-                    if (hud != null && Time.time >= proximoAvisoCivil) { proximoAvisoCivil = Time.time + 4f; hud.Aviso("¡EL CIVIL ESTA BAJO ATAQUE!\nSACA A LOS ENEMIGOS DE LA PLAZA", 2.2f); }
+                    if (hud != null && Time.time >= proximoAvisoCivil) { proximoAvisoCivil = Time.time + 4f; hud.Aviso("¡EL CIVIL ESTA BAJO ATAQUE!\nSACÁ A LOS ENEMIGOS DE LA PLAZA", 2.2f); }
                 }
             }
             else

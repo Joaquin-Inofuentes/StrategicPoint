@@ -149,7 +149,7 @@ namespace SP.Ambiente
             if (!Peligroso) return null;
             var d = p - Vector3.Lerp(Origen, Destino, Cruce);
             var e = (Destino - Origen).normalized;
-            return (d - e * Vector3.Dot(d, e)).magnitude < 9f && Mathf.Abs(Vector3.Dot(d, e)) < 30f ? "¡TREN! SALI DE LA VIA" : null;
+            return (d - e * Vector3.Dot(d, e)).magnitude < 9f && Mathf.Abs(Vector3.Dot(d, e)) < 30f ? "¡TREN! SALÍ DE LA VIA" : null;
         }
 
         protected override void Avanzar(float dt)

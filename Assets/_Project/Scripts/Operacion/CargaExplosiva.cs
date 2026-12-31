@@ -209,7 +209,7 @@ namespace SP.Operacion
             {
                 if (!PuedeOperar(yo))
                 {
-                    UltimoMensaje = $"SOLO EL {QuienDebe} COLOCA LA CARGA · APUNTALE Y TOCA [Q] PARA MANDARLO";
+                    UltimoMensaje = $"SOLO EL {QuienDebe} COLOCA LA CARGA · APUNTALE Y TOCÁ [Q] PARA MANDARLO";
                     if (hud != null && AvisoCentral.TextoActual == null) hud.Prompt(UltimoMensaje);
                     // #084: apretar [E] con el rol equivocado dice "DEBES SER ASALTO PARA COLOCAR LA CARGA" y a quien mandar con [Q].
                     if (OperacionTerminal.EToque() || OperacionTerminal.EMantenida()) RolRequerido.Avisar(yo, rol, "COLOCAR LA CARGA");

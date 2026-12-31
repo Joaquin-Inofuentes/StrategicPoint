@@ -57,7 +57,7 @@ namespace SP.Zombis
             SP.Adaptativa.MedidorDeDesempeno.Anotar(this);
             Estado = EstadoDeSuperviviente.EnPie;
             Balas = Cargador; Reserva = ReservaMaxima; Botiquines = 0; Caidas = 0;
-            Recargando = Curando = Desangre = Reanimacion = 0f; AgarradoPor = null; Cargando = false; Linterna = true;
+            Recargando = Curando = Desangre = Reanimacion = 0f; AgarradoPor = null; GraciaDeAgarre = 0f; Cargando = false; Linterna = true;
         }
 
         // Vuelve a estar en pie en 'posicion' (punto de control o rescate).
@@ -90,8 +90,47 @@ namespace SP.Zombis
             Desangre = desangre; Recargando = recargando; Curando = curando; Reanimacion = reanimacion; AgarradoPor = presa;
         }
 
-        public void Agarrado(Infectado quien) { AgarradoPor = quien; Curando = 0f; }
+        public void Agarrado(Infectado quien) { AgarradoPor = quien; Curando = 0f; Forcejeo.Empezar(); pulsoAlAgarrar = pulsoVisto; }
         public void Soltado(Infectado quien) { if (AgarradoPor == quien) AgarradoPor = null; }
+
+        // ------------------------------------------------------------ forcejeo (la regla es ForcejeoDeAgarre, la misma en todos los modos)
+        public ForcejeoDeAgarre Forcejeo;
+        public float GraciaDeAgarre { get; private set; }   // recien soltado forcejeando: nadie lo agarra
+        public int Zafadas { get; private set; }             // veces que se solto solo
+        public Action<SupervivienteZombi> AlZafar;
+        /// <summary>Lo que mira el que quiere agarrarlo: libre y sin el instante de gracia de recien soltado.</summary>
+        public bool Agarrable => AgarradoPor == null && GraciaDeAgarre <= 0f;
+        byte pulsoVisto, pulsoAlAgarrar;
+        bool prediciendo;
+
+        /// <summary>El contador que manda quien no es una persona (companero, piloto, bot de red): pulsa a ritmo de persona tranquila.</summary>
+        public byte PulsosDeBot => AgarradoPor == null ? pulsoVisto : unchecked((byte)(pulsoAlAgarrar + ForcejeoDeAgarre.PulsosDeBot(Forcejeo.Tiempo)));
+
+        // Autoridad: cuenta lo que subio el contador del comando y avanza la barra. Llena, aparta al que lo tiene y queda un instante a salvo.
+        void Forcejear(float dt)
+        {
+            if (GraciaDeAgarre > 0f) GraciaDeAgarre -= dt;
+            bool hay = Sesion.Actual.TryComando(Jugador, out var c);
+            int n = hay ? (c.Pulsos - pulsoVisto) & 3 : 0;
+            if (hay) pulsoVisto = c.Pulsos;
+            if (AgarradoPor == null) return;
+            if (!Forcejeo.Paso(dt, n)) return;
+            var quien = AgarradoPor;
+            quien.Empujar(transform.position);   // todos los que agarran sueltan al ser apartados
+            AgarradoPor = null;
+            GraciaDeAgarre = ForcejeoDeAgarre.Gracia;
+            Zafadas++;                           // todo el que lo tuviera (aunque fueran dos a la vez) ve que la cuenta cambio y lo deja en su paso
+            AlZafar?.Invoke(this);
+        }
+
+        /// <summary>Invitado en red: la barra que ve es la misma regla corrida aca con sus pulsaciones (quien decide es el anfitrion).</summary>
+        public void PredecirForcejeo(float dt, byte cuenta)
+        {
+            int n = (cuenta - pulsoVisto) & 3; pulsoVisto = cuenta;
+            if (AgarradoPor == null) { prediciendo = false; return; }
+            if (!prediciendo) { prediciendo = true; Forcejeo.Empezar(); n = 0; }
+            Forcejeo.Paso(dt, n);
+        }
         public void Arrastrar(Vector3 delta) { if (EsSoldado) ArrastrarSoldado(delta); else if (control != null && control.enabled) control.Move(delta); }
 
         // Inventario con el que se llega desde el refugio anterior (guardado).
@@ -156,6 +195,7 @@ namespace SP.Zombis
                 Recargando -= dt;
                 if (Recargando <= 0f) { int n = Mathf.Min(Cargador - Balas, Reserva); Balas += n; Reserva -= n; Recargando = 0f; }
             }
+            Forcejear(dt);
             if (!Sesion.Actual.TryComando(Jugador, out var c)) return;
             SP.Vida.Plaga.EstadosDeVictima.Filtrar(this, ref c);   // [vida-zombis] lo que la plaga le hace al mando
             transform.rotation = Quaternion.Euler(0f, c.Rumbo, 0f);

@@ -23,7 +23,7 @@ namespace SP.Presentation
         {
             Activo = this;
             // El cartel contextual ("MANTEN [E]...") sobrevive al cambio de escena: en el menu quedaba pegado el de la partida anterior.
-            InteractHintView.Mostrar(null);
+            if (Application.isPlaying) InteractHintView.Mostrar(null);   // fuera de Play (capturas del Editor) no hay cartel que limpiar
             var canvasRoot = transform.parent;
             if (canvasRoot == null) return;
             SP.UI.UiKit.EscaladoSeguro(canvasRoot.GetComponent<UnityEngine.UI.CanvasScaler>());
@@ -42,11 +42,14 @@ namespace SP.Presentation
             var mobaBtn = SP.Moba.MenuMoba.Agregar(canvasRoot, playBtn);
             var ambienteBtn = SP.Ambiente.MenuDeTemporal.Colocar(canvasRoot, playBtn);
             var rtsBtn = SP.Rts.MenuRts.Agregar(canvasRoot, playBtn);
-            SP.UI.Modos.PantallaDeModos.Instalar(this, canvasRoot, playBtn, mobaBtn, ambienteBtn, rtsBtn);   // MODOS junta las entradas de cada modo
+            botonModos = SP.UI.Modos.PantallaDeModos.Instalar(this, canvasRoot, playBtn, mobaBtn, ambienteBtn, rtsBtn);   // MODOS junta las entradas de cada modo
+            SP.UI.CreditosDeMenu.Agregar(canvasRoot, playBtn);
             foreach (Transform hijo in canvasRoot)
                 if (hijo.name == "Consejo") Legible(hijo, 17, new Color(0.82f, 0.86f, 0.93f));
                 else if (hijo.name == "Subtitulo") Legible(hijo, 19, new Color(0.80f, 0.87f, 0.98f));
                 else if (hijo.name == "Version") Legible(hijo, 14, new Color(0.65f, 0.70f, 0.80f));
+            // [sub39] Pantalla inicial con todo: reparte los botones y agrega un acceso con miniatura a cada modo (apaisado y vertical).
+            Inicio = SP.UI.Inicio.PantallaInicial.Instalar(this, canvasRoot, botonContinuar, playBtn, tutorialBtn, botonTutorialCompleto, botonConfiguraciones, exitBtn, botonModos);
 
             confirmExitPanel = canvasRoot.Find("ConfirmExitPanel")?.gameObject;
             if (confirmExitPanel != null)
@@ -59,6 +62,10 @@ namespace SP.Presentation
         }
 
         GameObject confirmExitPanel;
+        Button botonModos;
+        public Button BotonModos => botonModos;
+        public SP.UI.Inicio.PantallaInicial Inicio { get; private set; }
+        public SP.UI.Inicio.PreguntaDeTutorial Pregunta { get; private set; }
         Button botonJugar, primeraDificultad, primerAjusteDeDominio, botonAceptar;
         readonly Button[] botonDeNivel = new Button[Tarjetas.Length];
 
@@ -265,8 +272,19 @@ namespace SP.Presentation
         public void OnPlayClicked()
         {
             if (actionTaken) return;
-            // JUGAR no arranca directo: primero se elige el NIVEL (1 = tutorial, 2 = Operacion Cuartel).
-            MostrarNiveles();
+            // [sub39] JUGAR pregunta primero "¿Querés jugar el tutorial?": SÍ carga el tutorial y NO abre los modos con sus miniaturas
+            // (la campaña y su "ELEGÍ EL NIVEL" quedan dentro de MODOS > CAMPAÑA). Sin lienzo (pruebas sueltas) va directo a los niveles.
+            var raiz = transform.parent;
+            if (raiz == null) { MostrarNiveles(); return; }
+            if (Pregunta != null) return;
+            Pregunta = SP.UI.Inicio.PreguntaDeTutorial.Abrir(raiz, OnTutorialClicked, () => AbrirModos(),
+                () => SP.UI.UiKit.Elegir(botonContinuar != null ? botonContinuar : botonJugar), ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdTutorial));
+        }
+
+        public SP.UI.Modos.PantallaDeModos AbrirModos()
+        {
+            if (actionTaken || transform.parent == null) return null;
+            return SP.UI.Modos.PantallaDeModos.Abrir(this, transform.parent, botonJugar);
         }
 
         // ------------------------------------------------------------------
@@ -298,23 +316,23 @@ namespace SP.Presentation
         static readonly Tarjeta[] Tarjetas =
         {
             new Tarjeta { Nombre = "TUTORIAL", Pedido = "Tutorial", Titulo = "ENTRENAMIENTO", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdTutorial, Color = new Color(0.2f, 0.45f, 0.62f),
-                Descripcion = "Aprende a jugar: moverte, disparar, ordenes a tu escuadra, el tanque y la vista tactica." },
+                Descripcion = "Aprendé a jugar: moverte, disparar, ordenes a tu escuadra, el tanque y la vista tactica." },
             new Tarjeta { Nombre = "NIVEL 1", Pedido = "Nivel 1", Titulo = "STRATEGIC POINT", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdNivel1, Color = new Color(0.25f, 0.45f, 0.28f),
-                Descripcion = "Rescate: infiltrate hasta la plaza, resisti las oleadas, saca al civil y escapa en el helicoptero. Elegis la dificultad." },
+                Descripcion = "Rescate: infiltrate hasta la plaza, resistí las oleadas, sacá al civil y escapá en el helicoptero. Elegís la dificultad." },
             new Tarjeta { Nombre = "NIVEL 2", Pedido = "Nivel 2", Titulo = "OPERACION CUARTEL", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdOperacion, Color = new Color(0.62f, 0.33f, 0.16f),
-                Descripcion = "Infiltrate en un cuartel, abri 3 puestos de control, hackea el centro de datos, huí en el tanque y resisti hasta el helicoptero." },
+                Descripcion = "Infiltrate en un cuartel, abrí 3 puestos de control, hackeá el centro de datos, huí en el tanque y resistí hasta el helicoptero." },
             new Tarjeta { Nombre = "NIVEL 3", Pedido = "Nivel 3", Titulo = "PUENTE CORTADO", Escena = "SC_Nivel3", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdNivel3, Requiere = ProgresoDeNiveles.IdOperacion, NombreRequerido = "NIVEL 2", Color = new Color(0.22f, 0.36f, 0.3f),
                 Descripcion = "Un valle bajo la lluvia y un puente que hay que cruzar." },
             new Tarjeta { Nombre = "NIVEL 4", Pedido = "Nivel 4", Titulo = "REFINERIA EN LLAMAS", Escena = "SC_Nivel4", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdNivel4, Requiere = ProgresoDeNiveles.IdNivel3, NombreRequerido = "NIVEL 3", Color = new Color(0.55f, 0.27f, 0.14f),
                 Descripcion = "Fuego de gas, vapor y ceniza entre los tanques de la refineria." },
             new Tarjeta { Nombre = "NIVEL 5", Pedido = "Nivel 5", Titulo = "LA ANTENA", Escena = "SC_Nivel5", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdNivel5, Requiere = ProgresoDeNiveles.IdNivel4, NombreRequerido = "NIVEL 4", Color = new Color(0.2f, 0.3f, 0.45f),
-                Descripcion = "Toma la antena del enemigo." },
+                Descripcion = "Tomá la antena del enemigo." },
             new Tarjeta { Nombre = "DOMINIO", Pedido = "Dominio", Titulo = "CAPTURA DE PUESTOS", Escena = "SC_Dominio", Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdDominio, Color = new Color(0.45f, 0.3f, 0.5f),
-                Descripcion = "Toma banderas, compra unidades y lideralas." },
+                Descripcion = "Tomá banderas, comprá unidades y lideralas." },
             new Tarjeta { Nombre = "DOMINIO II", Pedido = "Ciudadela Bruma", Titulo = "CIUDADELA BRUMA", Escena = EscenaDeBruma, Disponible = true, IdDeProgreso = ProgresoDeNiveles.IdBruma, Color = new Color(0.36f, 0.5f, 0.55f),
-                Descripcion = "Captura banderas entre colinas, un rio con puentes y un pueblo." },
+                Descripcion = "Capturá banderas entre colinas, un rio con puentes y un pueblo." },
             new Tarjeta { Nombre = "BANDERA", Pedido = "Bandera", Titulo = "CAPTURA LA BANDERA", Escena = SP.Estandarte.AjustesDeBandera.EscenaDeRio, Disponible = true, IdDeProgreso = SP.Estandarte.AjustesDeBandera.IdDeProgreso, Color = new Color(0.55f, 0.42f, 0.16f),
-                Descripcion = "Roba su bandera y traela a tu base. Rondas, refuerzos y dos mapas." },
+                Descripcion = "Robá su bandera y traela a tu base. Rondas, refuerzos y dos mapas." },
         };
 
         public const string ArgumentoNivelesDev = "-nivelesdev";
@@ -376,7 +394,7 @@ namespace SP.Presentation
             var frt = panelNiveles.GetComponent<RectTransform>();
             frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero;
 
-            Texto(panelNiveles.transform, font, "ELEGI EL NIVEL", 34, new Vector2(0.5f, 0.935f), new Vector2(700f, 46f), Color.white);
+            Texto(panelNiveles.transform, font, "ELEGÍ EL NIVEL", 34, new Vector2(0.5f, 0.935f), new Vector2(700f, 46f), Color.white);
 
             // El grid: GridLayoutGroup 2 columnas, celdas fijas, centrado.
             var gridGO = new GameObject("GridNiveles", typeof(RectTransform), typeof(GridLayoutGroup));
@@ -414,7 +432,7 @@ namespace SP.Presentation
                     candado.transform.SetParent(celda.transform, false);
                     var ci = candado.GetComponent<Image>(); ci.sprite = SP.UI.UiKit.Candado(); ci.color = SP.UI.UiKit.Dorado; ci.raycastTarget = false;
                     var crt2 = (RectTransform)candado.transform; crt2.anchorMin = crt2.anchorMax = new Vector2(0.5f, 0.45f); crt2.sizeDelta = new Vector2(30f, 36f);
-                    Texto(celda.transform, font, ficha.Disponible ? "BLOQUEADO: GANA EL " + ficha.NombreRequerido : "BLOQUEADO", 18, new Vector2(0.5f, 0.23f), new Vector2(400f, 26f), SP.UI.UiKit.TextoSuave);
+                    Texto(celda.transform, font, ficha.Disponible ? "BLOQUEADO: GANÁ EL " + ficha.NombreRequerido : "BLOQUEADO", 18, new Vector2(0.5f, 0.23f), new Vector2(400f, 26f), SP.UI.UiKit.TextoSuave);
                 }
                 // R19 (punto 1, A7): estado de progreso (COMPLETADO · mm:ss / SIGUIENTE). Se guardan las referencias: al reabrir el panel
                 // cacheado se repinta sin buscar por nombre (RefrescarProgresoDeNiveles).
@@ -560,7 +578,7 @@ namespace SP.Presentation
             var ficha = TarjetaNumero(n);
             bool porProgreso = ficha != null && ficha.Disponible && ficha.NombreRequerido != null;
             if (tituloDelPopup != null) tituloDelPopup.text = (ficha != null ? ficha.Nombre : "NIVEL " + (n - 1)) + (porProgreso ? " · BLOQUEADO" : " · EN DESARROLLO");
-            if (cuerpoDelPopup != null) cuerpoDelPopup.text = porProgreso ? "Gana el " + ficha.NombreRequerido + " para desbloquearlo." : "Este nivel todavia esta en desarrollo.\nProximamente.";
+            if (cuerpoDelPopup != null) cuerpoDelPopup.text = porProgreso ? "Ganá el " + ficha.NombreRequerido + " para desbloquearlo." : "Este nivel todavia esta en desarrollo.\nProximamente.";
             popupEnDesarrollo.transform.SetAsLastSibling();
             popupEnDesarrollo.SetActive(true);
             SP.UI.UiKit.Elegir(botonAceptar);
@@ -588,7 +606,7 @@ namespace SP.Presentation
 
             Texto(panelDominio.transform, font, "DOMINIO · CAPTURA DE PUESTOS", 34, new Vector2(0.5f, 0.89f), new Vector2(860f, 46f), Color.white);
             Texto(panelDominio.transform, font, "Mas banderas, mas puntos. Gana quien llega a la meta o va arriba al final.", 19, new Vector2(0.5f, 0.81f), new Vector2(860f, 26f), SP.UI.UiKit.TextoSuave);
-            Texto(panelDominio.transform, font, "Toca una opcion para cambiarla. La dificultad cambia cuanto gana y aguanta el enemigo.", 16, new Vector2(0.5f, 0.755f), new Vector2(860f, 22f), SP.UI.UiKit.TextoSuave);
+            Texto(panelDominio.transform, font, "Tocá una opcion para cambiarla. La dificultad cambia cuanto gana y aguanta el enemigo.", 16, new Vector2(0.5f, 0.755f), new Vector2(860f, 22f), SP.UI.UiKit.TextoSuave);
 
             Opcion(font, "Duracion", 0.68f, () => "DURACION: " + SP.Dominio.AjustesDePartida.Minutos + " MIN",
                 () => SP.Dominio.AjustesDePartida.Minutos = SP.Dominio.AjustesDePartida.Siguiente(SP.Dominio.AjustesDePartida.Duraciones, SP.Dominio.AjustesDePartida.Minutos));
@@ -653,7 +671,7 @@ namespace SP.Presentation
             var frt = panelDificultad.GetComponent<RectTransform>();
             frt.anchorMin = Vector2.zero; frt.anchorMax = Vector2.one; frt.offsetMin = frt.offsetMax = Vector2.zero;
 
-            Texto(panelDificultad.transform, font, "ELEGI LA DIFICULTAD", 34, new Vector2(0.5f, 0.89f), new Vector2(700f, 46f), Color.white);
+            Texto(panelDificultad.transform, font, "ELEGÍ LA DIFICULTAD", 34, new Vector2(0.5f, 0.89f), new Vector2(700f, 46f), Color.white);
             Texto(panelDificultad.transform, font, "Cambia la vida y el daño de los enemigos, de tu escuadra y el tuyo.", 19, new Vector2(0.5f, 0.80f), new Vector2(800f, 26f), SP.UI.UiKit.TextoSuave);
 
             var niveles = new[] { NivelDificultad.Facil, NivelDificultad.Medio, NivelDificultad.Dificil };

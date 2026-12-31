@@ -558,7 +558,7 @@ namespace SP.Operacion
                 CoheteDeAviso.Lanzar(boca + transform.right * ((k - 1) * 0.9f), p, SegundosDeAvisoDePasada, DanoDeCohete, RadioDeCohete);
                 CohetesSoltados++;
             }
-            AvisoCentral.Mostrar("¡COHETES DEL HALCON! SALI DE LOS CIRCULOS ROJOS", 1.6f, new Color(0.55f, 0.07f, 0.05f, 0.9f));
+            AvisoCentral.Mostrar("¡COHETES DEL HALCON! SALÍ DE LOS CIRCULOS ROJOS", 1.6f, new Color(0.55f, 0.07f, 0.05f, 0.9f));
         }
 
         // ---- Metralleta ----

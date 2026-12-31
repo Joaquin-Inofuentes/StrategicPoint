@@ -195,7 +195,7 @@ namespace SP.Secuencias
             Tornado.Manual = true;
             Tornado.Recorrido = new[] { Punto(z, -lado * 45f) };
             Tornado.Asegurar();
-            Hud.Cartel("¡TORNADO! CRUZA EL SENDERO", 3f);
+            Hud.Cartel("¡TORNADO! CRUZÁ EL SENDERO", 3f);
         }
 
         void QuitarTornado()

@@ -25,7 +25,7 @@ namespace SP.Operacion
         {
             var yo = Poseido();
             float d = yo != null ? Plano(yo.transform.position, tanque.transform.position).magnitude : 999f;
-            if (hud != null) hud.Objetivo(TituloObjetivo(4, "HUIR EN EL TANQUE"), $"Subi al tanque reparado · {Mathf.RoundToInt(d)} m · el tanque avanza solo: vos manejas el CANON", 0f, new Color(0.4f, 1f, 0.5f));
+            if (hud != null) hud.Objetivo(TituloObjetivo(4, "HUIR EN EL TANQUE"), $"Subí al tanque reparado · {Mathf.RoundToInt(d)} m · el tanque avanza solo: vos manejás el CANON", 0f, new Color(0.4f, 1f, 0.5f));
             if (d <= RadioDeAbordaje && yo != null && yo.Health.IsAlive)   // R19 (E2): la misma constante que dibuja el anillo
             {
                 if (hud != null) hud.Prompt("[E] SUBIR AL TANQUE (VAS DE ARTILLERO: SOLO EL CANON)");
@@ -609,7 +609,7 @@ namespace SP.Operacion
             // Frenada suave hasta detenerse al final del margen.
             if (motor != null && campoVel != null) campoVel.SetValue(motor, Mathf.Lerp(velocidadDeViaje, 0.5f, Mathf.SmoothStep(0f, 1f, t / SegundosDeLlegada)));
             if (hud != null)
-                hud.Objetivo(TituloObjetivo(4, "HUIR EN EL TANQUE"), BajaronDelTanque ? "Fin del viaje · segui a pie hasta la plaza de la ciudad" : "Llegando a la ciudad · el tanque frena en la entrada", 1f, new Color(0.4f, 1f, 0.5f));
+                hud.Objetivo(TituloObjetivo(4, "HUIR EN EL TANQUE"), BajaronDelTanque ? "Fin del viaje · seguí a pie hasta la plaza de la ciudad" : "Llegando a la ciudad · el tanque frena en la entrada", 1f, new Color(0.4f, 1f, 0.5f));
             if (t >= SegundosDeLlegada && !BajaronDelTanque) BajarDelTanque();
             if (t >= SegundosDeLlegada + SegundosHastaElAtaque) DestruirTanque();
         }
@@ -627,7 +627,7 @@ namespace SP.Operacion
             var yo = Poseido();
             if (yo != null) foreach (var s in Escuadra()) if (s != yo && s.Brain != null) OrderService.IssueFollowOrder(s, yo, default, 2f, true);
             AudioDirector.PlayUi2D(SfxKind.ObjetivoCumplido, 0.85f, 1f);
-            Aviso("FIN DEL VIAJE\nSEGUI A PIE HASTA LA PLAZA");
+            Aviso("FIN DEL VIAJE\nSEGUÍ A PIE HASTA LA PLAZA");
             GameLog.Line("[Operacion] Fin del viaje en tanque: la escuadra baja");
         }
 

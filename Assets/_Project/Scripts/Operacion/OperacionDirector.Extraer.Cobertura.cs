@@ -166,7 +166,7 @@ namespace SP.Operacion
         {
             if (hud == null) return;
             hud.Objetivo(TituloObjetivo(6, "CUBRIR LA EXTRACCION"),
-                HeliBajando ? "El helicoptero baja a posarse · mantene la posicion" : $"Llevá a TODOS a la zona de aterrizaje · {AliadosEnLaZona}/{AliadosAEvacuarTotal} en la zona · el heli cubre desde arriba",
+                HeliBajando ? "El helicoptero baja a posarse · mantené la posicion" : $"Llevá a TODOS a la zona de aterrizaje · {AliadosEnLaZona}/{AliadosAEvacuarTotal} en la zona · el heli cubre desde arriba",
                 Mathf.Clamp01(AliadosAEvacuarTotal > 0 ? AliadosEnLaZona / (float)AliadosAEvacuarTotal : 0f), new Color(0.35f, 1f, 0.5f));
         }
 

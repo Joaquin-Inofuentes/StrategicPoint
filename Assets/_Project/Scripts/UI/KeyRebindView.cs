@@ -75,12 +75,12 @@ namespace SP.UI
         public void BeginListening(int row)
         {
             if (ActionIds == null || Labels == null || row < 0 || row >= ActionIds.Length || row >= Labels.Length) return;
-            RefreshAll(); // limpia cualquier "PRESIONA UNA TECLA" que hubiera quedado de una fila anterior
+            RefreshAll(); // limpia cualquier "PRESIONÁ UNA TECLA" que hubiera quedado de una fila anterior
             listenStartFrame = Time.frameCount; // (del Bug 4, si se aplica en el mismo commit)
             listeningRow = row;
             if (Labels[row] != null)
             {
-                Labels[row].text = SP.Core.Loc.T(NameOf(ActionIds[row])) + ":  " + SP.Core.Loc.T("PRESIONA UNA TECLA");
+                Labels[row].text = SP.Core.Loc.T(NameOf(ActionIds[row])) + ":  " + SP.Core.Loc.T("PRESIONÁ UNA TECLA");
                 Labels[row].color = ColorEscuchando;
             }
         }

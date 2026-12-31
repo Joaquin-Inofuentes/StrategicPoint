@@ -168,7 +168,7 @@ namespace SP.Ambiente
             if (camara != null && lienzo.worldCamera != camara) { lienzo.worldCamera = camara; lienzo.planeDistance = camara.nearClipPlane + 0.03f; }
             string texto = camara != null && Peligro.gameObject.activeSelf ? Peligro.Aviso(camara.transform.position) : null;
             // La pasada se anuncia a todos al entrar, ademas del aviso al que queda dentro de la marca.
-            if (texto == null && Datos.Peligro == PeligroDeModo.Helicoptero && Peligro.gameObject.activeSelf && reloj < 4f) texto = "HELICOPTERO ENEMIGO: BUSCA TECHO";
+            if (texto == null && Datos.Peligro == PeligroDeModo.Helicoptero && Peligro.gameObject.activeSelf && reloj < 4f) texto = "HELICOPTERO ENEMIGO: BUSCÁ TECHO";
             aviso.text = texto ?? "";
         }
 

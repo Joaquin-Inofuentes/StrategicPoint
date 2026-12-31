@@ -72,7 +72,7 @@ namespace SP.Ambiente
         public override string Aviso(Vector3 p)
         {
             if (!Expuesto(p)) return null;
-            if (Fase == FaseDelHuracan.Ojo) return "EL OJO DEL HURACAN: AVANZA AHORA";
+            if (Fase == FaseDelHuracan.Ojo) return "EL OJO DEL HURACAN: AVANZÁ AHORA";
             return Fase == FaseDelHuracan.Aviso ? "¡VIENE UNA RAFAGA! CUBRITE DETRAS DE UNA PARED" : Fase == FaseDelHuracan.Rafaga ? "RAFAGA" : null;
         }
 

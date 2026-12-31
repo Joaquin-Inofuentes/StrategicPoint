@@ -32,7 +32,7 @@ namespace SP.Presentation
         {
             if (instancia != null) return instancia;
             var go = new GameObject("InteractHintView");
-            DontDestroyOnLoad(go);
+            if (Application.isPlaying) DontDestroyOnLoad(go);   // en modo edicion (pruebas que corren el Update del jugador) no existe: queda en la escena de la prueba
             instancia = go.AddComponent<InteractHintView>();
             return instancia;
         }

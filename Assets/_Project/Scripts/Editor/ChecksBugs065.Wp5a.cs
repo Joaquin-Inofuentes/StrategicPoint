@@ -84,7 +84,7 @@ namespace SP.EditorTools
                 for (int i = 0; i < 4; i++) yield return null;
                 string texto = RolRequerido.UltimoTexto ?? "(ninguno)";
                 string central = AvisoCentral.TextoActual ?? "(oculto)";
-                bool cartel = texto.StartsWith("DEBES SER ASALTO PARA COLOCAR LA CARGA", StringComparison.Ordinal) && texto.Contains("[Q] ENVIAR A " + RolRequerido.NombreCorto(vega));
+                bool cartel = texto.StartsWith("DEBÉS SER ASALTO PARA COLOCAR LA CARGA", StringComparison.Ordinal) && texto.Contains("[Q] ENVIAR A " + RolRequerido.NombreCorto(vega));
                 bool visible = central == texto;
                 bool clic = SonoUnClipDe("EmptyClick", n0);
                 bool quieto = panel.Progreso01 <= 0.0001f;
@@ -107,7 +107,7 @@ namespace SP.EditorTools
                 Poseer(vega); yield return null;
                 Junto(vega, panel.transform.position, 2f);
                 string pistaVega = PistaDeLaMira(panel);
-                bool pistas = pistaKes.StartsWith("DEBES SER ASALTO", StringComparison.Ordinal) && pistaVega.Contains("MANTENÉ [E]");
+                bool pistas = pistaKes.StartsWith("DEBÉS SER ASALTO", StringComparison.Ordinal) && pistaVega.Contains("MANTENÉ [E]");
                 if (!pistas) ok = false;
                 sb.Append($"C) pista Vega='{pistaVega}' pista Kes='{pistaKes}'{(pistas ? "" : "(MAL)")}; ");
 
@@ -148,7 +148,7 @@ namespace SP.EditorTools
                     RolRequerido.Reiniciar();
                     var aimS = new SP.Player.AimResult { Type = AimTargetType.Obstacle, HitTransform = sacos.transform, Point = sacos.transform.position };
                     string avisoS = Demolicion.AvisarSiNoSePuede(kes, aimS, new Ray(kes.transform.position, kes.transform.forward), true);
-                    bool okE = noDemol && siDemol && avisoI == Demolicion.MotivoIndestructible && avisoS != null && avisoS.StartsWith("DEBES SER ASALTO PARA DEMOLER", StringComparison.Ordinal);
+                    bool okE = noDemol && siDemol && avisoI == Demolicion.MotivoIndestructible && avisoS != null && avisoS.StartsWith("DEBÉS SER ASALTO PARA DEMOLER", StringComparison.Ordinal);
                     if (!okE) ok = false;
                     sb.Append($"E) {indes.name} (vida {indes.MaxHealth}) EsDemolible={!noDemol} aviso='{avisoI}'; {sacos.name} (vida {sacos.MaxHealth}) EsDemolible={siDemol} aviso Kes='{avisoS}'{(okE ? "" : "(MAL)")}; ");
                 }
@@ -168,13 +168,13 @@ namespace SP.EditorTools
             foreach (var (rol, nombre) in new[] { (RoleType.Assault, "ASALTO"), (RoleType.Flanker, "FRANCOTIRADOR"), (RoleType.Medic, "MÉDICO") })
             {
                 string t = RolRequerido.Texto(rol, "INTERACTUAR CON ESTO", null);
-                bool bien = t.StartsWith("DEBES SER " + nombre + " PARA INTERACTUAR CON ESTO", StringComparison.Ordinal);
+                bool bien = t.StartsWith("DEBÉS SER " + nombre + " PARA INTERACTUAR CON ESTO", StringComparison.Ordinal);
                 if (!bien) ok = false;
                 sb.Append($"{rol}: '{t}'{(bien ? "" : "(MAL)")}; ");
             }
             // Sin ningun aliado vivo de ese rol no hay sugerencia de [Q] (rol francotirador: la escuadra no lo tiene).
             string sin = RolRequerido.Texto(RoleType.Sniper, "ESTO", null);
-            bool sinSug = sin == "DEBES SER FRANCOTIRADOR PARA ESTO";
+            bool sinSug = sin == "DEBÉS SER FRANCOTIRADOR PARA ESTO";
             if (!sinSug) ok = false;
             sb.Append($"sin aliado: '{sin}'{(sinSug ? "" : "(MAL)")}");
             return (ok ? "OK " : "FALLO ") + sb;

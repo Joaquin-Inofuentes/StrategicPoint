@@ -147,7 +147,7 @@ namespace SP.Operacion
                     if (!c.subida) { if (c.trabada && DentroDeLaCompuerta(c, yo.transform.position, 1.2f)) { SP.UI.CartelVolverView.Forzar(3f); CompuertasDeBajadaCruzadas++; } continue; }
                     if (Plano(yo.transform.position, c.go.transform.position).magnitude < 3.2f)
                     {
-                        hud.Prompt(!c.subida ? "NO SE PUEDE VOLVER ATRAS" : (faltan > 0 ? $"PRIMERO DEBES LIQUIDAR A TODOS · QUEDAN {faltan} ENEMIGOS" : "PRIMERO LIBERA A LOS MILICIANOS"));
+                        hud.Prompt(!c.subida ? "NO SE PUEDE VOLVER ATRAS" : (faltan > 0 ? $"PRIMERO DEBÉS LIQUIDAR A TODOS · QUEDAN {faltan} ENEMIGOS" : "PRIMERO LIBERA A LOS MILICIANOS"));
                         break;
                     }
                 }

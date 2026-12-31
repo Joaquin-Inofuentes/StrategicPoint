@@ -40,7 +40,7 @@ namespace SP.UI
                 var t = go.GetComponent<Text>();
                 t.font = SP.Presentation.FuentesBelicas.Para(0); t.fontSize = 17; t.alignment = TextAnchor.MiddleCenter; t.raycastTarget = false;
                 t.color = new Color(0.7f, 0.76f, 0.88f);
-                t.text = "Hace clic en una accion y presiona la nueva tecla  ·  ESC cancela";
+                t.text = "Hacé clic en una accion y presioná la nueva tecla  ·  ESC cancela";
                 ayuda = (RectTransform)go.transform;
             }
             ayuda.anchorMin = ayuda.anchorMax = new Vector2(0.5f, 0.5f);

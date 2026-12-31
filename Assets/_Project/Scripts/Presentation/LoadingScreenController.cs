@@ -115,6 +115,8 @@ namespace SP.Presentation
 
             PrepararMapa(destino);
             Vestir(destino);
+            ArmarFicha(destino);
+            Componer(LienzoActual());
             SetProgreso(0f);
             yield return new WaitForSecondsRealtime(EsperaInicial);
 
@@ -134,7 +136,198 @@ namespace SP.Presentation
             float faltante = MinimoVisibleSegundos - (Time.unscaledTime - inicio);
             if (faltante > 0f) yield return new WaitForSecondsRealtime(faltante);
 
+            // [sub39] Con ficha de "como se juega" la pantalla queda un par de segundos para que se lleguen a ver los dibujos;
+            // cualquier tecla, clic, toque o boton del mando la saltea. Sin hilos ni esperas bloqueantes: sirve igual en navegador.
+            if (FichaActual != null)
+            {
+                Lista = true;
+                if (avisoDeSeguir != null) avisoDeSeguir.gameObject.SetActive(true);
+                yield return null;   // la tecla que se venia apretando no cuenta
+                while (Time.unscaledTime - inicio < MinimoConFicha && !PidioSeguir()) yield return null;
+            }
+
             op.allowSceneActivation = true;
+        }
+
+        // ---------------------------------------------------------------- ficha de "como se juega" (sub39)
+        public const float MinimoConFicha = 2.2f;
+        public const string TextoDeSeguirTeclado = "APRETÁ UNA TECLA PARA SEGUIR", TextoDeSeguirTactil = "TOCÁ PARA SEGUIR";
+
+        public SP.UI.Inicio.Ficha FichaActual { get; private set; }
+        public bool Lista { get; private set; }
+        public IReadOnlyList<RectTransform> Vinetas => vinetas;
+        public Text Encabezado => encabezado;
+        readonly List<RectTransform> vinetas = new List<RectTransform>();
+        readonly List<SP.UI.Inicio.Dibujo> dibujosDeVineta = new List<SP.UI.Inicio.Dibujo>();
+        readonly List<Text> rotulosDeVineta = new List<Text>();
+        Text encabezado, avisoDeSeguir, tituloDeNivel;
+        Vector2 compuesto, mapaBase;
+
+        static bool PidioSeguir()
+        {
+            var k = UnityEngine.InputSystem.Keyboard.current;
+            if (k != null && k.anyKey.wasPressedThisFrame) return true;
+            var m = UnityEngine.InputSystem.Mouse.current;
+            if (m != null && (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame)) return true;
+            var t = UnityEngine.InputSystem.Touchscreen.current;
+            if (t != null && t.primaryTouch.press.wasPressedThisFrame) return true;
+            var g = UnityEngine.InputSystem.Gamepad.current;
+            return g != null && (g.buttonSouth.wasPressedThisFrame || g.startButton.wasPressedThisFrame || g.buttonEast.wasPressedThisFrame);
+        }
+
+        RectTransform Lienzo => info != null ? info.parent as RectTransform : null;
+
+        Vector2 LienzoActual()
+        {
+            var l = Lienzo;
+            if (!Application.isPlaying || l == null) return new Vector2(960f, 540f);
+            var r = l.rect.size;
+            return r.x < 100f || r.y < 100f ? new Vector2(960f, 540f) : r;
+        }
+
+        void Update()
+        {
+            if (info == null) return;
+            var l = LienzoActual();
+            if ((l - compuesto).sqrMagnitude > 1f) Componer(l);
+        }
+
+        // Para las pruebas de coherencia (fuera de Play): deja la pantalla como quedaria cargando ese destino en un lienzo de ese tamaño.
+        public void PrepararParaPrueba(string destino, Vector2 lienzo)
+        {
+            PrepararMapa(destino);
+            ArmarFicha(destino);
+            Componer(lienzo);
+        }
+
+        void ArmarFicha(string destino)
+        {
+            foreach (var v in vinetas) if (v != null) { if (Application.isPlaying) Destroy(v.gameObject); else DestroyImmediate(v.gameObject); }
+            vinetas.Clear(); dibujosDeVineta.Clear(); rotulosDeVineta.Clear();
+            FichaActual = SP.UI.Inicio.FichasDeCarga.ParaEscena(destino);
+            var lienzo = Lienzo;
+            if (mapaContenedor != null) mapaBase = mapaContenedor.sizeDelta;
+            if (FichaActual == null || lienzo == null) { if (encabezado != null) encabezado.gameObject.SetActive(false); return; }
+            bool tactil = SP.UI.Inicio.FichasDeCarga.Tactil;
+            if (encabezado == null) encabezado = TextoSuelto(lienzo, "ComoSeJuega", SP.UI.UiKit.Dorado);
+            encabezado.gameObject.SetActive(true);
+            encabezado.text = "CÓMO SE JUEGA · " + FichaActual.Titulo;
+            if (avisoDeSeguir == null) avisoDeSeguir = TextoSuelto(lienzo, "AvisoDeSeguir", SP.UI.UiKit.TextoSuave);
+            avisoDeSeguir.text = tactil ? TextoDeSeguirTactil : TextoDeSeguirTeclado;
+            avisoDeSeguir.gameObject.SetActive(false);
+            foreach (var v in FichaActual.Vinetas)
+            {
+                var go = new GameObject("Vineta_" + v.Dibujo, typeof(RectTransform), typeof(Image));
+                go.transform.SetParent(lienzo, false);
+                var fondo = go.GetComponent<Image>(); fondo.color = SP.UI.UiKit.Fila; fondo.raycastTarget = false; SP.UI.UiKit.Redondear(fondo);
+                dibujosDeVineta.Add(SP.UI.Inicio.Dibujo.Crear(go.transform, "Dibujo", v.Dibujo, tactil));
+                var t = TextoSuelto(go.transform, "Rotulo", Color.white);
+                t.text = v.Rotulo(tactil);
+                rotulosDeVineta.Add(t);
+                vinetas.Add((RectTransform)go.transform);
+            }
+        }
+
+        static Text TextoSuelto(Transform padre, string nombre, Color color)
+        {
+            var go = new GameObject(nombre, typeof(RectTransform), typeof(Text));
+            go.transform.SetParent(padre, false);
+            var t = go.GetComponent<Text>();
+            t.font = FuentesBelicas.Para(20); t.fontStyle = FontStyle.Bold; t.color = color; t.alignment = TextAnchor.MiddleCenter; t.raycastTarget = false;
+            t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.resizeTextMaxSize = 20;
+            var rt = t.rectTransform; rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            return t;
+        }
+
+        static void PonerTexto(Text t, Vector2 pos, Vector2 caja, int cuerpo)
+        {
+            t.rectTransform.anchoredPosition = pos; t.rectTransform.sizeDelta = caja;
+            t.font = FuentesBelicas.Para(cuerpo); t.fontSize = t.resizeTextMaxSize = cuerpo;
+        }
+
+        // Reparte la pantalla para un lienzo de ese tamaño. Sin ficha queda como siempre. Con ficha: encabezado arriba, mapa (si hay) e
+        // info, y las viñetas en la zona que sobra; en vertical todo apilado y mas grande.
+        public void Componer(Vector2 lienzo)
+        {
+            compuesto = lienzo;
+            if (FichaActual == null || info == null) return;
+            float W = lienzo.x, H = lienzo.y;
+            bool vertical = H >= W * 1.25f, conMapa = MapaVisible && mapaContenedor != null;
+            float k = vertical ? 1.6f : 1f, margen = 16f * k;
+            float arriba = H * 0.5f - margen, abajo = -H * 0.5f + margen;
+
+            float altoEncabezado = 34f * k;
+            PonerTexto(encabezado, new Vector2(0f, arriba - altoEncabezado * 0.5f), new Vector2(W - 40f, altoEncabezado), Mathf.RoundToInt(24f * k));
+            arriba -= altoEncabezado + 8f * k;
+
+            float altoAviso = 24f * k;
+            PonerTexto(avisoDeSeguir, new Vector2(0f, abajo + altoAviso * 0.5f), new Vector2(W - 40f, altoAviso), Mathf.RoundToInt(16f * k));
+            abajo += altoAviso + 6f * k;
+
+            // La leyenda del mapa (el objetivo del nivel) se conserva debajo de la barra cuando hay mapa.
+            bool conLeyenda = conMapa && leyenda != null && !string.IsNullOrEmpty(leyenda.text);
+            if (leyenda != null) leyenda.gameObject.SetActive(conLeyenda);
+            info.localScale = new Vector3(k, k, 1f);
+            bool conTitulo = tituloDeNivel != null;
+            if (vertical)
+            {
+                // info abajo; mapa arriba (si hay); viñetas en el medio
+                // Dentro de info: el % llega 53 por debajo del centro y el titulo del nivel (si hay) 143 por encima.
+                float bajo = conLeyenda ? 138f : 56f;   // la leyenda llega 135 por debajo del centro
+                info.anchoredPosition = new Vector2(0f, abajo + bajo * k);
+                abajo += (bajo + (conTitulo ? 150f : 70f)) * k;
+                if (conMapa)
+                {
+                    float f = Mathf.Min((W - 80f) / mapaBase.x, H * 0.26f / mapaBase.y);
+                    mapaContenedor.localScale = new Vector3(f, f, 1f);
+                    float altoMapa = mapaBase.y * f;
+                    mapaContenedor.anchoredPosition = new Vector2(0f, arriba - altoMapa * 0.5f);
+                    arriba -= altoMapa + 12f * k;
+                }
+            }
+            else if (conMapa)
+            {
+                // mapa arriba a la izquierda, info arriba a la derecha, viñetas en una fila abajo
+                float altoZona = Mathf.Min(250f, (arriba - abajo) * 0.56f);
+                float f = Mathf.Min(1f, Mathf.Min((W * 0.5f - 40f) / mapaBase.x, altoZona / mapaBase.y));
+                mapaContenedor.localScale = new Vector3(f, f, 1f);
+                mapaContenedor.anchoredPosition = new Vector2(-W * 0.25f, arriba - altoZona * 0.5f);
+                // Dentro de info: titulo hasta +143, leyenda hasta -135 (sin leyenda, el % hasta -53).
+                float sube = conTitulo ? 143f : 60f, baja = conLeyenda ? 135f : 53f;
+                float ki = Mathf.Min(1f, altoZona / (sube + baja));
+                info.localScale = new Vector3(ki, ki, 1f);
+                info.anchoredPosition = new Vector2(W * 0.25f, arriba - altoZona * 0.5f + (baja - sube) * 0.5f * ki);
+                arriba -= altoZona + 10f;
+            }
+            else
+            {
+                // sin mapa: viñetas arriba, info abajo. El titulo del nivel (si hay) queda 108 por encima del centro de info.
+                float ki = 0.8f;
+                info.localScale = new Vector3(ki, ki, 1f);
+                info.anchoredPosition = new Vector2(0f, abajo + 50f);
+                abajo += conTitulo ? 172f : 110f;
+            }
+
+            const float Aire = 12f;
+            var zona = new Vector2(W - 48f, Mathf.Max(60f, arriba - abajo));
+            SP.UI.Inicio.Grilla.Calcular(vinetas.Count, zona, Aire, 1.3f, out int columnas, out Vector2 tarjeta);
+            tarjeta.x = Mathf.Min(tarjeta.x, 360f * k);
+            tarjeta.y = Mathf.Min(tarjeta.y, tarjeta.x / 1.25f);
+            var centro = new Vector2(0f, (arriba + abajo) * 0.5f);
+            for (int i = 0; i < vinetas.Count; i++)
+            {
+                var rt = vinetas[i];
+                rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+                rt.sizeDelta = tarjeta;
+                rt.anchoredPosition = centro + SP.UI.Inicio.Grilla.Centro(i, vinetas.Count, columnas, tarjeta, Aire);
+                float altoRotulo = Mathf.Max(18f, tarjeta.y * 0.2f), borde = Mathf.Max(4f, tarjeta.x * 0.025f);
+                var d = dibujosDeVineta[i].rectTransform;
+                d.anchorMin = d.anchorMax = d.pivot = new Vector2(0.5f, 0.5f);
+                d.sizeDelta = new Vector2(tarjeta.x - borde * 2f, tarjeta.y - altoRotulo - borde * 2f);
+                d.anchoredPosition = new Vector2(0f, (altoRotulo) * 0.5f);
+                dibujosDeVineta[i].Recolocar();
+                PonerTexto(rotulosDeVineta[i], new Vector2(0f, -tarjeta.y * 0.5f + altoRotulo * 0.5f + borde * 0.5f), new Vector2(tarjeta.x - borde * 2f, altoRotulo), Mathf.Clamp(Mathf.RoundToInt(altoRotulo * 0.62f), 11, 40));
+            }
         }
 
         // Que se esta cargando (titulo del nivel y que hay que hacer), barra mas gruesa y cifras legibles.
@@ -144,7 +337,7 @@ namespace SP.Presentation
             var lineas = SP.UI.BriefingDeNivel.LineasDe(destino);
             if (lineas != null)
             {
-                var titulo = TextoDeCarga("TituloDeNivel", SP.Core.Loc.T(lineas[0]), 30, SP.UI.UiKit.Dorado, new Vector2(0f, 108f), new Vector2(430f, 70f));
+                var titulo = tituloDeNivel = TextoDeCarga("TituloDeNivel", SP.Core.Loc.T(lineas[0]), 30, SP.UI.UiKit.Dorado, new Vector2(0f, 108f), new Vector2(430f, 70f));
                 titulo.resizeTextForBestFit = true; titulo.resizeTextMinSize = 18; titulo.resizeTextMaxSize = 30;
             }
             if (barra != null && barra.transform.parent is RectTransform pista && pista != info)
@@ -196,6 +389,8 @@ namespace SP.Presentation
         void PrepararMapa(string destino)
         {
             MapaVisible = false; EscenaDelMapa = "";
+            if (mapaContenedor != null) mapaContenedor.localScale = Vector3.one;
+            if (info != null) info.localScale = Vector3.one;
             MapaDeCarga elegido = null;
             if (mapas != null) foreach (var m in mapas) if (m != null && m.escena == destino && m.textura != null) { elegido = m; break; }
             if (mapaContenedor != null) mapaContenedor.gameObject.SetActive(elegido != null);
@@ -223,10 +418,12 @@ namespace SP.Presentation
             ConstruirRecorrido(d, aspecto);
         }
 
+        static void Borrar(GameObject go) { if (Application.isPlaying) Destroy(go); else DestroyImmediate(go); }
+
         void ConstruirRecorrido(DatosDelMapa d, float aspecto)
         {
-            foreach (var p in puntos) if (p != null) Destroy(p.gameObject);
-            foreach (var p in hitos) if (p != null) Destroy(p.gameObject);
+            foreach (var p in puntos) if (p != null) Borrar(p.gameObject);
+            foreach (var p in hitos) if (p != null) Borrar(p.gameObject);
             puntos.Clear(); hitos.Clear(); hitoEnPunto.Clear(); PuntosRevelados = 0;
             if (d == null || d.recorrido == null || d.recorrido.Length < 2 || capaRecorrido == null) return;
             // Puntos equiespaciados a lo largo de la polilinea (la distancia se mide con la proporcion real del mapa).

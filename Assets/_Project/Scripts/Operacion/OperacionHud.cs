@@ -359,7 +359,7 @@ namespace SP.Operacion
         CanvasGroup ilumGrupo;
         Text ilumTexto;
         bool ilumPedido;
-        public const string TextoDeIluminacion = "TE ESTAN ILUMINANDO\nDISPARA AL REFLECTOR";
+        public const string TextoDeIluminacion = "TE ESTAN ILUMINANDO\nDISPARÁ AL REFLECTOR";
         public bool IluminadoVisible => ilumGrupo != null && ilumGrupo.alpha > 0.05f;
         public string TextoIluminado => IluminadoVisible && ilumTexto != null ? ilumTexto.text : "";
         public float AlfaDeIluminacion => ilumGrupo != null ? ilumGrupo.alpha : 0f;

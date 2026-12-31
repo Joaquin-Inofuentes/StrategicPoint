@@ -113,6 +113,7 @@ namespace SP.Presentation
                 var r = c.GetComponent<MeshRenderer>();
                 if (r == null) r = c.GetComponentInParent<MeshRenderer>();
                 if (r == null || !r.enabled) continue;
+                if (OcultacionDeRenders.EstaOculto(r)) continue;   // ya no se dibuja (techo o planta de arriba): no hay nada que aclarar
                 if (r.bounds.size.y < 1f) continue;   // pisos y cosas bajas no tapan
                 if (r.bounds.Contains(origen)) continue;
                 if (Mathf.Max(r.bounds.size.x, r.bounds.size.z) > ladoMax) continue;

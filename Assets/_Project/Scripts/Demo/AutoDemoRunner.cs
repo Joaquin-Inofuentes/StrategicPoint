@@ -335,7 +335,7 @@ namespace SP.Presentation
             bool deniedNoDriver = InputDriver.TryIssueVehicleMoveOrder(DemoVehicle.transform.position + Vector3.right * 10f);
             TestLog.Step($"Orden a camioneta VACIA: {(deniedNoDriver ? "ACEPTADA (mal, no deberia)" : "rechazada correctamente, no hay conductor")}");
 
-            yield return Tutorial("FASE 4: Acercate a la camioneta y apreta [E] para subir. Los aliados NO suben solos: esperan la orden ([U] sube al mas cercano).");
+            yield return Tutorial("FASE 4: Acercate a la camioneta y apretá [E] para subir. Los aliados NO suben solos: esperan la orden ([U] sube al mas cercano).");
             yield return CaptureStep("fase4_acercandose");
 
             InputDriver.EnterVehicle(DemoVehicle);
@@ -357,7 +357,7 @@ namespace SP.Presentation
 
             vBrain.IsPlayerDriving = true;
             InputDriver.ToggleVehicleCameraView(); // 3ra persona, para que se vea el vehiculo andando
-            yield return Tutorial("Mantene [W] para acelerar. [G] frena. [2] pasa a la torreta.");
+            yield return Tutorial("Mantené [W] para acelerar. [G] frena. [2] pasa a la torreta.");
             float driveT = 0f;
             while (driveT < 1.2f) { motor.Drive(1f, 0f, Time.deltaTime); driveT += Time.deltaTime; yield return null; }
             TestLog.Step($"La camioneta acelero a {motor.CurrentSpeed:0.0} u/s");
@@ -396,7 +396,7 @@ namespace SP.Presentation
             yield return CaptureStep("fase4_bajado");
 
             // --- Armas recogibles ---
-            yield return Tutorial("Acercate a cada arma tirada y apreta [E] para equiparla.");
+            yield return Tutorial("Acercate a cada arma tirada y apretá [E] para equiparla.");
             foreach (var pickup in WeaponPickups)
             {
                 vega.transform.position = pickup.transform.position + new Vector3(0f, 0.4f, 1.8f);

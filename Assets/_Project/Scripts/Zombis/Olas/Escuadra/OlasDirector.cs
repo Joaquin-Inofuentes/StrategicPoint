@@ -264,7 +264,7 @@ namespace SP.Zombis.Olas
         ComandoDeJugador OrdenDeLaPersona()
         {
             var yo = Yo;
-            var c = new ComandoDeJugador { Rumbo = yo.transform.eulerAngles.y, SinLuz = !linternaPrendida };
+            var c = new ComandoDeJugador { Rumbo = yo.transform.eulerAngles.y, SinLuz = !linternaPrendida, Pulsos = MandoDeForcejeo.Cuenta };
             if (!EnPrimeraPersona) return c;
             var teclado = Keyboard.current;
             c.Usar = KeyBindings.IsPressed(KeyBindings.Interactuar) && Arena.ParaReanimar(yo) == null;   // el auxilio es el [E] de la campana

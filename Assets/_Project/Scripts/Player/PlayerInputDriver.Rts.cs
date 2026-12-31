@@ -238,7 +238,7 @@ namespace SP.Player
 
                 if (Selection.SelectedVehicle == null && Selection.Selected.Count == 0)
                 {
-                    RejectOrder("NADIE SELECCIONADO: ARRASTRA UN CUADRO O CLICK SOBRE UN ALIADO");
+                    RejectOrder("NADIE SELECCIONADO: ARRASTRÁ UN CUADRO O CLICK SOBRE UN ALIADO");
                     pidioOrden = false;
                 }
 
@@ -265,7 +265,7 @@ namespace SP.Player
                     // #119: clic derecho sobre la radio con soldados seleccionados = el primero que pueda va a operarla.
                     var dir = SP.Operacion.OperacionDirector.Instancia;
                     string motivoRadio = "NO SE PUEDE OPERAR LA RADIO AHORA";
-                    if (Selection.SelectedVehicle != null) RejectOrder("SELECCIONA UN SOLDADO PARA LA RADIO");
+                    if (Selection.SelectedVehicle != null) RejectOrder("SELECCIONÁ UN SOLDADO PARA LA RADIO");
                     else if (Selection.Selected.Count == 0) RejectOrder("NADIE SELECCIONADO: ELEGÍ QUIÉN OPERA LA RADIO");
                     else if (dir == null || !dir.OrdenarOperarLaRadio(Selection.Selected, out motivoRadio)) RejectOrder(motivoRadio);
                 }

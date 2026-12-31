@@ -32,7 +32,7 @@ namespace SP.Operacion
         public const float AlcanceDeMetralla = 30f;
         public const int DanoDeMetralla = 8;
         public const float VelocidadDePatrulla = 4f;
-        public const string CartelDeBalas = "NECESITAS COHETES O EXPLOSIVOS";
+        public const string CartelDeBalas = "NECESITÁS COHETES O EXPLOSIVOS";
         public const float SegundosHastaElSegundoCartel = 10f, SegundosEntreCarteles = 30f;
         // Carga adosada del Asalto.
         public const float SegundosParaAdosar = 2.5f, RadioParaAdosar = 3.5f, DistanciaSiSeMueve = 3f, SegundosDeMechaAdosada = 3f;

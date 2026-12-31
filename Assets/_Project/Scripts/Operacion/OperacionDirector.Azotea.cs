@@ -74,8 +74,8 @@ namespace SP.Operacion
             int seg = Mathf.CeilToInt(Mathf.Max(0f, SegundosDeResistenciaEnAzotea - tAzotea));
             if (hud != null)
             {
-                string extra = heliVivo ? " · derriba al Halcon" : "";
-                hud.Objetivo(TituloObjetivo(5, "RESISTIR EN LA AZOTEA"), $"Aguanta {seg} s hasta que llegue el helicoptero de rescate · {faltan} enemigos{extra}", u, new Color(1f, 0.4f, 0.3f));
+                string extra = heliVivo ? " · derribá al Halcon" : "";
+                hud.Objetivo(TituloObjetivo(5, "RESISTIR EN LA AZOTEA"), $"Aguantá {seg} s hasta que llegue el helicoptero de rescate · {faltan} enemigos{extra}", u, new Color(1f, 0.4f, 0.3f));
                 hud.Timer("RESCATE", seg, seg <= 8 ? new Color(0.45f, 1f, 0.55f) : Color.white);
                 if (heliVivo) hud.BarraDeJefe(HelicopteroEnemigo.Nombre, HeliDeLaAzotea.Fraccion01);
                 else hud.OcultarBarraDeJefe();
@@ -130,7 +130,7 @@ namespace SP.Operacion
             if (HeliDeLaAzotea != null) HeliDeLaAzotea.ExplotarEnElAire();
             foreach (var h in helisDeAzotea) if (h != null) h.ExplotarEnElAire();
             if (hud != null) { hud.OcultarTimer(); hud.OcultarBarraDeJefe(); }
-            Aviso("¡LLEGO EL HELICOPTERO DE RESCATE!\nREUNI A TODOS EN LA AZOTEA");
+            Aviso("¡LLEGO EL HELICOPTERO DE RESCATE!\nREUNÍ A TODOS EN LA AZOTEA");
             SesionLog.Evento("MANSION: llega el rescate");
             if (heli != null) { var q = heli.rotation.eulerAngles; heli.rotation = Quaternion.Euler(0f, q.y, 0f); }
             HeliAterrizo = false;

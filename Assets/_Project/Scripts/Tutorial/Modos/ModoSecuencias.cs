@@ -12,7 +12,7 @@ namespace SP.Tutorial.Modos
             Enganche.Mostrar(s, t, Esquina.ArribaIzquierda, 0f, () => s.Fase == FaseDeSecuencia.Jugando || s.Fase == FaseDeSecuencia.Caido);
         }
 
-        public static Paso Disparar(Secuencia s) => new Paso("DISPARA", "APUNTA Y TIRA EN RAFAGAS: SI EL ARMA SE RECALIENTA, ESPERA.", "MOUSE LMB",
+        public static Paso Disparar(Secuencia s) => new Paso("DISPARA", "APUNTÁ Y TIRÁ EN RAFAGAS: SI EL ARMA SE RECALIENTA, ESPERÁ.", "MOUSE LMB",
             () => () => s.Fase == FaseDeSecuencia.Jugando && s.Calor > 0.01f);
 
         public static Paso Destruir(Secuencia s, string titulo, string texto) => new Paso(titulo, texto, "LMB", () =>
@@ -23,9 +23,9 @@ namespace SP.Tutorial.Modos
 
         // En la moto el jugador acelera; en lancha y helicoptero maneja el compañero y el jugador solo pide la esquiva.
         public static Paso PuntoDeControl(Secuencia s, string texto = "CADA PUNTO DE CONTROL REPARA Y GUARDA EL AVANCE.", string teclas = "W") =>
-            new Paso("LLEGA AL CONTROL", texto, teclas, () => () => s.PuntoActual > 0);
+            new Paso("LLEGÁ AL CONTROL", texto, teclas, () => () => s.PuntoActual > 0);
 
-        public const string ControlConPiloto = "TU COMPAÑERO MANEJA: AGUANTA HASTA EL CONTROL, QUE REPARA Y GUARDA.";
+        public const string ControlConPiloto = "TU COMPAÑERO MANEJA: AGUANTÁ HASTA EL CONTROL, QUE REPARA Y GUARDA.";
 
         // Un aviso rojo (o un cohete) que desaparece sin que la vida baje: se esquivo (o se bajo al que tiraba).
         public static Paso Esquivar(Secuencia s, string titulo, string texto, string teclas) => new Paso(titulo, texto, teclas, () =>
@@ -59,18 +59,18 @@ namespace SP.Tutorial.Modos
                 return () => Mathf.Abs(m.Lateral - antes) > 1.5f;
             }),
             PasosDeSecuencia.Disparar(m),
-            PasosDeSecuencia.Esquivar(m, "LUZ ROJA: TE APUNTAN", "CAMBIA DE LINEA ANTES DEL TIRO.", "A D"),
-            new Paso("SALTA EL TRONCO", "LOS TRONCOS CRUZADOS SE PASAN CON ESPACIO.", "Espacio", () =>
+            PasosDeSecuencia.Esquivar(m, "LUZ ROJA: TE APUNTAN", "CAMBIÁ DE LINEA ANTES DEL TIRO.", "A D"),
+            new Paso("SALTÁ EL TRONCO", "LOS TRONCOS CRUZADOS SE PASAN CON ESPACIO.", "Espacio", () =>
             {
                 float desde = m.Avance;
                 return () => m.Obstaculos.Exists(o => o.Saltable && !o.Tocado && o.Z > desde && o.Z < m.Avance - 1f);
             }),
-            new Paso("CRUZA EL VADO", "EL AGUA TE FRENA: ELEGI LA LINEA ANTES DE ENTRAR.", "A D", () =>
+            new Paso("CRUZÁ EL VADO", "EL AGUA TE FRENA: ELEGÍ LA LINEA ANTES DE ENTRAR.", "A D", () =>
             {
                 float desde = m.Avance;
                 return () => !m.Vados.Exists(v => v.Hasta > desde) || m.Vados.Exists(v => v.Hasta > desde && m.Avance > v.Hasta);
             }),
-            new Paso("SALTA CON LA RAMPA", "PONETE EN LA LINEA DE LA RAMPA PARA PASAR SOBRE EL CAMION.", "A D", () =>
+            new Paso("SALTÁ CON LA RAMPA", "PONETE EN LA LINEA DE LA RAMPA PARA PASAR SOBRE EL CAMION.", "A D", () =>
             {
                 float desde = m.Avance;
                 return () => m.Rampas.Exists(r => r.Usada && r.Z > desde) || !m.Rampas.Exists(r => r.Z > m.Avance);
@@ -99,7 +99,7 @@ namespace SP.Tutorial.Modos
 
         public static PrimerosPasos Crear(MisionLancha m) => new PrimerosPasos("lancha", "LANCHA", new[]
         {
-            new Paso("PEDI QUE ESQUIVE", "CON A Y D LA LANCHA SE CORRE. OJO CON LAS MINAS; EL OLEAJE MUEVE LA MIRA.", "A D", () =>
+            new Paso("PEDÍ QUE ESQUIVE", "CON A Y D LA LANCHA SE CORRE. OJO CON LAS MINAS; EL OLEAJE MUEVE LA MIRA.", "A D", () =>
             {
                 // Alejarse del medio: volver al medio lo hace el timonel sin que nadie pida nada.
                 float antes = Mathf.Abs(m.Lateral);
@@ -110,10 +110,10 @@ namespace SP.Tutorial.Modos
                 };
             }),
             PasosDeSecuencia.Disparar(m),
-            PasosDeSecuencia.Destruir(m, "HUNDE UNA AMENAZA", "BAJA UNA ESCOLTA O REVENTA UNA MINA A TIROS."),
-            PasosDeSecuencia.Esquivar(m, "LUZ ROJA: TE APUNTAN", "PEDI LA ESQUIVA ANTES DEL TIRO.", "A D"),
+            PasosDeSecuencia.Destruir(m, "HUNDÍ UNA AMENAZA", "BAJÁ UNA ESCOLTA O REVENTÁ UNA MINA A TIROS."),
+            PasosDeSecuencia.Esquivar(m, "LUZ ROJA: TE APUNTAN", "PEDÍ LA ESQUIVA ANTES DEL TIRO.", "A D"),
             PasosDeSecuencia.PuntoDeControl(m, PasosDeSecuencia.ControlConPiloto, "A D"),
-            new Paso("HUNDI LA BARCAZA", "ES LA URRACA. HUNDILA ANTES DE QUE CRUCE LA FRONTERA.", "LMB",
+            new Paso("HUNDÍ LA BARCAZA", "ES LA URRACA. HUNDILA ANTES DE QUE CRUCE LA FRONTERA.", "LMB",
                 () => () => m.Fase == FaseDeSecuencia.Final || m.Fase == FaseDeSecuencia.Completada),
         });
     }
@@ -124,7 +124,7 @@ namespace SP.Tutorial.Modos
 
         public static PrimerosPasos Crear(MisionArtillero m) => new PrimerosPasos("artillero", "HELICOPTERO", new[]
         {
-            new Paso("PEDI QUE ESQUIVE", "EL PILOTO VUELA. CON A D Y W S LE PEDIS QUE SE CORRA, SUBA O BAJE.", "W A S D", () =>
+            new Paso("PEDÍ QUE ESQUIVE", "EL PILOTO VUELA. CON A D Y W S LE PEDIS QUE SE CORRA, SUBA O BAJE.", "W A S D", () =>
             {
                 float antes = m.Esquiva.magnitude;
                 return () =>
@@ -134,12 +134,12 @@ namespace SP.Tutorial.Modos
                 };
             }),
             PasosDeSecuencia.Disparar(m),
-            PasosDeSecuencia.Destruir(m, "CUBRI AL CONVOY", "LOS CAMIONES DE ABAJO SON TUYOS. BAJA UN ENEMIGO."),
-            PasosDeSecuencia.Esquivar(m, "COHETES Y LUCES", "REVENTALOS EN EL AIRE O PEDI LA ESQUIVA.", "W A S D"),
+            PasosDeSecuencia.Destruir(m, "CUBRÍ AL CONVOY", "LOS CAMIONES DE ABAJO SON TUYOS. BAJÁ UN ENEMIGO."),
+            PasosDeSecuencia.Esquivar(m, "COHETES Y LUCES", "REVENTALOS EN EL AIRE O PEDÍ LA ESQUIVA.", "W A S D"),
             PasosDeSecuencia.PuntoDeControl(m, PasosDeSecuencia.ControlConPiloto, "W A S D"),
-            new Paso("EL TREN BLINDADO", "PARA LA LOCOMOTORA ANTES DE QUE LLEGUE AL PASO DEL CONVOY.", "LMB",
+            new Paso("EL TREN BLINDADO", "PARÁ LA LOCOMOTORA ANTES DE QUE LLEGUE AL PASO DEL CONVOY.", "LMB",
                 () => () => m.TrenDetenido || m.TrenLlego),
-            new Paso("EL HELICOPTERO RIVAL", "DERRIBALO Y PEDI ESQUIVAR SUS COHETES.", "LMB W A S D", () =>
+            new Paso("EL HELICOPTERO RIVAL", "DERRIBALO Y PEDÍ ESQUIVAR SUS COHETES.", "LMB W A S D", () =>
             {
                 bool visto = false;
                 return () =>

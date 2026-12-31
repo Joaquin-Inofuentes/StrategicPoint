@@ -217,7 +217,7 @@ namespace SP.Rts
               .Append("     ").Num(s / 60, 2).Append(':').Num(s % 60, 2).Append("     ").Append(d.Mapa.Nombre);
             TextoSinBasura.Poner(recursos, sb);
             sb.Clear();
-            if (c.Modo == ModoDeClic.Construir) sb.Append("Elegi donde construir: ").Append(RtsCatalogo.De(c.Obra).Nombre).Append(" (clic derecho cancela)");
+            if (c.Modo == ModoDeClic.Construir) sb.Append("Elegí donde construir: ").Append(RtsCatalogo.De(c.Obra).Nombre).Append(" (clic derecho cancela)");
             else sb.Append(c.Modo == ModoDeClic.AtacarMover ? "Mover atacando: clic en el destino" : c.Modo == ModoDeClic.Patrullar ? "Patrullar: clic en el otro extremo"
                 : c.Modo == ModoDeClic.Reunion ? "Punto de reunion: clic" : "");
             TextoSinBasura.Poner(textoModo, sb);
@@ -268,7 +268,7 @@ namespace SP.Rts
                     if (n > 0) sb.Append(f.Nombre).Append(" x").Num(n).Append("   ");
                 }
             }
-            else sb.Append("Selecciona con clic o arrastrando un recuadro.");
+            else sb.Append("Seleccioná con clic o arrastrando un recuadro.");
             bool linea = false;
             for (int i = 1; i <= 9; i++)
                 if (c.Grupos[i].Count > 0) { sb.Append(linea ? "   " : "\nGrupos: ").Append('[').Num(i).Append("] ").Num(c.Grupos[i].Count); linea = true; }

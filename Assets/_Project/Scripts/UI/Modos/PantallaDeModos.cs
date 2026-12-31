@@ -13,7 +13,8 @@ namespace SP.UI.Modos
     {
         public const string NombreDelBoton = "ModosButton", NombreDelPanel = "PanelModos", NombreDeVolver = "VolverDeModos";
         public const string TextoNuevo = "NUEVO", TextoCompletado = "COMPLETADO";
-        public const int Columnas = 4;
+        // Columnas de la disposicion actual (5 en apaisado de referencia; cambia con la forma de la pantalla).
+        public static int Columnas { get; private set; } = 5;
 
         MainMenuController menu;
         Transform raiz;
@@ -73,8 +74,23 @@ namespace SP.UI.Modos
             p.contenido.gameObject.SetActive(true);
             p.encima = null;
             p.Refrescar();
+            p.Disponer(p.LienzoActual());
             UiKit.Elegir(p.tarjetas[0]);
             return p;
+        }
+
+        // Medidas de referencia del lienzo del menu; en Play se usa el tamaño real (cambia al girar el celular).
+        public static readonly Vector2 Referencia = new Vector2(960f, 540f);
+        Vector2 dispuesto;
+        Text titulo, ayuda;
+        Button volver;
+        const string AyudaDeTeclas = "Elegí con el mouse, el dedo o las flechas  ·  ESC vuelve";
+
+        Vector2 LienzoActual()
+        {
+            if (!Application.isPlaying || raiz == null) return Referencia;
+            var r = ((RectTransform)raiz).rect.size;
+            return r.x < 100f || r.y < 100f ? Referencia : r;
         }
 
         void Armar()
@@ -86,31 +102,69 @@ namespace SP.UI.Modos
             contenido = new GameObject("Contenido", typeof(RectTransform)).transform;
             contenido.SetParent(transform, false);
 
-            Texto(contenido, "Titulo", "ELEGI EL MODO", 32, new Vector2(0f, 228f), new Vector2(700f, 42f), UiKit.Dorado);
-            Texto(contenido, "Ayuda", "Mouse o flechas y ENTER  -  ESC para volver", 14, new Vector2(0f, 198f), new Vector2(700f, 20f), UiKit.TextoSuave);
+            titulo = Texto(contenido, "Titulo", "ELEGÍ EL MODO", 32, Vector2.zero, new Vector2(700f, 42f), UiKit.Dorado);
+            ayuda = Texto(contenido, "Ayuda", AyudaDeTeclas, 15, Vector2.zero, new Vector2(900f, 22f), UiKit.TextoSuave);
 
-            var modos = CatalogoDeModos.Todos;
-            const float Ancho = 222f, Aire = 8f, Arriba = 181f, Lugar = 388f;   // entre la ayuda y VOLVER
-            int filas = (modos.Length + Columnas - 1) / Columnas;
-            float Alto = Mathf.Min(118f, (Lugar - Aire * (filas - 1)) / filas), k = Alto / 118f;   // un modo mas achica las filas, no se sale
-            for (int i = 0; i < modos.Length; i++)
+            foreach (var modo in CatalogoDeModos.Todos)
             {
-                var modo = modos[i];
-                int fila = i / Columnas, col = i % Columnas;
-                int enFila = fila == filas - 1 ? modos.Length - fila * Columnas : Columnas;
-                var pos = new Vector2((col - (enFila - 1) * 0.5f) * (Ancho + Aire), Arriba - Alto * 0.5f - fila * (Alto + Aire));
-                var b = Boton(contenido, "Modo_" + modo.Id, pos, new Vector2(Ancho, Alto), modo.Color);
-                Texto(b.transform, "Nombre", modo.Nombre, 17, new Vector2(0f, 33f * k), new Vector2(Ancho - 18f, 24f * k), Color.white);
-                Texto(b.transform, "Descripcion", modo.Descripcion, 13, new Vector2(0f, -2f), new Vector2(Ancho - 22f, 42f * k), new Color(1f, 1f, 1f, 0.95f)).fontStyle = FontStyle.Normal;
-                marcas.Add(Texto(b.transform, "Marca", "", 13, new Vector2(0f, -41f * k), new Vector2(Ancho - 18f, 18f * k), UiKit.Dorado));
-                b.onClick.AddListener(() => Elegir(modo, b));
-                tarjetas.Add(b);
+                var m = modo;
+                var t = SP.UI.Inicio.TarjetaDeModo.Crear(contenido, m, "Modo_" + m.Id);
+                var b = t.Boton;
+                b.onClick.AddListener(() => Elegir(m, b));
+                // Con la tarjeta elegida (flechas, mando o mouse encima), el renglon de ayuda dice de que va el modo.
+                var aviso = b.gameObject.AddComponent<AvisoDeElegido>();
+                aviso.AlElegir = () => { if (ayuda != null) ayuda.text = m.Descripcion; };
+                tarjetas.Add(b); fichas.Add(t); marcas.Add(t.Marca);
             }
 
-            var volver = Boton(contenido, NombreDeVolver, new Vector2(0f, -232f), new Vector2(200f, 42f), new Color(0.3f, 0.3f, 0.34f));
+            volver = Boton(contenido, NombreDeVolver, Vector2.zero, new Vector2(200f, 42f), new Color(0.3f, 0.3f, 0.34f));
             Texto(volver.transform, "Texto", "VOLVER", 20, Vector2.zero, new Vector2(180f, 30f), Color.white);
             volver.onClick.AddListener(Cerrar);
+            Disponer(LienzoActual());
+        }
+
+        readonly List<SP.UI.Inicio.TarjetaDeModo> fichas = new List<SP.UI.Inicio.TarjetaDeModo>();
+        public IReadOnlyList<SP.UI.Inicio.TarjetaDeModo> Fichas => fichas;
+        public Button Volver => volver;
+        public Text Titulo => titulo;
+        public Text Ayuda => ayuda;
+
+        // Reparte titulo, tarjetas y VOLVER en un lienzo de ese tamaño: apaisado 5 columnas, vertical 3 (lo decide Grilla).
+        public void Disponer(Vector2 lienzo)
+        {
+            dispuesto = lienzo;
+            float W = lienzo.x, H = lienzo.y, k = Mathf.Clamp(Mathf.Min(W / 960f, H / 540f) * (H > W ? 1.5f : 1f), 1f, 2.2f);
+            float margen = 14f * k, altoTitulo = 40f * k, altoAyuda = 26f * k, altoVolver = 42f * k;
+            float arriba = H * 0.5f - margen;
+            Poner(titulo, new Vector2(0f, arriba - altoTitulo * 0.5f), new Vector2(Mathf.Min(W - 40f, 700f * k), altoTitulo), Mathf.RoundToInt(32f * k));
+            arriba -= altoTitulo;
+            Poner(ayuda, new Vector2(0f, arriba - altoAyuda * 0.5f), new Vector2(W - 40f, altoAyuda), Mathf.RoundToInt(17f * k));
+            arriba -= altoAyuda + 8f * k;
+            float abajo = -H * 0.5f + margen;
+            var vrt = (RectTransform)volver.transform;
+            vrt.sizeDelta = new Vector2(200f * k, altoVolver); vrt.anchoredPosition = new Vector2(0f, abajo + altoVolver * 0.5f);
+            var vt = volver.GetComponentInChildren<Text>(true);
+            Poner(vt, Vector2.zero, new Vector2(180f * k, 30f * k), Mathf.RoundToInt(20f * k));
+            abajo += altoVolver + 8f * k;
+
+            const float Aire = 8f;
+            var zona = new Vector2(W - 40f, arriba - abajo);
+            SP.UI.Inicio.Grilla.Calcular(fichas.Count, zona, Aire, 1.4f, out int columnas, out Vector2 tarjeta);
+            Columnas = columnas;
+            var centro = new Vector2(0f, (arriba + abajo) * 0.5f);
+            for (int i = 0; i < fichas.Count; i++)
+            {
+                fichas[i].Medir(tarjeta);
+                ((RectTransform)fichas[i].transform).anchoredPosition = centro + SP.UI.Inicio.Grilla.Centro(i, fichas.Count, columnas, tarjeta, Aire);
+            }
             Navegacion(volver);
+        }
+
+        static void Poner(Text t, Vector2 pos, Vector2 caja, int cuerpo)
+        {
+            if (t == null) return;
+            t.rectTransform.anchoredPosition = pos; t.rectTransform.sizeDelta = caja;
+            t.font = FuentesBelicas.Para(cuerpo); t.fontSize = t.resizeTextMaxSize = cuerpo;
         }
 
         // Navegacion explicita: con la automatica las flechas podian saltar a botones del menu que quedan detras.
@@ -136,9 +190,9 @@ namespace SP.UI.Modos
             for (int i = 0; i < marcas.Count; i++)
             {
                 bool hecho = CatalogoDeModos.Completado(modos[i].Id), nuevo = !hecho && CatalogoDeModos.Nuevo(modos[i].Id);
-                marcas[i].text = hecho ? TextoCompletado : nuevo ? TextoNuevo : "";
-                marcas[i].color = hecho ? UiKit.Exito : UiKit.Dorado;
-                if (modos[i].Id == "galerias" && !SP.Galerias.ListaDeGalerias.Activas) marcas[i].text = "APAGADO EN CONTENIDO";
+                string marca = hecho ? TextoCompletado : nuevo ? TextoNuevo : "";
+                if (modos[i].Id == "galerias" && !SP.Galerias.ListaDeGalerias.Activas) marca = "APAGADO EN CONTENIDO";
+                fichas[i].PonerMarca(marca, hecho ? UiKit.Exito : UiKit.Dorado);
             }
         }
 
@@ -168,6 +222,14 @@ namespace SP.UI.Modos
         }
 
         static bool CargaDirecta(string id) => id == "moba";
+
+        // Lo mismo que tocar la tarjeta de ese modo (lo usan los accesos de la pantalla inicial).
+        public void ElegirPorId(string id)
+        {
+            var modos = CatalogoDeModos.Todos;
+            for (int i = 0; i < modos.Length && i < tarjetas.Count; i++)
+                if (modos[i].Id == id) { Elegir(modos[i], tarjetas[i]); return; }
+        }
 
         // Llama a lo mismo que hoy abre cada modo y devuelve la ventana nueva (null si carga escena directo).
         GameObject Lanzar(Modo modo)
@@ -209,6 +271,8 @@ namespace SP.UI.Modos
 
         void Update()
         {
+            var lienzo = LienzoActual();
+            if ((lienzo - dispuesto).sqrMagnitude > 1f) Disponer(lienzo);
             if (encima != null)
             {
                 if (encima.activeInHierarchy) return;
@@ -278,5 +342,12 @@ namespace SP.UI.Modos
         public void OnSelect(BaseEventData e) { if (borde != null) borde.enabled = true; }
         public void OnDeselect(BaseEventData e) { if (borde != null) borde.enabled = false; }
         public void OnPointerEnter(PointerEventData e) => UiKit.Elegir(GetComponent<Selectable>().IsInteractable() ? this : null);
+    }
+
+    // Avisa cuando la tarjeta pasa a ser la elegida (teclado, mando o mouse encima).
+    public sealed class AvisoDeElegido : MonoBehaviour, ISelectHandler
+    {
+        public System.Action AlElegir;
+        public void OnSelect(BaseEventData e) => AlElegir?.Invoke();
     }
 }
