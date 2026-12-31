@@ -40,6 +40,8 @@ namespace SP.UI.Inicio
             var d = new Dictionary<string, Ficha>();
             void F(string modo, string titulo, params Vineta[] v) => d[modo] = new Ficha { Modo = modo, Titulo = titulo, Vinetas = v };
             F("campana", "CAMPAÑA", V("marca", "SEGUÍ LA MARCA"), V("a_pie", "MOVETE Y DISPARÁ"), V("escuadra", "MANDÁ A TU ESCUADRA"), V("lista", "CUMPLÍ LOS OBJETIVOS"));
+            F("tutorial", "TUTORIAL", V("a_pie", "MOVETE Y DISPARÁ"), V("escuadra", "MANDÁ A TU ESCUADRA"), V("lista", "SEGUÍ LOS PASOS"));
+            F("olas", "SUPERVIVENCIA POR OLAS", V("zombis_vienen", "AGUANTÁ LAS OLAS"), V("a_pie", "MOVETE Y DISPARÁ"), V("que_no_te_toquen", "QUE NO TE ALCANCEN"));
             F("libreta", "LA LIBRETA", V("marca", "SEGUÍ LA MARCA"), V("a_pie", "MOVETE Y DISPARÁ"), V("lista", "CUMPLÍ LOS OBJETIVOS"));
             F("zombis", "ZOMBIS", V("zombis_vienen", "AGUANTÁ A LOS ZOMBIS"), V("a_pie", "MOVETE Y DISPARÁ"), V("que_no_te_toquen", "QUE NO TE ALCANCEN"));
             F("cooperativo", "COOPERATIVO", V("en_equipo", "JUGÁ EN EQUIPO"), V("zombis_vienen", "AGUANTEN JUNTOS"), V("levantar", "LEVANTÁ AL CAÍDO"));
@@ -68,7 +70,7 @@ namespace SP.UI.Inicio
                 if (modo.Id != "libreta" && System.Array.IndexOf(modo.Escenas, escena) >= 0) { id = modo.Id; break; }
             if (id == null && System.Array.IndexOf(SP.Campana.Libreta.Mapas, escena) >= 0) id = "libreta";
             if (!Application.isPlaying) return id;
-            if (id == "zombis" && SP.Red.Sesion.EnRed) return "cooperativo";
+            if ((id == "zombis" || id == "olas") && SP.Red.Sesion.EnRed) return "cooperativo";
             var mision = SP.Campana.MisionActiva.Actual;
             if (mision != null && mision.Mapa == escena) return "libreta";
             if (SP.Horda.HordaActiva.Mapa == escena) return "zombis";

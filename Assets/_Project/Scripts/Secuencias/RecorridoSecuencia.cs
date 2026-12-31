@@ -152,13 +152,19 @@ namespace SP.Secuencias
             Ver(pulsado, "el clic del mouse llega a " + nombre);
         }
 
-        // El camino del jugador: menu -> MODOS -> tarjeta de vehiculos -> ventana con las tres misiones.
+        // [fase 3, sub40] El camino del jugador cambio: menu -> JUGAR -> tarjeta de vehiculos -> animacion de logro -> pantalla de mapas con
+        // las tres misiones (antes: boton MODOS y la ventana propia del modulo). Las misiones son ahora las fichas "Mapa_moto", etc.
         IEnumerator AbrirVentana()
         {
             yield return Cuadros(5);
-            if (Buscar(TarjetaDeVehiculos) == null) yield return Clic(SP.UI.Modos.PantallaDeModos.NombreDelBoton);
+            if (!SP.UI.Inicio.PreguntaDeTutorial.Respondida) PlayerPrefs.SetString(SP.UI.Inicio.PreguntaDeTutorial.Clave, SP.UI.Inicio.PreguntaDeTutorial.RespuestaNo);
+            if (Buscar(TarjetaDeVehiculos) == null) { yield return Clic("PlayButton"); yield return Cuadros(30); }
             yield return Clic(TarjetaDeVehiculos);
+            yield return Esperar(() => Buscar(Ficha(Catalogo.Escenas[0])) != null, "despues de la animacion de logro aparecen las misiones");
+            yield return Cuadros(30);
         }
+
+        static string Ficha(string escena) => "Mapa_" + escena.Substring("Secuencia_".Length).ToLowerInvariant();
 
         IEnumerator EntrarA(string escena)
         {
@@ -222,11 +228,12 @@ namespace SP.Secuencias
             yield return Foto("1_menu");
             yield return AbrirVentana();
             yield return Foto("2_ventana");
-            yield return Clic("Volver");
-            Ver(Buscar(escenas[0]) == null, "VOLVER cierra la ventana");
+            yield return Clic(SP.UI.Inicio.PantallaDeMapas.NombreDeVolver);
+            yield return Cuadros(40);
+            Ver(Buscar(Ficha(escenas[0])) == null, "VOLVER cierra la ventana");
             yield return AbrirVentana();
             int antes = cargas;
-            yield return Clic(escenas[0]);
+            yield return Clic(Ficha(escenas[0]));
             yield return EntrarA(escenas[0]);
             Ver(cargas > antes, "paso por la pantalla de carga");
             var s = Mision();
@@ -284,12 +291,13 @@ namespace SP.Secuencias
             }
 
             yield return Clic("MENU PRINCIPAL");
-            yield return Esperar(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && Buscar(SP.UI.Modos.PantallaDeModos.NombreDelBoton) != null, "MENU PRINCIPAL vuelve al menu");
+            yield return Esperar(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && Buscar("PlayButton") != null, "MENU PRINCIPAL vuelve al menu");
             yield return AbrirVentana();
-            var primera = Buscar(escenas[0]);
-            Ver(primera != null && primera.GetComponentInChildren<Text>().text.Contains("completada"), "el menu marca la mision completada");
+            var primera = Buscar(Ficha(escenas[0]));
+            // Antes la ventana decia "(completada)"; la ficha de la pantalla de mapas dice "(COMPLETADO)". Se mide lo mismo.
+            Ver(primera != null && primera.GetComponentInChildren<Text>().text.Contains(SP.UI.Inicio.PantallaDeMapas.TextoHecho), "el menu marca la mision completada");
             yield return Foto("7_menu_completadas");
-            yield return Clic(escenas[1]);
+            yield return Clic(Ficha(escenas[1]));
             yield return EntrarA(escenas[1]);
             s = Mision();
             yield return SaltarCinematica(s, FaseDeSecuencia.Jugando);

@@ -50,24 +50,28 @@ namespace SP.EditorTools
             return (menu, lienzo, abrir);
         }
 
+        // QUE MEDIA (sub04): los botones sueltos de cada modo quedaban recogidos y en el menu se veian JUGAR, TUTORIAL, SALIR y un unico
+        // boton MODOS. QUE MIDE AHORA (fase 3, sub40): lo mismo de los recogidos, y MODOS pasa a ser uno mas de ellos, porque la pantalla
+        // inicial muestra solo JUGAR, CONFIGURACIONES y CRÉDITOS (los tres exactos se miden en TOT-INICIO-TRES-BOTONES, con el menu armado
+        // por su Awake). No es mas debil: aca sigue sin aceptarse ningun boton suelto fuera de la lista y se agregan dos tarjetas.
         [Coherencia("TOT-UI-MODOS-BOTONES")]
         static List<string> ModosBotones()
         {
             var f = new List<string>();
             var (menu, lienzo, abrir) = MenuArmado();
             var hijos = lienzo.Cast<Transform>().Where(h => h.gameObject.activeSelf && h.GetComponent<Button>() != null).ToList();
-            foreach (var modo in CatalogoDeModos.Todos.Where(m => m.Boton != null))
+            foreach (var nombre in CatalogoDeModos.Todos.Where(m => m.Boton != null).Select(m => m.Boton).Concat(new[] { PantallaDeModos.NombreDelBoton }))
             {
-                var iguales = hijos.Where(h => h.name == modo.Boton).ToList();
-                if (iguales.Count != 1) { f.Add($"{modo.Boton}: hay {iguales.Count}"); continue; }
-                if (iguales[0].GetComponent<BotonRecogido>() == null || iguales[0].GetComponent<CanvasGroup>().alpha > 0f) f.Add(modo.Boton + " sigue suelto en la pantalla principal");
+                var iguales = hijos.Where(h => h.name == nombre).ToList();
+                if (iguales.Count != 1) { f.Add($"{nombre}: hay {iguales.Count}"); continue; }
+                if (iguales[0].GetComponent<BotonRecogido>() == null || iguales[0].GetComponent<CanvasGroup>().alpha > 0f) f.Add(nombre + " sigue suelto en la pantalla principal");
             }
             var visibles = hijos.Where(h => h.GetComponent<BotonRecogido>() == null).ToList();
             var textos = visibles.Select(h => h.GetComponentInChildren<Text>(true).text).ToList();
             foreach (var repetido in textos.GroupBy(t => t).Where(g => g.Count() > 1)) f.Add("boton duplicado en el menu: " + repetido.Key);
-            if (visibles.Count(h => h.name == PantallaDeModos.NombreDelBoton) != 1) f.Add("no hay exactamente un boton MODOS");
-            foreach (var h in visibles.Where(h => h.name != "PlayButton" && h.name != "TutorialButton" && h.name != "ExitButton"
-                         && h.name != PantallaDeModos.NombreDelBoton)) f.Add("boton suelto que no se esperaba: " + h.name);
+            // MenuArmado no corre el Awake del menu: TUTORIAL y SALIR de la escena siguen prendidos aca (el Awake los apaga).
+            foreach (var h in visibles.Where(h => h.name != "PlayButton" && h.name != "TutorialButton" && h.name != "ExitButton")) f.Add("boton suelto que no se esperaba: " + h.name);
+            if (abrir == null || abrir.name != PantallaDeModos.NombreDelBoton) f.Add("Instalar no devuelve el boton MODOS (lo usan los recorridos)");
 
             var panel = PantallaDeModos.Abrir(menu, lienzo, abrir);
             if (panel.Tarjetas.Count != CatalogoDeModos.Todos.Length) f.Add($"tarjetas: {panel.Tarjetas.Count} de {CatalogoDeModos.Todos.Length}");
@@ -208,6 +212,7 @@ namespace SP.EditorTools
             {
                 { "campana", "Presentation/PauseController.cs" }, { "libreta", "Presentation/PauseController.cs" }, { "bandera", "Presentation/PauseController.cs" }, { "puestos", "Presentation/PauseController.cs" },
                 { "zombis", "Presentation/PauseController.cs" }, { "cooperativo", "Zombis/JuegoZombi.cs" }, { "moba", "Moba/JuegoMoba.cs" }, { "rts", "Rts/RtsHud.cs" },
+                { "tutorial", "Tutorial/TutorialManager.cs" }, { "olas", "Zombis/Olas/JuegoDeOlas.cs" },   // [fase 3] modos nuevos de la lista
                 { "vehiculos", "Secuencias/SecuenciaHud.cs" }, { "catastrofes", "Ambiente/Demo/NivelAmbiente.cs" }, { "bestiario", "Bestiario/DesfileDeBestiario.cs" }, { "galerias", "Galerias/VisorDeGaleria.cs" },
             };
             var f = new List<string>();
