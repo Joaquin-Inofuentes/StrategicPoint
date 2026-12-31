@@ -37,6 +37,12 @@ namespace SP.Presentation
             int sprites = 0, sonidos = 0, cuadros = 1;
             foreach (var ok in SP.UI.MirillaView.PrecargarPorPasos())   // primero: es lo que se usa apenas se toma el control
                 if (cuadro.ElapsedMilliseconds >= SP.Core.TrabajoDeArranque.Presupuesto(MsPorCuadro)) { yield return null; cuadros++; cuadro.Restart(); }
+            // Sonidos que se sintetizan aparte de GenericSfx: el del francotirador trababa su primer disparo.
+            foreach (var clip in new System.Func<AudioClip>[] { SfxSintetico.EstampidoDeFrancotirador, SfxSintetico.RafagaDeHeli })
+            {
+                clip(); sonidos++;
+                if (cuadro.ElapsedMilliseconds >= SP.Core.TrabajoDeArranque.Presupuesto(MsPorCuadro)) { yield return null; cuadros++; cuadro.Restart(); }
+            }
             foreach (var ok in SpritesReales.PrecargarPorPasos())
             {
                 if (ok) sprites++;

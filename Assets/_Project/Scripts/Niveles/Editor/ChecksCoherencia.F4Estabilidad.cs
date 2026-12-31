@@ -67,6 +67,27 @@ namespace SP.EditorTools
             return f;
         }
 
+        // A1: cuando cae un obstaculo se mira solo su zona, no el mapa entero (el contador de aristas lo recorria todo en cada derrumbe).
+        [Coherencia("F4-A-CAMINOS")]
+        static List<string> F4Caminos()
+        {
+            var f = new List<string>();
+            var g = new SP.Core.WaypointGraph();
+            bool caido = false;
+            bool Tapado(Vector3 p) => !caido && Mathf.Abs(p.x) < 3f && Mathf.Abs(p.z) < 3f;
+            g.Build(new Vector3(-300f, 0f, -300f), new Vector3(300f, 0f, 300f), 1f, Tapado);
+            int antes = g.EdgeCount;
+            caido = true;
+            g.Reevaluar(new Vector3(-4f, 0f, -4f), new Vector3(4f, 0f, 4f), Tapado);
+            var reloj = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < 100; i++) g.Reevaluar(new Vector3(-4f, 0f, -4f), new Vector3(4f, 0f, 4f), Tapado);
+            double porVez = reloj.Elapsed.TotalMilliseconds / 100.0;
+            if (porVez > 2.0) f.Add($"reevaluar una zona de 8 m en un mapa de 600 m tarda {porVez:0.0} ms");
+            int libre = new System.Func<int>(() => { var h = new SP.Core.WaypointGraph(); h.Build(new Vector3(-300f, 0f, -300f), new Vector3(300f, 0f, 300f), 1f, null); return h.EdgeCount; })();
+            if (antes >= g.EdgeCount || g.EdgeCount != libre) f.Add($"aristas mal contadas: antes {antes}, despues {g.EdgeCount}, mapa libre {libre}");
+            return f;
+        }
+
         // A4: la carga se queda 2 s como minimo despues de activar la escena; con cuadros largos espera mas, pero nunca para siempre.
         [Coherencia("F4-A-CARGA-ENCIMA")]
         static List<string> F4CargaEncima()

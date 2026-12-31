@@ -130,7 +130,22 @@ namespace SP.Core
         public int Rows => rows;
         public int NodeCount => nodeCount;
         public int BlockedCount { get; private set; }
-        public int EdgeCount { get; private set; }
+        // Es un dato de diagnostico: se cuenta cuando alguien lo pide. Contarlo en cada Reevaluar recorria el mapa entero cada vez que caia un
+        // obstaculo y trababa la pelea 100 a 200 ms por granada (fase 4, A1).
+        public int EdgeCount => aristas >= 0 ? aristas : (aristas = ContarAristas());
+        int aristas = -1;
+
+        int ContarAristas()
+        {
+            int n = 0;
+            for (int i = 0; i < nodeCount; i++)
+            {
+                if (blocked[i]) continue;
+                for (int d = 0; d < NeighborCount; d++)
+                    if (TryGetNeighbor(i, d, out _, out _)) n++;
+            }
+            return n / 2;   // cada arista se conto dos veces (una por punta)
+        }
         public float Spacing => spacing;
         public Vector3 Origin => origin;
 
@@ -183,7 +198,7 @@ namespace SP.Core
         {
             built = false;
             BlockedCount = 0;
-            EdgeCount = 0;
+            aristas = -1;
             LastExpandedNodes = 0;
             LastRawPathPoints = 0;
 
@@ -236,17 +251,8 @@ namespace SP.Core
             // Las aristas NO se almacenan: se derivan de la tabla de
             // vecinos en O(1) cuando hacen falta. Guardar 8 ints por nodo
             // costaria 32 bytes/nodo (mas que todo el resto junto) para
-            // no ahorrar ni una operacion. EdgeCount se cuenta igual, una
-            // sola vez, porque es el dato que dice si el grafo quedo
+            // no ahorrar ni una operacion. EdgeCount dice si el grafo quedo
             // conectado o hecho pedazos por los obstaculos.
-            for (int i = 0; i < nodeCount; i++)
-            {
-                if (blocked[i]) continue;
-                for (int d = 0; d < NeighborCount; d++)
-                    if (TryGetNeighbor(i, d, out _, out _)) EdgeCount++;
-            }
-            // Cada arista se conto dos veces (una por punta).
-            EdgeCount /= 2;
 
             built = true;
         }
@@ -268,14 +274,7 @@ namespace SP.Core
                     blocked[i] = mal;
                     BlockedCount += mal ? 1 : -1;
                 }
-            EdgeCount = 0;
-            for (int i = 0; i < nodeCount; i++)
-            {
-                if (blocked[i]) continue;
-                for (int d = 0; d < NeighborCount; d++)
-                    if (TryGetNeighbor(i, d, out _, out _)) EdgeCount++;
-            }
-            EdgeCount /= 2;
+            aristas = -1;
             return mirados;
         }
 
