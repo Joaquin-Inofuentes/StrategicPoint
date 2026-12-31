@@ -391,11 +391,11 @@ namespace SP.Tutorial
             // 5 -------------------------------------------------------
             pasos.Add(new Paso
             {
-                Id = "agacharse", Titulo = "AGACHARSE", Teclas = "Ctrl", Acento = verde,
+                Id = "agacharse", Titulo = "AGACHARSE", Teclas = "X", Acento = verde,
                 Subs = new[]
                 {
-                    S("Mantené CTRL: te agachás", "Mantené apretada la tecla CTRL: tu soldado se agacha (menos visible y más preciso).", "Es la tecla Ctrl de la izquierda del teclado.", () => f.agachado, v => f.agachado = v),
-                    S("Soltá CTRL: te levantás", "Soltá CTRL para volver a ponerte de pie.", "Basta con dejar de apretar Ctrl.", () => f.levantado, v => f.levantado = v),
+                    S("Mantené X: te agachás", "Mantené apretada la tecla X: tu soldado se agacha (menos visible y más preciso).", "Está abajo a la izquierda del teclado, al lado de la C.", () => f.agachado, v => f.agachado = v),
+                    S("Soltá X: te levantás", "Soltá X para volver a ponerte de pie.", "Basta con dejar de apretar X.", () => f.levantado, v => f.levantado = v),
                 },
                 Evaluar = () =>
                 {
@@ -567,7 +567,7 @@ namespace SP.Tutorial
                 Subs = new[]
                 {
                     S("TAB: pasa a la vista táctica (RTS)", "Presioná [TAB]: la cámara sube y ves el mapa desde arriba.", "TAB está encima de Bloq Mayús.", () => f.rtsActivo, v => f.rtsActivo = v),
-                    S("Seleccioná a los 2 aliados", "Arrastrá un recuadro con el CLIC IZQUIERDO alrededor de tus 2 aliados (columnas celestes), o Ctrl+A. Rueda del mouse: zoom hacia donde apuntás con el cursor.", "Mantené el clic izquierdo y arrastrá un recuadro que los incluya a los dos.", () => f.aliadosSeleccionados, v => f.aliadosSeleccionados = v,
+                    S("Seleccioná a los 2 aliados", "Arrastrá un recuadro con el CLIC IZQUIERDO alrededor de tus 2 aliados (columnas celestes), o G+A. Rueda del mouse: zoom hacia donde apuntás con el cursor.", "Mantené el clic izquierdo y arrastrá un recuadro que los incluya a los dos.", () => f.aliadosSeleccionados, v => f.aliadosSeleccionados = v,
                       () => $"Seleccioná a los 2 aliados ({Seleccionados()}/{aliados.Count})"),
                     S("CLIC DERECHO en el círculo verde: van ahí", "Clic DERECHO sobre el CÍRCULO VERDE: los 2 aliados caminan hasta allí. (Rueda del mouse: zoom hacia el cursor.)", "Apuntá al círculo verde y clic derecho. Cerca del círculo alcanza.", () => f.ordenDeMoverARts, v => f.ordenDeMoverARts = v,
                       () => $"Clic derecho en el círculo verde ({ordenadosARts.Count}/{aliados.Count})"),
@@ -846,12 +846,12 @@ namespace SP.Tutorial
             // 14 (nuevo) -----------------------------------------------
             pasos.Add(new Paso
             {
-                Id = "demoler", Titulo = "DEMOLER UN MURO (ASALTO)", Teclas = "Ctrl", Acento = naranja,
+                Id = "demoler", Titulo = "DEMOLER UN MURO (ASALTO)", Teclas = "X", Acento = naranja,
                 Subs = new[]
                 {
                     S("Apuntá al muro de práctica (columna naranja)", "Ahora sos el soldado de ASALTO: apuntá al muro de práctica (a unos 5 m). Al apuntarlo, el radial [Q] ofrece DEMOLER en dorado. Solo el asalto puede demoler.", "Mirá al bloque marcado con la columna naranja.", () => f.apuntaAlMuro, v => f.apuntaAlMuro = v),
                     S("Q → DEMOLER → YO DEMUELO", "Manteniendo el muro en la mira, mantené [Q]: DEMOLER aparece en dorado. Elegí YO DEMUELO (la segunda opción).", "DEMOLER solo aparece si apuntás al muro y sos el asalto.", () => f.ordenDemolerYo, v => f.ordenDemolerYo = v),
-                    S("CTRL agachado y quieto: carga 4 s", "Mantené CTRL (agachado) y NO te muevas: aparece un anillo que se llena en 4 segundos y suenan los pitidos de la carga.", "Si te levantás o te movés, la carga se cancela.", () => f.cargandoDemolicion, v => f.cargandoDemolicion = v),
+                    S("X agachado y quieto: carga 4 s", "Mantené X (agachado) y NO te muevas: aparece un anillo que se llena en 4 segundos y suenan los pitidos de la carga.", "Si te levantás o te movés, la carga se cancela.", () => f.cargandoDemolicion, v => f.cargandoDemolicion = v),
                     S("El muro vuela en pedazos", "Seguí quieto hasta que el anillo se llene: la carga explota y el muro desaparece.", "Tarda 4 segundos seguidos, quieto y agachado.", () => f.muroDemolido, v => f.muroDemolido = v),
                 },
                 AlEntrar = () =>

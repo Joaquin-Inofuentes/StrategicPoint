@@ -19,7 +19,7 @@ namespace SP.Core
     // (fase de la mision, victoria, derrota, escena, marcas manuales). Sirve para editar despues sin tener que mirar todo.
     //
     //  - Automatico: en el Editor graba solo desde que se da Play (apagar: archivo Grabaciones/AUTO_OFF.txt).
-    //  - A mano: Ctrl+Shift+R para / vuelve a empezar.
+    //  - A mano: Shift+F12 para / vuelve a empezar.
     //  - Por codigo/CLI: GrabadorDePartida.Iniciar("nombre", fps, ancho, alto, cuadroAcuadro) y GrabadorDePartida.Detener().
     //    ancho = alto = 0 usa el tamano real de la pantalla (sin deformar la imagen), con tope de 1920x1080.
     //  - Salida: <proyecto>/Grabaciones/<nombre>_<fecha>/ con video_con_sonido.mp4, video.mp4, eventos.jsonl y resumen.txt.
@@ -165,7 +165,7 @@ namespace SP.Core
         void Update()
         {
             var k = Keyboard.current;
-            if (k != null && k.ctrlKey.isPressed && k.shiftKey.isPressed && k.rKey.wasPressedThisFrame)
+            if (k != null && k.shiftKey.isPressed && k.f12Key.wasPressedThisFrame)
             {
                 if (activo) Parar(); else Empezar("partida", 30, 0, 0, false);
             }

@@ -164,9 +164,9 @@ namespace SP.Tutorial
         IEnumerator GestoDemolerReal(PlayerInputDriver d)
         {
             yield return Radial(d, 7, 1, PuntoDelMuro);
-            Entrada.Apretar(Key.LeftCtrl);
+            Entrada.Apretar(Key.X);
             yield return new WaitForSeconds(5f);
-            Entrada.Soltar(Key.LeftCtrl);
+            Entrada.Soltar(Key.X);
             yield return new WaitForSeconds(0.3f);
         }
 

@@ -6,7 +6,7 @@ using SP.Presentation;
 
 namespace SP.Player
 {
-    // Trazar un recorrido con [Ctrl] y arrancarlo con [Espacio].
+    // Trazar un recorrido con [G] y arrancarlo con [Espacio].
     //
     // La diferencia con Shift+click (que ya encolaba ordenes) es cuando se
     // decide: con Shift cada click sale al instante y no hay vuelta atras;
@@ -18,7 +18,7 @@ namespace SP.Player
     // es nada mas la lista de puntos hasta que se aprieta Espacio.
     public static class TrazadoDeCamino
     {
-        // Tope para que el trazado no crezca sin fin apoyado en Ctrl: el
+        // Tope para que el trazado no crezca sin fin apoyado en G: el
         // pool de marcadores tiene 64 y son compartidos con las ordenes
         // normales.
         public const int MaximoDePuntos = 12;

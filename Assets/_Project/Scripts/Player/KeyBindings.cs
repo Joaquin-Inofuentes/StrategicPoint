@@ -70,6 +70,11 @@ namespace SP.Player
         // Las coberturas del piso (VerTactico) pasaron a [T] y la ruta al objetivo (RutaAlObjetivo, mantener) a [I].
         public const string CambiarAliado = "cambiar_aliado";
         public const string VerRuta = "ver_ruta";
+        // Fase 4 (A5): agacharse era [Ctrl], y agachado y caminando era Ctrl+W: el navegador cierra la pestaña y no deja anularlo.
+        // [X] solo se usaba en la vista tactica (cancelar orden), que nunca se lee junto con esta.
+        public const string Agacharse = "agacharse";
+        // Vista tactica: [G] mantenida + A / 4..9 / clic derecho (antes Ctrl). La granada es de la vista a pie.
+        public static bool ModificadorTactico => Keyboard.current != null && Keyboard.current.gKey.isPressed;
 
         // Valores de fabrica. Son EXACTAMENTE los que el juego ya usaba, de
         // modo que sin tocar nada el remapeo es invisible.
@@ -119,6 +124,7 @@ namespace SP.Player
             { Saltar, Key.Space },
             { MarcarBug, Key.U },
             { PlegarPasos, Key.V },
+            { Agacharse, Key.X },
         };
 
         static Dictionary<string, Key> current;
