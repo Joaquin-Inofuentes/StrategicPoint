@@ -213,12 +213,13 @@ namespace SP.Mision
         {
             var r = new List<Fila>();
             var e = Instancia;
-            // Fase 3: si la partida que acaba de terminar supero el record de su modo y mapa, la pantalla lo dice primero.
-            if (SP.Metricas.Partida.UltimaFueRecord)
-                r.Add(new Fila { Etiqueta = SP.Metricas.Partida.TextoDeRecord, Valor = SP.Metricas.Partida.UltimoPuntaje + " PUNTOS", Numero = -1, Destacada = true });
             // R19 (punto 1, H16): la victoria de la Operacion cierra el NIVEL 1 (renumeracion: el tutorial no es nivel); va como fila (el panel de prefab no se toca ni se busca por nombre).
             if (victoria && SP.Operacion.OperacionDirector.Activo)
                 r.Add(new Fila { Etiqueta = EtiquetaNivel1Completado, Valor = "COMPLETADO", Numero = -1, Destacada = true });
+            // Fase 3: si la partida que acaba de terminar supero el record de su modo y mapa, la pantalla lo dice arriba de todo
+            // (debajo del renglon de la Operacion, que tiene que seguir siendo el primero: de el sale el titulo).
+            if (SP.Metricas.Partida.UltimaFueRecord)
+                r.Add(new Fila { Etiqueta = SP.Metricas.Partida.TextoDeRecord, Valor = SP.Metricas.Partida.UltimoPuntaje + " PUNTOS", Numero = -1, Destacada = true });
             int total = 0, vivos = 0;
             foreach (var s in ActorRegistry.All)
             {
