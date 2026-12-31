@@ -18,7 +18,7 @@ namespace SP.EditorTools
     //   Correr: XVFB=1 Tools/Linux/unity_cola.sh c841 -executeMethod SP.EditorTools.ChecksDeBugsPorCli.Correr -bugs Bug841a
     public static partial class ChecksBugs065
     {
-        static IEnumerable CargaJugada(string destino, string captura, bool pegar, StringBuilder sb, System.Action<bool> fin)
+        static IEnumerable CargaJugada(string destino, string captura, bool pegar, bool anidado, StringBuilder sb, System.Action<bool> fin)
         {
             bool ok = true;
             var eventos = new List<Transiciones.Tipo>();
@@ -28,7 +28,8 @@ namespace SP.EditorTools
             Transiciones.Empezo += oyente; SP.Metricas.MetricasBus.Publicado += alPublicar;
             string origen = SceneManager.GetActiveScene().name;
             float t0 = Time.realtimeSinceStartup, veloMaximo = 0f;
-            SceneLoader.CargarDirecto(destino);
+            // anidado: alguien pide el cambio por Transiciones y adentro vuelve a pasar por el cargador (no debe quedarse en negro).
+            if (anidado) Transiciones.CambiarDeEscena(() => SceneLoader.CargarDirecto(destino)); else SceneLoader.CargarDirecto(destino);
             bool enCambio = Transiciones.EnCambioDeEscena, sigueEnOrigen = SceneManager.GetActiveScene().name == origen;
             LoadingScreenController c = null;
             while (c == null && Time.realtimeSinceStartup - t0 < 8f)
@@ -93,10 +94,10 @@ namespace SP.EditorTools
             var sb = new StringBuilder(); bool ok = true, r = true;
             Transiciones.ForzarCompletas = true;
             foreach (var x in Esperar(0.5f)) yield return x;
-            foreach (var x in CargaJugada(SP.Moba.JuegoMoba.Escena, "f3_carga_moba.png", true, sb, v => r = v)) yield return x;
+            foreach (var x in CargaJugada(SP.Moba.JuegoMoba.Escena, "f3_carga_moba.png", true, false, sb, v => r = v)) yield return x;
             ok &= r;
             foreach (var x in Esperar(0.5f)) yield return x;
-            foreach (var x in CargaJugada("SC_MainMenu", "f3_carga_menu.png", false, sb, v => r = v)) yield return x;
+            foreach (var x in CargaJugada("SC_MainMenu", "f3_carga_menu.png", false, true, sb, v => r = v)) yield return x;
             ok &= r;
 
             // Con el juego en pausa (timeScale 0) un panel aparece y desaparece con fundido, en tiempo real.

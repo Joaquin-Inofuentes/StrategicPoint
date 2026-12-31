@@ -215,11 +215,16 @@ namespace SP.UI
             bool llego = false;
             UnityEngine.Events.UnityAction<Scene, LoadSceneMode> alCargar = (s, m) => { if (m == LoadSceneMode.Single) llego = true; };
             SceneManager.sceneLoaded += alCargar;
-            var cargar = cargaPendiente; cargaPendiente = null;
-            try { cargar?.Invoke(); } catch (Exception e) { Debug.LogException(e); llego = true; }
-            // La escena nueva puede tardar (o no venir nunca si quien pidio el cambio no carga nada): no se queda en negro.
-            float espera = Time.realtimeSinceStartup;
-            while (!llego && Time.realtimeSinceStartup - espera < 20f) yield return null;
+            // Si llega otro pedido mientras esta en negro (o quien carga vuelve a pedir un cambio desde adentro), se atiende
+            // ahi mismo: nunca queda un pedido sin correr.
+            do
+            {
+                var cargar = cargaPendiente; cargaPendiente = null; llego = false;
+                try { cargar?.Invoke(); } catch (Exception e) { Debug.LogException(e); llego = true; }
+                // La escena nueva puede tardar (o no venir nunca si quien pidio el cambio no carga nada): no se queda en negro.
+                float espera = Time.realtimeSinceStartup;
+                while (!llego && cargaPendiente == null && Time.realtimeSinceStartup - espera < 20f) yield return null;
+            } while (cargaPendiente != null);
             SceneManager.sceneLoaded -= alCargar;
             yield return null;   // un cuadro para que la escena nueva se dibuje debajo del velo
 
