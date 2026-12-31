@@ -399,10 +399,11 @@ simple('Zombi_zumbido', 'motor', 2.0, lambda c: motor(c, 2.0 * LZ, 98, 1.0, 0.05
 simple('Zombi_cable', 'impacto', 0.5, lambda c: pon(tono(c, 0.5, 1500, 260, 0.8, 0.002, 0.35, TIMBRES['sierra'], curva=0.6), c, 0, ruido(c, 0.3, 1500, 8000, 0.5, 0.001, 0.12)))
 simple('Zombi_chispa', 'impacto', 0.4, lambda c: sum_ev(c, 0.4, [(t_, a_) for t_, a_ in zip(np.sort(c.rng.uniform(0, 0.3, 8)), c.rng.uniform(0.4, 1, 8))], [(5200, 1), (8100, .6), (10300, .3)], 0.01))
 simple('Zombi_energia', 'aviso', 1.6, lambda c: tono(c, 1.6, 55, 115, 1, 0.2, 9, (1, .5, .3, .2), fijo=True) * np.linspace(0.3, 1, c.n(1.6)) + 0.3 * tono(c, 1.6, 220 * c.tr, 460 * c.tr, 1, 0.3, 9, TIMBRES['hueco'], fijo=True), sello=False)
-simple('Zombi_alarma', 'aviso', 1.0, lambda c: np.concatenate([nota(c, f_, 0.25, 'radio', dec=5, chasquido=0) for f_ in (D2, MIb * 2, D2, MIb * 2)]), sello=False)
+# alarma y sirena del modo zombi suenan en lazo y sostenidas: medido en partida, con el pico de un aviso suelto subian la mezcla ~1 LU
+simple('Zombi_alarma', 'aviso', 1.0, lambda c: np.concatenate([nota(c, f_, 0.25, 'radio', dec=5, chasquido=0) for f_ in (D2, MIb * 2, D2, MIb * 2)]), sello=False, pico=0.4, piso=0.3)
 simple('Zombi_puerta', 'mecanico', 1.0, lambda c: pon(mecanica(c, 1.0, [(0.0, 'golpe', 1), (0.82, 'golpe', .9)]), c, 0.05, motor(c, 0.8, 72, 18, 0.5, (200, 2500), golpes=0.6) * campana(c, c.n(0.8), 0.5) * 0.7))
 simple('Zombi_clic', 'mecanico', 0.08, lambda c: ev(c, 'clic', 1.0)[:c.n(0.08)])
-simple('Zombi_sirena', 'aviso', 3.0, lambda c: tono(c, 3.0 * LZ, 500, 500, 1, 0.2, 50, TIMBRES['sierra'], vib=(1 / 3.0 / LZ, 0.3), fijo=True), lazo=True, hi=4000)
+simple('Zombi_sirena', 'aviso', 3.0, lambda c: tono(c, 3.0 * LZ, 500, 500, 1, 0.2, 50, TIMBRES['sierra'], vib=(1 / 3.0 / LZ, 0.3), fijo=True), lazo=True, hi=4000, pico=0.4, piso=0.3)
 simple('Zombi_viento', 'ambiente', 4.0, lambda c: cama(c, 4.0 * LZ, [(150, 800, 1, 0.25), (700, 2200, .4, 0.5)], 0.8), sr=22050, lazo=True)
 
 # ------------------------------------------------------------------ MODOS NUEVOS (SonidoTotal; 22050 Hz como SintesisTotal)
