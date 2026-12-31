@@ -51,5 +51,15 @@ Después del portón solo cambió el tamaño del tiburón; se repitieron `F4-VEH
 
 ## Sin probar
 - Build WebGL (rendimiento y carga en el navegador).
-- `-secuenciarecorrido` (menú, pausa y resultado con mouse virtual): el archivo no hizo falta tocarlo.
-- La unión con `claude/f4-disparo`.
+
+## Unión con disparo (`892c2664`)
+- El zoom, el cursor y el desgaste funcionan en las dos misiones. El último camión del convoy también se desgasta, y la onda de una bomba marca impacto en el cursor.
+- Las piezas del desgaste se arman al cargar (`PiezasReusadas.ConDesgaste`), no con el primer daño. La gente, los tiburones y los escombros no largan humo.
+- Después de unir: `F4-VEH-*`, `TOT-SEC-*` y `COH-SEC-*` en verde. `F4-DIS-01` queda roja por el zoom por velocidad de la moto; está corregida en `a9422894` de `claude/f4-disparo`, que esta rama no trae. El portón no se repitió.
+
+## Verificación final con `claude/fase4` y `claude/f4-disparo` unidas
+- `F4-VEH-*` (16), `TOT-SEC-*` (21) y `F4-DIS-*` (6) en verde. Nuevas: `F4-VEH-ZOOM` (tiburón y tren), `F4-VEH-MARCAS` (impacto y destrucción de cada enemigo nuevo, a tiros y con bomba) y `F4-VEH-DESGASTE` (lanchas, convoy, tren blindado y vagones de carga).
+- Los vagones del tren de carga se ven más golpeados cuanta menos gente les queda.
+- `-secuenciarecorrido`: 0 fallas y 0 errores, desde el menú hasta la vuelta a la historia.
+- `RecorridoSecuencia.cs`: buscaba el botón viejo de abandonar, cortaba a los 420 s y se caía al sacar la foto de la pantalla de mapas.
+- Ajeno, `UI/Inicio/Estilo.cs`: `FondoCubriente` asignaba `uvRect` mientras se dibujaba y dejaba un error de Unity en cada cambio de tamaño del menú. Ahora escribe los vértices directamente; se ve igual.

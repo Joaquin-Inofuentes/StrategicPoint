@@ -21,7 +21,7 @@ namespace SP.Secuencias
             var cuerpo = PiezasReusadas.Animal(agrandado, "tiburones-01");
             agrandado.localScale = Vector3.one * 1.6f;
             var luz = Piezas.Bola(t, "Aviso", new Vector3(0f, 3.6f, 0f), 0.3f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f)).transform;
-            return new Blanco { Tipo = "tiburon", T = t, Centro = new Vector3(0f, 1.5f, 0f), Radio = 1.6f, Vida = 6f, Persistente = true, Mover = MoverTiburon, Dato = new Escualo { Cuerpo = cuerpo, Luz = luz } };
+            return new Blanco { Tipo = "tiburon", SinDesgaste = true, T = t, Centro = new Vector3(0f, 1.5f, 0f), Radio = 1.6f, Vida = 6f, Persistente = true, Mover = MoverTiburon, Dato = new Escualo { Cuerpo = cuerpo, Luz = luz } };
         }
 
         // P: etapa (0 ronda, 1 aviso, 2 embestida); Q: tiempo en la etapa; X: linea elegida; Z: distancia adelante; V: ronda.

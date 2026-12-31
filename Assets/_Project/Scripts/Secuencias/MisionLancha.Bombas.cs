@@ -32,10 +32,11 @@ namespace SP.Secuencias
             }
             int antes = EnemigosPorBomba;
             foreach (var b in Blancos) if (b.Vivo && EsLancha(b) && (b.Posicion - p).sqrMagnitude <= (radio + b.Radio) * (radio + b.Radio)) EnemigosPorBomba++;
-            OndaExpansiva.Golpear(Blancos, p, radio, grande ? DanoDeBomba : DanoDeMina, yo, destruirPorOnda ??= Destruir);
+            OndaExpansiva.Golpear(Blancos, p, radio, grande ? DanoDeBomba : DanoDeMina, yo, destruirPorOnda ??= Destruir, marcarPorOnda ??= x => Hud.Cursor.Impacto(x));
             if (EnemigosPorBomba > antes) Hud.Cartel("¡LA BOMBA LE PEGO A ELLOS!", 1.4f);
         }
         System.Action<Blanco> destruirPorOnda;
+        System.Action<bool> marcarPorOnda;
 
         Blanco NuevaBomba()
         {

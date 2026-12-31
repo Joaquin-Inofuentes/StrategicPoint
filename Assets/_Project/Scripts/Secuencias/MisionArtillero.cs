@@ -26,6 +26,7 @@ namespace SP.Secuencias
         protected override float UmbralDeEsquiva => 4f;
         public override Vector2 Esquiva => new Vector2(corrimiento, subida);
         public override float Escoltado => convoy;
+        public override Transform VehiculoEscoltado => camiones[camiones.Length - 1];   // el ultimo del convoy, al que le apuntan
         protected override Vector3 Boca => arma.TransformPoint(new Vector3(0f, 0f, 1.1f));
         public override string Marcador => "Kes vuela  ·  [A/D] [W/S] pedile que esquive";
 
@@ -169,17 +170,19 @@ namespace SP.Secuencias
 
         protected override void Programar()
         {
-            Reservar("camioneta", 8, NuevaCamioneta);
+            Reservar("camioneta", 8, () => PiezasReusadas.ConDesgaste(NuevaCamioneta()));
             Reservar("puesto", 6, NuevoPuesto);
             Reservar("cohete", 12, NuevoCohete);
-            Reservar("dron", 12, NuevoDron);
+            Reservar("dron", 12, () => PiezasReusadas.ConDesgaste(NuevoDron()));
             Reservar("suicida", 9, NuevoSuicida);
-            Reservar("moto", 12, NuevaMoto);
-            Reservar("camion bomba", 2, NuevoCamionBomba);
+            Reservar("moto", 12, () => PiezasReusadas.ConDesgaste(NuevaMoto()));
+            Reservar("camion bomba", 2, () => PiezasReusadas.ConDesgaste(NuevoCamionBomba()));
             Reservar("carguero", Carga.Vagones.Length * GentePorVagon, NuevoCarguero);
             BarajarLados();
-            for (int i = 0; i < 5; i++) { int n = i; Reservar("tren" + n, 1, () => NuevoVagon(n)); }
-            Reservar("rival", 1, NuevoRival);
+            PiezasReusadas.Desgastable(heli, true);
+            PiezasReusadas.Desgastable(VehiculoEscoltado, false);
+            for (int i = 0; i < 5; i++) { int n = i; Reservar("tren" + n, 1, () => PiezasReusadas.ConDesgaste(NuevoVagon(n))); }
+            Reservar("rival", 1, () => PiezasReusadas.ConDesgaste(NuevoRival()));
             for (int i = 0; i < vientos.Length; i++) vientos[i] = Azar(-1.2f, 1.2f);   // viento de cola o de frente por tramo
             En(SalidaDelTren, Tren);
             En(SalidaDelRival, HelicopteroRival);
@@ -365,7 +368,7 @@ namespace SP.Secuencias
             Piezas.Caja(t, "Parapeto", new Vector3(0f, 0.5f, 0f), new Vector3(3.6f, 1f, 3.6f), Piezas.Arena);
             Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 1f, 0f)).localRotation = Quaternion.Euler(0f, 90f, 0f);
             Piezas.Cono(t, "Lanzador", new Vector3(0.9f, 2f, 0f), 0.22f, 0.22f, 1.8f, Piezas.Negro, new Vector3(0f, 0f, -60f));
-            var b = new Blanco { Tipo = "puesto", T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 2.2f, Vida = 8f };
+            var b = new Blanco { Tipo = "puesto", SinDesgaste = true, T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 2.2f, Vida = 8f };
             b.Mover = MoverPuesto;
             return b;
         }
