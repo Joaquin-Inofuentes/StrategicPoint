@@ -31,7 +31,7 @@ Palabras del usuario: "Está mal. Debe ser así". Reemplaza la pantalla inicial 
 - Nada recortado ni encimado en 1280x720, 960x540, 1920x1080, celular apaisado y vertical. Probarlo en cada pantalla.
 
 ## 7. Métricas (Unity Analytics)
-- El proyecto ya tiene cloudProjectId 5b219c9b-fc07-4a91-a17a-f427841d7964 (org mmojoaco); Analytics está apagado.
+- Usar el proyecto de Unity indicado en la sección 8.
   Usar `com.unity.services.analytics` (paquete oficial de Unity).
 - Eventos: sesión (dispositivo, sistema, navegador, resolución, táctil/mouse), modo y mapa elegidos, inicio y fin de
   partida (resultado, duración, puntaje, bajas, disparos, aciertos/puntería), muertes (dónde y por qué), pausas,
@@ -52,4 +52,7 @@ Voseo. No debilitar pruebas. Declarar lo no probado. Informar en hora de Buenos 
 - Proveedores intercambiables: Unity Analytics y registro local ahora; Cloudflare u otro después, sin tocar el juego.
 - Ningún `using Unity.Services.*` fuera del proveedor de Unity. Pruebas con un proveedor falso.
 - El proveedor y el ID del proyecto son configuración, no código: el usuario puede usar un proyecto nuevo de Unity
-  para este juego (hoy el repo apunta a cloudProjectId 5b219c9b-..., "My project"; pendiente que confirme cuál).
+  para este juego.
+- **Proyecto nuevo ya creado**: "StrategicPoint", cloudProjectId a9f10910-137a-4bd4-88a4-57f296c66a44 (org mmojoaco),
+  entorno `production` 03ad03ae-6345-44b0-899a-b4bcd4126e05. Analytics abre su panel. ProjectSettings ya lo apunta.
+  Los eventos personalizados los da de alta la sesión principal cuando exista `Docs/METRICAS.md`.
