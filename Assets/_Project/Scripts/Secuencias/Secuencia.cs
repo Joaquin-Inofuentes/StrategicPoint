@@ -53,6 +53,9 @@ namespace SP.Secuencias
         public Action<Blanco, float> Mover;
         public Action<Blanco> AlMorir;
         public Transform Marca;
+        // Desgaste visible (manchas, humo, chispas, fuego) de lo que aguanta 4 tiros o mas; SinDesgaste lo apaga.
+        public bool SinDesgaste;
+        public SP.Vehicles.DesgasteVisual Desgaste;
         public Vector3 Posicion => T.position + T.rotation * Centro;
 
         // Reserva: el blanco (modelo y comportamiento) se crea al cargar y se vuelve a usar; nada se crea en pleno combate.
@@ -151,6 +154,39 @@ namespace SP.Secuencias
         public virtual void EscribirMarcador(System.Text.StringBuilder sb) => sb.Append(Marcador);
         // Nombre de la situacion especial que se ve en este momento (el piloto automatico le saca una foto); null si no hay.
         public virtual string Momento => null;
+
+        // Zoom con clic derecho (o gatillo izquierdo / boton APUNTAR): se aplica sobre el FOV que la mision pida y la mira se frena
+        // en la misma proporcion.
+        public const float AumentoDeZoom = 2.5f;
+        bool quiereZoom;
+        SP.CameraSystem.ZoomDeMira zoom;
+        public float Zoom01 => zoom.K;
+        public void PedirZoom(bool si) => quiereZoom = si;
+        public float FactorDeSensibilidad => zoom.Sensibilidad(Camara);
+
+        void Encuadrar(float dt)
+        {
+            zoom.Quitar(Camara);
+            PonerCamara(dt);
+            zoom.Aplicar(Camara, quiereZoom, dt, AumentoDeZoom);
+        }
+
+        void SoltarZoom() => zoom.Soltar(Camara);
+
+        // Vehiculo que hay que proteger (para su desgaste); la mision que tenga uno lo devuelve aca.
+        public virtual Transform VehiculoEscoltado => null;
+
+        void Desgastar()
+        {
+            SP.Vehicles.DesgasteVisual.De(VehiculoPropio, true)?.Poner(Vida / 100f);
+            if (Escoltado >= 0f) SP.Vehicles.DesgasteVisual.De(VehiculoEscoltado)?.Poner(Escoltado / 100f);
+            foreach (var b in Blancos)
+            {
+                if (b.SinDesgaste || b.VidaBase < 4f || b.T == null) continue;
+                if (b.Desgaste == null) { if (b.Vida >= b.VidaBase) continue; b.Desgaste = SP.Vehicles.DesgasteVisual.De(b.T); }
+                b.Desgaste.Poner(b.Vida / b.VidaBase);
+            }
+        }
 
         public Plano[] Intro { get; protected set; }
         public Plano[] Final { get; protected set; }
@@ -308,6 +344,7 @@ namespace SP.Secuencias
         public void EmpezarConIntro()
         {
             Fase = FaseDeSecuencia.Intro;
+            SoltarZoom();
             plano = 0; enPlano = 0f;
             Hud.Cine(true);
             SP.Sonido.SonidosDeSecuencia.Cine(true);
@@ -401,11 +438,12 @@ namespace SP.Secuencias
             Conducir(dt);
             while (proxima < apariciones.Count && apariciones[proxima].Avance <= Avance) apariciones[proxima++].Crear();
             sacudida = Mathf.MoveTowards(sacudida, 0f, dt * 1.6f);
-            PonerCamara(dt);
+            Encuadrar(dt);
             if (sacudida > 0f && !Automatico && !Comodidad)
                 Camara.transform.position += new Vector3(Mathf.Sin(Tiempo * 61f), Mathf.Sin(Tiempo * 73f), 0f) * (sacudida * 0.14f);
             Armas(c, dt);
             Enemigos(dt);
+            Desgastar();
 
             var puntos = PuntosDeControl;
             while (PuntoActual < puntos.Length && Avance >= puntos[PuntoActual])
@@ -432,6 +470,7 @@ namespace SP.Secuencias
         void Caer(string motivo)
         {
             Fase = FaseDeSecuencia.Caido;
+            SoltarZoom();
             caido = 2.5f; Caidas++; CaidasSeguidas++;
             SP.Metricas.Partida.Muerte(motivo, Camara != null ? Camara.transform.position : Vector3.zero);
             SP.Sonido.SonidosDeSecuencia.Caida();
@@ -450,6 +489,7 @@ namespace SP.Secuencias
             while (proxima < apariciones.Count && apariciones[proxima].Avance < Avance) proxima++;
             Vida = 100f; Calor = 0f; Recalentado = false; rumbo = elevacion = 0f;
             AlVolver();
+            Desgastar();
             Fase = FaseDeSecuencia.Jugando;
             PonerCamara(0f);
         }
@@ -457,6 +497,7 @@ namespace SP.Secuencias
         void Ganar()
         {
             AlGanar();
+            SoltarZoom();
             // Fase 3: fin de partida (metricas y record). Puntaje: 300 por completarla + 10 por blanco - 20 por caida.
             SP.Metricas.Partida.Terminar(true, 300 + Bajas * 10 - Caidas * 20, "secuencia_completada", Bajas, Caidas, -1, -1, Tiempo);
             Fase = FaseDeSecuencia.Final;
@@ -532,6 +573,7 @@ namespace SP.Secuencias
             if (Recalentado && Calor < 0.35f) Recalentado = false;
             var blanco = EnLaMira(out float dist);
             Hud.Mira(blanco != null);
+            Hud.Cursor.Calor(Calor, Recalentado);
             if (!c.Disparar || proximoTiro > 0f || Recalentado) return;
             proximoTiro = Cadencia;
             Calor += CalorPorTiro;
@@ -546,6 +588,7 @@ namespace SP.Secuencias
             if (blanco == null) return;
             Chispa(fin, 0.45f);
             blanco.Vida -= 1f;
+            Hud.Cursor.Impacto(blanco.Vida <= 0f);
             if (blanco.Vida <= 0f) Destruir(blanco);
         }
 
@@ -600,6 +643,7 @@ namespace SP.Secuencias
             b.EnUso = true; b.Vivo = true; b.Vida = b.VidaBase; b.Cadencia = b.CadenciaBase;
             b.Aviso = -1f; b.Edad = 0f; b.Reloj = 0f; b.Apunte = default; b.Marca = null;
             b.T.gameObject.SetActive(true);
+            if (b.Desgaste != null) b.Desgaste.Poner(1f);
             return b;
         }
 
@@ -796,6 +840,7 @@ namespace SP.Secuencias
             if (Pausado) return;
             float dt = Time.deltaTime;
             var c = new Control();
+            PedirZoom(SP.CameraSystem.ZoomDeMira.Pedido());
             if (Fase == FaseDeSecuencia.Intro || Fase == FaseDeSecuencia.Final)
             {
                 bool salta = (t != null && t.spaceKey.isPressed) || (pad != null && pad.buttonSouth.isPressed);
@@ -813,7 +858,7 @@ namespace SP.Secuencias
             if (r != null)
             {
                 if (r.leftButton.wasPressedThisFrame && Fase != FaseDeSecuencia.Completada && Cursor.lockState != CursorLockMode.Locked) Cursor.lockState = CursorLockMode.Locked;
-                var delta = SP.Player.MiraDelMouse.Delta(r) * sensibilidad;
+                var delta = SP.Player.MiraDelMouse.Delta(r) * (sensibilidad * FactorDeSensibilidad);
                 ratonX = delta.x; ratonY = delta.y * invertir;
                 c.Disparar = r.leftButton.isPressed;
             }
@@ -822,7 +867,7 @@ namespace SP.Secuencias
                 var izq = pad.leftStick.ReadValue();
                 c.Lado = Mathf.Clamp(c.Lado + izq.x, -1f, 1f);
                 c.Marcha = Mathf.Clamp(c.Marcha + izq.y, -1f, 1f);
-                var der = pad.rightStick.ReadValue() * (130f * dt);
+                var der = pad.rightStick.ReadValue() * (130f * dt * FactorDeSensibilidad);
                 ratonX += der.x; ratonY += der.y * invertir;
                 c.Disparar |= pad.rightTrigger.isPressed;
                 c.Saltar |= pad.buttonSouth.isPressed;

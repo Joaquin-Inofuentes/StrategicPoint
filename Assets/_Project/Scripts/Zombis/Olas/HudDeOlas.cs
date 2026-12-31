@@ -14,7 +14,8 @@ namespace SP.Zombis.Olas
         Text titulo, detalle, chapas, cartel, aviso, municion;
         readonly Text[] nombre = new Text[4];
         readonly Image[] barra = new Image[4];
-        Image dano, progreso, progresoFondo, mira;
+        Image dano, progreso, progresoFondo;
+        public SP.UI.CursorDeCombate Cursor { get; private set; }
         Salmuera salmuera;
         MarcadoresZombi marcadores;
         Camera camaraDelHud;
@@ -56,7 +57,7 @@ namespace SP.Zombis.Olas
             progresoFondo = Panel(juego, "ProgresoFondo", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.5f, 0.32f), new Vector2(0.5f, 0.32f), new Vector2(224f, 14f));
             progreso = Panel(progresoFondo.rectTransform, "Progreso", new Color(0.4f, 0.9f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(220f, 10f));
             progreso.rectTransform.pivot = new Vector2(0f, 0.5f); progreso.rectTransform.anchoredPosition = new Vector2(2f, 0f);
-            mira = Panel(juego, "Mira", new Color(1f, 1f, 1f, 0.9f), centro, centro, new Vector2(4f, 4f));
+            Cursor = SP.UI.CursorDeCombate.Crear(juego);   // el cursor comun con el modo clasico
             municion = Texto(juego, 28, new Vector2(1f, 0f), new Vector2(-170f, 40f), new Vector2(300f, 70f), Color.white, TextAnchor.LowerRight);
             for (int i = 0; i < 4; i++)
             {
@@ -138,7 +139,8 @@ namespace SP.Zombis.Olas
             float p = yo.Curando > 0f ? yo.Curando / SupervivienteZombi.SegundosDeBotiquin : a.Progreso(yo.Jugador);
             progresoFondo.gameObject.SetActive(p > 0.01f);
             progreso.rectTransform.sizeDelta = new Vector2(220f * Mathf.Clamp01(p), 10f);
-            mira.enabled = yo.Vivo;
+            Cursor.gameObject.SetActive(yo.Vivo);
+            Cursor.Municion(yo.Balas, yo.Reserva, yo.Recargando > 0f ? 1f - yo.Recargando / SupervivienteZombi.SegundosDeRecarga : -1f);
             marcadores.Refrescar(camaraDelHud, a.Supervivientes, yo, a.Especiales);
             cartelHasta -= dt;
             if (cartelHasta <= 0f) cartel.text = "";
@@ -157,7 +159,7 @@ namespace SP.Zombis.Olas
             lienzo.sortingOrder = 26;   // debajo del cartel de objetivo y de la pantalla de resultado
             foreach (var n in nombre) n.transform.parent.gameObject.SetActive(false);
             titulo.gameObject.SetActive(false); chapas.gameObject.SetActive(false); municion.gameObject.SetActive(false);
-            mira.gameObject.SetActive(false); dano.gameObject.SetActive(false); cartel.gameObject.SetActive(false);
+            Cursor.gameObject.SetActive(false); dano.gameObject.SetActive(false); cartel.gameObject.SetActive(false);
             detalle.rectTransform.anchoredPosition = new Vector2(0f, -18f);
         }
 

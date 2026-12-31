@@ -10,7 +10,7 @@ namespace SP.Zombis
             lienzo.renderMode = RenderMode.ScreenSpaceOverlay;
             lienzo.sortingOrder = 26;   // debajo del cartel de objetivo y de la pantalla de resultado
             foreach (var n in nombre) n.transform.parent.gameObject.SetActive(false);
-            municion.gameObject.SetActive(false); mira.gameObject.SetActive(false); objetivo.gameObject.SetActive(false);
+            municion.gameObject.SetActive(false); Cursor.gameObject.SetActive(false); objetivo.gameObject.SetActive(false);
             dano.gameObject.SetActive(false); cartel.gameObject.SetActive(false);
         }
 

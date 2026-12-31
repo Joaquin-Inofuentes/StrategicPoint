@@ -43,6 +43,7 @@ namespace SP.Zombis
 
         public Action<SupervivienteZombi, Vector3, Vector3> AlDisparar;   // origen, punto de llegada
         public Action<SupervivienteZombi> AlCaer;
+        public Action<SupervivienteZombi, bool> AlAcertar;   // tiro propio en un infectado; true si lo abatio (para las marcas del cursor)
         public int Impactos { get; private set; }   // tiros que dieron en un infectado (para la punteria del fin de partida)
         public Action<SupervivienteZombi> AlEmpujar, AlRecargar;
 
@@ -276,6 +277,7 @@ namespace SP.Zombis
                 Impactos++;
                 inf.Alerta = true;
                 inf.Salud.TakeDamage(inf.Mitigar(cabeza ? DanoPorTiro * 2 : DanoPorTiro, ojos), PrimerId + Jugador);
+                AlAcertar?.Invoke(this, !inf.Salud.IsAlive);
             }
         }
     }
