@@ -21,6 +21,8 @@ Rama `claude/sub40-menu` (base `380a7601`). Fase 3 del pedido, secciones 1, 3 y 
 8. **Transiciones y bus**: pregunta, modos, mapas y créditos usan `Transiciones.Aparecer/Desaparecer`. Se publica `pantalla_vista` (inicio, pregunta_tutorial, modos, mapas + modo, ventana + modo, creditos, configuraciones), `tutorial_respuesta`, `modo_elegido` y `mapa_elegido`.
 9. **Tamaño de botones**: todo botón mide 60 unidades de alto o más; en vertical todo se agranda 1,8. Ninguno baja de 40 px reales en los nueve tamaños medidos.
 
+10. **Ajustes pedidos por el coordinador tras ensayar la unión** (commit `784e21ff`): el MOBA entra directo a la partida desde su mapa (`JuegoMoba.EntrarDirecto`; héroe y dificultad son opciones recordadas de la pantalla de mapas; la pantalla "elegí tu héroe" sigue para la red, las pruebas y ELEGIR OTRO HÉROE de la pausa); `pantalla_vista` viaja solo con `pantalla`; las pruebas del menú corren con las partidas guardadas reales apartadas (`GuardadoZombi.RutaDePrueba`, `PartidaGuardada.ModoPrueba`).
+
 ## Ids de modo y de mapa (para `PartidaActual` y `Records`)
 
 | Modo | Mapas |
@@ -58,7 +60,7 @@ Pasos desde la pantalla inicial, con la pregunta ya contestada (un paso = un toq
 | Cooperativo (sala) | JUGAR → COOPERATIVO | 2 |
 | Captura la bandera (2 mapas) y sus 4 ajustes | JUGAR → CAPTURA LA BANDERA → ficha | 3 |
 | Captura de puestos (2 mapas) y sus 4 ajustes | JUGAR → CAPTURA DE PUESTOS → ficha | 3 |
-| Cruce de vías (MOBA) | JUGAR → CRUCE DE VÍAS → ficha | 3 |
+| Cruce de vías (MOBA), héroe y dificultad | JUGAR → CRUCE DE VÍAS → ficha (entra directo a la partida) | 3 |
 | RTS (2 mapas) y dificultad del rival | JUGAR → ESTRATEGIA RTS → ficha | 3 |
 | Moto, lancha, helicóptero | JUGAR → EN VEHÍCULO → ficha | 3 |
 | Catástrofes (2 niveles) | JUGAR → CATÁSTROFES → ficha | 3 |
@@ -125,5 +127,6 @@ Capturas: `sub40_capturas/` — `piloto_*.jpg` (cuadros del video del ejecutable
 - **Mando**: la navegación es por foco (la misma del teclado, comprobada); no lo probé con un mando físico.
 - **Primer commit** (`ffbb8fa4`): su línea de coautoría lleva un nombre de modelo. Ya estaba empujado cuando lo vi y no se puede corregir sin reescribir la historia; los siguientes no lo llevan.
 - **Un build inválido antes del bueno**: el primero lo hice copiando la carpeta Library mientras otro Editor la usaba y salió con 10.706 componentes sin script. Lo descarté y rehice el clon con importación limpia; los pilotos de arriba son del build bueno.
-- El build de los pilotos es del código del commit `543e8daf` (el mismo que midieron la suite y el recorrido finales).
+- **Pantallas intermedias que quedan, con su motivo**: COOPERATIVO abre la sala (hay que crear o unirse antes de jugar: no es un mapa); las misiones con historia pasan por su escena "Antes de la misión" (no es del menú); LEER LA LIBRETA abre la libreta en papel, que tiene su propio EMPEZAR. Tutorial completo, libreta por ficha y el resto entran directo.
+- **Después de `784e21ff`** corrí: TOT-INICIO 11/11, TOT-UI-MODOS 6/6, suite salida 0 y el recorrido en Play solo de MOBA y RTS (18 OK, 0 fallas). El build y los pilotos son del commit anterior (`543e8daf`); no rehice el build.
 - La coherencia entera (80 min) no la corrí.
