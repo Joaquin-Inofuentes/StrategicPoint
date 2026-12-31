@@ -86,7 +86,7 @@ Ya no existe: SALIR (pedido del usuario).
 | Piloto `menu 400` en el ejecutable | LISTO; 136 s de video: CRÉDITOS y ESC, pregunta, NO, los 15 modos con su animación y sus mapas, segunda vez sin pregunta, CONFIGURACIONES; 0 errores |
 | Piloto `zolas 60` | LISTO; carga SC_ZombiOlas_Estacion, 1 ola superada, 33 bajas |
 | Piloto `z1 60` | LISTO; carga SC_Zombi_N1, capítulo 1 con la escuadra |
-| Piloto `n1 60` | PENDIENTE_N1 |
+| Piloto `n1 60` | LISTO; carga SC_Gameplay, objetivos Infiltrar y Resistir. Tarda unos 17 min reales (dibujo por software): la primera corrida la cortó mi límite de 15 min justo al cerrar y la repetí con más margen |
 
 Pruebas de coherencia **nuevas**: `TOT-INICIO-TRES-BOTONES`, `TOT-INICIO-ATRAS`, `TOT-INICIO-MAPAS`, `TOT-INICIO-RECORD`, `TOT-INICIO-LOGRO`, `TOT-INICIO-DESTINOS` (6; `coh_total` pasa de 730 a 736).
 
