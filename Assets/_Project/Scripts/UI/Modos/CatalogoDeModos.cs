@@ -279,6 +279,16 @@ namespace SP.UI.Modos
             return ok;
         }
 
+        // Para el fin de partida: si la escena en juego ya no es la del mapa elegido en el menu (SIGUIENTE NIVEL, capitulo siguiente),
+        // el id del mapa de ese mismo modo que carga esa escena; null si el modo no tiene ninguno.
+        public static string MapaDeEscena(string idDeModo, string escena)
+        {
+            var modo = PorId(idDeModo);
+            if (modo == null) return null;
+            foreach (var m in modo.Mapas) if (m.Escena == escena && m.IdDeRecord == null) return m.Id;
+            return null;
+        }
+
         public static bool Nuevo(string id) => PlayerPrefs.GetInt(PrefAbierto + id, 0) == 0 && !Completado(id);
         public static void MarcarAbierto(string id) { PlayerPrefs.SetInt(PrefAbierto + id, 1); PlayerPrefs.Save(); }
         public static void MarcarGanado(string id) { PlayerPrefs.SetInt(PrefGanado + id, 1); PlayerPrefs.Save(); }
