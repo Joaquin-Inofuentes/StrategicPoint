@@ -59,6 +59,28 @@ namespace SP.EditorTools
         [Coherencia("F4-DIS-04 helicoptero: impacto, destruccion, recalentamiento y desgaste")]
         static string F4CursorArtillero() => F4Cursor<MisionArtillero>();
 
+        static string F4Precarga<T>() where T : Secuencia => ConMision<T>(s =>
+        {
+            var propio = s.VehiculoPropio.GetComponent<DesgasteVisual>();
+            if (propio == null || !propio.Armado) return s.Id + ": el vehiculo propio no precarga su desgaste";
+            string falta = null; int vistos = 0;
+            Volar(s, () =>
+            {
+                foreach (var b in s.Blancos)
+                {
+                    if (b.SinDesgaste || b.VidaBase < 4f) continue;
+                    vistos++;
+                    if (b.Desgaste == null || !b.Desgaste.Armado) falta = b.Tipo;
+                }
+                return falta != null;
+            }, true, 120f);
+            if (falta != null) return $"{s.Id}: '{falta}' entra al combate sin el desgaste armado";
+            return vistos > 0 ? null : s.Id + ": no aparecio ningun vehiculo enemigo";
+        });
+
+        [Coherencia("F4-DIS-07 secuencias: las piezas del desgaste se arman en la carga, no con el primer daño")]
+        static string F4PrecargaDeSecuencias() => F4Precarga<MisionMoto>() ?? F4Precarga<MisionLancha>() ?? F4Precarga<MisionArtillero>();
+
         [Coherencia("F4-DIS-05 desgaste: manchas, humo, chispas y fuego por tramos, sin colisionadores ni basura")]
         static string F4Desgaste()
         {

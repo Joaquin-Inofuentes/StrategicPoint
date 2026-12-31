@@ -41,6 +41,17 @@ namespace SP.Vehicles
             return d;
         }
 
+        public bool Armado => armado;
+
+        // Crea durante la carga las piezas (apagadas), mallas y materiales: en la partida el daño solo las prende, sin tiron al
+        // primer golpe. Llamarla con el vehiculo ya modelado; repetirla no cuesta nada.
+        public static DesgasteVisual Precargar(Transform t, bool propio = false)
+        {
+            var d = De(t, propio);
+            if (d != null) d.Armar();
+            return d;
+        }
+
         public void Poner(float fraccion)
         {
             Fraccion = Mathf.Clamp01(fraccion);

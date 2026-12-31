@@ -622,7 +622,7 @@ namespace SP.Vehicles
             if (esTanqueEnemigo) AsignarBando(TeamId.Enemy, new Color(0.55f, 0.13f, 0.11f));
             SP.Presentation.BarraDeVidaVehiculo.Asegurar(this);   // ronda 13 (punto 9): barra de vida flotante
             // Desgaste visible (manchas, humo, chispas, fuego) segun la vida: propios, aliados y enemigos.
-            DesgasteVisual.De(transform).Fuente = () => Health.MaxHealth > 0 ? (float)Health.Current / Health.MaxHealth : 1f;
+            DesgasteVisual.Precargar(transform).Fuente = () => Health.MaxHealth > 0 ? (float)Health.Current / Health.MaxHealth : 1f;
             if (tripulacionInicial == null) return;
             for (int i = 0; i < tripulacionInicial.Length; i++)
             {

@@ -183,7 +183,7 @@ namespace SP.Secuencias
             foreach (var b in Blancos)
             {
                 if (b.SinDesgaste || b.VidaBase < 4f || b.T == null) continue;
-                if (b.Desgaste == null) { if (b.Vida >= b.VidaBase) continue; b.Desgaste = SP.Vehicles.DesgasteVisual.De(b.T); }
+                if (b.Desgaste == null) continue;
                 b.Desgaste.Poner(b.Vida / b.VidaBase);
             }
         }
@@ -249,6 +249,9 @@ namespace SP.Secuencias
             Precalentar();
             Camara.backgroundColor = RenderSettings.fogColor;
             Programar();
+            // El desgaste se arma en la carga (los blancos, al fabricarse): nada se crea con el primer golpe.
+            SP.Vehicles.DesgasteVisual.Precargar(VehiculoPropio, true);
+            SP.Vehicles.DesgasteVisual.Precargar(VehiculoEscoltado);
             apariciones.Sort((a, b) => a.Avance.CompareTo(b.Avance));
             Hud = SecuenciaHud.Crear(this, raiz);
             fogonazo = new GameObject("Fogonazo").AddComponent<Light>();
@@ -628,6 +631,7 @@ namespace SP.Secuencias
         {
             var b = fabricas[clave]();
             b.Reserva = clave; b.VidaBase = b.Vida; b.CadenciaBase = b.Cadencia;
+            if (!b.SinDesgaste && b.VidaBase >= 4f && b.Desgaste == null) b.Desgaste = SP.Vehicles.DesgasteVisual.Precargar(b.T);
             b.T.gameObject.SetActive(false);
             BlancosCreados++;
             return b;
