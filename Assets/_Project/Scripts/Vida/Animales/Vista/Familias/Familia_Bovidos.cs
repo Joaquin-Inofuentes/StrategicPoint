@@ -35,14 +35,14 @@ namespace SP.Vida.Fauna
             {
                 case "bovidos-01":   // ubre, manchas y cuernos romos
                     Cuerno(0.1f, V(0.25f, 0f, 0f), V(0.55f, 0.18f, 0f), V(0.6f, 0.34f, 0.08f));
-                    c.Elip(tronco, 0, V(w * 0.5f, ry * 0.95f, l * 0.45f), V(0f, 0f, 0f));   // barril: el tronco era un tubo fino y la mancha del lomo flotaba
+                    c.Elip(tronco, 0, V(w * 0.53f, ry * 1.01f, l * 0.55f), V(0f, 0f, 0f));   // barril: el tronco era un tubo fino y la mancha del lomo flotaba
                     c.Elip(cadera, 2, V(w * 0.3f, ry * 0.55f, l * 0.18f), V(0f, -ry * 0.95f, l * 0.14f));
                     for (int i = -1; i <= 1; i += 2)
                         for (int k = 0; k <= 1; k++)
                             c.Tubo(cadera, 2, V(i * w * 0.13f, -ry * 1.3f, l * (0.08f + 0.13f * k)), V(i * w * 0.15f, -ry * 1.75f, l * (0.08f + 0.13f * k)), w * 0.045f, w * 0.03f);
                     c.Elip(pecho, 1, V(w * 0.14f, ry * 0.55f, l * 0.16f), V(w * 0.46f, ry * 0.15f, -l * 0.08f));
                     c.Elip(cadera, 1, V(w * 0.14f, ry * 0.65f, l * 0.2f), V(-w * 0.42f, ry * 0.2f, l * 0.06f));
-                    c.Elip(tronco, 1, V(w * 0.3f, ry * 0.18f, l * 0.15f), V(-w * 0.08f, ry * 0.92f, l * 0.08f));
+                    c.Elip(tronco, 1, V(w * 0.3f, ry * 0.1f, l * 0.17f), V(-w * 0.08f, ry * 0.94f, l * 0.08f));
                     c.Elip(cadera, 1, V(w * 0.12f, ry * 0.4f, l * 0.11f), V(w * 0.44f, ry * 0.35f, -l * 0.02f));
                     break;
                 case "bovidos-02":   // morrillo y pitones al frente

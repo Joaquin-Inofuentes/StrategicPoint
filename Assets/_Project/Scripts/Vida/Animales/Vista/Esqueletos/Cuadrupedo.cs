@@ -179,7 +179,7 @@ namespace SP.Vida.Fauna
             switch (clip)
             {
                 case Clips.Quieto:
-                    p.Dy = 0.008f * Marchas.Seno(t / 2.8f);
+                    p.Dy = f.Buscar("erguido").NSeguro(0, 0f) + 0.008f * Marchas.Seno(t / 2.8f);   // parado, los pesados estiran las patas
                     p.Cuello = 6f * Marchas.Seno(t / 4f); p.Cabeza = 5f * Marchas.Seno(t / 2.6f); p.CabezaGiro = 14f * Marchas.Seno(t / 5.2f);
                     p.Cola = 6f * Marchas.Seno(t / 3f); p.ColaOnda = 9f; p.ColaFase = t / 2.4f; p.Orejas = 10f * Marchas.Seno(t / 1.7f);
                     break;
