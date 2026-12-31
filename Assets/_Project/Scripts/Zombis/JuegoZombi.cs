@@ -115,7 +115,9 @@ namespace SP.Zombis
 
         void Sonar(AudioClip c, float volumen)
         {
-            if (c != null) efectos.PlayOneShot(c, volumen * SonidosZombi.Volumen);
+            if (c == null) return;
+            efectos.PlayOneShot(c, volumen * SonidosZombi.Volumen);
+            SP.Sonido.EntornoSonoro.AcompanarAlOyente(c, volumen * SonidosZombi.Volumen);   // sub37: la cola del lugar
         }
 
         // Carabina y manos en primera persona.

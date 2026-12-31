@@ -196,7 +196,9 @@ namespace SP.Zombis.Olas
         void Sonar(string id)
         {
             var c = id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id);
-            if (c != null) efectos.PlayOneShot(c, 0.8f * SonidosZombi.Volumen);
+            if (c == null) return;
+            efectos.PlayOneShot(c, 0.8f * SonidosZombi.Volumen);
+            SP.Sonido.EntornoSonoro.AcompanarAlOyente(c, 0.8f * SonidosZombi.Volumen);   // sub37: la cola del lugar
         }
 
         AudioSource Fuente(string enBucle)
@@ -336,7 +338,9 @@ namespace SP.Zombis.Olas
             if (gemido > 0f || alertas == 0) return;
             gemido = Mathf.Max(0.35f, 2.5f - alertas * 0.15f);
             var c = SonidosZombi.Clip("gemido");
-            if (c != null) efectos.PlayOneShot(c, 0.45f * SonidosZombi.Volumen);
+            if (c == null) return;
+            efectos.PlayOneShot(c, 0.45f * SonidosZombi.Volumen);
+            SP.Sonido.EntornoSonoro.AcompanarAlOyente(c, 0.45f * SonidosZombi.Volumen);
         }
     }
 }

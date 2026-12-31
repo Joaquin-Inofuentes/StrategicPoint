@@ -129,6 +129,7 @@ namespace SP.Sonido
             a.minDistance = alcance * 0.25f; a.maxDistance = Mathf.Max(1f, alcance);
             a.transform.position = donde;
             a.Play();
+            if (alcance > 0f) EntornoSonoro.Acompanar(clip, donde, v, alcance * 0.25f, Mathf.Max(1f, alcance), AudioRolloffMode.Linear);
         }
 
         // Un fondo continuo del modo: con juego activo nunca hay silencio total.
