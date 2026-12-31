@@ -26,7 +26,8 @@ namespace SP.Sonido
         public static int Consultas, Mediciones;   // para medir el costo
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { celdas.Clear(); colas.Clear(); apagados.Clear(); sinCola.Clear(); raiz = null; Consultas = Mediciones = 0; Activo = !SonidosPropios.AntesPorEntorno; ForzarSinFiltros = false; }
+        static void Reiniciar() { celdas.Clear(); colas.Clear(); apagados.Clear(); sinCola.Clear(); raiz = null; Consultas = Mediciones = 0; Activo = !SonidosPropios.AntesPorEntorno; ForzarSinFiltros = false;
+            Sonadas = 0; cuenta[0] = cuenta[1] = cuenta[2] = 0; conRastro = System.Environment.GetEnvironmentVariable("SP_SONIDO_LOG") == "1"; }
 
         public static void Olvidar() => celdas.Clear();
 
@@ -216,6 +217,9 @@ namespace SP.Sonido
         static readonly AudioSource[] fuentes = new AudioSource[Voces];
         static readonly float[] hasta = new float[Voces], peso = new float[Voces];
         public static int Sonadas { get; private set; }
+        static readonly int[] cuenta = new int[3];
+        static bool conRastro;
+        public static int SonadasEn(Entorno e) => cuenta[(int)e];
         public static Entorno UltimoLugar { get; private set; }
 
         // Para los sonidos sin posicion (modo zombi en primera persona): el lugar es el del oyente.
@@ -268,6 +272,10 @@ namespace SP.Sonido
             hasta[cual] = ahora + cola.length / Mathf.Max(0.01f, f.pitch);
             peso[cual] = volumen;
             Sonadas++;
+            cuenta[(int)lugar]++;
+            // Rastro para las grabaciones del piloto (SP_SONIDO_LOG=1): una linea cada 40 colas, fuera de eso no escribe nada.
+            if (conRastro && Sonadas % 40 == 0)
+                Debug.Log($"[Entorno] colas={Sonadas} exterior={cuenta[0]} bajoTecho={cuenta[1]} interior={cuenta[2]} horneadas={Horneadas} consultas={Consultas} mediciones={Mediciones}");
         }
     }
 }

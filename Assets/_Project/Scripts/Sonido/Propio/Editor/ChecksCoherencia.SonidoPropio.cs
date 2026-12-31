@@ -278,6 +278,17 @@ namespace SP.EditorTools
                 for (int i = 0; i < 200; i++) EntornoSonoro.De(o + new Vector3(0.01f * i, 0f, 0f));
                 if (EntornoSonoro.Mediciones - antes != 1) f.Add($"200 consultas en la misma celda midieron {EntornoSonoro.Mediciones - antes} veces");
                 if (!EntornoSonoro.BajoTecho(o)) f.Add("BajoTecho no ve el techo");
+                // Costo: con la celda ya medida, consultar no reserva memoria.
+                EntornoSonoro.De(o);
+                long antesDe = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 1000; i++) EntornoSonoro.De(o);
+                long reservado = GC.GetAllocatedBytesForCurrentThread() - antesDe;
+                if (reservado > 0) f.Add($"1000 consultas en cache reservaron {reservado} bytes");
+                // Y medir de nuevo (5 rayos) tampoco.
+                antesDe = GC.GetAllocatedBytesForCurrentThread();
+                for (int i = 0; i < 100; i++) EntornoSonoro.Medir(o);
+                reservado = GC.GetAllocatedBytesForCurrentThread() - antesDe;
+                if (reservado > 0) f.Add($"100 mediciones reservaron {reservado} bytes");
             }
             finally { UnityEngine.Object.DestroyImmediate(raiz); Physics.SyncTransforms(); EntornoSonoro.Olvidar(); }
             return f;
