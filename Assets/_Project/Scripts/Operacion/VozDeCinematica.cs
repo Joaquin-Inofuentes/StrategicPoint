@@ -51,7 +51,7 @@ namespace SP.Operacion
 
         // Cada linea se muestra como DIALOGO escrito abajo el tiempo que dura su ventana y, desde la fase 4, se oye la voz generada
         // (Resources/Audio/Cine/<id>).
-        public static AudioClip Clip(Linea l) => SP.Core.RecursosCache.Cargar<AudioClip>("Audio/Cine/" + l.Id);
+        public static AudioClip Clip(Linea l) => SP.Sonido.Voz.RepertorioDeVoz.Propio("Cine/" + l.Id);
 
         static DialogoView vista;
 
@@ -60,13 +60,13 @@ namespace SP.Operacion
         {
             if (vista == null) vista = DialogoView.Crear();
             vista.Mostrar("COMANDANTE", l.Texto, l.Ventana);
-            SP.Sonido.VocesGrabadas.Sonar(Clip(l), SP.Sonido.VocesGrabadas.Historia);
+            SP.Sonido.Voz.Dialogo.Decir(l.Texto, SP.Sonido.Voz.PrioridadDeVoz.Historia, "Aldana", "Cine/" + l.Id);
             Actual = l.Id;
             Reproducidas.Add(l.Id);
             return true;
         }
 
-        public static void Callar() { SP.Sonido.VocesGrabadas.Callar(); if (vista != null) vista.Ocultar(); Actual = ""; }
+        public static void Callar() { SP.Sonido.Voz.Dialogo.Callar(); if (vista != null) vista.Ocultar(); Actual = ""; }
         public static bool Hablando => vista != null && vista.Visible;
         public static string TextoVisible => vista != null ? vista.TextoActual : "";
 

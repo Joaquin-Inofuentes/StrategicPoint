@@ -329,6 +329,7 @@ namespace SP.Dominio
         void Avisar(string texto)
         {
             UltimaOrden = texto;
+            SP.Sonido.Voz.Dialogo.Decir(texto);
             Aviso?.Invoke(texto);
         }
     }

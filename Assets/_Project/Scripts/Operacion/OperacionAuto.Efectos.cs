@@ -62,7 +62,7 @@ namespace SP.Operacion
             ruedas.loop = true; ruedas.playOnAwake = false; ruedas.spatialBlend = 1f;
             ruedas.rolloffMode = AudioRolloffMode.Logarithmic; ruedas.minDistance = 5f; ruedas.maxDistance = 140f; ruedas.dopplerLevel = 0.6f;
             ruedas.volume = 0f;
-            if (ruedas.clip != null) { ruedas.time = Random.value * ruedas.clip.length; ruedas.Play(); }
+            if (ruedas.clip != null) { ruedas.time = Random.value * SP.Presentation.SfxDuracion.De(ruedas.clip, 0f); ruedas.Play(); }
 
             huellaIzq = CrearHuella("HuellaIzq", ruedaTraseraIzq);
             huellaDer = CrearHuella("HuellaDer", ruedaTraseraDer);

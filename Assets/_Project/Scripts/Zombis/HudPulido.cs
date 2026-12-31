@@ -50,7 +50,8 @@ namespace SP.Zombis
             int s = Mathf.CeilToInt(segundos);
             if (s == segundosPintados) return;
             segundosPintados = s;
-            aviso.text = $"¡SALMUERA EN LOS OJOS! · {s} s\n<size=22>MANTENÉ [V] PARA LIMPIARTE</size>";
+            SP.Sonido.Voz.Dialogo.SiCambia(aviso.text, $"¡SALMUERA EN LOS OJOS! · {s} s\n<size=22>MANTENÉ [V] PARA LIMPIARTE</size>");
+                aviso.text = $"¡SALMUERA EN LOS OJOS! · {s} s\n<size=22>MANTENÉ [V] PARA LIMPIARTE</size>";
         }
 
         static Texture2D Mancha()

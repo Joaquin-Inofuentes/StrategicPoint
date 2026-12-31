@@ -170,6 +170,7 @@ namespace SP.Dominio
         public void Avisar(string texto)
         {
             if (aviso == null) return;
+            SP.Sonido.Voz.Dialogo.Decir(texto);
             aviso.text = texto;
             restoDeAviso = SegundosDeAviso;
         }

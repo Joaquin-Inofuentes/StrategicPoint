@@ -147,11 +147,11 @@ namespace SP.Presentation
         static bool LeerMuestras(AudioClip clip, out float[] datos)
         {
             datos = null;
-            if (clip == null || clip.samples <= 0) return false;
+            if (clip == null) return false;
             if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
-            if (clip.loadState != AudioDataLoadState.Loaded) return false;
+            if (clip.loadState != AudioDataLoadState.Loaded || clip.samples <= 0) return false;
             var d = new float[clip.samples * clip.channels];
-            if (!clip.GetData(d, 0)) return false;
+            if (!AudioDirector.SePuedeLeer(clip) || !clip.GetData(d, 0)) return false;
             datos = d;
             return true;
         }
@@ -347,7 +347,7 @@ namespace SP.Presentation
             src.Play();
             // A pitch alto el clip dura MENOS, no mas: se divide, no se
             // multiplica. El Max evita dividir por cero si llega un pitch 0.
-            Object.Destroy(go, clip.length / Mathf.Max(0.01f, pitch) + 0.1f);
+            Object.Destroy(go, SfxDuracion.De(clip, 5f) / Mathf.Max(0.01f, pitch) + 0.1f);
         }
 
         static AudioClip Generate(SfxKind kind)

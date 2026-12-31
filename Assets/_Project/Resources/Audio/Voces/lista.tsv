@@ -1,16 +1,73 @@
 archivo	personaje	segundos	texto
-Historia/tutorial_a1	Aldana	6.3	Hace tres noches el valle dejó de contestar. Sin teléfonos, sin radios, sin nadie en la ruta.
-Historia/tutorial_a2	Vega	4.4	Mi viejo vive en ese valle. No me digan que se cortó un cable.
-Historia/tutorial_a3	Aldana	7.0	No se cortó nada. Alguien lo apagó. Antes de entrar, quiero ver que siguen sabiendo moverse juntos.
-Historia/tutorial_a4	Kes	3.6	Tres soldados, un blindado y un solo plan. Puedo contarlos.
-Historia/tutorial_a5	Doc	4.0	Y yo puedo remendarlos. Preferiría no estrenar la libreta hoy.
-Historia/tutorial_a6	Krell	7.9	A quien escuche: el valle está en orden. No vengan. Sería descortés obligarme a repetirlo.
-Historia/tutorial_d1	Kes	3.4	Entrenamiento completo. Sin bajas, salvo los muñecos.
-Historia/tutorial_d2	Vega	2.0	Los muñecos se lo buscaron.
-Historia/tutorial_d3	Aldana	5.7	Interceptamos una señal débil en la aldea del norte. Un civil pide ayuda en código.
-Historia/tutorial_d4	Doc	1.8	¿Sabemos en qué estado está?
-Historia/tutorial_d5	Aldana	4.0	Sabemos que sigue transmitiendo. Salimos esta noche.
-Voces/v_c327ce77	Aldana	4.7	Es práctica, pero háganla en serio. Allá afuera no hay segunda vuelta.
+Cine/cmd_01_inicio	Aldana	4.1	Escuadra, habla el comandante. Esta noche entramos al cuartel enemigo.
+Cine/cmd_02_torretas	Aldana	7.8	Primero, las dos torretas de artillería. Si siguen en pie no llegamos al centro. Cargas explosivas, y rápido.
+Cine/cmd_03_cuartel	Aldana	4.2	Después, limpien el cuartel. No dejen a nadie con vida.
+Cine/cmd_04_centro	Aldana	6.1	Luego, dos puestos y el centro de datos. Asalto coloca las cargas, los demás cubren.
+Cine/cmd_05_blindado	Aldana	4.6	Un tanque jefe custodia el patio. Derríbenlo y escapen en él.
+Cine/cmd_06_ciudad	Aldana	5.1	En la ciudad, tomen la radio y defiendan. Dos posiciones alcanzan.
+Cine/cmd_07_helipuerto	Aldana	5.0	Al final, el helicóptero. Suban todos. Comandante fuera.
+Cine/cmd_08_rapel_a	Aldana	4.1	Zona de descenso a la vista. Prepárense para el rapel.
+Cine/cmd_09_rapel_b	Aldana	4.7	¡Abajo, abajo! Suerte, escuadra. Los estoy mirando.
+Cine/cmd_mansion_celdas	Aldana	6.27	Inteligencia confirma que los milicianos estan presos en las celdas del ala norte. Barre el salon y liberalos: los vamos a necesitar arriba.
+Cine/cmd_mansion_heli	Aldana	5.83	¡Helicoptero enemigo por el este, viene a toda velocidad! Derribalo antes de que barra la azotea. Y cuidado: sube gente por las otras escaleras.
+Historia/artillero_a1	Aldana	5.4	Tres camiones con el equipo de Tadeo. Sin ellos la antena es un fierro en un cerro.
+Historia/artillero_a2	Kes	3.7	Puerta abierta y arma montada. Vos poné el ojo, yo vuelo.
+Historia/artillero_a3	Tadeo	4.1	Krell tiene un tren blindado. Si llega al paso antes que el convoy, se acabó.
+Historia/artillero_a4	Vega	3.6	Yo voy en el primer camión. No me dejen mal.
+Historia/artillero_a5	Krell	5.0	Comandante, sus camiones hacen mucho polvo. Los veo desde acá.
+Historia/artillero_d1	Kes	3.1	Convoy en la represa. Los equipos llegaron enteros.
+Historia/artillero_d2	Tadeo	2.7	Con esto puedo hablarle al país entero desde la antena.
+Historia/artillero_d3	Aldana	3.6	Entonces queda subir. Descansen una hora.
+Historia/artillero_d4	Doc	2.4	Una hora. La voy a controlar yo.
+Historia/dominio_a1	Aldana	7.2	Cinco posiciones. Cuantas más sostengamos, antes se cae él. Tienen la columna entera a sus órdenes.
+Historia/dominio_a2	Vega	1.6	¿Yo, dando órdenes?
+Historia/dominio_a3	Aldana	4.6	Hace seis días eras el que no podía quedarse callado. Ahora sirve.
+Historia/dominio_a4	Kes	3.3	Krell va a pelear cada bandera. No persigan: sostengan.
+Historia/dominio_a5	Tadeo	3.7	La prensa está a unas horas. Lo que vean al llegar es lo que van a contar.
+Historia/dominio_a6	Krell	4.2	Venga, Aldana. Terminemos esto como gente seria.
+Historia/dominio_d1	Krell	6.5	...Entiendo. Mis hombres van a dejar las armas. Pido que su médica los revise.
+Historia/dominio_d2	Doc	3.2	Ya estaban en la libreta, coronel. Siéntese ahí.
+Historia/dominio_d3	Vega	5.3	Mi viejo llamó. Dice que hice mucho ruido y que le debo un vidrio.
+Historia/dominio_d4	Kes	3.6	Las repetidoras están encendidas. El valle vuelve a contestar.
+Historia/dominio_d5	Tadeo	1.6	Esta vez me fijé para qué son.
+Historia/final_costo_d1	Krell	4.8	Perdí, comandante. Mire a su alrededor y dígame si usted ganó.
+Historia/final_costo_d2	Vega	2.5	Callate. Ya no das órdenes.
+Historia/final_costo_d3	Doc	2.8	No me quedan páginas. Empecé otra libreta.
+Historia/final_costo_d4	Tadeo	3.7	Las repetidoras funcionan. Ojalá alcance para pedir perdón.
+Historia/final_costo_d5	Kes	3.7	Tarde y lastimados. Igual, el valle vuelve a tener luz.
+Historia/final_costo_d6	Aldana	4.8	Se ganó, y salió caro. La próxima orden la pienso dos veces.
+Historia/final_espera_d1	Vega	4.7	Mi viejo dice que aguantaron muchas noches sin luz. Tardamos demasiado.
+Historia/final_espera_d2	Tadeo	2.8	Hay casas que no contestan todavía. Sigo llamando.
+Historia/final_espera_d3	Doc	4.5	A nosotros no nos falta nadie. A varios vecinos, sí les faltó el médico.
+Historia/final_espera_d4	Kes	2.4	Podemos volver. Queda mucho por levantar.
+Historia/final_espera_d5	Aldana	4.8	Volvemos enteros. El valle pagó la espera, y eso no se olvida.
+Historia/final_heridos_d1	Tadeo	3.0	El mensaje salió a tiempo. Ya hay ambulancias en la ruta.
+Historia/final_heridos_d2	Doc	4.5	Llegamos a tiempo para ellos. En la libreta también hay nombres nuestros.
+Historia/final_heridos_d3	Vega	5.7	El que me cubrió no puede caminar. Le debo los chistes de un año.
+Historia/final_heridos_d4	Kes	3.0	Faltaron veinte segundos. Yo los había contado.
+Historia/final_heridos_d5	Aldana	4.6	Nadie vuelve igual. Antes de irnos, pasamos a ver a cada herido.
+Historia/final_nadie_d1	Tadeo	4.6	Las repetidoras están encendidas. Escuchen: el pueblo entero está hablando a la vez.
+Historia/final_nadie_d2	Vega	4.6	Mi viejo pregunta si traje pan. Ni un abrazo, pan.
+Historia/final_nadie_d3	Doc	3.8	Cerré la libreta. No tuve que anotar a ninguno de los nuestros.
+Historia/final_nadie_d4	Kes	2.9	Revisé el blindado una vez más. Por costumbre.
+Historia/final_nadie_d5	Aldana	5.1	Buen trabajo, escuadra. Nadie quedó atrás. Volvemos a casa.
+Historia/lancha_a1	Tadeo	6.0	Una lancha salió del puente con los códigos de las repetidoras. Si llega al dique, Krell me apaga para siempre.
+Historia/lancha_a2	Aldana	3.4	No va a llegar. Kes maneja, vos tirás.
+Historia/lancha_a3	Kes	3.7	Dejan minas en el canal. Se revientan antes de que las pisemos.
+Historia/lancha_a4	Vega	4.3	Yo me quedo a cuidar el puente. No me entusiasma nadar.
+Historia/lancha_d1	Kes	2.9	Le dimos al motor. Se fue a pique con los códigos.
+Historia/lancha_d2	Tadeo	3.1	Entonces la red del valle vuelve a ser mía. Gracias.
+Historia/lancha_d3	Aldana	4.5	Falta el combustible de sus blindados. Ya sabemos dónde está.
+Historia/lancha_d4	Doc	3.1	Vuelvan despacio. Ya me alcanza con los que tengo.
+Historia/moto_a1	Aldana	6.7	Sin radio, lo que nos contó Tadeo no sale del valle. El parte va en moto hasta la columna o no va.
+Historia/moto_a2	Vega	3.1	Voy yo. Me crié en ese monte.
+Historia/moto_a3	Kes	3.7	Hay viento arremolinado sobre el bosque quemado. Dos embudos desde que miro.
+Historia/moto_a4	Aldana	5.0	Luz roja es que ya te apuntan. Cambiá de línea y no frenes a pelear.
+Historia/moto_a5	Doc	3.6	Y volvé entero. No tengo ganas de abrir la libreta por vos.
+Historia/moto_d1	Vega	4.2	Parte entregado. La columna sabe que el valle contesta.
+Historia/moto_d2	Aldana	4.2	Buen trabajo. Van a venir, pero necesitan saber por dónde.
+Historia/moto_d3	Tadeo	3.7	Eso está en el disco del cuartel. Las rutas, las guardias, todo.
+Historia/moto_d4	Kes	2.4	Entonces ya sabemos qué puerta golpear.
 Historia/n1_a1	Aldana	5.8	La señal sale de un refugio al norte de la aldea. El enemigo tiene el centro.
 Historia/n1_a2	Tadeo	4.9	...si alguien recibe esto: me llamo Tadeo. Vienen casa por casa. Sé dónde está el que manda.
 Historia/n1_a3	Vega	3.4	Sabe dónde está el que manda. Me cae bien.
@@ -24,19 +81,6 @@ Historia/n1_d4	Tadeo	5.5	Yo puse el interruptor. El dedo es de Krell. Manda desd
 Historia/n1_d5	Aldana	4.2	Guardá el enojo, Vega. Nos acaba de dar la puerta de entrada.
 Historia/n1_d6	Kes	3.6	Cuartel, torretas, muralla. Va a haber que volar cosas.
 Historia/n1_d7	Vega	2.1	Ya me estoy sintiendo mejor.
-Voces/v_b8bfccf7	Aldana	4.5	Avancen juntos. Primero el centro; el refugio queda al norte.
-Voces/v_f9214cd2	Tadeo	3.9	¿Son ustedes? Oigo pasos afuera. No sé cuánto aguanta esta puerta.
-Historia/moto_a1	Aldana	6.7	Sin radio, lo que nos contó Tadeo no sale del valle. El parte va en moto hasta la columna o no va.
-Historia/moto_a2	Vega	3.1	Voy yo. Me crié en ese monte.
-Historia/moto_a3	Kes	3.7	Hay viento arremolinado sobre el bosque quemado. Dos embudos desde que miro.
-Historia/moto_a4	Aldana	5.0	Luz roja es que ya te apuntan. Cambiá de línea y no frenes a pelear.
-Historia/moto_a5	Doc	3.6	Y volvé entero. No tengo ganas de abrir la libreta por vos.
-Historia/moto_d1	Vega	4.2	Parte entregado. La columna sabe que el valle contesta.
-Historia/moto_d2	Aldana	4.2	Buen trabajo. Van a venir, pero necesitan saber por dónde.
-Historia/moto_d3	Tadeo	3.7	Eso está en el disco del cuartel. Las rutas, las guardias, todo.
-Historia/moto_d4	Kes	2.4	Entonces ya sabemos qué puerta golpear.
-Voces/v_b46d909c	Aldana	3.8	Te seguimos por el humo, Vega. No te salgas del sendero.
-Voces/v_dd883fd8	Kes	2.6	Embudo a tu izquierda. No le apuestes carreras.
 Historia/n2_a1	Tadeo	5.4	El centro de datos está detrás de dos puestos. Si copian el disco, sabemos todo lo que planea.
 Historia/n2_a2	Aldana	5.9	Torretas, portón, datos. Después salen. No vamos a conquistar el cuartel.
 Historia/n2_a3	Vega	2.4	¿Y si me encuentro al coronel en el pasillo?
@@ -50,21 +94,6 @@ Historia/n2_d3	Kes	4.9	Y hay una orden: si ven tropas propias, vuelan el puente.
 Historia/n2_d4	Vega	2.4	La columna que viene es la nuestra, ¿no?
 Historia/n2_d5	Aldana	4.8	Es la nuestra. Sin puente no llegan, y sin ellos no aguantamos una semana.
 Historia/n2_d6	Krell	5.9	Se llevaron algo mío. Lo anoto, comandante. Soy muy ordenado.
-Voces/v_e45cfef0	Tadeo	5.1	Estoy en su frecuencia. Los puestos alimentan al centro de datos: primero uno, después el otro.
-Voces/v_23560408	Aldana	3.1	Van bien. No se separen en el patio.
-Historia/vias_a1	Kes	3.9	Krell mueve munición por tren hacia el puente. Los trenes no paran por nadie.
-Historia/vias_a2	Aldana	4.0	Cortan las balizas, le sacan el blindaje al helicóptero y lo bajan.
-Historia/vias_a3	Aldana	5.4	Después desvían el tren de munición: dos palancas, y a sostener la cabina de señales.
-Historia/vias_a4	Tadeo	3.9	Las balizas son mías. Las instalé yo. Se apagan con la llave del costado.
-Historia/vias_a5	Vega	4.2	Mirá a los dos lados antes de cruzar. Me lo decía mi vieja.
-Historia/vias_a6	Doc	2.2	Por una vez, hacele caso a alguien.
-Historia/vias_d1	Kes	3.0	Tren desviado. La munición duerme en una vía muerta.
-Historia/vias_d2	Aldana	3.4	Sin ese tren, el puente tiene poca guardia por unas horas.
-Historia/vias_d3	Tadeo	1.8	Van a querer volarlo antes de perderlo.
-Historia/vias_d4	Doc	3.1	Entonces no hay tiempo para dormir. Otra vez.
-Voces/v_523e9fdf	Aldana	4.0	Primero miren la vía. El helicóptero puede esperar.
-Voces/v_5e6f89d0	Tadeo	2.7	Una baliza menos y el helicóptero se queda sin techo.
-Voces/v_7530646d	Tadeo	4.0	Las palancas de agujas están una a cada lado. Crucen entre tren y tren.
 Historia/n3_a1	Aldana	5.8	Tres cargas en el puente. Las desactivan y aguantan la otra orilla hasta que llegue la columna.
 Historia/n3_a2	Kes	3.9	El blindado abre camino. Si lo perdemos, no pasamos la barricada.
 Historia/n3_a3	Vega	3.7	Desactivar bombas. Lo contrario de mi trabajo.
@@ -77,19 +106,6 @@ Historia/n3_d3	Aldana	5.2	La columna trae combustible para un día. Krell tiene 
 Historia/n3_d4	Tadeo	4.2	De ahí salen sus blindados. Y ahí trabaja la mitad de mi pueblo, a la fuerza.
 Historia/n3_d5	Doc	5.0	Entonces entramos en silencio. Nada de fuegos artificiales con gente adentro.
 Historia/n3_d6	Vega	4.9	En silencio. Puedo intentarlo. No prometo que me salga.
-Voces/v_fac1a49b	Kes	2.6	Pegados al blindado. Yo miro las alturas.
-Voces/v_e8c6df82	Tadeo	4.9	Veo el circuito: tres cargas, repartidas a lo largo del puente. Sin apuro, pero rápido.
-Voces/v_383f5e3a	Aldana	5.1	Puente limpio. La columna está en camino: esa orilla es de ustedes.
-Historia/lancha_a1	Tadeo	6.0	Una lancha salió del puente con los códigos de las repetidoras. Si llega al dique, Krell me apaga para siempre.
-Historia/lancha_a2	Aldana	3.4	No va a llegar. Kes maneja, vos tirás.
-Historia/lancha_a3	Kes	3.7	Dejan minas en el canal. Se revientan antes de que las pisemos.
-Historia/lancha_a4	Vega	4.3	Yo me quedo a cuidar el puente. No me entusiasma nadar.
-Historia/lancha_d1	Kes	2.9	Le dimos al motor. Se fue a pique con los códigos.
-Historia/lancha_d2	Tadeo	3.1	Entonces la red del valle vuelve a ser mía. Gracias.
-Historia/lancha_d3	Aldana	4.5	Falta el combustible de sus blindados. Ya sabemos dónde está.
-Historia/lancha_d4	Doc	3.1	Vuelvan despacio. Ya me alcanza con los que tengo.
-Voces/v_1581bea4	Kes	2.2	Agarrate. El río viene crecido.
-Voces/v_7bf92e7d	Tadeo	3.0	Los escucho cortar el agua. Les quedan pocas boyas.
 Historia/n4_a1	Aldana	5.5	Entran sin ser vistos, cargan los tanques y salen por el portón norte antes de la detonación.
 Historia/n4_a2	Tadeo	5.2	Los turnos se encierran en los galpones de noche. Lejos de los tanques. Lo comprobé tres veces.
 Historia/n4_a3	Kes	3.1	Portón sur o la brecha del oeste. Voto por la brecha.
@@ -102,30 +118,6 @@ Historia/n4_d3	Tadeo	2.1	¿Está...? Gracias. Gracias, Doc.
 Historia/n4_d4	Aldana	6.0	Sin combustible sus blindados se quedan donde están. Se va a replegar a la antena del cerro.
 Historia/n4_d5	Tadeo	4.7	Desde esa antena puede pedir apoyo de afuera. O nosotros podemos contarle al país qué pasó.
 Historia/n4_d6	Kes	1.6	Entonces llegamos primero.
-Voces/v_b6e7f899	Aldana	6.7	Silencio de radio salvo urgencia. Paciencia: los reflectores repiten el mismo barrido.
-Voces/v_2988576d	Vega	3.6	Detonadores armados. Ahora sí: ¡corran!
-Historia/temporal_a1	Doc	4.5	Se viene un huracán encima del caserío. Todavía hay gente en los sótanos.
-Historia/temporal_a2	Aldana	5.9	Sin baliza el helicóptero no nos encuentra. Junten combustible y enciendan el generador.
-Historia/temporal_a3	Tadeo	3.2	Con ese viento las balas se van de costado. Las paredes cubren.
-Historia/temporal_a4	Vega	1.5	¿Y si el viento me lleva?
-Historia/temporal_a5	Kes	1.6	Te anoto como carga perdida.
-Historia/temporal_d1	Doc	3.3	Subimos a diecisiete vecinos. A uno en brazos.
-Historia/temporal_d2	Aldana	2.9	El helicóptero es nuestro hasta que se mueva el convoy.
-Historia/temporal_d3	Tadeo	3.8	El convoy lleva mi equipo para la antena. Sin eso no sale nada del valle.
-Historia/temporal_d4	Vega	3.1	Nunca pensé que me iba a gustar tanto un techo.
-Voces/v_17aa5ac2	Tadeo	3.1	El ojo pasa en unos minutos. No se confíen de la calma.
-Voces/v_0256b153	Doc	2.9	Hay un tornado suelto. A cubierto cuando suene.
-Historia/artillero_a1	Aldana	5.4	Tres camiones con el equipo de Tadeo. Sin ellos la antena es un fierro en un cerro.
-Historia/artillero_a2	Kes	3.7	Puerta abierta y arma montada. Vos poné el ojo, yo vuelo.
-Historia/artillero_a3	Tadeo	4.1	Krell tiene un tren blindado. Si llega al paso antes que el convoy, se acabó.
-Historia/artillero_a4	Vega	3.6	Yo voy en el primer camión. No me dejen mal.
-Historia/artillero_a5	Krell	5.0	Comandante, sus camiones hacen mucho polvo. Los veo desde acá.
-Historia/artillero_d1	Kes	3.1	Convoy en la represa. Los equipos llegaron enteros.
-Historia/artillero_d2	Tadeo	2.7	Con esto puedo hablarle al país entero desde la antena.
-Historia/artillero_d3	Aldana	3.6	Entonces queda subir. Descansen una hora.
-Historia/artillero_d4	Doc	2.4	Una hora. La voy a controlar yo.
-Voces/v_e09ebccb	Kes	2.6	Cohetes en las lomas. Reventalos en el aire.
-Voces/v_3ac5f00d	Aldana	3.9	Ese tren no puede llegar al paso. Es la prioridad.
 Historia/n5_a1	Aldana	5.5	Cruzan el valle, silencian los morteros, suben a la cima y conectan el equipo de Tadeo.
 Historia/n5_a2	Tadeo	6.2	Grabé todo: las órdenes del disco, los testimonios, los nombres. Necesito que la antena aguante unos minutos.
 Historia/n5_a3	Kes	4.3	Hay francotiradores en las dos laderas. No se queden quietos en campo abierto.
@@ -138,602 +130,1534 @@ Historia/n5_d3	Krell	7.0	Ha sido usted muy ruidoso, comandante. Ahora van a veni
 Historia/n5_d4	Kes	4.0	Está moviendo lo que le queda hacia el cruce. Es el único camino de salida.
 Historia/n5_d5	Aldana	5.6	Si el cruce es nuestro cuando lleguen las autoridades, se terminó. Si es suyo, negocia.
 Historia/n5_d6	Doc	3.4	Una más, entonces. Y después todos a dormir.
-Voces/v_bfb43cf4	Kes	2.7	Valle largo y sin techo. De piedra en piedra.
-Voces/v_81f8ce5a	Tadeo	3.6	Ya veo la antena en mi equipo. El conector está en la caseta de la cima.
-Voces/v_b883cceb	Aldana	2.8	Transmitiendo. Que no la toquen.
-Historia/dominio_a1	Aldana	7.2	Cinco posiciones. Cuantas más sostengamos, antes se cae él. Tienen la columna entera a sus órdenes.
-Historia/dominio_a2	Vega	1.6	¿Yo, dando órdenes?
-Historia/dominio_a3	Aldana	4.6	Hace seis días eras el que no podía quedarse callado. Ahora sirve.
-Historia/dominio_a4	Kes	3.3	Krell va a pelear cada bandera. No persigan: sostengan.
-Historia/dominio_a5	Tadeo	3.7	La prensa está a unas horas. Lo que vean al llegar es lo que van a contar.
-Historia/dominio_a6	Krell	4.2	Venga, Aldana. Terminemos esto como gente seria.
-Historia/dominio_d1	Krell	6.5	...Entiendo. Mis hombres van a dejar las armas. Pido que su médica los revise.
-Historia/dominio_d2	Doc	3.2	Ya estaban en la libreta, coronel. Siéntese ahí.
-Historia/dominio_d3	Vega	5.3	Mi viejo llamó. Dice que hice mucho ruido y que le debo un vidrio.
-Historia/dominio_d4	Kes	3.6	Las repetidoras están encendidas. El valle vuelve a contestar.
-Historia/dominio_d5	Tadeo	1.6	Esta vez me fijé para qué son.
-Voces/v_92ad711f	Aldana	4.3	El centro vale doble. Tómenlo temprano y no lo regalen.
-Voces/v_483028ce	Tadeo	3.3	Las cámaras de la ruta muestran autos de prensa. Aguanten.
-Historia/final_nadie_d1	Tadeo	4.6	Las repetidoras están encendidas. Escuchen: el pueblo entero está hablando a la vez.
-Historia/final_nadie_d2	Vega	4.6	Mi viejo pregunta si traje pan. Ni un abrazo, pan.
-Historia/final_nadie_d3	Doc	3.8	Cerré la libreta. No tuve que anotar a ninguno de los nuestros.
-Historia/final_nadie_d4	Kes	2.9	Revisé el blindado una vez más. Por costumbre.
-Historia/final_nadie_d5	Aldana	5.1	Buen trabajo, escuadra. Nadie quedó atrás. Volvemos a casa.
-Historia/final_espera_d1	Vega	4.7	Mi viejo dice que aguantaron muchas noches sin luz. Tardamos demasiado.
-Historia/final_espera_d2	Tadeo	2.8	Hay casas que no contestan todavía. Sigo llamando.
-Historia/final_espera_d3	Doc	4.5	A nosotros no nos falta nadie. A varios vecinos, sí les faltó el médico.
-Historia/final_espera_d4	Kes	2.4	Podemos volver. Queda mucho por levantar.
-Historia/final_espera_d5	Aldana	4.8	Volvemos enteros. El valle pagó la espera, y eso no se olvida.
-Historia/final_heridos_d1	Tadeo	3.0	El mensaje salió a tiempo. Ya hay ambulancias en la ruta.
-Historia/final_heridos_d2	Doc	4.5	Llegamos a tiempo para ellos. En la libreta también hay nombres nuestros.
-Historia/final_heridos_d3	Vega	5.7	El que me cubrió no puede caminar. Le debo los chistes de un año.
-Historia/final_heridos_d4	Kes	3.0	Faltaron veinte segundos. Yo los había contado.
-Historia/final_heridos_d5	Aldana	4.6	Nadie vuelve igual. Antes de irnos, pasamos a ver a cada herido.
-Historia/final_costo_d1	Krell	4.8	Perdí, comandante. Mire a su alrededor y dígame si usted ganó.
-Historia/final_costo_d2	Vega	2.5	Callate. Ya no das órdenes.
-Historia/final_costo_d3	Doc	2.8	No me quedan páginas. Empecé otra libreta.
-Historia/final_costo_d4	Tadeo	3.7	Las repetidoras funcionan. Ojalá alcance para pedir perdón.
-Historia/final_costo_d5	Kes	3.7	Tarde y lastimados. Igual, el valle vuelve a tener luz.
-Historia/final_costo_d6	Aldana	4.8	Se ganó, y salió caro. La próxima orden la pienso dos veces.
-Zombis/n1_i1	Narrador	4.2	Valle de Ombú. Aquí todos viven de la Salinera Meridiana.
-Zombis/n1_i2	Narrador	5.1	Hace tres noches la mina tocó una veta profunda. La llaman sal negra.
-Zombis/n1_i3	Narrador	5.6	Se cristaliza sobre los nervios. Quedan casi ciegos, se guían por el oído... y atacan.
-Zombis/n1_i4	Ines	4.3	Mi hermano Nico hacía el turno de noche. No me voy del valle sin saber de él.
-Zombis/n1_i5	Vera	6.4	Habla Vera, desde la represa. La comisaría tiene persiana y radio. Sin luz no abre: faltan tres fusibles.
-Zombis/n1_i6	Tano	4.2	Yo arreglo lo que sea. Después me voy en mi camión, ¿estamos?
-Zombis/n1_f1	Vera	4.6	¿Me reciben? Revisé los registros de la represa y de la central de emergencias.
-Zombis/n1_f2	Vera	4.8	Nadie pidió la evacuación. Ni la comisaría ni el municipio. Nadie va a venir.
-Zombis/n1_f3	Malena	4.3	Yo avisé que esa veta seguía hasta debajo del pueblo. Tengo que recuperar mis planos.
-Zombis/n1_f4	Elias	4.9	Antes de los planos hay que cruzar el control de la ruta. Conozco las garitas.
-Zombis/n1_f5	Narrador	6.9	Viene una tormenta de viento. En cuatro días la sal llega a todos los pueblos. Continuará: CORDON.
-Zombis/n4_i1	Narrador	4.9	Playa de cargas de Meridiana. De aquí salía la sal en tren, de noche.
-Zombis/n4_i2	Tano	6.4	La locomotora está entera. Le falta la batería, que pesa como un muerto. La llevamos entre dos.
-Zombis/n4_i3	Ines	4.1	¡Ahí hay uno acorazado! No lo encaren: la costra no le cubre la espalda.
-Zombis/n4_i4	Elias	6.3	Los cambios se mueven desde la cabina, pero el tablero miente. Alguien tiene que mirar cada poste.
-Zombis/n4_i5	Vera	4.7	Cuando enciendan ese motor los va a oír todo el valle. No suban hasta que tome temperatura.
-Zombis/n4_f1	Elias	5.4	El perforista era Ramón Paz. Lo encerré en la enfermería y firmé que fue insolación.
-Zombis/n4_f2	Ines	4.0	Mi hermano bajó tres semanas después. Si hablabas, Nico no bajaba.
-Zombis/n4_f3	Elias	4.5	Ya lo sé. Por eso voy adelante en la Galería 9. Ese es mi turno.
-Zombis/n4_f4	Narrador	6.5	El ramal termina en la boca de la mina. Quedan dos días. Continuará: GALERIA 9.
-Zombis/n5_i1	Narrador	6.6	Galería 9. Sin ventilación el aire dura una hora. Sin luz, se oye todo.
-Zombis/n5_i2	Malena	4.3	Las compuertas del aire siguen un orden. El capataz lo dejaba anotado en su tablero.
-Zombis/n5_i3	Elias	5.2	Faroleros. Mientras no les pegue la luz, no se mueven. Linternas abajo.
-Zombis/n5_i4	Ines	4.8	Nico grababa sus turnos. Si sigue aquí abajo, las cintas me van a decir dónde.
-Zombis/n5_f1	Narrador	6.3	Inés... no te acerques. Ya casi no veo. Te reconozco por cómo respirás.
-Zombis/n5_f2	Narrador	6.6	El agua dulce disuelve la costra. Toda. La represa de Vera alcanza para inundar el salar.
-Zombis/n5_f3	Ines	4.2	Voy a volver con esa agua. No te muevas de acá. ¿Me oís? Voy a volver.
-Zombis/n5_f4	Vera	5.4	Se levantó el viento. Tienen que cruzar la cuenca con la tormenta encima. Continuará: LA CUENCA.
-Zombis/n2_i1	Narrador	6.4	Ruta 14. El ejército cerró el valle la segunda noche. Después dejó de contestar.
-Zombis/n2_i2	Elias	5.8	El portón se abre con dos llaves, una en cada garita. Las llaves quedaban en el armero.
-Zombis/n2_i3	Tano	4.8	¿Y eso qué fue? Saltó el camión entero. Eso no estaba en el pueblo.
-Zombis/n2_i4	Elias	5.1	La clave del armero está en los partes de la guardia. Yo los escribí mil veces.
-Zombis/n2_i5	Vera	5.5	Del otro lado hay un galpón de Vialidad. Lleguen ahí y busco una salida hacia la oficina de Malena.
-Zombis/n2_f1	Ines	5.3	Elías... esos partes. Hay una firma tuya de hace tres semanas. Antes de la veta.
-Zombis/n2_f2	Elias	4.9	Hubo un primer caso. Un perforista. Me ordenaron callarlo y lo callé.
-Zombis/n2_f3	Malena	5.8	Lo discutimos vivos. Mis planos están en el archivo de Meridiana, y la planta baja se está inundando.
-Zombis/n2_f4	Narrador	4.3	Quedan tres días para la tormenta. Continuará: EL ARCHIVO.
-Zombis/n3_i1	Narrador	4.0	Archivo de Salinera Meridiana. Aquí guardan lo que firman.
-Zombis/n3_i2	Malena	5.0	La bóveda está en el subsuelo, bajo agua. Con la corriente conectada, el que pise mal no vuelve.
-Zombis/n3_i3	Tano	5.6	Válvulas, bomba y afuera. Uno lee el plano y otro gira. Yo giro.
-Zombis/n3_i4	Vera	4.5	Cuando abran la bóveda va a sonar la sirena. La salida segura es por el techo.
-Zombis/n3_f1	Malena	4.4	Están los planos. La veta pasa bajo el pueblo, la ruta y llega al salar.
-Zombis/n3_f2	Ines	4.9	En el margen hay una lista de turnos. Nico bajó a la Galería 9 la noche del derrame.
-Zombis/n3_f3	Elias	5.0	La Galería se entra desde la playa de carga. Lanz sacaba la sal en tren.
-Zombis/n3_f4	Narrador	4.8	A lo lejos, una locomotora encendida. Continuará: VIA MUERTA.
-Zombis/n6_i1	Narrador	5.1	El salar. La tormenta llegó un día antes, y el viento ya levanta la sal.
-Zombis/n6_i2	Ines	4.8	Le prometí a Nico que volvía con esa agua. Y agua es lo que sobra en la represa de Vera.
-Zombis/n6_i3	Vera	4.0	...me oyen... entrecortados... las antenas... una con otra... hasta mi luz...
-Zombis/n6_i4	Malena	4.1	Cadena de antenas: cada plato mira al siguiente. El último, a la represa.
-Zombis/n6_i5	Elias	6.3	Esa es la estación de bombeo. El sereno nunca salió de ahí. Lo llamábamos el Mojón.
-Zombis/n6_f1	Vera	5.8	Ahora sí. Si abren las compuertas, la represa inunda el salar entero. La veta queda abajo del agua.
-Zombis/n6_f2	Narrador	6.5	Habla Lanz. Tengo las muestras y un comprador. Quédense quietos y los saco del valle en avioneta.
-Zombis/n6_f3	Tano	6.2	Toda la vida me fui antes de que se pusiera feo. Esta vez no. El camión va a la represa.
-Zombis/n6_f4	Narrador	4.4	A lo lejos, la luz verde de Vera. Continuará: COMPUERTAS.
-Zombis/n7_i1	Narrador	4.9	Represa de Ombú. Cuatro compuertas cerradas sobre un año entero de lluvia.
-Zombis/n7_i2	Vera	6.0	Tanta radio y recién nos vemos. Los volantes de maniobra los sacaron ellos. Sin eso no muevo nada.
-Zombis/n7_i3	Narrador	6.4	Última oferta. Esa sal vale más que el pueblo. Me llevo las muestras por el camino de la mina.
-Zombis/n7_i4	Elias	6.4	El camino de la mina va por abajo del salar. Yo callé una vez. Vera, grabá todo: quién, cuándo y cuánto.
-Zombis/n7_i5	Vera	5.4	Bomba de presión, traba manual y mando. Están lejos una de otra: van a tener que relevarse.
-Zombis/n7_f1	Narrador	4.6	Las cuatro compuertas ceden a la vez. El agua baja por el valle.
-Zombis/n7_f2	Tano	5.8	¡Agárrense! Este camión aguantó quince años de ripio; aguanta un poco de agua.
-Zombis/n7_f3	Narrador	6.3	¿Qué hicieron? El camino de la mina se está llenando. ¡Las muestras! Vuelvan por mí...
-Zombis/n7_f4	Narrador	5.7	La radio de Lanz se apagó bajo el salar. La veta quedó debajo de ocho metros de agua.
-Zombis/ep_1	Vera	7.0	Transmitiendo para quien escuche. Tengo planos, partes firmados y una confesión. Nadie pidió ayuda: la pedimos ahora.
-Zombis/ep_2	Ines	5.9	Los cuatro. Encontraron a Nico en el refugio alto de la galería. Lavado con agua dulce, volvió a ver.
-Zombis/ep_3	Malena	5.6	Declaramos los cuatro. Esta vez los planos sí se leyeron, y el nombre de Meridiana salió en todos lados.
-Zombis/ep_4	Narrador	6.3	Donde había sal hay una laguna. En Ombú volvieron a encender las luces. FIN.
-Voces/v_f1fbef68	Aldana	4.4	Cortaron la radio en todo el valle. El parte sale en moto o no sale.
-Voces/v_4a0eac1c	Vega	3.8	Sendero quemado, entonces. Si me ven, no freno.
-Voces/v_0ae30f94	Aldana	3.9	Tiradores entre los pinos. Luz roja: ya te apuntaron, cambiá de línea.
-Voces/v_b530e132	Tadeo	2.0	¡Es Vega! ¡Abran paso, abran paso!
-Voces/v_ae2c4ca7	Vega	4.0	Parte entregado. Díganles que el valle todavía es nuestro.
-Voces/v_7ed2ebcd	Aldana	4.1	La Urraca zarpó hace seis minutos con los códigos de las repetidoras.
-Voces/v_06aebca8	Kes	4.0	Yo manejo, vos tirás. Si ves luz roja, gritame para qué lado me corro.
-Voces/v_e1012288	Aldana	3.9	Dejan minas en el canal. Tirales antes de que las pisen.
-Voces/v_3d881ff2	Kes	2.5	¡Le diste al motor! Mirá cómo se va a pique.
-Voces/v_3b94b0b6	Aldana	4.5	Los códigos se hundieron con ella. Vuelvan despacio, se lo ganaron.
-Voces/v_bb98adc4	Aldana	4.4	Tres camiones con el equipo de Tadeo para la antena. Sin él la ciudad queda muda.
-Voces/v_b69ff04a	Kes	3.9	Vos poné el ojo, yo vuelo. Cuando tiren, avisame para dónde me corro.
-Voces/v_cd1586dd	Aldana	4.1	Camionetas en la banquina y cohetes en las lomas. Los cohetes se pueden reventar en el aire.
-Voces/v_3a5a35e2	Aldana	4.1	Convoy en la represa. El equipo para la antena llegó entero.
-Voces/v_f8747367	Kes	4.3	Buen pulso, artillero. Volvemos a casa antes de que prendan las luces.
-Cine/cmd_01_inicio	Aldana	4.1	Escuadra, habla el comandante. Esta noche entramos al cuartel enemigo.
-Cine/cmd_02_torretas	Aldana	7.8	Primero, las dos torretas de artillería. Si siguen en pie no llegamos al centro. Cargas explosivas, y rápido.
-Cine/cmd_03_cuartel	Aldana	4.2	Después, limpien el cuartel. No dejen a nadie con vida.
-Cine/cmd_04_centro	Aldana	6.1	Luego, dos puestos y el centro de datos. Asalto coloca las cargas, los demás cubren.
-Cine/cmd_05_blindado	Aldana	4.6	Un tanque jefe custodia el patio. Derríbenlo y escapen en él.
-Cine/cmd_06_ciudad	Aldana	5.1	En la ciudad, tomen la radio y defiendan. Dos posiciones alcanzan.
-Cine/cmd_07_helipuerto	Aldana	5.0	Al final, el helicóptero. Suban todos. Comandante fuera.
-Cine/cmd_08_rapel_a	Aldana	4.1	Zona de descenso a la vista. Prepárense para el rapel.
-Cine/cmd_09_rapel_b	Aldana	4.7	¡Abajo, abajo! Suerte, escuadra. Los estoy mirando.
-Voces/v_89195840	Aviso	1.6	LLEGA UN FUSILERO DE RELEVO
-Voces/v_bd2de673	Aviso	1.1	NADIE SELECCIONADO
-Voces/v_fd1b018b	Aviso	1.8	¡EL OFICIAL PIDIO REFUERZOS!
-Voces/v_2d41f509	Aviso	6.5	B EN EL MAPA: LAS BANDERAS · [Ñ] COMPRAR · F5-F8 / F11: ORDENES
-Voces/v_988dbbc3	Aviso	4.9	AGUANTÁ LAS OLAS · [Ñ] RECLUTAR · [BACKSPACE] LLAMAR LA OLA YA
-Voces/v_00b856cf	Aviso	3.9	¡ANTENA DE RADIO DESTRUIDA! EL ENEMIGO YA NO PUEDE PEDIR REFUERZOS
-Voces/v_4ee700bf	Aviso	1.1	ESCUADRA REVIVIDA
-Voces/v_3d813eab	Aviso	3.1	¡LA RADIO ENEMIGA PIDIO REFUERZOS! LLEGAN A LA ALDEA
-Voces/v_42e85a9d	Aviso	2.4	¡OTRA OLEADA DEL ENEMIGO SALE DEL BOSQUE!
-Voces/v_9c0f79ed	Aviso	2.4	¡UNA HORDA TE PERSIGUE! ¡AL HELICOPTERO!
-Voces/v_38120357	Aviso	5.3	¡AGUANTASTE! UN CIVIL PIDE AYUDA EN EL REFUGIO, AL NORTE: ELEGÍ TU CAMINO Y SACALO
-Voces/v_a32e204a	Aviso	2.9	VOLVÉ AL CENTRO: EL TEMPORIZADOR ESTA DETENIDO
-Voces/v_88efefb5	Aviso	2.5	PUESTO ENEMIGO: LIMPIALO PARA LLEGAR AL CIVIL
-Voces/v_4c3590b6	Aviso	3.4	EL CIVIL ESTA CUSTODIADO: LIMPIÁ LOS PUESTOS Y EL REFUGIO
-Voces/v_9aebf313	Aviso	3.3	¡CIVIL RESCATADO! LLEVALO AL HELICOPTERO (PUNTO DE ORIGEN)
-Voces/v_25a0a0fd	Aviso	2.0	EL CIVIL SE QUEDO ATRAS: VOLVÉ POR EL
-Voces/v_170cca17	Aviso	3.4	¡EMBOSCADA EN EL SENDERO! ENEMIGOS A AMBOS LADOS DEL BOSQUE
-Voces/v_8e314b0a	Aviso	1.8	LA REVANCHA LA PIDE EL ANFITRION
-Voces/v_a997fa5b	Aviso	1.0	PUNTO DE CONTROL
-Voces/v_b7bbcb3a	Aviso	2.6	MINAS ADELANTE: PASÁ POR EL SENDERO DEL OESTE
-Voces/v_2f700894	Aviso	2.1	BAJAN DEL PUENTE A RECUPERAR EL PUESTO
-Voces/v_1b40b1a3	Aviso	2.5	CABLE CORTADO: AHORA DESACTIVÁ LAS CARGAS
-Voces/v_a1dd9cd6	Aviso	1.9	TANQUE AL NORTE: USÁ EL BLINDADO
-Voces/v_3042af20	Aviso	2.4	LLEGO LA COLUMNA: EL PUENTE ES NUESTRO
-Voces/v_78d3d73a	Aviso	6.3	SIGILO: LA ESCUADRA SE AGUANTA · EL CUCHILLO [F] NO HACE RUIDO, TU ARMA SÍ · BRECHA AL OESTE
-Voces/v_e9d206a2	Aviso	2.4	PLANOS COPIADOS: SEGUÍ CON EL SEGUNDO TANQUE
-Voces/v_faf9cd54	Aviso	2.9	SIN CORRIENTE: LOS REFLECTORES QUEDARON A OSCURAS
-Voces/v_bead9f71	Aviso	3.1	LA ESCUADRA ESPERA: LLAMALA CON [Y]
-Voces/v_8c4372ed	Aviso	3.7	¡TE VIO UN CENTINELA! CALLALO CON [F] ANTES DE QUE AVISE
-Voces/v_fae26cf8	Aviso	2.1	¡TE ESTÁ ILUMINANDO! SALÍ DEL HAZ
-Voces/v_e5bd5cb3	Aviso	1.3	ALARMA: TE DESCUBRIERON
-Voces/v_a9423389	Aviso	2.9	SIGILO PERFECTO: EL ENEMIGO NO PIDE REFUERZOS
-Voces/v_2ec3cb65	Aviso	1.7	¡TE PERSIGUEN! NO TE FRENES
-Voces/v_fa4ccc59	Aviso	3.1	HAY 2 TORRETAS EN LA CIMA: USALAS CON [E]
-Voces/v_b159b80d	Aviso	2.0	SE PARÓ EL GENERADOR: IR A ARRANCARLO
-Voces/v_91fd8a36	Aviso	1.2	DRONES SOBRE LA CIMA
-Voces/v_1704b281	Aviso	1.2	ENJAMBRE DE DRONES
-Voces/v_ea52ebf3	Aviso	2.4	UN OFICIAL INTERFIERE LA SEÑAL: BAJALO
-Voces/v_4c32f38e	Aviso	1.8	MULA SUBIENDO POR LA RAMPA NORTE
-Voces/v_c5235ca4	Aviso	2.2	Antes hay que destruir el tanque enemigo
-Voces/v_0e81b492	Aviso	1.1	OBJETIVO CUMPLIDO
-Voces/v_3c4338c6	Aviso	3.6	¡HELICOPTERO ENEMIGO! SUELTA TROPAS EN CUERDAS SOBRE LA AZOTEA
-Voces/v_8906f8cd	Aviso	3.5	¡LLEGO EL HELICOPTERO DE RESCATE! REUNÍ A TODOS EN LA AZOTEA
-Voces/v_565c4f89	Aviso	3.5	¡VEHICULOS ENEMIGOS POR LA RUTA NORTE! COHETES Y GRANADAS
-Voces/v_67f9d24a	Aviso	2.6	¡VEHÍCULOS ENEMIGOS! USÁ COHETES O GRANADAS
-Voces/v_4c47c5e3	Aviso	3.4	¡EL HELI NOS CUBRE! LLEVEN A TODOS A LA ZONA DE ATERRIZAJE
-Voces/v_5e1ea58e	Aviso	3.5	¡EL HELI ATERRIZA! TODOS EN LA ZONA · SUBÍ CON [E]
-Voces/v_0783575b	Aviso	2.5	EL HELICOPTERO ATERRIZO SUBÍ CON [E]
-Voces/v_ad9f73ca	Aviso	2.8	¡VIENEN MAS Y MAS ENEMIGOS! AGUANTÁ HASTA SUBIR
-Voces/v_688d11da	Aviso	2.1	TENÉS MUERTOS RECUPERALOS Y VOLVÉ AQUÍ
-Voces/v_8c43fd43	Aviso	1.3	SUBIENDO AL HELICOPTERO...
-Voces/v_c95f7fee	Aviso	4.5	¡UN HELICOPTERO ENEMIGO! TIENE UN LIMITE DE ELEVACION: APUNTÁ ARRIBA CON EL CANON
-Voces/v_fc965b02	Aviso	2.1	A BORDO DESTRUÍ LOS AUTOS CON EL CAÑÓN
-Voces/v_6bf42b6a	Aviso	3.1	LLEGANDO A LA CIUDAD EL TANQUE FRENA: PREPARATE PARA BAJAR
-Voces/v_67371d21	Aviso	2.3	FIN DEL VIAJE SEGUÍ A PIE HASTA LA PLAZA
-Voces/v_13fd893d	Aviso	4.7	ENERGÍA CORTADA · REFLECTORES APAGADOS · VOLÁ EL PORTÓN NORTE CON LA CARGA
-Voces/v_7484b7cc	Aviso	3.1	EL BLINDADO ESTA FUERA DE COMBATE KES LO REPARA: CUBRILA
-Voces/v_67f3f000	Aviso	2.0	¡UNA CAMIONETA ENEMIGA ENTRA AL PATIO!
-Voces/v_66fbaad4	Aviso	2.6	BLINDADO REPARADO SUBÍ AL TANQUE CON [E]
-Voces/v_03ac7bb0	Aviso	2.2	VISTA TÁCTICA · DIRIGÍ A TU EQUIPO
-Voces/v_87dafd1d	Aviso	3.0	DEFENDÉ LA PLAZA · PROTEGÉ AL CIVIL DEL CENTRO
-Voces/v_8532deb4	Aviso	3.9	¡UNA CAMIONETA DE ASALTO! · CLIC DERECHO SOBRE ELLA PARA ATACARLA
-Voces/v_6909c0f0	Aviso	1.8	¡EL HELICÓPTERO ESTÁ ATERRIZANDO!
-Voces/v_c95a6ab9	Aviso	2.9	TANQUE DESTRUIDO LIMPIÁ LA PLAZA Y TOMÁ LA MANSION
-Voces/v_2488774f	Aviso	2.4	PLAZA LIMPIA SE ABRE EL PORTÓN DE LA MANSIÓN
-Voces/v_ff79d7ee	Aviso	2.7	1.ER PISO CADA CUARTO ESCONDE UN GRUPO
-Voces/v_5fce7d44	Aviso	3.3	MILICIANOS LIBERADOS SUBÍ A LA AZOTEA POR LA ESCALERA NORESTE
-Voces/v_ba64d001	Aviso	2.6	2.O PISO LLEGÁ A LAS CELDAS DEL NORTE
-Voces/v_a0a1ca00	Aviso	1.7	DERRIBÁ AL HELICOPTERO ENEMIGO
-Voces/v_85f39f96	Aviso	3.3	¡EL CIVIL ESTA BAJO ATAQUE! SACÁ A LOS ENEMIGOS DE LA PLAZA
-Voces/v_7b31e522	Aviso	3.0	¡UNA CAMIONETA DE ASALTO POR LA ZONA DE APROXIMACION!
-Voces/v_7ab5d0e1	Aviso	2.3	¡LA MURALLA CAYÓ! AL CENTRO DE DATOS
-Voces/v_1f76630a	Aviso	4.0	OPERACION CUARTEL INFILTRATE Y VOLÁ EL PORTÓN NORTE CON LA CARGA
-Voces/v_37c94bfc	Aviso	2.3	BASE · APRETÁ [E] PARA REAGRUPAR
-Voces/v_ebffbc71	Aviso	2.3	BASE ASEGURADA · ESCUADRA REAGRUPADA
-Voces/v_9fa44beb	Aviso	4.2	MURALLA DE CONTENCIÓN VOLÁ EL PORTÓN BLINDADO: SOLO EL ASALTO COLOCA LA CARGA
-Voces/v_6797fb3c	Aviso	3.5	CENTRO DE DATOS UN SOLDADO INTERACTÚA · LOS DEMÁS DEFIENDEN
-Voces/v_f00042b6	Aviso	5.4	DATOS DESCARGADOS LA SALIDA NORTE SE ABRIO AVANZÁ AL PATIO: UN BLINDADO ENEMIGO CUSTODIA LA FUGA
-Voces/v_4b736e02	Aviso	3.5	TANQUE DESTRUIDO CUBRÍ LOS 2 PUESTOS (A Y B) CON CUALQUIER SOLDADO
-Voces/v_e396969e	Aviso	3.8	TANQUE DESTRUIDO ANDÁ A LA RADIO DEL AYUNTAMIENTO Y DIRIGÍ LA DEFENSA
-Voces/v_76fd7be2	Aviso	4.8	EL SOLDADO QUE HACKEABA CAYO · OTRO DEBE RETOMAR CON [E] (O MANDALO CON [Q])
-Voces/v_adce4e7d	Aviso	1.8	¡EL BLINDADO ESTA FUERA DE COMBATE!
-Voces/v_bccb9320	Aviso	1.8	LA TRIPULACION BAJA DEL BLINDADO
-Voces/v_a8ba7e2b	Aviso	1.1	PUNTO INACCESIBLE
-Voces/v_d78f83c1	Aviso	1.1	YA ESTA HECHO
-Voces/v_91a901bb	Aviso	1.0	TODAVIA NO SE PUEDE
-Voces/v_8b2b9c46	Aviso	0.7	VEHICULO LLENO
-Voces/v_b2b3a929	Aviso	1.6	NO HAY MAS ALIADOS PARA SUBIR
-Voces/v_9257fe44	Aviso	2.2	SOLO EL ASALTO PUEDE ABRIR ESTA PUERTA
-Voces/v_4c456ad4	Aviso	1.1	NADIE A QUIEN ORDENAR
-Voces/v_d26ba477	Aviso	3.9	SOS EL ASALTO: ACERCATE Y MANTENÉ [E] QUIETO FRENTE AL MURO
-Voces/v_6bebdf3f	Aviso	2.5	NECESITÁS UN SOLDADO DE ASALTO PARA DEMOLER
-Voces/v_0394a118	Aviso	1.2	NADIE PUEDE ATACARLO
-Voces/v_98762d52	Aviso	1.5	ATAQUEN AL VEHICULO ENEMIGO
-Voces/v_aa81b02c	Aviso	3.6	ARSENAL: [,] [.] CAMBIAN EL ARMA PRINCIPAL
-Voces/v_1e078515	Aviso	3.1	ACERCATE A UNA CAJA DE SUMINISTROS PARA CAMBIAR DE ARMA
-Voces/v_9b1f5283	Aviso	0.9	NO HAY PISO AHI
-Voces/v_10e6799f	Aviso	1.0	DESTINO BLOQUEADO
-Voces/v_6fb11617	Aviso	0.6	SIGANME
-Voces/v_0bb4eba9	Aviso	1.3	FORMACION EN LINEA
-Voces/v_bcf1173f	Aviso	1.2	FORMACION EN CUÑA
-Voces/v_c548acda	Aviso	1.5	NADIE CERCA PARA SEGUIRTE
-Voces/v_0d76cd74	Aviso	1.1	ENFERMERO EN CAMINO
-Voces/v_df04a217	Aviso	1.4	NO HAY COBERTURA HACIA AHI
-Voces/v_8761c47a	Aviso	1.1	FUEGO DE SUPRESION
-Voces/v_2ad1ea00	Aviso	1.9	NADIE TIENE GRANADAS O NO ALCANZA
-Voces/v_23336d70	Aviso	0.8	TODOS QUIETOS
-Voces/v_2047d9c9	Aviso	0.7	RETIRADA
-Voces/v_da02b645	Aviso	2.0	APUNTÁ A UN PANEL O A LA COMPUTADORA
-Voces/v_deba61b1	Aviso	1.2	APUNTÁ A UN ALIADO
-Voces/v_37513bd3	Aviso	1.2	BOTIQUIN: TE CURAS
-Voces/v_421653c8	Aviso	1.1	MEDICO EN CAMINO
-Voces/v_275c9d0d	Aviso	1.4	APUNTÁ A UN ALIADO CAIDO
-Voces/v_3f0da2d8	Aviso	1.8	NO HAY MEDICO VIVO PARA REANIMAR
-Voces/v_d5753ead	Aviso	0.8	NADIE HERIDO
-Voces/v_f652b7f5	Aviso	1.3	NO HAY LUGAR EN EL TANQUE
-Voces/v_dce0df61	Aviso	0.9	NADIE PARA SUBIR
-Voces/v_cab8f983	Aviso	0.8	TODOS AL TANQUE
-Voces/v_a50fc2f8	Aviso	1.2	NADIE EN EL TANQUE
-Voces/v_7da3ee5b	Aviso	0.7	TODOS ABAJO
-Voces/v_709f12e0	Aviso	0.8	NO HAY TANQUE
-Voces/v_5b98eb55	Aviso	2.2	APUNTÁ AL SUELO PARA MANDAR EL VEHICULO
-Voces/v_b54860da	Aviso	1.7	EL TANQUE NECESITA UN CONDUCTOR
-Voces/v_24d463c4	Aviso	1.8	EL TANQUE YA VA / ESTA AHI
-Voces/v_8b6f6d57	Aviso	0.9	TANQUE EN CAMINO
-Voces/v_38ddd5fb	Aviso	1.4	YA ESTAS EN EL TANQUE
-Voces/v_8e5c65cc	Aviso	1.1	ACERCATE AL TANQUE
-Voces/v_81fa6470	Aviso	1.2	NO ESTAS EN EL TANQUE
-Voces/v_4b4086a9	Aviso	1.5	BAJATE DEL TANQUE PRIMERO
-Voces/v_40c6b945	Aviso	1.8	LA TORRETA YA ESTA OCUPADA
-Voces/v_15dbc3da	Aviso	1.0	VOY A LA TORRETA...
-Voces/v_23b67fa7	Aviso	1.2	SALISTE DE LA TORRETA
-Voces/v_a2c0a4f4	Aviso	1.3	NO ESTAS EN UNA TORRETA
-Voces/v_ad57379d	Aviso	1.6	APUNTÁ A UNA TORRETA FIJA
-Voces/v_64ca2d9b	Aviso	1.1	NADIE PARA MANDAR
-Voces/v_963f3164	Aviso	1.7	APUNTÁ A UN MURO O COBERTURA
-Voces/v_56b991f2	Aviso	1.3	SOLO EL ASALTO DEMUELE
-Voces/v_ef0c8f48	Aviso	1.5	QUEDATE QUIETO Y AGACHADO
-Voces/v_d08b3884	Aviso	1.4	NO QUEDAN ALIADOS VIVOS
-Voces/v_11090264	Aviso	1.0	MARCA EN EL PISO
-Voces/v_68b3c5ca	Aviso	3.3	NADIE SELECCIONADO: ARRASTRÁ UN CUADRO O CLICK SOBRE UN ALIADO
-Voces/v_325f7e47	Aviso	1.4	NO HAY COBERTURA LIBRE AHI
-Voces/v_4475e7f5	Aviso	2.0	SELECCIONÁ UN SOLDADO PARA LA RADIO
-Voces/v_52cd2d98	Aviso	2.7	NADIE SELECCIONADO: ELEGÍ QUIÉN OPERA LA RADIO
-Voces/v_29a56e49	Aviso	0.8	TORRETA OCUPADA
-Voces/v_677fdbf7	Aviso	1.9	EL VEHICULO NECESITA UN CONDUCTOR
-Voces/v_95c502db	Aviso	1.0	VEHICULO DESTRUIDO
-Voces/v_d548ce45	Aviso	1.2	ORDEN DESDE EL MINIMAPA
-Voces/v_378c6cf6	Aviso	1.3	NO HAY NADA QUE CANCELAR
-Voces/v_ac5abfe8	Aviso	1.7	ESTE VEHICULO NO TIENE METRALLETA
-Voces/v_c04828a8	Aviso	0.9	CANON RECARGANDO
-Voces/v_7a5d8e81	Aviso	1.0	ASIENTO OCUPADO
-Voces/v_b31a0eee	Aviso	1.9	EN LA RADIO NO SE CAMBIA DE VISTA
-Voces/v_354078e1	Aviso	1.3	NADIE HERIDO CERCA
-Voces/v_16480e71	Aviso	2.1	NO HAY ALIADOS LIBRES PARA CUBRIRSE
-Voces/v_15d25b01	Aviso	1.4	NO HAY NADIE MAS ADENTRO
-Voces/v_4fa507fc	Aviso	1.5	LO MANEJA OTRO JUGADOR
-Voces/v_0ad5c213	Aviso	1.9	EN LA RADIO NO SE CAMBIA DE SOLDADO
-Voces/v_f1d11174	Aviso	1.3	NO HAY ALIADO CERCA
-Voces/v_9bbdba9f	Aviso	2.6	REINTENTA EL ANFITRION: ESPERALO ACA O SALÍ
-Voces/v_5dd92ab7	Aviso	3.0	Avanzá con [WASD] y dispará con clic izquierdo
-Voces/v_b32b67c9	Aviso	2.3	El subsuelo se vacio y la boveda se abre
-Voces/v_d9a3b740	Aviso	1.5	Malena tiene sus planos
-Voces/v_1ec17d58	Aviso	2.4	La reja del techo esta abierta: arriba
-Voces/v_a16ef6ac	Aviso	3.3	¡Chispazo en el agua! Revisá el plano de la sala de mapas
-Voces/v_224f9f9a	Aviso	2.2	El armero se abrio: faltan las llaves
-Voces/v_6bb832f5	Aviso	2.9	El porton esta arriba: al galpon de Vialidad
-Voces/v_e9b99d34	Aviso	1.5	¡La luz enfurecio al Farolero!
-Voces/v_8e2ecd27	Aviso	2.3	¡El refugio esta abierto! Adentro
-Voces/v_61028ab0	Aviso	2.8	El aire no circula: mirá el tablero del capataz
-Voces/v_985082ac	Aviso	4.9	Hay aire. Las grabaciones estan mas adentro: apaguen las luces cerca de los Faroleros
-Voces/v_c0dddcfa	Aviso	1.9	Todos arriba. ¡El techo cruje!
-Voces/v_cdd272fa	Aviso	2.5	La boca de la mina esta abierta: adentro
-Voces/v_91fbbc7b	Aviso	3.1	¡Bocinazo! Los cambios no coinciden con los postes
-Voces/v_ccc83ffa	Aviso	3.2	La locomotora tiene corriente. Ahora, los cambios
-Voces/v_2aebaee2	Aviso	0.7	Vía armada
-Voces/v_a11171c1	Aviso	2.5	La locomotora esta lista: al furgon de cola
-Voces/v_db42632f	Aviso	1.9	Sin presión el mando no responde
-Voces/v_94f21345	Vera	4.0	VERA: Con eso alcanza. Bomba de presión a la izquierda, traba a la derecha
-Voces/v_778d9419	Aviso	1.7	¡Las compuertas empiezan a subir!
-Voces/v_d7785357	Aviso	2.5	¡Abiertas! El agua viene: ¡al camión!
-Voces/v_5bba82ec	Vera	2.2	VERA: ¡Falta la mitad! ¡No se muevan de ahí!
-Voces/v_295f74c4	Aviso	1.0	¡Hidrante abierto!
-Voces/v_1931e5e8	Vera	3.0	VERA: ¡Los tengo! La radio de la estación está sin batería
-Voces/v_b9396b8f	Aviso	2.8	Las bombas arrancan... y algo se despierta adentro
-Voces/v_088018a9	Aviso	2.3	El Mojón cayó. ¡A la sala de bombas!
-Voces/v_e8ee287b	Aviso	1.8	¡Embiste! ¡Salgan del medio!
-Voces/v_6a7a217c	Aviso	2.5	¡Cortocircuito! Mirá el esquema de la pared
-Voces/v_313942b4	Aviso	2.8	Volvio la luz... y salto la alarma del surtidor
-Voces/v_1bb2ccf7	Aviso	1.6	¡El Campanero llamo a la horda!
-Voces/v_08ed3d6b	Aviso	2.5	¡El Odre revento! La salmuera atrae a la horda
-Voces/v_8e9a3cc1	Aviso	0.8	El grupo cayo
-Voces/v_69e1018b	Aviso	3.2	¡La persiana de la comisaria esta abierta! Adentro
-Voces/v_6b8b9e48	Aviso	1.1	¡Viene algo GRANDE!
-Voces/v_ad491ca8	Instructor	4.3	Mové el MOUSE: mirá a los costados y después arriba y abajo.
-Voces/v_556a639b	Instructor	4.0	Si la cámara no gira, hacé clic dentro de la ventana del juego.
-Voces/v_64acbdc5	Instructor	5.5	Apuntá al ENEMIGO ROJO y dispará con el CLIC IZQUIERDO. A LA CABEZA = 1 TIRO.
-Voces/v_d82898fe	Instructor	5.1	Llevá el punto de la mira sobre el soldado. Si no hay balas, recargá con R.
-Voces/v_690b1591	Instructor	6.7	Tocá [C]: pasás al aliado más cercano. (También: mirá a un aliado y mantené [Q] → POSEER.)
-Voces/v_7aa1c681	Instructor	4.8	Tocá C una vez, sin mantenerla. Tus aliados tienen la columna celeste.
-Voces/v_ac556e0d	Instructor	6.8	Acercate al ENEMIGO ROJO (a 2 m) y dale tajos con [F] hasta derribarlo. No gasta balas.
-Voces/v_055e3088	Instructor	5.0	Tecla F. El cuchillo llega a 2 m: andá de frente al enemigo.
-Voces/v_a10eb75f	Instructor	6.0	Un aliado CAYÓ (columna roja). Acercate y MANTENÉ [E] junto a él hasta que se levante.
-Voces/v_7b24e7ed	Instructor	5.6	Pegate al caído y no sueltes E. (También: apuntalo, mantené Q y elegí REANIMAR.)
-Voces/v_8c3c6755	Instructor	4.1	Presioná [TAB]: la cámara sube y ves el mapa desde arriba.
-Voces/v_a09a492d	Instructor	2.5	TAB está encima de Bloq Mayús.
-Voces/v_076ada65	Instructor	5.5	Tus 2 aliados ya están seleccionados: hacé CLIC DERECHO en el CÍRCULO VERDE y caminan hasta allí.
-Voces/v_9ce90c25	Instructor	4.8	Apuntá al círculo verde y clic derecho. Cerca del círculo alcanza.
-Voces/v_9c0c61c3	Instructor	4.4	Presioná [TAB] otra vez: volvés a mirar por los ojos de tu soldado.
-Voces/v_3e70bd5f	Instructor	3.2	TAB alterna entre la vista táctica y la primera persona.
-Voces/v_42b30c27	Instructor	4.4	Caminá hasta el CÍRCULO VERDE del tanque y apretá [E] para subir.
-Voces/v_ba8167ce	Instructor	4.0	Parate dentro del círculo del piso, junto al tanque, y apretá E.
-Voces/v_2134c5ec	Instructor	3.6	Presioná [2]: te sentás en el CAÑÓN del tanque.
-Voces/v_8a00ccc2	Instructor	5.6	1 conductor · 2 cañón · 3 metralleta · 4 pasajero.
-Voces/v_d6f3a860	Instructor	5.3	¡Vienen enemigos! Apuntá con el mouse y dispará el cañón con el CLIC IZQUIERDO.
-Voces/v_652bc303	Instructor	4.6	Mové el mouse para apuntar el cañón hacia los soldados rojos y hacé clic izquierdo.
-Voces/v_2956fa0f	Instructor	5.3	¡Tutorial completado! Ya sabés moverte, disparar, dar órdenes y usar el tanque.
-Voces/v_fe24a0cb	Instructor	3.1	Mové el MOUSE hacia los costados para girar la cámara.
-Voces/v_d2878fd9	Instructor	3.3	Ahora mové el MOUSE hacia arriba y hacia abajo.
-Voces/v_d4f17368	Instructor	3.1	Subí y bajá el mouse: la mira sigue tu mano.
-Voces/v_0e39e676	Instructor	7.5	Mantené SHIFT mientras caminás hacia adelante con W: corrés, las piernas se aceleran y tus aliados corren con vos.
-Voces/v_1d8be819	Instructor	4.7	SHIFT izquierdo y W a la vez. No sirve agachado ni apuntando.
-Voces/v_1045851a	Instructor	2.5	Soltá SHIFT: volvés al paso normal.
-Voces/v_0d89ee52	Instructor	2.7	Dejá de apretar SHIFT sin dejar de caminar.
-Voces/v_7fa89c02	Instructor	5.1	Apuntá la mira al ENEMIGO ROJO y dispará con el CLIC IZQUIERDO (mantenelo para ráfaga).
-Voces/v_27faec51	Instructor	5.1	Ahora dispará a la PARED GRIS: la bala levanta cubitos amarillos y no la rompe.
-Voces/v_852e0bab	Instructor	3.9	La pared gris es indestructible: solo comprueba el impacto.
-Voces/v_df78aeef	Instructor	4.1	Dispará a la CAJA AMARILLA hasta destruirla: cada impacto la daña.
-Voces/v_25692dfd	Instructor	2.4	Seguí disparando a la caja hasta que se derrumbe.
-Voces/v_419c5a2d	Instructor	10.7	Mantené apretada la tecla [Q]: se abre el RADIAL. Siempre ofrece IR ALLÍ, CUBRIRSE y POSICIÓN; lo demás aparece en DORADO solo si apuntás a algo con lo que se puede interactuar.
-Voces/v_d791b8d7	Instructor	11.4	Mantené Q sin soltarla. Un TOQUE corto de Q hace otra cosa: ejecuta al instante la acción rápida de lo que mirás (ATACAR al enemigo, CURAR/REANIMAR al herido o caído, que un aliado te SIGA).
-Voces/v_179c5814	Instructor	11.3	MIRÁ a un aliado (columna celeste) y mantené [Q]: arriba aparece POSEER en dorado. Mové el mouse hacia ARRIBA (POSEER), seguí hacia AFUERA hasta POSEER A ESTE y soltá Q: tomás su control.
-Voces/v_29595dfa	Instructor	5.8	Primero dejá al aliado en el centro de la mira; recién después mantené Q (la mira se congela al abrirse).
-Voces/v_f9838bab	Instructor	5.4	Mantené apretada la tecla CTRL: tu soldado se agacha (menos visible y más preciso).
-Voces/v_f2f31469	Instructor	3.3	Es la tecla Ctrl de la izquierda del teclado.
-Voces/v_34709525	Instructor	3.1	Soltá CTRL para volver a ponerte de pie.
-Voces/v_5ab81215	Instructor	2.7	Basta con dejar de apretar Ctrl.
-Voces/v_e7e12d54	Instructor	8.0	Apretá la barra ESPACIADORA: tu soldado salta. Mirá el cuerpo: las piernas se recogen en el aire y no se hunde en el piso.
-Voces/v_25627cb6	Instructor	4.3	Barra espaciadora. No se puede saltar agachado ni desde la torreta.
-Voces/v_4f33fc4b	Instructor	4.9	Esperá a caer: al tocar el piso suena el golpe y la cámara se sacude un poco.
-Voces/v_beec716e	Instructor	2.7	Cae solo, no hace falta apretar nada.
-Voces/v_e48b5d5d	Instructor	5.0	Mantené apretado el CLIC DERECHO: apuntás con la mira del arma y la cámara hace zoom.
-Voces/v_73eddb6e	Instructor	4.1	Mantené el botón derecho del mouse apretado (no lo sueltes todavía).
-Voces/v_282697fd	Instructor	7.1	Sin soltar: la cámara viaja de encima del hombro a los ojos del soldado (primera persona). Fijate cómo la mira respira.
-Voces/v_fbd43b81	Instructor	3.1	Seguí manteniendo el clic derecho un segundo más.
-Voces/v_992ccf3b	Instructor	3.5	Sin soltar el clic derecho, dispará con el CLIC IZQUIERDO.
-Voces/v_030dfd1b	Instructor	3.1	Con el derecho apretado, clic izquierdo para disparar.
-Voces/v_2560e786	Instructor	4.1	Soltá el clic derecho: la cámara vuelve a verte por encima del hombro.
-Voces/v_eaa14a55	Instructor	2.4	Basta con soltar el botón derecho.
-Voces/v_46c0c340	Instructor	12.0	Cambiá de arma con [1] [2] [3] (o la rueda del mouse). Cada arma suena distinto al sacarla, al disparar y al recargar, y tiene su PROPIA MIRA (cruz, punto, anillo, chevrón, mildot...).
-Voces/v_863cf112	Instructor	3.2	Apretá 2 o 3 (o girá la rueda del mouse).
-Voces/v_cf4ca05c	Instructor	9.1	Dispará unas balas y apretá [R]: cada arma recarga con su propia secuencia (cargador, cerrojo, cartuchos, tapa de la caja...) y avisa RECARGANDO.
-Voces/v_c85603ee	Instructor	4.3	Primero gastá una bala con el clic izquierdo: con el cargador lleno no recarga.
-Voces/v_307e32f2	Instructor	5.1	Mantené el CLIC DERECHO con esta arma: la retícula de la mira es distinta a la anterior.
-Voces/v_3fc64f64	Instructor	3.0	Clic derecho mantenido con el arma que acabas de elegir.
-Voces/v_eef068a0	Instructor	8.2	Apretá [F]: tu soldado saca el cuchillo y da un tajo (arco brillante y silbido). No gasta balas y funciona con cualquier arma.
-Voces/v_d9af48b5	Instructor	3.6	Tecla F. Tiene una pequeña espera entre tajos.
-Voces/v_9dfe8a2b	Instructor	7.6	Caminá hasta el ENEMIGO ROJO (a 2 m o menos) y dale un tajo con [F]: golpe sordo, chispa roja y sacudida.
-Voces/v_a3d3f250	Instructor	4.7	El cuchillo llega a 2 m. Acercate de frente al enemigo.
-Voces/v_8a6c8a0d	Instructor	3.2	Seguí dándole tajos con [F] hasta derribarlo.
-Voces/v_33be30c1	Instructor	4.0	Cada cuchillada le quita más de la mitad de la vida a un enemigo normal.
-Voces/v_06c45733	Instructor	9.9	Mantené apretada la tecla [G]: aparece la CURVA exacta de la granada y un anillo con el radio de la explosión donde va a caer. Apuntá al enemigo rojo.
-Voces/v_119d9c96	Instructor	4.3	Mantené G sin soltarla. Bajá un poco la mira si cae corto.
-Voces/v_844a1276	Instructor	9.5	Con el anillo sobre el enemigo, SOLTÁ [G]: la granada sale, rebota si choca y suena el tic-tac del fusible. (Clic derecho o Esc: la guardás.)
-Voces/v_d9ae1bf8	Instructor	1.6	Soltá la tecla G.
-Voces/v_953e9d38	Instructor	8.0	Esperá 2 segundos y medio: explota con estruendo, sacudida y daño con caída hacia el borde del anillo. No lastima a tu bando.
-Voces/v_2641d181	Instructor	5.3	Alejate del anillo si lanzaste cerca de vos (tu bando no recibe daño, pero la onda empuja).
-Voces/v_6636e627	Instructor	15.9	Ya gastaste granadas y perdiste vida. En la misión hay CAJAS DE SUMINISTROS (verdes, con cruz blanca, flotan y giran). Caminá hasta la que tenés delante: te repone las 3 granadas y cura el 60 % de la vida. Se vuelve a llenar a los 45 segundos.
-Voces/v_81cc08f6	Instructor	2.3	Caminá hacia la caja hasta tocarla.
-Voces/v_4c48a96f	Instructor	8.4	Mantené apretada la tecla [T]: los puntos de cobertura del piso (discos celestes) se hacen visibles. Soltando la tecla se esconden.
-Voces/v_694cf019	Instructor	2.7	La tecla T está arriba de la F y la G.
-Voces/v_59eceeeb	Instructor	6.7	Soltá la tecla [T]: el mapa vuelve a quedar limpio. (Con el radial sobre CUBRIRSE también se ven.)
-Voces/v_22bc74ee	Instructor	1.5	Dejá de apretar T.
-Voces/v_ae083891	Instructor	10.5	Arrastrá un recuadro con el CLIC IZQUIERDO alrededor de tus 2 aliados (columnas celestes), o Ctrl+A. Rueda del mouse: zoom hacia donde apuntás con el cursor.
-Voces/v_16105ad3	Instructor	4.3	Mantené el clic izquierdo y arrastrá un recuadro que los incluya a los dos.
-Voces/v_73d76913	Instructor	7.2	Clic DERECHO sobre el CÍRCULO VERDE: los 2 aliados caminan hasta allí. (Rueda del mouse: zoom hacia el cursor.)
-Voces/v_e7f84707	Instructor	4.3	Presioná [TAB] otra vez para volver a mirar por los ojos de tu soldado.
-Voces/v_778e283d	Instructor	4.6	Hacé un CLIC IZQUIERDO en la pantalla: el mouse vuelve a controlar la cámara.
-Voces/v_1cb13187	Instructor	3.3	Hace falta un clic para capturar el mouse otra vez.
-Voces/v_91d47121	Instructor	8.7	Mantené [Q], elegí POSICIÓN (siempre está) y seguí hacia AFUERA hasta SÍGANME (la pista celeste late). Soltá Q: los 2 aliados vienen hacia vos.
-Voces/v_d01fe537	Instructor	3.2	POSICIÓN; SÍGANME es la segunda opción del anillo de afuera.
-Voces/v_90d63714	Instructor	3.9	Mirá cómo vienen: cada aliado que te sigue lo marca el ícono verde.
-Voces/v_30831c52	Instructor	2.8	Esperá unos segundos: caminan hacia vos.
-Voces/v_28860e99	Instructor	6.8	Ahora que se queden: [Q], POSICIÓN y TODOS QUIETOS (la primera opción). Se plantan donde están y ya no te siguen.
-Voces/v_728c4049	Instructor	2.2	Es la primera opción de POSICIÓN.
-Voces/v_9a6bd525	Instructor	6.2	Tus aliados se adelantaron. Mirá a uno, mantené SHIFT y hacé CLIC DERECHO sobre él: queda seleccionado.
-Voces/v_fad3158e	Instructor	4.4	Girá el mouse hasta tener a un aliado en la mira (están unos 9 metros delante).
-Voces/v_7e2350a3	Instructor	4.6	Con el aliado seleccionado, hacé CLIC DERECHO en el SUELO: caminará hasta allí.
-Voces/v_e0ed8eef	Instructor	3.1	Apuntá al piso (no a una pared) y clic derecho.
-Voces/v_22ddaa70	Instructor	10.0	Mirá al SUELO donde querés que vayan (círculo verde) y mantené [Q]: IR ALLÍ está siempre. Elegí TODOS: los 2 aliados caminan hasta el punto que apuntabas.
-Voces/v_fb308104	Instructor	6.1	IR ALLÍ es la primera categoría; TODOS la primera opción. Apuntá al piso antes de mantener Q.
-Voces/v_d6ad668b	Instructor	7.6	Ahora mirá al ENEMIGO ROJO y mantené [Q]: ATACAR aparece en dorado. Elegí TODOS: tus aliados le disparan.
-Voces/v_56452720	Instructor	4.0	Dejá al enemigo rojo en el centro de la mira antes de mantener Q.
-Voces/v_fdfc1f97	Instructor	3.6	Mirá cómo se paran a disparar. Esperá a que caiga.
-Voces/v_48511101	Instructor	2.4	Tardan un par de segundos en verlo y apuntar.
-Voces/v_ba11a947	Instructor	8.0	Mantené [Q], elegí POSICIÓN y seguí hasta FORMAR LÍNEA: los aliados se colocan uno al lado del otro, de cara hacia donde mirás.
-Voces/v_456315ea	Instructor	3.3	POSICIÓN; FORMAR LÍNEA es la tercera opción del anillo de afuera.
-Voces/v_948c746a	Instructor	4.8	Ahora FORMAR CUÑA (la cuarta opción): forman una V con la punta hacia adelante.
-Voces/v_38394bfb	Instructor	3.2	POSICIÓN; FORMAR CUÑA está justo a continuación de FORMAR LÍNEA.
-Voces/v_ee8e8666	Instructor	4.9	Por último RETIRADA (la última opción): los aliados vuelven hacia vos a cubierto.
-Voces/v_00d87b50	Instructor	2.6	POSICIÓN; RETIRADA es la última opción.
-Voces/v_e4b0f31b	Instructor	13.4	Mirá hacia las 2 coberturas de sacos (columnas naranjas). Mantené [Q], elegí CUBRIRSE (los discos celestes de cobertura se ven mientras el radial está ahí) y seguí hasta TODOS: se ponen del lado protegido, lejos de donde mirás.
-Voces/v_f7451d05	Instructor	4.3	CUBRIRSE; TODOS es la primera opción. Mirá antes hacia los sacos.
-Voces/v_d4e2d3cb	Instructor	3.9	Esperá: caminan, se agachan detrás de los sacos y quedan a cubierto.
-Voces/v_40952f76	Instructor	1.6	Tardan unos segundos.
-Voces/v_25f18141	Instructor	15.1	Un aliado está herido (columna roja, mirá su barra abajo a la izquierda). MIRALO y mantené [Q]: CURAR aparece en dorado arriba. Seguí hasta CURAR A ESTE: el médico va y lo atiende. (Solo aparece si apuntás a un herido y el médico vive.)
-Voces/v_f8b49588	Instructor	2.7	Dejá al herido en la mira antes de mantener Q.
-Voces/v_f224285d	Instructor	4.0	Esperá: el médico llega junto al herido y le devuelve la vida.
-Voces/v_dd3bd813	Instructor	3.1	El médico tiene que llegar a menos de 2,5 m.
-Voces/v_00081525	Instructor	9.5	Un aliado CAYÓ (columna roja). MIRALO y mantené [Q]: REANIMAR aparece en dorado (solo si queda un médico vivo). Elegí REANIMAR A ESTE.
-Voces/v_f320b522	Instructor	2.8	Dejá al caído en la mira antes de mantener Q.
-Voces/v_9b8c1e2b	Instructor	5.1	Esperá: el médico corre hasta el caído, se queda a su lado 4 segundos y lo reanima.
-Voces/v_446a244a	Instructor	12.7	VOS estás herido (barra roja abajo a la izquierda). Con la salud baja, CURAR aparece solo en el radial, sin apuntar a nadie. Mantené [Q], elegí CURAR y CURARME: el médico viene por vos.
-Voces/v_b34eac8e	Instructor	3.5	Con menos del 70% de vida aparece CURAR en dorado.
-Voces/v_e8ae4150	Instructor	4.7	Quedate cerca: el médico llega, suena la campanita y recuperás la vida.
-Voces/v_f446c049	Instructor	11.3	Ahora sos el soldado de ASALTO: apuntá al muro de práctica (a unos 5 m). Al apuntarlo, el radial [Q] ofrece DEMOLER en dorado. Solo el asalto puede demoler.
-Voces/v_35a4418a	Instructor	2.8	Mirá al bloque marcado con la columna naranja.
-Voces/v_b9664086	Instructor	7.7	Manteniendo el muro en la mira, mantené [Q]: DEMOLER aparece en dorado. Elegí YO DEMUELO (la segunda opción).
-Voces/v_7efa213b	Instructor	3.7	DEMOLER solo aparece si apuntás al muro y sos el asalto.
-Voces/v_d6c76dff	Instructor	6.8	Mantené CTRL (agachado) y NO te muevas: aparece un anillo que se llena en 4 segundos y suenan los pitidos de la carga.
-Voces/v_fd98786c	Instructor	2.8	Si te levantás o te movés, la carga se cancela.
-Voces/v_fa00da9a	Instructor	4.9	Seguí quieto hasta que el anillo se llene: la carga explota y el muro desaparece.
-Voces/v_915e2b00	Instructor	2.6	Tarda 4 segundos seguidos, quieto y agachado.
-Voces/v_74bd667f	Instructor	12.2	Ahora manejás a otro soldado y el ASALTO es tu aliado. Apuntá al muro (a unos 24 m), mantené [Q] y elegí ASALTO DEMUELE (la primera opción): tu aliado corre, se agacha y planta la carga.
-Voces/v_b63ab692	Instructor	3.3	DEMOLER en dorado; ASALTO DEMUELE es la primera opción.
-Voces/v_dd7ecfe1	Instructor	10.3	Sin dejar de mirar el muro, mantené [Q] otra vez: DEMOLER ofrece CANCELAR (la última opción) mientras el asalto está yendo o plantando. Elegila: se detiene.
-Voces/v_45f954bd	Instructor	5.7	Hay que hacerlo antes de que la carga llegue a 4 s. Mirá el muro y usá el radial rápido.
-Voces/v_98d27f65	Instructor	3.3	Volvé a elegir ASALTO DEMUELE. Esta vez no canceles.
-Voces/v_41b09541	Instructor	1.9	Q, DEMOLER, ASALTO DEMUELE.
-Voces/v_302f5a8c	Instructor	5.6	Esperá 4 segundos: la carga explota (estruendo, onda y pitidos) y el muro desaparece.
-Voces/v_90c50ca5	Instructor	3.6	El asalto tiene que llegar, agacharse y quedarse quieto 4 s.
-Voces/v_e9f98c1b	Instructor	5.7	Caminá hasta la AMETRALLADORA FIJA marcada con la columna naranja. Es fija: no se lleva.
-Voces/v_da145d9e	Instructor	2.3	Está unos 9 m delante de vos.
-Voces/v_77c00cd0	Instructor	14.1	Mirala y mantené [Q]: TORRETA FIJA aparece en dorado. Elegí USAR LA TORRETA: te plantás detrás del arma. Solo girás dentro de un arco y no podés caminar. (En este paso [E] está desactivado para que practiques el radial.)
-Voces/v_e97df081	Instructor	4.3	Apuntá a la torreta antes de mantener Q; el cartel dorado la marca.
-Voces/v_d6fa0d9c	Instructor	6.7	Dispará con el CLIC IZQUIERDO: la cinta tiene 100 balas. Con el CLIC DERECHO mantenido mirás por la mira.
-Voces/v_16c60ecb	Instructor	2.0	Clic izquierdo mantenido.
-Voces/v_142f1b79	Instructor	8.3	Mantené [Q] otra vez: estando en la torreta el radial ofrece SALIR DE LA TORRETA. Elegila (volvés a tu arma y a tu lugar).
-Voces/v_17ebb557	Instructor	3.5	TORRETA FIJA; SALIR DE LA TORRETA es la segunda opción.
-Voces/v_8ca78b3f	Instructor	10.3	Apretá [F4]: NADIE de tu bando recibe daño (ni vos, ni tus aliados, ni tu tanque). Abajo aparece el cartel dorado. Sirve para probar y para practicar.
-Voces/v_6d95addc	Instructor	2.6	Tecla F4, arriba del teclado.
-Voces/v_baf823a7	Instructor	4.3	Apretá [F4] de nuevo para apagarlo y volver al daño normal.
-Voces/v_6dc78da6	Instructor	1.6	Tecla F4.
-Voces/v_3b0ef7c0	Instructor	4.6	Caminá hasta el TANQUE marcado con la columna naranja (W A S D).
-Voces/v_bb390381	Instructor	2.8	Está al norte, al final del camino de tierra.
-Voces/v_b4dcf43c	Instructor	11.1	Estás cerca. MIRÁ al tanque y mantené [Q]: TANQUE aparece en dorado; elegí SUBIRME YO (la cuarta opción). (En este paso [E] está desactivado para que practiques el radial.)
-Voces/v_6653d001	Instructor	4.8	Apuntá al tanque antes de mantener Q. Hay que estar a menos de 7 m.
-Voces/v_42e28416	Instructor	7.3	Mantené [Q]: estando en el tanque, TANQUE aparece en dorado. Elegí SUBIR TODOS: tus aliados corren al tanque.
-Voces/v_4d57d30e	Instructor	2.8	TANQUE (dorado); SUBIR TODOS es la primera opción.
-Voces/v_2f1da1df	Instructor	4.6	Tus aliados corren al tanque y se sientan. Esperá a que estén adentro.
-Voces/v_2620d66d	Instructor	3.8	Si uno está lejos tarda un poco: caminan hasta el tanque.
-Voces/v_bc703469	Instructor	5.8	Presioná [2]: pasás al CAÑÓN. Si el puesto está ocupado, INTERCAMBIÁS con quien lo ocupa.
-Voces/v_1190b013	Instructor	13.1	Soltá, apretá [3]: la METRALLETA va en el puesto alto del tanque y usa la MIRILLA NORMAL, igual que las torretas fijas (sin zoom ni periscopio). Apuntá con el mouse y mantené el CLIC IZQUIERDO para ráfagas.
-Voces/v_4b567ea7	Instructor	3.9	El [3] cambia de asiento; la metralleta no lleva mira óptica.
-Voces/v_26600cfe	Instructor	4.7	Soltá el clic derecho y apretá [2]: la cámara vuelve a la tercera persona.
-Voces/v_bc7966a2	Instructor	2.5	Soltá el botón derecho y apretá 2.
-Voces/v_4e8cf68d	Instructor	8.1	Mirá al SUELO, adelante en el camino. Mantené [Q], elegí TANQUE y seguí hasta TANQUE ALLÍ: un aliado conduce hasta ahí.
-Voces/v_ce41a794	Instructor	8.8	Bajá la mira hasta ver el suelo delante del tanque. TANQUE ALLÍ es la tercera opción. El tanque APLASTA los obstáculos y los enemigos que se le cruzan.
-Voces/v_5038a54a	Instructor	5.4	¡Vienen enemigos! Apuntá el cañón con el mouse y dispará con el CLIC IZQUIERDO.
-Voces/v_ba7565e2	Instructor	6.2	Seguí disparando: hay que derribar a 3 enemigos. (La metralleta de un aliado también ayuda.)
-Voces/v_29991ae5	Instructor	3.8	Apuntá el cañón a los soldados rojos que se acercan y dispará.
-Voces/v_a886fee7	Instructor	5.5	Seguí mandando el tanque con [Q] → TANQUE → TANQUE ALLÍ hasta la META DORADA, al final del camino.
-Voces/v_339d4755	Instructor	4.5	Apuntá al suelo, cerca de la baliza dorada, y usá el radial.
-Voces/v_57e72121	Instructor	9.0	Llegaste. Mantené [Q]: TANQUE aparece en dorado. Elegí BAJAR TODOS (la segunda opción): tus aliados bajan del tanque (vos te quedás).
-Voces/v_79d26502	Instructor	2.7	TANQUE (dorado); BAJAR TODOS es la segunda opción.
-Voces/v_b18a8fd6	Instructor	2.9	Esperá a que los 2 aliados salgan del tanque.
-Voces/v_1f644283	Instructor	1.8	Tardan un instante en bajar.
-Voces/v_ab9888cc	Instructor	8.9	Ahora vos: mantené [Q], TANQUE y BAJARME YO (la última opción). (En este paso [E] está desactivado para que practiques el radial.)
-Voces/v_9ea243c0	Instructor	3.0	TANQUE (dorado); BAJARME YO es la última opción.
-Voces/v_4ec9e8d1	Instructor	19.4	Aprendiste a moverte, correr y saltar, las armas con su mira y su sonido, el cuchillo, las granadas y las cajas de suministros, y TODOS los comandos del radial: ir allí, atacar, cubrirse, formaciones, curar, reanimar, poner bombas, la ametralladora fija, poseer y el tanque. ¡Buena suerte, comandante!
-Voces/v_5b0900f5	Doc	8.1	Libreta de Doc, víspera. Vega no durmió. Kes revisó el blindado dos veces. Del otro lado de los cerros no se ve ni una luz.
-Voces/v_d8bb959a	Doc	6.1	Libreta de Doc. Paciente 1: Tadeo Ríos. Heridas leves. La culpa no se la puedo vendar.
-Voces/v_63626e12	Doc	6.3	Libreta de Doc. Vega volvió con la cara negra de hollín. Dice que el monte de su infancia ya no está.
-Voces/v_33f479a4	Doc	6.6	Libreta de Doc. Krell dijo el apellido del comandante como quien saluda a un vecino. A Aldana no le gustó nada.
-Voces/v_d7e3b5cb	Doc	6.9	Libreta de Doc. Contamos vagones toda la noche. Nadie se durmió: el suelo temblaba cada pocos minutos.
-Voces/v_c437bb7e	Doc	7.0	Libreta de Doc. Vega desactivó una carga y se quedó mirándose las manos un rato largo. No hizo ningún chiste.
-Voces/v_1b7850d2	Doc	5.1	Libreta de Doc. Kes llegó empapada y no quiso cambiarse hasta dejar el motor seco.
-Voces/v_b5c86cc7	Doc	5.5	Libreta de Doc. Noventa y un trabajadores cruzaron el puente. A uno le di mi abrigo.
-Voces/v_db72a30b	Doc	5.7	Libreta de Doc. Diecisiete nombres nuevos, ninguno herido de bala. Fue un buen día raro.
-Voces/v_df777859	Doc	5.8	Libreta de Doc. Desde arriba el valle parece intacto. Vega dice que así quiere recordarlo.
-Voces/v_56cdd173	Doc	7.1	Libreta de Doc. Escuché mi propia voz leyendo nombres en la radio de la columna. Varios hombres se sacaron el casco.
-Voces/v_7007f1a4	Doc	6.9	Última página. Seis días. El cruce tiene flores puestas sobre las bolsas de arena. No sé quién las trajo.
-Voces/v_b8b3942d	Narrador	8.5	Veinte años de servicio y una sola regla: nadie queda atrás. Habla poco por radio; cuando habla de más, es que algo salió mal.
-Voces/v_a4eaddb5	Narrador	6.7	Nació en el valle que ahora defiende. Carga los explosivos, el lanzacohetes y los peores chistes de la unidad.
-Voces/v_338d7588	Narrador	6.8	Aprendió a arreglar motores antes que a disparar. Si Kes dice que faltan veinte segundos, faltan veinte.
-Voces/v_7e5a7bfa	Narrador	6.6	Dejó una guardia de hospital para venir. Anota en una libreta a cada persona que curó, de cualquier bando.
-Voces/v_341e71ee	Narrador	6.0	Instaló las repetidoras del valle creyendo que eran para los bomberos. Eran para Krell.
-Voces/v_4af8ae02	Narrador	7.8	Ocupó el valle en tres noches sin levantar la voz. Quiere aislarlo del resto del mundo hasta que dé lo mismo quién lo gobierne.
-Voces/v_837ccc71	Vera	3.7	PISTA: uno en cada punta, caminen juntos hasta la marca amarilla
-Voces/v_527f5e4b	Vera	4.0	PISTA: dos en la jaula y uno en el torno; desde arriba suban al resto
-Voces/v_19e271b3	Vera	4.7	PISTA: cada plato mira a la siguiente antena y el último a la luz verde de la represa
-Voces/v_c9121d1b	Vera	4.8	PISTA: atraiganlo junto a un hidrante y ábranlo: el agua dulce le ablanda la costra
-Voces/v_e9656407	Vera	7.0	PISTA: uno se queda en la bomba, otro gira la traba con la presión arriba de 45% y después se baja el mando
-Voces/v_508c1e19	Vera	3.2	PISTA: las dos llaves se giran juntas: uno en cada garita
-Voces/v_22862b96	Aviso	2.9	Perdimos a un compañero. Nadie llegó a levantarlo.
-Voces/v_fe7f91f9	Aviso	2.6	¡Compañero caído! Necesita reanimación.
-Voces/v_323dbef1	Aviso	1.3	Dificultad elegida.
-Voces/v_93fc407a	Aviso	1.5	No alcanzan las chapas.
-Voces/v_bb8541e6	Aviso	1.0	¡Viene otra ola!
-Voces/v_211b25c0	Aviso	0.9	Ola superada.
-Voces/v_4b1af4d6	Aviso	1.3	¡Apareció algo nuevo!
-Voces/v_17e2b999	Aviso	2.1	¡El Zancudo agarró a uno! Empujalo.
-Voces/v_897cc196	Aviso	2.2	¡El Anzuelo agarró a uno de los nuestros!
-Voces/v_6c11ebc8	Aviso	2.8	¡La Costra se llevó a uno! Pegale en la espalda.
-Voces/v_2b9b2d07	Aviso	2.2	Uno de los nuestros volvió a ponerse en pie.
-Voces/v_3f62494c	Aviso	1.6	Un compañero volvió al grupo.
-Voces/v_baca875b	Aviso	1.2	Compañero reanimado.
-Voces/v_dfadfe28	Aviso	1.5	¡Cayó uno de los nuestros!
-Voces/v_717df09f	Aviso	1.5	Perdimos a uno del grupo.
-Voces/v_a34ce3c7	Aviso	3.1	Pista: mirá los surtidores, la comisaría y el cartel.
-Voces/v_aa07a85c	Aviso	1.0	Un fusible más.
-Voces/v_0732760e	Aviso	2.9	Leíste un expediente. Anotá el número del dial.
-Voces/v_b39df330	Aviso	2.2	Anotá la posición de ese cambio de vía.
-Voces/v_3feffb59	Aviso	2.7	Leíste un parte. Anotá el número de la rueda.
-Voces/v_84db063b	Aviso	1.0	Un volante más.
-Voces/v_af764825	Aviso	1.3	El montacargas subió.
-Voces/v_7c3b3669	Aviso	0.9	Ronda ganada.
-Voces/v_b20fe67e	Aviso	0.9	Ronda perdida.
-Voces/v_e5fde61c	Aviso	1.3	Empieza otra ronda.
-Voces/v_a7b64b64	Aviso	1.8	¡Francotirador en una azotea!
-Voces/v_4a5d2a46	Aviso	2.4	Esperando a los que están llegando al helicóptero.
-Voces/v_79375d8f	Aviso	1.5	Llegaron los milicianos.
-Voces/v_47761a48	Aviso	1.5	Milicianos liberados.
-Voces/v_67e8003c	Aviso	1.2	Van a operar la radio.
-Voces/v_1a7a97c3	Aviso	1.8	La radio ya está atendida.
-Voces/v_fa392918	Aviso	3.3	¡Cayó un sector! Sus enemigos avanzan hacia la radio.
-Voces/v_e0f7834d	Aviso	1.1	Sector recuperado.
-Voces/v_28bb56ff	Aviso	1.4	¡Otra oleada en camino!
-Voces/v_6b624334	Aviso	2.7	El aliado cayó. Volvé a mandar a alguien.
-Voces/v_f5ed4875	Aviso	1.0	Partida cargada.
-Voces/v_ba1c8616	Aviso	2.2	Carga adosada al blindado. ¡Alejate!
-Voces/v_9b8efe61	Aviso	1.6	Carga colocada. ¡Alejate!
-Voces/v_ff4bbc8b	Aviso	1.3	Van a colocar la carga.
-Voces/v_d45d8712	Aviso	0.8	Puesto volado.
-Voces/v_b31c797d	Aviso	3.5	Tanque destruido. Resistí, que el helicóptero está en camino.
-Voces/v_5a6c054a	Aviso	2.3	Acercate a la base y apretá la tecla e.
-Voces/v_df465d06	Aviso	0.9	Soldado caído.
-Voces/v_16fb285a	Aviso	1.0	¡Volvé a la ruta!
-Voces/v_652336e5	Aviso	1.3	Auto enemigo destruido.
-Voces/v_7892c59a	Aviso	1.6	¡Refuerzos por la escalera!
-Voces/v_c7360709	Aviso	0.9	Paso guardado.
-Voces/v_0676bf1e	Aviso	1.2	Carga desactivada.
-Voces/v_492ce129	Aviso	1.1	¡Explota un tanque!
-Voces/v_c13eed72	Aviso	1.7	Cambiaste de arma principal.
-Voces/v_fee2290c	Aviso	1.6	Cambiado el orden de la escuadra.
-Voces/v_cd787d2d	Aviso	1.7	Eso lo puede hacer otro soldado.
-Voces/v_ffaebc26	Aviso	3.2	Eso te toca a vos. Acercate y mantené la tecla e.
-Voces/v_7cedd1fd	Aviso	2.0	No queda nadie vivo que pueda hacerlo.
-Voces/v_5aa8e244	Aviso	0.9	¡Ataquen a ese!
-Voces/v_ab1ca33b	Aviso	1.2	Cambiaste de soldado.
-Voces/v_317149ab	Aviso	2.6	Mové la mira y soltá la barra espaciadora.
-Voces/v_b386b7c7	Aviso	0.8	Van para allá.
-Voces/v_b8a5ac77	Aviso	1.6	Ese grupo no tiene tropa.
-Voces/v_cc204bcb	Aviso	0.9	Grupo guardado.
-Voces/v_5a92c687	Aviso	1.1	Grupo seleccionado.
-Voces/v_19cd3b5a	Aviso	1.4	Sumá puntos para ganar.
-Voces/v_9cc25a45	Aviso	1.1	Bandera capturada.
-Voces/v_ba0157ad	Aviso	1.6	El enemigo tomó una bandera.
-Voces/v_60fb7101	Aviso	1.2	Perdimos una bandera.
-Voces/v_0de3111b	Aviso	1.3	¡Una bandera bajo ataque!
-Voces/v_31801a8c	Aviso	0.7	¡Victoria!
-Voces/v_adc81744	Aviso	0.5	Derrota.
-Voces/v_5f6e1ed0	Aviso	1.1	Punto reconocido.
-Voces/v_4a719a37	Aviso	2.4	Sin acción. La escuadra se recupera.
-Voces/v_b49009b4	Aviso	1.9	Llegaste al centro. ¡Resistí!
+Historia/temporal_a1	Doc	4.5	Se viene un huracán encima del caserío. Todavía hay gente en los sótanos.
+Historia/temporal_a2	Aldana	5.9	Sin baliza el helicóptero no nos encuentra. Junten combustible y enciendan el generador.
+Historia/temporal_a3	Tadeo	3.2	Con ese viento las balas se van de costado. Las paredes cubren.
+Historia/temporal_a4	Vega	1.5	¿Y si el viento me lleva?
+Historia/temporal_a5	Kes	1.6	Te anoto como carga perdida.
+Historia/temporal_d1	Doc	3.3	Subimos a diecisiete vecinos. A uno en brazos.
+Historia/temporal_d2	Aldana	2.9	El helicóptero es nuestro hasta que se mueva el convoy.
+Historia/temporal_d3	Tadeo	3.8	El convoy lleva mi equipo para la antena. Sin eso no sale nada del valle.
+Historia/temporal_d4	Vega	3.1	Nunca pensé que me iba a gustar tanto un techo.
+Historia/tutorial_a1	Aldana	6.3	Hace tres noches el valle dejó de contestar. Sin teléfonos, sin radios, sin nadie en la ruta.
+Historia/tutorial_a2	Vega	4.4	Mi viejo vive en ese valle. No me digan que se cortó un cable.
+Historia/tutorial_a3	Aldana	7.0	No se cortó nada. Alguien lo apagó. Antes de entrar, quiero ver que siguen sabiendo moverse juntos.
+Historia/tutorial_a4	Kes	3.6	Tres soldados, un blindado y un solo plan. Puedo contarlos.
+Historia/tutorial_a5	Doc	4.0	Y yo puedo remendarlos. Preferiría no estrenar la libreta hoy.
+Historia/tutorial_a6	Krell	7.9	A quien escuche: el valle está en orden. No vengan. Sería descortés obligarme a repetirlo.
+Historia/tutorial_d1	Kes	3.4	Entrenamiento completo. Sin bajas, salvo los muñecos.
+Historia/tutorial_d2	Vega	2.0	Los muñecos se lo buscaron.
+Historia/tutorial_d3	Aldana	5.7	Interceptamos una señal débil en la aldea del norte. Un civil pide ayuda en código.
+Historia/tutorial_d4	Doc	1.8	¿Sabemos en qué estado está?
+Historia/tutorial_d5	Aldana	4.0	Sabemos que sigue transmitiendo. Salimos esta noche.
+Historia/vias_a1	Kes	3.9	Krell mueve munición por tren hacia el puente. Los trenes no paran por nadie.
+Historia/vias_a2	Aldana	4.0	Cortan las balizas, le sacan el blindaje al helicóptero y lo bajan.
+Historia/vias_a3	Aldana	5.4	Después desvían el tren de munición: dos palancas, y a sostener la cabina de señales.
+Historia/vias_a4	Tadeo	3.9	Las balizas son mías. Las instalé yo. Se apagan con la llave del costado.
+Historia/vias_a5	Vega	4.2	Mirá a los dos lados antes de cruzar. Me lo decía mi vieja.
+Historia/vias_a6	Doc	2.2	Por una vez, hacele caso a alguien.
+Historia/vias_d1	Kes	3.0	Tren desviado. La munición duerme en una vía muerta.
+Historia/vias_d2	Aldana	3.4	Sin ese tren, el puente tiene poca guardia por unas horas.
+Historia/vias_d3	Tadeo	1.8	Van a querer volarlo antes de perderlo.
+Historia/vias_d4	Doc	3.1	Entonces no hay tiempo para dormir. Otra vez.
 Voces/orden_1	Soldado	1.4	Entendido.
 Voces/orden_2	Soldado2	0.3	Voy.
 Voces/orden_3	Soldado	1.6	Listo, jefe.
 Voces/orden_4	Soldado2	0.6	En camino.
 Voces/orden_5	Soldado	1.2	Recibido.
 Voces/orden_6	Soldado2	0.8	Dale, voy.
+Voces/v_0005c4ba	Aviso	1.36	AMETRALLADORA PESADA
+Voces/v_00081525	Instructor	9.5	Un aliado CAYÓ (columna roja). MIRALO y mantené [Q]: REANIMAR aparece en dorado (solo si queda un médico vivo). Elegí REANIMAR A ESTE.
+Voces/v_007a1fa5	Instructor	0.76	Nivel 4
+Voces/v_00b856cf	Aviso	3.9	¡ANTENA DE RADIO DESTRUIDA! EL ENEMIGO YA NO PUEDE PEDIR REFUERZOS
+Voces/v_00d87b50	Instructor	2.6	POSICIÓN; RETIRADA es la última opción.
+Voces/v_00e27a82	Aviso	2.42	EL ENEMIGO TIENE LAS 5: SACALE UNA EN
+Voces/v_01060468	Aviso	0.40	Vega
+Voces/v_01c20a10	Aviso	1.09	SUPERADA · +
+Voces/v_01f733ae	Aviso	1.83	ACERCATE MAS AL MURO (MAX
+Voces/v_023efd04	Aviso	0.45	Ascua
+Voces/v_0256b153	Aviso	2.84	Hay un tornado suelto. A cubierto cuando suene.
+Voces/v_0264552b	Aviso	0.83	ruta parcial
+Voces/v_02c47b79	Aviso	1.03	NADA QUE CANCELAR
+Voces/v_030dfd1b	Instructor	3.1	Con el derecho apretado, clic izquierdo para disparar.
+Voces/v_033d0f88	Aviso	1.30	7 · FORTIN
+Voces/v_039088af	Aviso	1.48	NO HAY MEDICO PARA CURARLO
+Voces/v_0394a118	Aviso	1.2	NADIE PUEDE ATACARLO
+Voces/v_03a9c839	Aviso	0.56	: la rueda
+Voces/v_03ac7bb0	Aviso	2.2	VISTA TÁCTICA · DIRIGÍ A TU EQUIPO
+Voces/v_03b139c9	Aviso	1.22	CAJA DE SUMINISTROS
+Voces/v_03edb069	Aviso	1.94	¡OLA DE FRENTE! BUSCÁ EL PASO
+Voces/v_04a997bd	Aviso	0.62	asegurar
+Voces/v_05068fe6	Aviso	0.51	falso
+Voces/v_055e3088	Instructor	5.0	Tecla F. El cuchillo llega a 2 m: andá de frente al enemigo.
+Voces/v_0571f315	Aviso	0.66	Penitente
+Voces/v_062c0cf5	Aviso	0.79	cruce aliado
+Voces/v_0631cc96	Aviso	2.48	PRIMERO: DETONÁ LAS 2 TORRETAS DE ARTILLERÍA
+Voces/v_0676bf1e	Aviso	1.12	CARGA DESACTIVADA
+Voces/v_06aebca8	Kes	4.0	Yo manejo, vos tirás. Si ves luz roja, gritame para qué lado me corro.
+Voces/v_06c45733	Instructor	9.9	Mantené apretada la tecla [G]: aparece la CURVA exacta de la granada y un anillo con el radio de la explosión donde va a caer. Apuntá al enemigo rojo.
+Voces/v_07294c27	Aviso	0.43	Savia
+Voces/v_076ada65	Instructor	5.5	Tus 2 aliados ya están seleccionados: hacé CLIC DERECHO en el CÍRCULO VERDE y caminan hasta allí.
+Voces/v_0783575b	Aviso	2.5	EL HELICOPTERO ATERRIZO SUBÍ CON [E]
+Voces/v_07e4d444	Aviso	0.59	Carronero
+Voces/v_07fe9280	Aviso	0.92	94
+Voces/v_084fe0bb	Aviso	0.99	Ojo de Oficina
+Voces/v_086e7a9a	Aviso	0.68	¡ESQUIVADO!
+Voces/v_088018a9	Aviso	2.3	El Mojón cayó. ¡A la sala de bombas!
+Voces/v_08c73ca6	Aviso	0.94	700
+Voces/v_08ce2ee5	Aviso	0.56	DIFICIL
+Voces/v_08ed3d6b	Aviso	2.5	¡El Odre revento! La salmuera atrae a la horda
+Voces/v_08fe9413	Aviso	0.88	95
+Voces/v_0915912f	Aviso	1.70	¡CAE EL HELICOPTERO! CORRÉ
+Voces/v_0918aa5c	Aviso	1.09	Jinete de Vagoneta
+Voces/v_0993e186	Aviso	0.92	Corazon de roble
+Voces/v_09fe95a6	Aviso	0.84	96
+Voces/v_0a1d50d6	Aviso	0.46	pedida
+Voces/v_0a6be901	Aviso	0.57	Levadura
+Voces/v_0a961219	Aviso	1.10	SELECCIONÁ A LOS
+Voces/v_0ac60f5f	Aviso	1.41	BotonPantallaCompleta
+Voces/v_0ad5c213	Aviso	1.9	EN LA RADIO NO SE CAMBIA DE SOLDADO
+Voces/v_0ae30f94	Aldana	3.9	Tiradores entre los pinos. Luz roja: ya te apuntaron, cambiá de línea.
+Voces/v_0afe9739	Aviso	0.84	97
+Voces/v_0b274f71	Aviso	0.93	OPERADOR DE DRON
+Voces/v_0bb4eba9	Aviso	1.3	FORMACION EN LINEA
+Voces/v_0bb9a971	Aviso	0.44	Rifle
+Voces/v_0be93af7	Aviso	0.61	Terrones
+Voces/v_0bfe98cc	Aviso	0.51	90
+Voces/v_0c7c89fc	Aviso	0.33	moba
+Voces/v_0caed198	Aviso	1.16	SC Nivel5
+Voces/v_0ce8d410	Aviso	0.90	69
+Voces/v_0ceb8ae0	Aviso	2.12	¡EL TORNADO TE ARRASTRA! ALEJATE
+Voces/v_0cfe9a5f	Aviso	0.72	91
+Voces/v_0d0418f3	Aldana	4.68	Camionetas, motos y un tren por la vía. Los drones vienen de cualquier lado. Los cohetes se revientan en el aire.
+Voces/v_0d23a92b	Aviso	1.17	NO LLEGARON A TIEMPO
+Voces/v_0d31d988	Aviso	0.68	Repetidora
+Voces/v_0d69406b	Aviso	0.94	Botas de marcha
+Voces/v_0d76cd74	Aviso	1.1	ENFERMERO EN CAMINO
+Voces/v_0d89ee52	Instructor	2.7	Dejá de apretar SHIFT sin dejar de caminar.
+Voces/v_0dacd2b6	Aviso	0.65	DEMOLEDOR
+Voces/v_0daed32b	Aviso	1.25	SC Nivel4
+Voces/v_0de8d5a3	Aviso	0.90	68
+Voces/v_0df6d3d5	Aviso	0.49	Shotgun
+Voces/v_0dfe9bf2	Aviso	0.78	92
+Voces/v_0e1f6bf1	Aviso	1.03	Hundieron la lancha
+Voces/v_0e39e676	Instructor	7.5	Mantené SHIFT mientras caminás hacia adelante con W: corrés, las piernas se aceleran y tus aliados corren con vos.
+Voces/v_0e504d68	Aviso	1.37	VOLVER A PRIMERA PERSONA
+Voces/v_0e81b492	Aviso	1.1	OBJETIVO CUMPLIDO
+Voces/v_0ebf48ce	Aviso	0.88	A REANIMAR A
+Voces/v_0efe9d85	Aviso	0.86	93
+Voces/v_102860d5	Aviso	0.34	Tano
+Voces/v_103aebcf	Aviso	1.00	LA BANDERA ENEMIGA
+Voces/v_1045851a	Instructor	2.5	Soltá SHIFT: volvés al paso normal.
+Voces/v_1072b8fc	Aviso	0.97	VEHICULO EN CAMINO
+Voces/v_1094f57c	Aviso	0.88	TOMA EL VOLANTE
+Voces/v_10cb983c	Aviso	1.72	CUBRIRSE HACIA DONDE MIRO (RADIAL)
+Voces/v_10e6799f	Aviso	1.0	DESTINO BLOQUEADO
+Voces/v_11032e7f	Aviso	0.45	Vigia
+Voces/v_11090264	Aviso	1.0	MARCA EN EL PISO
+Voces/v_1190b013	Instructor	13.1	Soltá, apretá [3]: la METRALLETA va en el puesto alto del tanque y usa la MIRILLA NORMAL, igual que las torretas fijas (sin zoom ni periscopio). Apuntá con el mouse y mantené el CLIC IZQUIERDO para ráfagas.
+Voces/v_119d9c96	Instructor	4.3	Mantené G sin soltarla. Bajá un poco la mira si cae corto.
+Voces/v_119f9d40	Aviso	0.32	Heavy
+Voces/v_11db0e59	Aviso	2.70	DIFICULTAD ADAPTATIVA: TE ESTAMOS AYUDANDO
+Voces/v_12019e56	Aviso	0.46	Pistol
+Voces/v_12aedb0a	Aviso	1.14	SC Nivel3
+Voces/v_12bd0b4f	Aviso	0.60	Tortugon
+Voces/v_13413d4f	Aviso	2.58	celda y su cercado (indestructible G1)
+Voces/v_13ac6b26	Aviso	6.79	Antena de radio al este del fortin: demolerla evita los refuerzos de la vuelta · porton norte sellado: carga del Asalto
+Voces/v_13bc5c16	Aviso	0.40	Ines
+Voces/v_13d23432	Aviso	0.49	MEDICO
+Voces/v_13eb1dac	Aviso	0.75	18
+Voces/v_13fd893d	Aviso	4.7	ENERGÍA CORTADA · REFLECTORES APAGADOS · VOLÁ EL PORTÓN NORTE CON LA CARGA
+Voces/v_13fea564	Aviso	0.79	98
+Voces/v_1409ebae	Aviso	1.38	Llego un convoy al cruce
+Voces/v_142f1b79	Instructor	8.3	Mantené [Q] otra vez: estando en la torreta el radial ofrece SALIR DE LA TORRETA. Elegila (volvés a tu arma y a tu lugar).
+Voces/v_143e8451	Aviso	1.13	ya estaba caido
+Voces/v_14556e5e	Aviso	1.21	SIN RÉCORD TODAVÍA
+Voces/v_1470de0a	Aviso	0.45	GRUPO
+Voces/v_14d68047	Aviso	0.80	CHATARREROS
+Voces/v_14e2e486	Aviso	0.55	Rebufo
+Voces/v_14e8e0a8	Aviso	0.88	61
+Voces/v_14eb1f3f	Aviso	0.77	19
+Voces/v_14fea6f7	Aviso	0.82	99
+Voces/v_1581bea4	Aviso	2.13	Agarrate. El río viene crecido.
+Voces/v_15d25b01	Aviso	1.4	NO HAY NADIE MAS ADENTRO
+Voces/v_15dbc3da	Aviso	1.0	VOY A LA TORRETA...
+Voces/v_15e8e23b	Aviso	0.64	60
+Voces/v_16105ad3	Instructor	4.3	Mantené el clic izquierdo y arrastrá un recuadro que los incluya a los dos.
+Voces/v_16480e71	Aviso	2.1	NO HAY ALIADOS LIBRES PARA CUBRIRSE
+Voces/v_16740f7d	Aviso	1.85	CAPITULO 6 · RIO ABAJO
+Voces/v_16c60ecb	Instructor	2.0	Clic izquierdo mantenido.
+Voces/v_16e8e3ce	Aviso	0.92	63
+Voces/v_16fb285a	Aviso	1.00	VOLVÉ A LA RUTA ·
+Voces/v_16ffcdbe	Aviso	0.74	IaTactica
+Voces/v_170149af	Aviso	0.59	SOLDADO
+Voces/v_1704b281	Aviso	1.2	ENJAMBRE DE DRONES
+Voces/v_170cca17	Aviso	3.4	¡EMBOSCADA EN EL SENDERO! ENEMIGOS A AMBOS LADOS DEL BOSQUE
+Voces/v_175b6204	Aviso	1.92	APUNTAR: MIRA EN PRIMERA PERSONA
+Voces/v_177258a3	Aviso	1.45	TANQUE DESTRUIDO RESISTE
+Voces/v_179c5814	Instructor	11.3	MIRÁ a un aliado (columna celeste) y mantené [Q]: arriba aparece POSEER en dorado. Mové el mouse hacia ARRIBA (POSEER), seguí hacia AFUERA hasta POSEER A ESTE y soltá Q: tomás su control.
+Voces/v_17aa5ac2	Aviso	3.39	El ojo pasa en unos minutos. No se confíen de la calma.
+Voces/v_17ce44b2	Aviso	2.75	¡COHETES DEL HALCON! SALÍ DE LOS CIRCULOS ROJOS
+Voces/v_17e8e561	Aviso	0.94	62
+Voces/v_17eb23f8	Aviso	0.61	14
+Voces/v_17ebb557	Instructor	3.5	TORRETA FIJA; SALIR DE LA TORRETA es la segunda opción.
+Voces/v_17f898d4	Aviso	1.00	FuegoDeDesgaste
+Voces/v_18679079	Aviso	3.17	VOS SOS EL INDICADO: ACERCATE Y MANTENÉ [E]
+Voces/v_187a3bf8	Aviso	0.58	CIRCULO
+Voces/v_187dd031	Aviso	5.10	Polvorines (barriles con cartel amarillo): un tiro del Francotirador y vuela el grupo entero
+Voces/v_1894e1a8	Aviso	0.54	Tamborero
+Voces/v_18a840be	Aviso	2.35	¡DESPEGANDO! EXTRACCION EXITOSA
+Voces/v_18ac0041	Aviso	1.10	STRATEGIC POINT
+Voces/v_18e6a10c	Aviso	0.99	sin acercarse
+Voces/v_18e8e6f4	Aviso	0.99	65
+Voces/v_18eb258b	Aviso	0.50	15
+Voces/v_18f863b1	Aviso	0.95	TOPE DE ESE TIPO
+Voces/v_1931e5e8	Aviso	3.06	VERA: ¡Los tengo! La radio de la estación está sin batería
+Voces/v_19503fe7	Aviso	0.62	HumoNegro
+Voces/v_19c05191	Aviso	0.44	Brote
+Voces/v_19e271b3	Vera	4.7	PISTA: cada plato mira a la siguiente antena y el último a la luz verde de la represa
+Voces/v_19e8e887	Aviso	1.01	64
+Voces/v_19eb271e	Aviso	0.76	16
+Voces/v_1a75c80e	Aviso	0.88	Ametralladora
+Voces/v_1ae8ea1a	Aviso	0.94	67
+Voces/v_1aeb28b1	Aviso	0.81	17
+Voces/v_1b40b1a3	Aviso	2.5	CABLE CORTADO: AHORA DESACTIVÁ LAS CARGAS
+Voces/v_1b558601	Aviso	1.36	CONTRAOFENSIVA ENEMIGA
+Voces/v_1b7850d2	Doc	5.1	Libreta de Doc. Kes llegó empapada y no quiso cambiarse hasta dejar el motor seco.
+Voces/v_1bb2ccf7	Aviso	1.6	¡El Campanero llamo a la horda!
+Voces/v_1bbd8c73	Aviso	0.54	Aliado
+Voces/v_1be8ebad	Aviso	0.91	66
+Voces/v_1beb2a44	Aviso	0.43	10
+Voces/v_1c071c29	Aviso	0.68	Flanqueador
+Voces/v_1c6dc72f	Aviso	2.52	SIN ACCION: LA ESCUADRA SE RECUPERA EN
+Voces/v_1cb13187	Instructor	3.3	Hace falta un clic para capturar el mouse otra vez.
+Voces/v_1ceb2bd7	Aviso	0.42	11
+Voces/v_1cfbd81b	Aviso	0.83	AMETRALLADOR
+Voces/v_1d188d3e	Aviso	0.89	AjusteDeDano
+Voces/v_1d4a618e	Aviso	0.59	Nodriza
+Voces/v_1d8be819	Instructor	4.7	SHIFT izquierdo y W a la vez. No sirve agachado ni apuntando.
+Voces/v_1deb2d6a	Aviso	0.42	12
+Voces/v_1e078515	Aviso	3.1	ACERCATE A UNA CAJA DE SUMINISTROS PARA CAMBIAR DE ARMA
+Voces/v_1e26e7ec	Aviso	1.75	muro perimetral de la mansion
+Voces/v_1e6e79f2	Aviso	7.76	Cada camino pide un rol: ASALTO abre las compuertas del oeste · FRANCOTIRADOR apaga las luces del este · MEDICO sostiene la carretera
+Voces/v_1ec17d58	Aviso	2.4	La reja del techo esta abierta: arriba
+Voces/v_1ed701ca	Aviso	1.27	SC Bandera Cantera
+Voces/v_1ee81be0	Aviso	0.70	Oruga de Cal
+Voces/v_1eeb2efd	Aviso	0.45	13
+Voces/v_1f644283	Instructor	1.8	Tardan un instante en bajar.
+Voces/v_1f76630a	Aviso	4.0	OPERACION CUARTEL INFILTRATE Y VOLÁ EL PORTÓN NORTE CON LA CARGA
+Voces/v_1f87fef3	Aviso	1.89	NECESITÁS COHETES O EXPLOSIVOS
+Voces/v_1ff3212f	Aviso	0.73	MORTERISTA
+Voces/v_20140b09	Aviso	3.63	AMETRALLADORA FIJA: apunta, dispara · [E] salir
+Voces/v_2047d9c9	Aviso	0.7	RETIRADA
+Voces/v_20d3c52c	Aviso	1.37	MEDICO VA A REANIMAR A
+Voces/v_2134c5ec	Instructor	3.6	Presioná [2]: te sentás en el CAÑÓN del tanque.
+Voces/v_2145052c	Aviso	0.51	CUADRADO
+Voces/v_214e6566	Aviso	1.76	MIRA DEL CAÑÓN Y LA METRALLETA
+Voces/v_22491e14	Aviso	0.68	CENTINELA
+Voces/v_224f9f9a	Aviso	2.2	El armero se abrio: faltan las llaves
+Voces/v_22593ec4	Aviso	0.48	A y C
+Voces/v_227ceca4	Aviso	0.42	tomar
+Voces/v_22a2fe18	Aviso	0.61	LA PLAZA ·
+Voces/v_22b5c9ed	Aviso	1.03	PUNTO NO VALIDO
+Voces/v_22bc74ee	Instructor	1.5	Dejá de apretar T.
+Voces/v_22ddaa70	Instructor	10.0	Mirá al SUELO donde querés que vayan (círculo verde) y mantené [Q]: IR ALLÍ está siempre. Elegí TODOS: los 2 aliados caminan hasta el punto que apuntabas.
+Voces/v_22e72bc7	Aviso	2.02	CAPITULO 2 · EL SENDERO QUEMADO
+Voces/v_23336d70	Aviso	0.8	TODOS QUIETOS
+Voces/v_23560408	Aviso	2.06	Van bien. No se separen en el patio.
+Voces/v_23594057	Aviso	0.43	A y B
+Voces/v_23b67fa7	Aviso	1.2	SALISTE DE LA TORRETA
+Voces/v_23f43be9	Aviso	0.75	Dinamitero
+Voces/v_24150481	Aviso	0.46	Caldera
+Voces/v_2488774f	Aviso	2.4	PLAZA LIMPIA SE ABRE EL PORTÓN DE LA MANSIÓN
+Voces/v_24d463c4	Aviso	1.8	EL TANQUE YA VA / ESTA AHI
+Voces/v_2560e786	Instructor	4.1	Soltá el clic derecho: la cámara vuelve a verte por encima del hombro.
+Voces/v_25627cb6	Instructor	4.3	Barra espaciadora. No se puede saltar agachado ni desde la torreta.
+Voces/v_25692dfd	Instructor	2.4	Seguí disparando a la caja hasta que se derrumbe.
+Voces/v_256dd450	Aviso	1.08	¡OTRO HELICÓPTERO!
+Voces/v_25a0a0fd	Aviso	2.0	EL CIVIL SE QUEDO ATRAS: VOLVÉ POR EL
+Voces/v_25f18141	Instructor	15.1	Un aliado está herido (columna roja, mirá su barra abajo a la izquierda). MIRALO y mantené [Q]: CURAR aparece en dorado arriba. Seguí hasta CURAR A ESTE: el médico va y lo atiende. (Solo aparece si apuntás a un herido y el médico vive.)
+Voces/v_2620d66d	Instructor	3.8	Si uno está lejos tarda un poco: caminan hasta el tanque.
+Voces/v_2641d181	Instructor	5.3	Alejate del anillo si lanzaste cerca de vos (tu bando no recibe daño, pero la onda empuja).
+Voces/v_26472616	Aviso	0.98	m (MAX
+Voces/v_264cf068	Aviso	1.96	CAPITULO 1 · LA VOZ EN LA ALDEA
+Voces/v_26600cfe	Instructor	4.7	Soltá el clic derecho y apretá [2]: la cámara vuelve a la tercera persona.
+Voces/v_266b097d	Aviso	0.97	LINTERNA APAGADA
+Voces/v_26bef3a7	Aviso	0.42	Acaro
+Voces/v_27511ce3	Aviso	5.94	Las calles cruzan los tres caminos: cambiá de flanco... y de soldado (1/2/3) segun lo que venga
+Voces/v_275c9d0d	Aviso	1.4	APUNTÁ A UN ALIADO CAIDO
+Voces/v_277f417d	Aviso	0.73	Particulas
+Voces/v_279604ce	Aviso	0.62	Cuadricula
+Voces/v_27f86444	Aviso	0.63	Salinero
+Voces/v_27faec51	Instructor	5.1	Ahora dispará a la PARED GRIS: la bala levanta cubitos amarillos y no la rompe.
+Voces/v_282697fd	Instructor	7.1	Sin soltar: la cámara viaja de encima del hombro a los ojos del soldado (primera persona). Fijate cómo la mira respira.
+Voces/v_286e0abe	Aviso	0.33	PUEDE
+Voces/v_28860e99	Instructor	6.8	Ahora que se queden: [Q], POSICIÓN y TODOS QUIETOS (la primera opción). Se plantan donde están y ya no te siguen.
+Voces/v_28b332fa	Aviso	0.83	ColumnaDeHumo
+Voces/v_28c19c78	Aviso	0.66	PARAMEDICO
+Voces/v_2956fa0f	Instructor	5.3	¡Tutorial completado! Ya sabés moverte, disparar, dar órdenes y usar el tanque.
+Voces/v_29595dfa	Instructor	5.8	Primero dejá al aliado en el centro de la mira; recién después mantené Q (la mira se congela al abrirse).
+Voces/v_295f74c4	Aviso	1.0	¡Hidrante abierto!
+Voces/v_2971a704	Aviso	0.87	PolvoDeEntrega
+Voces/v_298161a1	Aviso	0.96	SENDERO QUEMADO
+Voces/v_2988576d	Vega	3.6	Detonadores armados. Ahora sí: ¡corran!
+Voces/v_29991ae5	Instructor	3.8	Apuntá el cañón a los soldados rojos que se acercan y dispará.
+Voces/v_29a56e49	Aviso	0.8	TORRETA OCUPADA
+Voces/v_2a2c60d0	Aviso	0.89	PUENTE CORTADO
+Voces/v_2aadd292	Aviso	0.51	OPERAR
+Voces/v_2ab28642	Aviso	5.99	La baliza cian marca al rehen. Al sacarlo, el enemigo CIERRA el camino por el que subiste: volvé por otro
+Voces/v_2ad1ea00	Aviso	1.9	NADIE TIENE GRANADAS O NO ALCANZA
+Voces/v_2aebaee2	Aviso	0.7	Vía armada
+Voces/v_2b3e7d36	Aviso	0.73	CONTROLÁS A
+Voces/v_2b65d792	Aviso	0.47	RECTA
+Voces/v_2b98a2b0	Aviso	0.68	500
+Voces/v_2bb4b794	Aviso	3.28	NICO: "La sal de abajo es negra. Paz tose cristales."
+Voces/v_2bdb1b6b	Aviso	0.42	va en
+Voces/v_2c2b2453	Aviso	0.55	Tejedora
+Voces/v_2c4a9ce5	Aviso	0.60	Capataz
+Voces/v_2c86e0d4	Aviso	0.46	revivi
+Voces/v_2c9656e5	Aviso	0.49	Vapor
+Voces/v_2cbb9ca7	Aviso	0.46	PESADO
+Voces/v_2ce80417	Aviso	1.99	MANTENÉ [E] PARA DESACTIVAR
+Voces/v_2d41f509	Aviso	6.5	B EN EL MAPA: LAS BANDERAS · [Ñ] COMPRAR · F5-F8 / F11: ORDENES
+Voces/v_2d8790a2	Aviso	2.09	MURO DEMASIADO GRANDE PARA UNA CARGA
+Voces/v_2e3ab669	Aviso	6.10	Oeste: COMPUERTA blindada (solo el Asalto la demuele) · vigias en las torres: se los iguala con el Francotirador
+Voces/v_2e650090	Aviso	0.71	SARGENTO
+Voces/v_2e689546	Aviso	1.94	LA RADIO NO ESTA LISTA TODAVIA
+Voces/v_2e7b2351	Aviso	0.42	Galgo
+Voces/v_2e9b4e87	Aviso	1.08	EXPLOTA EL TANQUE
+Voces/v_2ec3cb65	Aviso	1.7	¡TE PERSIGUEN! NO TE FRENES
+Voces/v_2ed3d6ed	Aviso	0.55	BRECHERO
+Voces/v_2f1da1df	Instructor	4.6	Tus aliados corren al tanque y se sientan. Esperá a que estén adentro.
+Voces/v_2f700894	Aviso	2.1	BAJAN DEL PUENTE A RECUPERAR EL PUESTO
+Voces/v_2fa97272	Aviso	0.84	Viene el tren
+Voces/v_2feb9243	Aviso	0.53	SOLO EL
+Voces/v_300ca0d0	Aviso	0.49	5
+Voces/v_30196ae0	Aviso	0.90	CUALQUIER ALIADO
+Voces/v_302f5a8c	Instructor	5.6	Esperá 4 segundos: la carga explota (estruendo, onda y pitidos) y el muro desaparece.
+Voces/v_3042af20	Aviso	2.4	LLEGO LA COLUMNA: EL PUENTE ES NUESTRO
+Voces/v_307e32f2	Instructor	5.1	Mantené el CLIC DERECHO con esta arma: la retícula de la mira es distinta a la anterior.
+Voces/v_30831c52	Instructor	2.8	Esperá unos segundos: caminan hacia vos.
+Voces/v_310ca263	Aviso	0.38	4
+Voces/v_313942b4	Aviso	2.8	Volvio la luz... y salto la alarma del surtidor
+Voces/v_3142c4fe	Aviso	1.44	2 · CAMPO DE TIRO
+Voces/v_31801a8c	Aviso	0.60	VICTORIA
+Voces/v_3183672f	Aviso	1.21	TrazadorasSueltas
+Voces/v_31b5dda0	Aviso	0.73	por ciento
+Voces/v_320ca3f6	Aviso	0.47	7
+Voces/v_324f813e	Aviso	0.57	CUCHILLO
+Voces/v_325f7e47	Aviso	1.4	NO HAY COBERTURA LIBRE AHI
+Voces/v_326ba205	Aviso	0.55	Picahielo
+Voces/v_32bd1834	Aviso	0.90	NO HAY SOLDADO
+Voces/v_330ca589	Aviso	0.45	6
+Voces/v_338d7588	Narrador	6.8	Aprendió a arreglar motores antes que a disparar. Si Kes dice que faltan veinte segundos, faltan veinte.
+Voces/v_339d4755	Instructor	4.5	Apuntá al suelo, cerca de la baliza dorada, y usá el radial.
+Voces/v_33aa5b62	Aviso	0.68	SAL NEGRA
+Voces/v_33be30c1	Instructor	4.0	Cada cuchillada le quita más de la mitad de la vida a un enemigo normal.
+Voces/v_33f479a4	Doc	6.6	Libreta de Doc. Krell dijo el apellido del comandante como quien saluda a un vecino. A Aldana no le gustó nada.
+Voces/v_340ca71c	Aviso	0.35	1
+Voces/v_341b4142	Aviso	0.43	¡ROCA!
+Voces/v_341e71ee	Narrador	6.0	Instaló las repetidoras del valle creyendo que eran para los bomberos. Eran para Krell.
+Voces/v_34a46fb3	Aviso	0.82	Boca de Pozo
+Voces/v_34bb9e4f	Aviso	0.50	OLEADA
+Voces/v_34fde403	Aviso	0.90	MotorDeCohete
+Voces/v_350ca8af	Aviso	0.37	0
+Voces/v_35202b65	Aviso	1.14	NO HAY A QUIEN ATACAR
+Voces/v_354078e1	Aviso	1.3	NADIE HERIDO CERCA
+Voces/v_355a7b1c	Instructor	5.93	Mantené X (agachado) y NO te muevas: aparece un anillo que se llena en 4 segundos y suenan los pitidos de la carga.
+Voces/v_357937e0	Instructor	0.93	Ciudadela Bruma
+Voces/v_35a4418a	Instructor	2.8	Mirá al bloque marcado con la columna naranja.
+Voces/v_360c6e30	Aviso	0.75	CALLE NORTE
+Voces/v_360caa42	Aviso	0.77	/3:
+Voces/v_3633ce75	Aviso	0.78	DESMINADOR
+Voces/v_364f6495	Aviso	0.83	sin servicio
+Voces/v_3661182f	Instructor	0.65	Tutorial
+Voces/v_36ce2391	Aviso	0.95	QUEDATE JUNTO A
+Voces/v_36d4f474	Aviso	2.76	Tira un cable y te arrastra: que un companero le pegue.
+Voces/v_370cabd5	Aviso	0.33	2
+Voces/v_37151d9d	Aviso	3.69	¡ENEMIGO PESADO! · 2 TIROS A LA CABEZA O ATACALO CUANDO RECARGA
+Voces/v_37513bd3	Aviso	1.2	BOTIQUIN: TE CURAS
+Voces/v_378c6cf6	Aviso	1.3	NO HAY NADA QUE CANCELAR
+Voces/v_37c94bfc	Aviso	2.3	BASE · APRETÁ [E] PARA REAGRUPAR
+Voces/v_3807b21a	Aviso	1.25	Enfermera de Guardia
+Voces/v_38120357	Aviso	5.3	¡AGUANTASTE! UN CIVIL PIDE AYUDA EN EL REFUGIO, AL NORTE: ELEGÍ TU CAMINO Y SACALO
+Voces/v_38394bfb	Instructor	3.2	POSICIÓN; FORMAR CUÑA está justo a continuación de FORMAR LÍNEA.
+Voces/v_383f5e3a	Aldana	5.1	Puente limpio. La columna está en camino: esa orilla es de ustedes.
+Voces/v_385b2bb7	Aviso	1.64	8 · REFUGIO DEL REHEN
+Voces/v_38ddd5fb	Aviso	1.4	YA ESTAS EN EL TANQUE
+Voces/v_38e22bb7	Aviso	1.96	¡OTRA OLEADA! EL HELI NOS CUBRE
+Voces/v_38fff0e3	Aviso	0.73	Nube Acida
+Voces/v_39220845	Aviso	0.70	TutorialUI
+Voces/v_392f401d	Aviso	0.82	LLEGAR AL FINAL
+Voces/v_39aa1d93	Aviso	0.62	TENIENTE
+Voces/v_39fec978	Aviso	0.71	Arrastrado
+Voces/v_3a2e67ed	Aviso	1.59	· [ESPACIO] ARRANCA
+Voces/v_3a32acd9	Aviso	1.82	ACERCATE A LA BASE · ESTAS A
+Voces/v_3a475664	Aviso	0.98	COMANDO NOCTURNO
+Voces/v_3a5a35e2	Aldana	4.1	Convoy en la represa. El equipo para la antena llegó entero.
+Voces/v_3a605822	Aviso	0.81	salvaguarda
+Voces/v_3a73b7ee	Aviso	0.49	cargas
+Voces/v_3ac5f00d	Aviso	2.92	Ese tren no puede llegar al paso. Es la prioridad.
+Voces/v_3b0ef7c0	Instructor	4.6	Caminá hasta el TANQUE marcado con la columna naranja (W A S D).
+Voces/v_3b94b0b6	Aldana	4.5	Los códigos se hundieron con ella. Vuelvan despacio, se lo ganaron.
+Voces/v_3c0cb3b4	Aviso	0.38	9
+Voces/v_3c4338c6	Aviso	3.6	¡HELICOPTERO ENEMIGO! SUELTA TROPAS EN CUERDAS SOBRE LA AZOTEA
+Voces/v_3c449331	Aviso	0.45	Quimera
+Voces/v_3c5bbde7	Aviso	1.08	VehicleKeysPanel
+Voces/v_3cf82498	Aviso	0.62	Llamarada
+Voces/v_3d0cb547	Aviso	0.37	8
+Voces/v_3d12f84b	Aviso	2.18	¡TE AGARRÓ! TU GENTE TIENE QUE PEGARLE
+Voces/v_3d46ed09	Aviso	1.11	PapelesAlViento
+Voces/v_3d813eab	Aviso	3.1	¡LA RADIO ENEMIGA PIDIO REFUERZOS! LLEGAN A LA ALDEA
+Voces/v_3d881ff2	Kes	2.5	¡Le diste al motor! Mirá cómo se va a pique.
+Voces/v_3d9f3cff	Aviso	0.87	800
+Voces/v_3de0d443	Aviso	4.36	Mantené [C] para ver las coberturas · [Q] radial > CUBRIRSE
+Voces/v_3e3ee44e	Aviso	0.88	ENTRENAMIENTO
+Voces/v_3e4764e0	Aviso	0.72	PanelZombi
+Voces/v_3e70bd5f	Instructor	3.2	TAB alterna entre la vista táctica y la primera persona.
+Voces/v_3e8c3454	Aviso	2.33	: EL ALIADO CAYO · VOLVÉ A MANDAR AL
+Voces/v_3edd556c	Aviso	0.91	Reina Zumbona
+Voces/v_3f0da2d8	Aviso	1.8	NO HAY MEDICO VIVO PARA REANIMAR
+Voces/v_3f1a6264	Aviso	0.18	EL
+Voces/v_3f8b6c22	Aviso	0.71	GRANADERO
+Voces/v_3fc64f64	Instructor	3.0	Clic derecho mantenido con el arma que acabas de elegir.
+Voces/v_40036dc9	Aviso	1.04	1 · BASE
+Voces/v_400df481	Aviso	0.82	EXPLORADOR
+Voces/v_407601e5	Aviso	1.47	¡El Zancudo inmovilizo a
+Voces/v_4092d090	Aviso	0.98	PILOTO DERRIBADO
+Voces/v_40952f76	Instructor	1.6	Tardan unos segundos.
+Voces/v_40abf628	Aviso	0.75	Larva Madre
+Voces/v_40c6b945	Aviso	1.8	LA TORRETA YA ESTA OCUPADA
+Voces/v_411a658a	Aviso	0.24	EN
+Voces/v_419c5a2d	Instructor	10.7	Mantené apretada la tecla [Q]: se abre el RADIAL. Siempre ofrece IR ALLÍ, CUBRIRSE y POSICIÓN; lo demás aparece en DORADO solo si apuntás a algo con lo que se puede interactuar.
+Voces/v_41b09541	Instructor	1.9	Q, DEMOLER, ASALTO DEMUELE.
+Voces/v_41b78139	Aviso	0.65	DISPARAR
+Voces/v_421653c8	Aviso	1.1	MEDICO EN CAMINO
+Voces/v_42395c08	Aviso	0.51	Minigun
+Voces/v_4242b61d	Aviso	1.68	¡TORNADO! CRUZÁ EL SENDERO
+Voces/v_424b9dfe	Aviso	2.33	CAPITULO 4 · PLAYA DE MANIOBRAS
+Voces/v_42b30c27	Instructor	4.4	Caminá hasta el CÍRCULO VERDE del tanque y apretá [E] para subir.
+Voces/v_42e28416	Instructor	7.3	Mantené [Q]: estando en el tanque, TANQUE aparece en dorado. Elegí SUBIR TODOS: tus aliados corren al tanque.
+Voces/v_42e85a9d	Aviso	2.4	¡OTRA OLEADA DEL ENEMIGO SALE DEL BOSQUE!
+Voces/v_43006308	Aviso	0.97	Hoja de recluta
+Voces/v_434844fe	Instructor	0.86	ERROR: sin menu
+Voces/v_43649a13	Aviso	1.21	gano la ventaja de
+Voces/v_43bd3724	Aviso	0.49	Nodulo
+Voces/v_43df5127	Aviso	0.71	RECORRIDO DE
+Voces/v_43f49021	Aviso	2.30	MISIÓN: RESCATE Centro · Resistí
+Voces/v_440bbeb5	Aviso	0.56	GUERRILLERO
+Voces/v_4449c878	Aviso	0.27	VA
+Voces/v_445c86d8	Aviso	0.59	Erratica
+Voces/v_445d3c52	Aviso	2.09	¡TE REANIMARON! DE VUELTA EN COMBATE
+Voces/v_446a244a	Instructor	12.7	VOS estás herido (barra roja abajo a la izquierda). Con la salud baja, CURAR aparece solo en el radial, sin apuntar a nadie. Mantené [Q], elegí CURAR y CURARME: el médico viene por vos.
+Voces/v_4475e7f5	Aviso	2.0	SELECCIONÁ UN SOLDADO PARA LA RADIO
+Voces/v_447f52df	Aviso	2.51	SELECCIONÁ A UN SOLDADO: CLIC EN SU ROMBO
+Voces/v_44d11d0b	Aviso	1.62	¡TE EMBISTE! CAMBIÁ DE LINEA
+Voces/v_44e9d5a1	Aviso	5.56	OPERACION CUARTEL Infiltra · 3 puestos · Centro de datos · Tanque · Helicoptero
+Voces/v_450d6b4d	Aviso	0.76	HELICOPTERO
+Voces/v_4517c4ee	Aviso	1.45	ALIADOS AL TANQUE (RADIAL)
+Voces/v_454ff132	Aviso	0.79	300
+Voces/v_456315ea	Instructor	3.3	POSICIÓN; FORMAR LÍNEA es la tercera opción del anillo de afuera.
+Voces/v_458fad23	Aviso	0.65	Antorcha
+Voces/v_45dd0e33	Aviso	0.66	Sanguijuela
+Voces/v_45f954bd	Instructor	5.7	Hay que hacerlo antes de que la carga llegue a 4 s. Mirá el muro y usá el radial rápido.
+Voces/v_464f9cb1	Aviso	0.57	Baboso
+Voces/v_465c5587	Aviso	1.02	SOLDADO CAIDO:
+Voces/v_46c0c340	Instructor	12.0	Cambiá de arma con [1] [2] [3] (o la rueda del mouse). Cada arma suena distinto al sacarla, al disparar y al recargar, y tiene su PROPIA MIRA (cruz, punto, anillo, chevrón, mildot...).
+Voces/v_46c11416	Aviso	0.66	Incensario
+Voces/v_46da4d6d	Aviso	0.62	Campanero
+Voces/v_46e31f30	Aviso	0.98	4 s
+Voces/v_46fd9da6	Aviso	1.15	MUNICION EXPLOSIVA
+Voces/v_47761a48	Aviso	1.20	MILICIANOS LIBERADOS
+Voces/v_47d99399	Aviso	1.76	MOVERSE CON W A S D
+Voces/v_47e50fec	Aviso	2.54	HURACAN: LAS RAFAGAS TE EMPUJAN A LA ORILLA
+Voces/v_483028ce	Aviso	3.44	Las cámaras de la ruta muestran autos de prensa. Aguanten.
+Voces/v_48511101	Instructor	2.4	Tardan un par de segundos en verlo y apuntar.
+Voces/v_498e879d	Aviso	0.76	SABOTEADOR
+Voces/v_499b6781	Aviso	0.47	AURORA
+Voces/v_49b8fee5	Aviso	0.64	SEGUNDOS
+Voces/v_49c336c9	Aviso	0.60	TU BANDERA
+Voces/v_4a0eac1c	Vega	3.8	Sendero quemado, entonces. Si me ven, no freno.
+Voces/v_4a27896a	Aviso	0.82	ACTÚA SOLO
+Voces/v_4a436923	Aviso	0.68	Escopeta
+Voces/v_4a7735cd	Aviso	2.69	BOMBARDERA: REVENTÁ SUS BOMBAS CERCA DE ELLOS
+Voces/v_4aa3195b	Aviso	1.08	Saliste de la sala
+Voces/v_4af8ae02	Narrador	7.8	Ocupó el valle en tres noches sin levantar la voz. Quiere aislarlo del resto del mundo hasta que dé lo mismo quién lo gobierne.
+Voces/v_4b0aee71	Aviso	0.88	Lombriz de Sal
+Voces/v_4b4086a9	Aviso	1.5	BAJATE DEL TANQUE PRIMERO
+Voces/v_4b4e2dbb	Aviso	1.27	TOMADA POR EL ENEMIGO
+Voces/v_4b567ea7	Instructor	3.9	El [3] cambia de asiento; la metralleta no lleva mira óptica.
+Voces/v_4b736e02	Aviso	3.5	TANQUE DESTRUIDO CUBRÍ LOS 2 PUESTOS (A Y B) CON CUALQUIER SOLDADO
+Voces/v_4b9c7c76	Aviso	0.50	Anillo
+Voces/v_4c32f38e	Aviso	1.8	MULA SUBIENDO POR LA RAMPA NORTE
+Voces/v_4c3590b6	Aviso	3.4	EL CIVIL ESTA CUSTODIADO: LIMPIÁ LOS PUESTOS Y EL REFUGIO
+Voces/v_4c456ad4	Aviso	1.1	NADIE A QUIEN ORDENAR
+Voces/v_4c47c5e3	Aviso	3.4	¡EL HELI NOS CUBRE! LLEVEN A TODOS A LA ZONA DE ATERRIZAJE
+Voces/v_4c48a96f	Instructor	8.4	Mantené apretada la tecla [T]: los puntos de cobertura del piso (discos celestes) se hacen visibles. Soltando la tecla se esconden.
+Voces/v_4c4de378	Aviso	0.83	Globo de Gas
+Voces/v_4c8a7f0b	Aviso	0.72	Fumigador
+Voces/v_4c8deb18	Aviso	1.28	escalera de la mansion
+Voces/v_4ccc6ba7	Aviso	0.66	NO SE PUEDE
+Voces/v_4ccf108b	Aviso	0.67	A CUBIERTO
+Voces/v_4cd0fb45	Aviso	1.52	Nucleo destruido: gana
+Voces/v_4d08ba34	Aviso	0.45	Garza
+Voces/v_4d57d30e	Instructor	2.8	TANQUE (dorado); SUBIR TODOS es la primera opción.
+Voces/v_4db7fd0f	Aviso	0.64	Libelula
+Voces/v_4dcfeb4a	Aviso	0.99	POLICIA MILITAR
+Voces/v_4dd16bbb	Vera	0.84	· COMISARIA:
+Voces/v_4e8cf68d	Instructor	8.1	Mirá al SUELO, adelante en el camino. Mantené [Q], elegí TANQUE y seguí hasta TANQUE ALLÍ: un aliado conduce hasta ahí.
+Voces/v_4eb8329f	Aviso	1.17	EL RIVAL SE RETIRA
+Voces/v_4ec9e8d1	Instructor	19.4	Aprendiste a moverte, correr y saltar, las armas con su mira y su sonido, el cuchillo, las granadas y las cajas de suministros, y TODOS los comandos del radial: ir allí, atacar, cubrirse, formaciones, curar, reanimar, poner bombas, la ametralladora fija, poseer y el tanque. ¡Buena suerte, comandante!
+Voces/v_4ee700bf	Aviso	1.1	ESCUADRA REVIVIDA
+Voces/v_4f33fc4b	Instructor	4.9	Esperá a caer: al tocar el piso suena el golpe y la cámara se sacude un poco.
+Voces/v_4f50e387	Aviso	0.62	Artillero
+Voces/v_4f5604f8	Aviso	2.07	¡OLA CRUZADA! TE TIRA A LA DERECHA
+Voces/v_4fa507fc	Aviso	1.5	LO MANEJA OTRO JUGADOR
+Voces/v_4fa5f556	Aviso	3.26	1 ALIADO ESPERA - [Q] RADIAL > TANQUE > SUBIR TODOS
+Voces/v_50364a3d	Aviso	0.77	MILICIANOS
+Voces/v_5038a54a	Instructor	5.4	¡Vienen enemigos! Apuntá el cañón con el mouse y dispará con el CLIC IZQUIERDO.
+Voces/v_503a6804	Aviso	1.63	TENEMOS SU BANDERA: A LA BASE
+Voces/v_50574bd9	Aviso	0.51	Médico
+Voces/v_508c1e19	Vera	3.2	PISTA: las dos llaves se giran juntas: uno en cada garita
+Voces/v_510675cd	Aviso	1.27	REFINERIA EN LLAMAS
+Voces/v_5130294a	Aviso	0.92	La Novia Blanca
+Voces/v_517974b6	Aviso	0.78	TODOS CONMIGO
+Voces/v_519973b7	Aviso	1.99	No alcanzan las chapas (hacen falta
+Voces/v_51ba1b84	Aviso	1.81	El anfitrion te saco de la sala
+Voces/v_51ee62e8	Aviso	0.94	Mejora lista:
+Voces/v_523e9fdf	Aviso	2.85	Primero miren la vía. El helicóptero puede esperar.
+Voces/v_525f0a2d	Aviso	0.68	MODO DIOS
+Voces/v_527f5e4b	Vera	4.0	PISTA: dos en la jaula y uno en el torno; desde arriba suban al resto
+Voces/v_528ad6a9	Aviso	0.34	Topo
+Voces/v_52cd2d98	Aviso	2.7	NADIE SELECCIONADO: ELEGÍ QUIÉN OPERA LA RADIO
+Voces/v_533362f6	Aviso	0.26	· POR
+Voces/v_5399b960	Aviso	0.39	VA AHI
+Voces/v_53b032c9	Aviso	1.33	BotonTactilDePausa
+Voces/v_53dc00d0	Aviso	0.48	VOLADO
+Voces/v_54255e9f	Aviso	0.55	Salado
+Voces/v_549247fc	Aviso	0.55	GUARDADO (
+Voces/v_54b35142	Aviso	3.25	¡HALCON: CAÑON PESADO! TRES PROYECTILES · CUBRITE
+Voces/v_54d4dccf	Aviso	0.83	HumoTactico
+Voces/v_556a639b	Instructor	4.0	Si la cámara no gira, hacé clic dentro de la ventana del juego.
+Voces/v_55a2224f	Aviso	0.45	Ariete
+Voces/v_55e0e0ac	Aviso	1.05	LA URRACA SE HUNDE
+Voces/v_560aa02c	Aviso	0.82	Nueva marea:
+Voces/v_56253296	Aviso	2.58	¡VIENE UNA RAFAGA! CUBRITE DETRAS DE UNA PARED
+Voces/v_56452720	Instructor	4.0	Dejá al enemigo rojo en el centro de la mira antes de mantener Q.
+Voces/v_56510b8d	Aviso	0.52	Requiere
+Voces/v_565c4f89	Aviso	3.5	¡VEHICULOS ENEMIGOS POR LA RUTA NORTE! COHETES Y GRANADAS
+Voces/v_56b991f2	Aviso	1.3	SOLO EL ASALTO DEMUELE
+Voces/v_56cdd173	Doc	7.1	Libreta de Doc. Escuché mi propia voz leyendo nombres en la radio de la columna. Varios hombres se sacaron el casco.
+Voces/v_56d8d6a7	Aviso	1.59	¡Todos en pie! ¡A la plaza!
+Voces/v_56f0e00a	Aviso	0.71	HumoDeBoca
+Voces/v_579f0a00	Aviso	0.65	MECANICO
+Voces/v_57a9e57b	Aviso	0.60	Metralla
+Voces/v_57d80d99	Aviso	2.86	Cada cinco olas. Aguanta tres tiros a la cabeza.
+Voces/v_57e72121	Instructor	9.0	Llegaste. Mantené [Q]: TANQUE aparece en dorado. Elegí BAJAR TODOS (la segunda opción): tus aliados bajan del tanque (vos te quedás).
+Voces/v_581481d1	Aviso	0.53	Muralla
+Voces/v_58b0ed22	Aviso	0.82	TELEMETRISTA
+Voces/v_58c81da0	Aviso	3.37	PRIMERO CUMPLÍ EL OBJETIVO: DERRIBÁ LAS 2 TORRETAS DE ARTILLERÍA
+Voces/v_58f3abf6	Aviso	1.06	ARMA PRINCIPAL:
+Voces/v_595d8497	Aviso	1.13	ChispasDeDesgaste
+Voces/v_59de8e88	Aviso	0.67	Espadana
+Voces/v_59eceeeb	Instructor	6.7	Soltá la tecla [T]: el mapa vuelve a quedar limpio. (Con el radial sobre CUBRIRSE también se ven.)
+Voces/v_5b02490a	Aviso	1.72	MURIO: NADIE LLEGO A LEVANTARLO
+Voces/v_5b0900f5	Doc	8.1	Libreta de Doc, víspera. Vega no durmió. Kes revisó el blindado dos veces. Del otro lado de los cerros no se ve ni una luz.
+Voces/v_5b83fe1a	Aviso	0.74	¡NUEVO RÉCORD!
+Voces/v_5b90b92b	Aviso	1.13	ChispasDeMunicion
+Voces/v_5b98eb55	Aviso	2.2	APUNTÁ AL SUELO PARA MANDAR EL VEHICULO
+Voces/v_5bba82ec	Aviso	2.05	VERA: ¡Falta la mitad! ¡No se muevan de ahí!
+Voces/v_5bc171b0	Aviso	3.26	: EL ALIADO CAYO · VOLVÉ A MANDAR A ALGUIEN CON [Q]
+Voces/v_5c0104c3	Aviso	0.67	VOS SOS EL
+Voces/v_5c1ccea2	Aviso	0.26	de
+Voces/v_5c248016	Aviso	0.54	Perdido:
+Voces/v_5cff30cf	Aviso	0.75	Barril Vivo
+Voces/v_5d159aaa	Aviso	0.53	Aguijon
+Voces/v_5dacfeaa	Instructor	0.48	listo
+Voces/v_5db2e530	Instructor	2.11	Soltá X para volver a ponerte de pie.
+Voces/v_5dd92ab7	Aviso	3.0	Avanzá con [WASD] y dispará con clic izquierdo
+Voces/v_5de6326b	Aviso	0.61	LA ANTENA
+Voces/v_5df38ee1	Aviso	1.01	BOTIQUIN EN ESPERA
+Voces/v_5e1ea58e	Aviso	3.5	¡EL HELI ATERRIZA! TODOS EN LA ZONA · SUBÍ CON [E]
+Voces/v_5e6f89d0	Aviso	3.04	Una baliza menos y el helicóptero se queda sin techo.
+Voces/v_5ee40ed1	Aviso	0.38	Lapa
+Voces/v_5f1e7f50	Aviso	0.48	Heraldo
+Voces/v_5f23f5e1	Aviso	0.98	TOPE DE SOLDADOS
+Voces/v_5f99c591	Aviso	0.57	Chimenea
+Voces/v_5fce7d44	Aviso	3.3	MILICIANOS LIBERADOS SUBÍ A LA AZOTEA POR LA ESCALERA NORESTE
+Voces/v_603da67d	Aviso	0.53	Fusible
+Voces/v_60ab26a5	Aviso	0.61	CENIZA
+Voces/v_60d84da2	Aviso	2.97	DEBE SER EL ASALTO: SOLO EL ASALTO COLOCA LA CARGA
+Voces/v_61028ab0	Aviso	2.8	El aire no circula: mirá el tablero del capataz
+Voces/v_61cb58bd	Aviso	1.14	CAPTURA LA BANDERA
+Voces/v_61de4f01	Aviso	0.59	Enemigo
+Voces/v_621f5e4b	Aviso	2.04	CAPITULO 5 · EL UNICO PASO
+Voces/v_623db3e3	Aviso	0.44	Parte
+Voces/v_6245b72d	Aviso	0.88	CAYO AL PISO
+Voces/v_6310fa8b	Aviso	0.53	mate a
+Voces/v_6320f7db	Aviso	0.39	PUESTO
+Voces/v_633bf0ff	Aviso	0.48	Anzuelo
+Voces/v_6348329e	Aviso	2.04	CAPITULO 9 · PUERTA ABIERTA
+Voces/v_63626e12	Doc	6.3	Libreta de Doc. Vega volvió con la cara negra de hollín. Dice que el monte de su infancia ya no está.
+Voces/v_6368d41e	Aviso	0.90	Filo del alba
+Voces/v_641669a7	Aviso	1.97	Mantené [E] para reanimar a
+Voces/v_64313832	Aviso	0.75	DIFICULTAD
+Voces/v_648d5370	Aviso	0.99	TORNADO CERCA
+Voces/v_64acbdc5	Instructor	5.5	Apuntá al ENEMIGO ROJO y dispará con el CLIC IZQUIERDO. A LA CABEZA = 1 TIRO.
+Voces/v_64bd360c	Aviso	0.71	Te derribaron
+Voces/v_64c9c84f	Instructor	2.93	Está abajo a la izquierda del teclado, al lado de la C.
+Voces/v_64ca2d9b	Aviso	1.1	NADIE PARA MANDAR
+Voces/v_652336e5	Aviso	1.36	AUTO ENEMIGO DESTRUIDO ·
+Voces/v_652bc303	Instructor	4.6	Mové el mouse para apuntar el cañón hacia los soldados rojos y hacé clic izquierdo.
+Voces/v_65d0a5db	Aviso	0.45	Polvo
+Voces/v_66248fd4	Aviso	0.50	PERDIDA
+Voces/v_6636e627	Instructor	15.9	Ya gastaste granadas y perdiste vida. En la misión hay CAJAS DE SUMINISTROS (verdes, con cruz blanca, flotan y giran). Caminá hasta la que tenés delante: te repone las 3 granadas y cura el 60 % de la vida. Se vuelve a llenar a los 45 segundos.
+Voces/v_663dec4f	Aviso	5.88	¡EL ENEMIGO CERRO EL SENDERO DEL BOSQUE (OESTE)! VOLVÉ POR UNO EN VERDE EN EL MAPA O ABRÍ LA BARRICADA CON EL ASALTO
+Voces/v_6653d001	Instructor	4.8	Apuntá al tanque antes de mantener Q. Hay que estar a menos de 7 m.
+Voces/v_668bcb60	Aviso	1.76	Poca vida y mucha velocidad.
+Voces/v_66fabe84	Aviso	0.68	Cisterna
+Voces/v_66fbaad4	Aviso	2.6	BLINDADO REPARADO SUBÍ AL TANQUE CON [E]
+Voces/v_67006274	Instructor	0.54	Dominio
+Voces/v_670fb9aa	Aviso	0.89	ISLAS DEL SUR
+Voces/v_67371d21	Aviso	2.3	FIN DEL VIAJE SEGUÍ A PIE HASTA LA PLAZA
+Voces/v_677fdbf7	Aviso	1.9	EL VEHICULO NECESITA UN CONDUCTOR
+Voces/v_678dc778	Aviso	0.58	resistir
+Voces/v_6791b17d	Aviso	0.94	El Primer Turno
+Voces/v_6797fb3c	Aviso	3.5	CENTRO DE DATOS UN SOLDADO INTERACTÚA · LOS DEMÁS DEFIENDEN
+Voces/v_67bd4e04	Aviso	0.97	TOPE DE VEHICULOS
+Voces/v_67e453e9	Aviso	1.06	ESCUDERO DE PAVES
+Voces/v_67f3f000	Aviso	2.0	¡UNA CAMIONETA ENEMIGA ENTRA AL PATIO!
+Voces/v_67f9d24a	Aviso	2.6	¡VEHÍCULOS ENEMIGOS! USÁ COHETES O GRANADAS
+Voces/v_68352b90	Aviso	1.65	m) Y APRETÁ [E]
+Voces/v_68612c4b	Aviso	0.50	Fosforo
+Voces/v_687a1aef	Aviso	0.67	LA LIBRETA
+Voces/v_68808db6	Aviso	3.10	Eliminá a todos los enemigos manteniendo viva a tu escuadra
+Voces/v_688d11da	Aviso	2.1	TENÉS MUERTOS RECUPERALOS Y VOLVÉ AQUÍ
+Voces/v_68b3c5ca	Aviso	3.3	NADIE SELECCIONADO: ARRASTRÁ UN CUADRO O CLICK SOBRE UN ALIADO
+Voces/v_6909c0f0	Aviso	1.8	¡EL HELICÓPTERO ESTÁ ATERRIZANDO!
+Voces/v_690b1591	Instructor	6.7	Tocá [C]: pasás al aliado más cercano. (También: mirá a un aliado y mantené [Q] → POSEER.)
+Voces/v_6932dfee	Aviso	0.53	Gateador
+Voces/v_694cf019	Instructor	2.7	La tecla T está arriba de la F y la G.
+Voces/v_69b06dfe	Aviso	0.92	Guantes de viento
+Voces/v_69e1018b	Aviso	3.2	¡La persiana de la comisaria esta abierta! Adentro
+Voces/v_6a25402e	Aviso	2.53	Revienta al morir: que no este al lado tuyo.
+Voces/v_6a6b5ac5	Aviso	1.42	SELECCIONAR EN FPS
+Voces/v_6a7a217c	Aviso	2.5	¡Cortocircuito! Mirá el esquema de la pared
+Voces/v_6ab13e5d	Aviso	0.24	huir
+Voces/v_6ac750bb	Aviso	1.91	¡DESPEGAMOS! HAY QUIEN NO LLEGO
+Voces/v_6b8b9e48	Aviso	1.1	¡Viene algo GRANDE!
+Voces/v_6bb832f5	Aviso	2.9	El porton esta arriba: al galpon de Vialidad
+Voces/v_6bebdf3f	Aviso	2.5	NECESITÁS UN SOLDADO DE ASALTO PARA DEMOLER
+Voces/v_6bf42b6a	Aviso	3.1	LLEGANDO A LA CIUDAD EL TANQUE FRENA: PREPARATE PARA BAJAR
+Voces/v_6c16d71e	Aviso	2.56	¡CAMION BOMBA! REVENTALO ANTES DE QUE LLEGUE
+Voces/v_6c3b6b06	Aviso	0.79	ABASTECEDOR
+Voces/v_6c3d50f6	Aviso	1.54	NINGUN ALIADO PARA CONTROLAR
+Voces/v_6c54a837	Aviso	0.82	LANZALLAMAS
+Voces/v_6c8e02a2	Aviso	1.49	Cnel. Ismael Krell
+Voces/v_6cd7990f	Aviso	1.09	CURACION DETENIDA
+Voces/v_6cff62f5	Aviso	0.93	VISTA FPS
+Voces/v_6d00de8a	Aviso	2.93	LA PLAZA CON ALGUIEN ADENTRO: CUALQUIER SOLDADO SIRVE
+Voces/v_6d132dcb	Aviso	6.77	Muros en S en el centro; cada flanco tiene su puerta · la luz te delata: mirá el cartel A LA LUZ / EN LA SOMBRA
+Voces/v_6d46188c	Aviso	0.83	SELECCIONADO
+Voces/v_6d95addc	Instructor	2.6	Tecla F4, arriba del teclado.
+Voces/v_6d9aecc0	Aviso	1.50	CURVA CERRADA A LA DERECHA
+Voces/v_6dc78da6	Instructor	1.6	Tecla F4.
+Voces/v_6df221df	Aviso	1.12	LINTERNA PRENDIDA
+Voces/v_6df812d2	Aviso	1.19	GRANADERO ROTATIVO
+Voces/v_6fb11617	Aviso	0.6	SIGANME
+Voces/v_7007f1a4	Doc	6.9	Última página. Seis días. El cruce tiene flores puestas sobre las bolsas de arena. No sé quién las trajo.
+Voces/v_709f12e0	Aviso	0.8	NO HAY TANQUE
+Voces/v_70a2f237	Aviso	0.63	Relicario
+Voces/v_70acfd0d	Aviso	0.60	RECLUTA
+Voces/v_7125ec25	Aviso	1.10	! Pegale en la espalda
+Voces/v_7134d760	Aviso	0.98	se llevo el convoy
+Voces/v_716d67eb	Aviso	0.87	VECINO ARMADO
+Voces/v_71ecf6d1	Aviso	1.44	3 · PASO DEL CAÑON
+Voces/v_7211ffc8	Aviso	3.85	[TAB] cambia entre vista en primera persona y vista tactica
+Voces/v_7215d82a	Aviso	0.32	KES:
+Voces/v_728c4049	Instructor	2.2	Es la primera opción de POSICIÓN.
+Voces/v_72a1a693	Aviso	1.01	TORRETA DESTRUIDA
+Voces/v_72ad87fc	Aviso	0.59	Velador
+Voces/v_72f1cd98	Aviso	0.51	letras
+Voces/v_73951985	Aviso	0.57	Brasas
+Voces/v_73a9211e	Aviso	0.66	CAPTURADA
+Voces/v_73d76913	Instructor	7.2	Clic DERECHO sobre el CÍRCULO VERDE: los 2 aliados caminan hasta allí. (Rueda del mouse: zoom hacia el cursor.)
+Voces/v_73e5f0c3	Aviso	0.66	AHORA SOS
+Voces/v_73eddb6e	Instructor	4.1	Mantené el botón derecho del mouse apretado (no lo sueltes todavía).
+Voces/v_73ee2c85	Aviso	1.63	CAPITULO 11 · EL CRUCE
+Voces/v_744b52e1	Aviso	0.75	ESPERANDO A
+Voces/v_7484b7cc	Aviso	3.1	EL BLINDADO ESTA FUERA DE COMBATE KES LO REPARA: CUBRILA
+Voces/v_7489eff4	Aviso	0.76	OBSERVADOR
+Voces/v_74967703	Aviso	4.61	[E] INTERACTUAR CON LA COMPUTADORA (el soldado se queda 30 s)
+Voces/v_74bd667f	Instructor	12.2	Ahora manejás a otro soldado y el ASALTO es tu aliado. Apuntá al muro (a unos 24 m), mantené [Q] y elegí ASALTO DEMUELE (la primera opción): tu aliado corre, se agacha y planta la carga.
+Voces/v_7530646d	Aviso	4.08	Las palancas de agujas están una a cada lado. Crucen entre tren y tren.
+Voces/v_76326f36	Aviso	0.49	Sniper
+Voces/v_7636868e	Aviso	0.63	Chatarrero
+Voces/v_7689ed42	Aviso	0.42	Hojas
+Voces/v_76ef9860	Aviso	2.32	s MANTENÉ [V] PARA LIMPIARTE
+Voces/v_76fd7be2	Aviso	4.8	EL SOLDADO QUE HACKEABA CAYO · OTRO DEBE RETOMAR CON [E] (O MANDALO CON [Q])
+Voces/v_775c8aaa	Aviso	1.69	BLINDADO REPARADO · VIDA
+Voces/v_778d9419	Aviso	1.7	¡Las compuertas empiezan a subir!
+Voces/v_778e283d	Instructor	4.6	Hacé un CLIC IZQUIERDO en la pantalla: el mouse vuelve a controlar la cámara.
+Voces/v_77c00cd0	Instructor	14.1	Mirala y mantené [Q]: TORRETA FIJA aparece en dorado. Elegí USAR LA TORRETA: te plantás detrás del arma. Solo girás dentro de un arco y no podés caminar. (En este paso [E] está desactivado para que practiques el radial.)
+Voces/v_77df28ff	Aviso	0.90	TIRADOR DE NIDO
+Voces/v_77f3a8d5	Aviso	0.53	B y C
+Voces/v_780df513	Aviso	2.39	RESTOS A LA DERIVA: ESQUIVÁ O ROMPELOS
+Voces/v_781d7d3d	Aviso	0.41	RÉCORD
+Voces/v_781f0b5d	Aviso	1.67	El tren descargo refuerzos de
+Voces/v_785916ee	Aviso	0.93	ArenaAlViento
+Voces/v_787d5c4d	Aviso	1.37	PARTIDA CARGADA OBJETIVO
+Voces/v_7892c59a	Aviso	1.48	REFUERZOS POR LA ESCALERA
+Voces/v_7894c95d	Aviso	0.88	cargar el bidón
+Voces/v_78d3d73a	Aviso	6.3	SIGILO: LA ESCUADRA SE AGUANTA · EL CUCHILLO [F] NO HACE RUIDO, TU ARMA SÍ · BRECHA AL OESTE
+Voces/v_791346b9	Aviso	0.77	FUSILEROS
+Voces/v_79c129db	Aviso	2.68	CAÍDO! SUS ENEMIGOS AVANZAN HACIA LA RADIO ·
+Voces/v_79d26502	Instructor	2.7	TANQUE (dorado); BAJAR TODOS es la segunda opción.
+Voces/v_7a4a7357	Aviso	1.00	FORTIFICADOR
+Voces/v_7a57a28f	Aviso	1.96	HELICOPTERO ENEMIGO: BUSCÁ TECHO
+Voces/v_7a5d8e81	Aviso	1.0	ASIENTO OCUPADO
+Voces/v_7aa1c681	Instructor	4.8	Tocá C una vez, sin mantenerla. Tus aliados tienen la columna celeste.
+Voces/v_7ab5d0e1	Aviso	2.3	¡LA MURALLA CAYÓ! AL CENTRO DE DATOS
+Voces/v_7ace5361	Aviso	2.30	¡TREN DE CARGA! BAJÁ A LOS DE LOS VAGONES
+Voces/v_7b04c564	Aviso	3.65	NICO: "Se me nubla la vista. Oigo las gotas desde la otra punta."
+Voces/v_7b24e7ed	Instructor	5.6	Pegate al caído y no sueltes E. (También: apuntalo, mantené Q y elegí REANIMAR.)
+Voces/v_7b31e522	Aviso	3.0	¡UNA CAMIONETA DE ASALTO POR LA ZONA DE APROXIMACION!
+Voces/v_7b7eeaf7	Aviso	0.78	MotasDeHaz
+Voces/v_7bad1b62	Aviso	0.90	DEFENDER AQUI
+Voces/v_7bf39569	Aviso	0.38	CARGA
+Voces/v_7bf92e7d	Aviso	3.13	Los escucho cortar el agua. Les quedan pocas boyas.
+Voces/v_7c43a9a1	Aviso	0.51	Malena
+Voces/v_7c70da62	Aviso	0.64	Astillas
+Voces/v_7c92102a	Aviso	1.01	Pulpo de Represa
+Voces/v_7cb30432	Aviso	0.55	Columna
+Voces/v_7cd98628	Aviso	1.96	CAPITULO 10 · QUE SE ESCUCHE
+Voces/v_7cf9d2db	Aviso	1.06	OPERACION CUARTEL
+Voces/v_7d711a91	Aviso	0.55	ASALTO
+Voces/v_7da3ee5b	Aviso	0.7	TODOS ABAJO
+Voces/v_7dbd1e5c	Aviso	1.26	REVIVIR A UN COMPAÑERO
+Voces/v_7e2350a3	Instructor	4.6	Con el aliado seleccionado, hacé CLIC DERECHO en el SUELO: caminará hasta allí.
+Voces/v_7e4ab978	Aviso	1.53	La Urraca cruzó la frontera
+Voces/v_7e5a7bfa	Narrador	6.6	Dejó una guardia de hospital para venir. Anota en una libreta a cada persona que curó, de cualquier bando.
+Voces/v_7e6e2614	Aviso	2.95	SALA ASEGURADA · YA PODÉS HACKEAR LA COMPUTADORA
+Voces/v_7eac447a	Aviso	0.79	HumoDeMotor
+Voces/v_7ed2ebcd	Aldana	4.1	La Urraca zarpó hace seis minutos con los códigos de las repetidoras.
+Voces/v_7efa213b	Instructor	3.7	DEMOLER solo aparece si apuntás al muro y sos el asalto.
+Voces/v_7f05e401	Aviso	0.65	Refuerzo
+Voces/v_7f510a13	Aviso	1.43	DEMOLER UN MURO (ASALTO)
+Voces/v_7fa678e1	Aviso	0.65	Campanula
+Voces/v_7fa89c02	Instructor	5.1	Apuntá la mira al ENEMIGO ROJO y dispará con el CLIC IZQUIERDO (mantenelo para ráfaga).
+Voces/v_7fe10582	Aviso	0.65	Imitador
+Voces/v_7fedc08e	Aviso	0.90	Sabueso de Sal
+Voces/v_8030fa7b	Aviso	0.73	Resplandor
+Voces/v_809d2977	Aviso	0.95	LluviaRacheada
+Voces/v_80c8d620	Aviso	0.97	CIUDAD PARTIDA
+Voces/v_80ea5b1a	Aviso	0.99	PolvoDeMortero
+Voces/v_817a4e01	Aviso	0.97	NADIE VIVO PUEDE (
+Voces/v_81cc08f6	Instructor	2.3	Caminá hacia la caja hasta tocarla.
+Voces/v_81ce3d49	Aviso	2.47	Cubrí al convoy desde el aire hasta la represa
+Voces/v_81d18fe2	Aviso	0.50	Polilla
+Voces/v_81ee8838	Aviso	1.21	RECORRIDO DESCARTADO
+Voces/v_81f8ce5a	Tadeo	3.6	Ya veo la antena en mi equipo. El conector está en la caseta de la cima.
+Voces/v_81fa6470	Aviso	1.2	NO ESTAS EN EL TANQUE
+Voces/v_81fe4f58	Aviso	0.39	META
+Voces/v_82268410	Aviso	1.50	CAMBIAR DE SOLDADO (RADIAL)
+Voces/v_826b213a	Aviso	0.58	Changarin
+Voces/v_82f71076	Aviso	0.64	ENEMIGOS
+Voces/v_832e1919	Aviso	1.14	Salen las tropas
+Voces/v_837ccc71	Vera	3.7	PISTA: uno en cada punta, caminen juntos hasta la marca amarilla
+Voces/v_83e140a0	Aviso	0.70	50
+Voces/v_83ebf3d8	Aviso	0.54	Animero
+Voces/v_844a1276	Instructor	9.5	Con el anillo sobre el enemigo, SOLTÁ [G]: la granada sale, rebota si choca y suena el tic-tac del fusible. (Clic derecho o Esc: la guardás.)
+Voces/v_8468d09d	Aviso	0.91	LlamasDeMotor
+Voces/v_84c5fd2d	Aviso	3.74	NICO: "Donde cae agua dulce, la costra se deshace. Anótenlo."
+Voces/v_84c984f8	Aviso	0.90	HumoDeEstallido
+Voces/v_84e14233	Aviso	0.91	51
+Voces/v_852e0bab	Instructor	3.9	La pared gris es indestructible: solo comprueba el impacto.
+Voces/v_8532deb4	Aviso	3.9	¡UNA CAMIONETA DE ASALTO! · CLIC DERECHO SOBRE ELLA PARA ATACARLA
+Voces/v_854260a4	Aviso	0.53	Ahorcado
+Voces/v_8552c8a9	Aviso	0.50	¡FUEGO!
+Voces/v_85e143c6	Aviso	0.91	52
+Voces/v_85f04e50	Aviso	0.67	32
+Voces/v_85f39f96	Aviso	3.3	¡EL CIVIL ESTA BAJO ATAQUE! SACÁ A LOS ENEMIGOS DE LA PLAZA
+Voces/v_85fefd4c	Aviso	0.51	Rodado
+Voces/v_863cf112	Instructor	3.2	Apretá 2 o 3 (o girá la rueda del mouse).
+Voces/v_86e14559	Aviso	1.03	53
+Voces/v_86e383f0	Aviso	0.89	43
+Voces/v_86e3ab62	Aviso	0.89	GUARDIA DE ELITE
+Voces/v_86ea59d2	Aviso	0.65	Segador
+Voces/v_86ef4780	Aviso	1.64	EL CAMION BOMBA LLEGO AL CONVOY
+Voces/v_86f04fe3	Aviso	0.77	33
+Voces/v_8761c47a	Aviso	1.1	FUEGO DE SUPRESION
+Voces/v_877a85fc	Aviso	0.39	PASO
+Voces/v_879af790	Aviso	0.35	Cuna
+Voces/v_87dafd1d	Aviso	3.0	DEFENDÉ LA PLAZA · PROTEGÉ AL CIVIL DEL CENTRO
+Voces/v_87e146ec	Aviso	1.04	54
+Voces/v_87e38583	Aviso	0.72	42
+Voces/v_87f05176	Aviso	0.49	30
+Voces/v_883de76c	Aviso	3.06	MANDALOS TAMBIÉN A LA PLAZA: CLIC DERECHO EN EL CÍRCULO
+Voces/v_88489acf	Aviso	2.06	ARMAS: MIRA Y SONIDO PROPIOS
+Voces/v_889bd751	Aviso	0.79	600
+Voces/v_88e1487f	Aviso	1.02	55
+Voces/v_88e38716	Aviso	0.74	41
+Voces/v_88efefb5	Aviso	2.5	PUESTO ENEMIGO: LIMPIALO PARA LLEGAR AL CIVIL
+Voces/v_88f05309	Aviso	0.71	31
+Voces/v_88f291a0	Aviso	0.76	25
+Voces/v_8906f8cd	Aviso	3.5	¡LLEGO EL HELICOPTERO DE RESCATE! REUNÍ A TODOS EN LA AZOTEA
+Voces/v_89195840	Aviso	1.6	LLEGA UN FUSILERO DE RELEVO
+Voces/v_89bd8a7b	Aviso	3.17	DERRIBALO CON COHETES O CARGAS · RECARGÁ EN LAS CAJAS
+Voces/v_89ce5155	Aviso	1.25	FogonazoDeMortero
+Voces/v_89d5cb0a	Aviso	0.64	Fogonazo
+Voces/v_89d698d8	Aviso	0.71	ESCOPETERO
+Voces/v_89e14a12	Aviso	0.93	56
+Voces/v_89e388a9	Aviso	0.54	40
+Voces/v_89e5c740	Aviso	0.94	76
+Voces/v_89f0549c	Aviso	0.81	36
+Voces/v_89f29333	Aviso	0.82	24
+Voces/v_8a00ccc2	Instructor	5.6	1 conductor · 2 cañón · 3 metralleta · 4 pasajero.
+Voces/v_8a6c8a0d	Instructor	3.2	Seguí dándole tajos con [F] hasta derribarlo.
+Voces/v_8aaa64fa	Aviso	0.93	GotasDeRotor
+Voces/v_8ae14ba5	Aviso	0.96	57
+Voces/v_8ae38a3c	Aviso	0.82	47
+Voces/v_8ae5c8d3	Aviso	0.93	77
+Voces/v_8af0562f	Aviso	0.77	37
+Voces/v_8af294c6	Aviso	0.76	27
+Voces/v_8b019f50	Aviso	0.88	87
+Voces/v_8b2369fd	Aviso	0.84	REAGRUPANDO
+Voces/v_8b2b9c46	Aviso	0.7	VEHICULO LLENO
+Voces/v_8b6f6d57	Aviso	0.9	TANQUE EN CAMINO
+Voces/v_8be14d38	Aviso	0.96	58
+Voces/v_8be38bcf	Aviso	0.84	46
+Voces/v_8be5ca66	Aviso	1.01	74
+Voces/v_8bf057c2	Aviso	0.86	34
+Voces/v_8bf29659	Aviso	0.71	26
+Voces/v_8c01a0e3	Aviso	0.89	86
+Voces/v_8c3c6755	Instructor	4.1	Presioná [TAB]: la cámara sube y ves el mapa desde arriba.
+Voces/v_8c4372ed	Aviso	3.7	¡TE VIO UN CENTINELA! CALLALO CON [F] ANTES DE QUE AVISE
+Voces/v_8c43fd43	Aviso	1.3	SUBIENDO AL HELICOPTERO...
+Voces/v_8ca78b3f	Instructor	10.3	Apretá [F4]: NADIE de tu bando recibe daño (ni vos, ni tus aliados, ni tu tanque). Abajo aparece el cartel dorado. Sirve para probar y para practicar.
+Voces/v_8caaf8e9	Aviso	0.45	Aguja
+Voces/v_8cc79a54	Aviso	0.87	PolvoDeRotor
+Voces/v_8ce14ecb	Aviso	0.89	59
+Voces/v_8ce38d62	Aviso	0.91	45
+Voces/v_8ce5cbf9	Aviso	1.00	75
+Voces/v_8cf05955	Aviso	0.82	35
+Voces/v_8cf297ec	Aviso	0.61	21
+Voces/v_8d01a276	Aviso	0.99	85
+Voces/v_8d0fe270	Aviso	3.27	¡HALCON RECARGANDO! DISPARALE A LOS LATERALES ILUMINADOS
+Voces/v_8d318000	Aviso	0.52	Sauce
+Voces/v_8d7ffb6b	Aviso	1.06	CAMBIAR DE SOLDADO
+Voces/v_8dd2e68e	Aviso	0.88	OPERA LA RADIO
+Voces/v_8de105f0	Aviso	1.09	ARMA RECALENTADA
+Voces/v_8de38ef5	Aviso	0.92	44
+Voces/v_8de5cd8c	Aviso	0.90	72
+Voces/v_8df2997f	Aviso	0.48	20
+Voces/v_8e01a409	Aviso	0.92	84
+Voces/v_8e2ecd27	Aviso	2.3	¡El refugio esta abierto! Adentro
+Voces/v_8e314b0a	Aviso	1.8	LA REVANCHA LA PIDE EL ANFITRION
+Voces/v_8e39f6e6	Aviso	0.68	BAJO ATAQUE
+Voces/v_8e40a2f7	Aviso	0.33	PERRO
+Voces/v_8e5c65cc	Aviso	1.1	ACERCATE AL TANQUE
+Voces/v_8e9a3cc1	Aviso	0.8	El grupo cayo
+Voces/v_8ee5cf1f	Aviso	0.95	73
+Voces/v_8ef29b12	Aviso	0.71	23
+Voces/v_8f01a59c	Aviso	0.90	83
+Voces/v_8f8c1095	Aviso	0.48	Pistola
+Voces/v_8fe5d0b2	Aviso	0.63	70
+Voces/v_8ff05e0e	Aviso	0.81	38
+Voces/v_8ff29ca5	Aviso	0.68	22
+Voces/v_9001a72f	Aviso	0.86	82
+Voces/v_902394ba	Aviso	1.97	MILICIANOS: ARRASTRÁ UN RECUADRO
+Voces/v_9057523f	Aviso	0.66	EN CAMINO
+Voces/v_9097dd3d	Aviso	1.05	PanelSalaZombi
+Voces/v_90b31afd	Aviso	2.74	Estas muerto. Un compañero puede rescatarte.
+Voces/v_90c50ca5	Instructor	3.6	El asalto tiene que llegar, agacharse y quedarse quieto 4 s.
+Voces/v_90d63714	Instructor	3.9	Mirá cómo vienen: cada aliado que te sigue lo marca el ícono verde.
+Voces/v_90e393ae	Aviso	0.75	49
+Voces/v_90e5d245	Aviso	0.86	71
+Voces/v_90f05fa1	Aviso	0.76	39
+Voces/v_9101a8c2	Aviso	0.81	81
+Voces/v_912e0c49	Aviso	2.09	CAPITULO 3 · LA CASA DEL CORONEL
+Voces/v_915e2b00	Instructor	2.6	Tarda 4 segundos seguidos, quieto y agachado.
+Voces/v_91a59848	Aviso	2.18	¡VIENE UNA RAFAGA! AGUANTÁ EL TIMON
+Voces/v_91a901bb	Aviso	1.0	TODAVIA NO SE PUEDE
+Voces/v_91d47121	Instructor	8.7	Mantené [Q], elegí POSICIÓN (siempre está) y seguí hacia AFUERA hasta SÍGANME (la pista celeste late). Soltá Q: los 2 aliados vienen hacia vos.
+Voces/v_91e39541	Aviso	0.85	48
+Voces/v_91ea5989	Aviso	0.34	PUNTO
+Voces/v_91fbbc7b	Aviso	3.1	¡Bocinazo! Los cambios no coinciden con los postes
+Voces/v_91fd8a36	Aviso	1.2	DRONES SOBRE LA CIMA
+Voces/v_9201aa55	Aviso	0.60	80
+Voces/v_9257fe44	Aviso	2.2	SOLO EL ASALTO PUEDE ABRIR ESTA PUERTA
+Voces/v_926f55e1	Aviso	0.94	ES AHORA EL Nº
+Voces/v_927e28fe	Aviso	0.81	Tadeo Ríos
+Voces/v_927f427f	Aviso	0.98	COLOCAR LA CARGA
+Voces/v_92ad711f	Aviso	3.34	El centro vale doble. Tómenlo temprano y no lo regalen.
+Voces/v_931d8096	Aviso	1.69	[E] BAJAR POR LA ESCALERA
+Voces/v_93479fdb	Aviso	0.61	Zancudo
+Voces/v_93ab477a	Aviso	0.34	musgo
+Voces/v_9472f55c	Aviso	6.07	¡EL ENEMIGO CERRO EL CAMINO DE SERVICIO (ESTE)! VOLVÉ POR UNO EN VERDE EN EL MAPA O ABRÍ LA BARRICADA CON EL ASALTO
+Voces/v_948c746a	Instructor	4.8	Ahora FORMAR CUÑA (la cuarta opción): forman una V con la punta hacia adelante.
+Voces/v_94a0eebd	Aviso	0.62	TANQUISTA
+Voces/v_94f21345	Aviso	3.91	VERA: Con eso alcanza. Bomba de presión a la izquierda, traba a la derecha
+Voces/v_94f2a484	Aviso	0.68	29
+Voces/v_94facdad	Aviso	0.41	Lloron
+Voces/v_9513414c	Aviso	1.54	REANIMAR A UN CAÍDO (RADIAL)
+Voces/v_95264d27	Aviso	0.78	MANEJAS A
+Voces/v_95322e3e	Aviso	0.64	CONTINUAR
+Voces/v_953e9d38	Instructor	8.0	Esperá 2 segundos y medio: explota con estruendo, sacudida y daño con caída hacia el borde del anillo. No lastima a tu bando.
+Voces/v_955af430	Aviso	0.99	GRANADERO DE MANO
+Voces/v_95a5a192	Aviso	2.32	: MOVÉ LA MIRA Y SOLTÁ [ESPACIO]
+Voces/v_95c502db	Aviso	1.0	VEHICULO DESTRUIDO
+Voces/v_95f02da9	Aviso	1.64	ENEMIGOS AVANZAN A LA PLAZA
+Voces/v_95f2a617	Aviso	0.70	28
+Voces/v_96060c0f	Aviso	0.68	SIN TROPA
+Voces/v_963f3164	Aviso	1.7	APUNTÁ A UN MURO O COBERTURA
+Voces/v_9653100c	Aviso	3.26	Salta encima y no te deja mover: que un companero le pegue.
+Voces/v_967eee38	Aviso	0.92	EstelaDeCohete
+Voces/v_96fd2971	Aviso	0.51	TODOS A
+Voces/v_9746b722	Aviso	5.66	PUNTOS · [Ñ] COMPRAR · F5-F8 / F11: MANDAR A UNA BANDERA
+Voces/v_97e5dd4a	Aviso	0.91	78
+Voces/v_982cda12	Aviso	1.39	losa base de la mansion
+Voces/v_985082ac	Aviso	4.9	Hay aire. Las grabaciones estan mas adentro: apaguen las luces cerca de los Faroleros
+Voces/v_98762d52	Aviso	1.5	ATAQUEN AL VEHICULO ENEMIGO
+Voces/v_987dc51f	Aviso	0.75	Sepulturero
+Voces/v_988dbbc3	Aviso	4.9	AGUANTÁ LAS OLAS · [Ñ] RECLUTAR · [BACKSPACE] LLAMAR LA OLA YA
+Voces/v_98bdc7c8	Aviso	0.50	CAÍDO!
+Voces/v_98d27f65	Instructor	3.3	Volvé a elegir ASALTO DEMUELE. Esta vez no canceles.
+Voces/v_98e5dedd	Aviso	0.89	79
+Voces/v_9901b55a	Aviso	0.86	89
+Voces/v_9921e4d4	Aviso	1.98	VOS SOS EL ASALTO: USÁ YO DEMUELO
+Voces/v_992237b9	Aviso	1.61	No hay obreros ociosos
+Voces/v_9925ff5b	Aviso	0.34	VA A
+Voces/v_992ccf3b	Instructor	3.5	Sin soltar el clic derecho, dispará con el CLIC IZQUIERDO.
+Voces/v_9963e125	Aviso	0.84	MEDICO VA CON
+Voces/v_9971ad0c	Aviso	0.53	PISTA:
+Voces/v_997b51b3	Aviso	0.45	cruce
+Voces/v_997c26f0	Aviso	0.57	SE CUBRE
+Voces/v_99e7c69d	Aviso	0.68	Encadenado
+Voces/v_99fb8f49	Aviso	1.77	NO SE PUEDE OPERAR LA RADIO AHORA
+Voces/v_9a01b6ed	Aviso	0.91	88
+Voces/v_9a6bd525	Instructor	6.2	Tus aliados se adelantaron. Mirá a uno, mantené SHIFT y hacé CLIC DERECHO sobre él: queda seleccionado.
+Voces/v_9aa2a3e3	Aviso	0.90	HojasDeRotor
+Voces/v_9aebf313	Aviso	3.3	¡CIVIL RESCATADO! LLEVALO AL HELICOPTERO (PUNTO DE ORIGEN)
+Voces/v_9afc6d8e	Aviso	1.37	DEMOLICION CANCELADA
+Voces/v_9b1c78e4	Aviso	0.60	A CURAR A
+Voces/v_9b1f5283	Aviso	0.9	NO HAY PISO AHI
+Voces/v_9b8c1e2b	Instructor	5.1	Esperá: el médico corre hasta el caído, se queda a su lado 4 segundos y lo reanima.
+Voces/v_9bbdba9f	Aviso	2.6	REINTENTA EL ANFITRION: ESPERALO ACA O SALÍ
+Voces/v_9c0c61c3	Instructor	4.4	Presioná [TAB] otra vez: volvés a mirar por los ojos de tu soldado.
+Voces/v_9c0f79ed	Aviso	2.4	¡UNA HORDA TE PERSIGUE! ¡AL HELICOPTERO!
+Voces/v_9c10bd66	Aviso	0.35	este
+Voces/v_9c1a907b	Instructor	0.68	COMPLETADO
+Voces/v_9c402a86	Aviso	1.15	VA A OPERAR LA RADIO
+Voces/v_9c436708	Aviso	0.42	local
+Voces/v_9c65c6ec	Aviso	0.78	HumoDeSenal
+Voces/v_9c66bac2	Aviso	0.80	Salpicadura
+Voces/v_9c715a64	Aviso	0.87	DEMOLER ESTO
+Voces/v_9ca26ebd	Aviso	1.19	¡MOTOS DESDE ATRAS!
+Voces/v_9ce7018a	Aviso	1.00	volvio al grupo
+Voces/v_9ce90c25	Instructor	4.8	Apuntá al círculo verde y clic derecho. Cerca del círculo alcanza.
+Voces/v_9d5b07d1	Aviso	1.24	Reloj de arena rota
+Voces/v_9dfe8a2b	Instructor	7.6	Caminá hasta el ENEMIGO ROJO (a 2 m o menos) y dale un tajo con [F]: golpe sordo, chispa roja y sacudida.
+Voces/v_9e212406	Aviso	0.53	Escape
+Voces/v_9e3718de	Aviso	0.43	OBRERO
+Voces/v_9e623e54	Aviso	1.07	FUSILERO DE SALTO
+Voces/v_9ea243c0	Instructor	3.0	TANQUE (dorado); BAJARME YO es la última opción.
+Voces/v_9f2fb63d	Aviso	2.08	CAPITULO 8 · OJO DEL TEMPORAL
+Voces/v_9f460ee0	Aviso	0.85	PUERTA ABIERTA
+Voces/v_9f4d68d9	Aviso	1.09	TablaDeControles
+Voces/v_9f5e57ce	Aviso	2.28	s: EL HELICOPTERO ESTA EN CAMINO
+Voces/v_9f814bba	Aviso	1.48	EL TREN EMBISTIO AL CONVOY
+Voces/v_9fa44beb	Aviso	4.2	MURALLA DE CONTENCIÓN VOLÁ EL PORTÓN BLINDADO: SOLO EL ASALTO COLOCA LA CARGA
+Voces/v_a03a7037	Aviso	1.76	SC ZombiOlas Estacion
+Voces/v_a083acd7	Aviso	1.21	¡SE TIRA! CORRETE
+Voces/v_a09a492d	Instructor	2.5	TAB está encima de Bloq Mayús.
+Voces/v_a09a4936	Aviso	4.27	muro/porton de objetivo (explosivos o interaccion) (indestructible G1)
+Voces/v_a0a1ca00	Aviso	1.7	DERRIBÁ AL HELICOPTERO ENEMIGO
+Voces/v_a0a61a71	Aviso	0.86	NucleoDeChorro
+Voces/v_a10eb75f	Instructor	6.0	Un aliado CAYÓ (columna roja). Acercate y MANTENÉ [E] junto a él hasta que se levante.
+Voces/v_a11171c1	Aviso	2.5	La locomotora esta lista: al furgon de cola
+Voces/v_a1193fe9	Aviso	1.03	Culebra Ardiente
+Voces/v_a13b6213	Aviso	0.98	Cetro de ascuas
+Voces/v_a1434e35	Aviso	1.31	ENTRAR AL TANQUE (RADIAL)
+Voces/v_a16ef6ac	Aviso	3.3	¡Chispazo en el agua! Revisá el plano de la sala de mapas
+Voces/v_a1dd9cd6	Aviso	1.9	TANQUE AL NORTE: USÁ EL BLINDADO
+Voces/v_a20d6d80	Aviso	0.73	El Contador
+Voces/v_a2b9afe5	Aviso	0.76	ANTITANQUE
+Voces/v_a2c0a4f4	Aviso	1.3	NO ESTAS EN UNA TORRETA
+Voces/v_a300065f	Aviso	1.31	Sgto. Julián Vega
+Voces/v_a32e204a	Aviso	2.9	VOLVÉ AL CENTRO: EL TEMPORIZADOR ESTA DETENIDO
+Voces/v_a3d3f250	Instructor	4.7	El cuchillo llega a 2 m. Acercate de frente al enemigo.
+Voces/v_a45d94e5	Aviso	0.84	Torreta de Sal
+Voces/v_a4aa7731	Aviso	1.49	¡EL CAMPANERO LLAMÓ A MÁS!
+Voces/v_a4eaddb5	Narrador	6.7	Nació en el valle que ahora defiende. Carga los explosivos, el lanzacohetes y los peores chistes de la unidad.
+Voces/v_a50fc2f8	Aviso	1.2	NADIE EN EL TANQUE
+Voces/v_a5413266	Aldana	3.94	Dejan bombas en el canal. Reventalas cuando ellos estén cerca. Y ojo: hay tiburones.
+Voces/v_a543215d	Aviso	1.21	CAPTURA DE PUESTOS
+Voces/v_a5a723c4	Aviso	0.60	! Empujalo
+Voces/v_a6186a39	Aviso	0.97	LlamasDeAceite
+Voces/v_a675b764	Aviso	0.52	Farola
+Voces/v_a6c1e332	Aviso	1.25	volvio a ponerse en pie
+Voces/v_a6d1345d	Aviso	0.76	reanimo a
+Voces/v_a7059e7c	Instructor	4.36	Mantené apretada la tecla X: tu soldado se agacha (menos visible y más preciso).
+Voces/v_a7244d4a	Aviso	0.81	DOMINIO II
+Voces/v_a77eba63	Aviso	3.67	PRIMERO VOLÁ EL PORTÓN NORTE CON LA CARGA (SOLO EL ASALTO LA COLOCA)
+Voces/v_a7a94ab7	Aviso	1.17	AMETRALLADOR LIGERO
+Voces/v_a7b64b64	Aviso	1.64	¡FRANCOTIRADOR EN UNA AZOTEA! ·
+Voces/v_a7ef34e4	Aviso	0.90	¡HALCON DERRIBADO!
+Voces/v_a7fc00ad	Aviso	0.93	PanelBestiario
+Voces/v_a8651f39	Aviso	2.58	CARGA ADOSADA AL BLINDADO · ESTALLA EN
+Voces/v_a870a74e	Aviso	0.55	ATACA A
+Voces/v_a886fee7	Instructor	5.5	Seguí mandando el tanque con [Q] → TANQUE → TANQUE ALLÍ hasta la META DORADA, al final del camino.
+Voces/v_a8b04567	Aviso	0.48	DESVIO
+Voces/v_a8ba7e2b	Aviso	1.1	PUNTO INACCESIBLE
+Voces/v_a8e1c377	Aviso	1.93	Camina derecho hacia el mas cercano.
+Voces/v_a8eec519	Aviso	1.21	CAMBIAS DE ASIENTO CON
+Voces/v_a92956f5	Aviso	0.94	· volviendo al menú
+Voces/v_a9423389	Aviso	2.9	SIGILO PERFECTO: EL ENEMIGO NO PIDE REFUERZOS
+Voces/v_a94476e2	Instructor	1.74	ERROR: no hay destruibles
+Voces/v_a997fa5b	Aviso	1.0	PUNTO DE CONTROL
+Voces/v_a9d8db3a	Aviso	0.62	Bombardero
+Voces/v_a9ffaf78	Aviso	0.86	RECORRIDO LLENO
+Voces/v_aa10e2b9	Aviso	1.00	VOLVIO A LA BASE
+Voces/v_aa2ac225	Aviso	2.18	TANQUE ENEMIGO: SOLO SE PUEDE DESTRUIR
+Voces/v_aa3008db	Aviso	0.84	400
+Voces/v_aa68fd9e	Aviso	0.36	Grua
+Voces/v_aa6c90b7	Aviso	1.11	LA LINEA DE ALDANA
+Voces/v_aa7c2686	Aviso	0.93	Gema de marea
+Voces/v_aa81b02c	Aviso	3.6	ARSENAL: [,] [.] CAMBIAN EL ARMA PRINCIPAL
+Voces/v_aac560b6	Vera	0.54	· CARTEL:
+Voces/v_aacfea16	Aviso	0.67	ABANDERADO
+Voces/v_aaf20a8f	Aviso	3.02	EL FUEGO ALCANZÓ A LA ESCUADRA: NO LLEGASTE AL PORTÓN
+Voces/v_ab05ac9f	Aviso	1.25	EscombrosDeMortero
+Voces/v_ab1a8c57	Aviso	0.56	Lancero
+Voces/v_ab9888cc	Instructor	8.9	Ahora vos: mantené [Q], TANQUE y BAJARME YO (la última opción). (En este paso [E] está desactivado para que practiques el radial.)
+Voces/v_abf91ff7	Aviso	1.43	FINAL · LO QUE COSTO
+Voces/v_abfefee7	Aviso	1.23	NO HAY UN ASALTO LIBRE
+Voces/v_ac19c7f4	Aviso	0.46	Brasa
+Voces/v_ac556e0d	Instructor	6.8	Acercate al ENEMIGO ROJO (a 2 m) y dale tajos con [F] hasta derribarlo. No gasta balas.
+Voces/v_ac5abfe8	Aviso	1.7	ESTE VEHICULO NO TIENE METRALLETA
+Voces/v_acd386b8	Aviso	0.66	Langosta
+Voces/v_acd7cd3c	Aviso	0.46	Tabano
+Voces/v_ad1ed094	Aviso	1.42	PROLOGO · LA VISPERA
+Voces/v_ad491ca8	Instructor	4.3	Mové el MOUSE: mirá a los costados y después arriba y abajo.
+Voces/v_ad57379d	Aviso	1.6	APUNTÁ A UNA TORRETA FIJA
+Voces/v_ad9f73ca	Aviso	2.8	¡VIENEN MAS Y MAS ENEMIGOS! AGUANTÁ HASTA SUBIR
+Voces/v_ada5dab1	Aviso	3.25	LA URRACA A LA VISTA: tirale al puente o a las bombas que suelta
+Voces/v_adc81744	Aviso	0.49	DERROTA
+Voces/v_adce4e7d	Aviso	1.8	¡EL BLINDADO ESTA FUERA DE COMBATE!
+Voces/v_ae238553	Aviso	0.54	LLEGARON
+Voces/v_ae2c4ca7	Vega	4.0	Parte entregado. Díganles que el valle todavía es nuestro.
+Voces/v_ae43ca73	Aviso	0.90	ACERCATE A LA
+Voces/v_ae6932d7	Aviso	1.12	CAZADOR DE TANQUES
+Voces/v_ae88540c	Aviso	1.20	6 · CHICANE
+Voces/v_aef417ff	Aviso	3.52	[TAB] VOLVER A FPS · EL OPERADOR SIGUE EN LA RADIO
+Voces/v_af050482	Aviso	0.31	CADA
+Voces/v_af8db61c	Aviso	2.56	DIFICULTAD ADAPTATIVA: AJUSTE NORMAL
+Voces/v_af9472ae	Aviso	0.90	CAPTURA PROPIA
+Voces/v_afc3ca83	Aviso	0.39	¡COHETE!
+Voces/v_b07ca1e4	Aviso	1.41	derribo una torre del carril
+Voces/v_b0ac1036	Aviso	0.54	· ESTAS A
+Voces/v_b10d566d	Aviso	0.39	cayo
+Voces/v_b12aecb7	Aviso	1.42	CURAR A UN ALIADO (RADIAL)
+Voces/v_b13e674e	Aviso	0.67	Aparece:
+Voces/v_b159b80d	Aviso	2.0	SE PARÓ EL GENERADOR: IR A ARRANCARLO
+Voces/v_b18a8fd6	Instructor	2.9	Esperá a que los 2 aliados salgan del tanque.
+Voces/v_b1e61fc0	Aviso	0.81	ACERCATE AL
+Voces/v_b2b3a929	Aviso	1.6	NO HAY MAS ALIADOS PARA SUBIR
+Voces/v_b305d02c	Aviso	0.90	CORRER CON SHIFT
+Voces/v_b315fc6b	Aviso	3.16	SALA ASEGURADA · EL RESTO HUYO · YA PODÉS HACKEAR
+Voces/v_b31a0eee	Aviso	1.9	EN LA RADIO NO SE CAMBIA DE VISTA
+Voces/v_b32b67c9	Aviso	2.3	El subsuelo se vacio y la boveda se abre
+Voces/v_b34eac8e	Instructor	3.5	Con menos del 70% de vida aparece CURAR en dorado.
+Voces/v_b35dcc6f	Instructor	1.50	ERROR: sin soldado jugador
+Voces/v_b37983f2	Aviso	1.04	DESCONTAMINADOR
+Voces/v_b38b78eb	Aviso	0.98	SUBIR AL TANQUE
+Voces/v_b46d909c	Aviso	3.24	Te seguimos por el humo, Vega. No te salgas del sendero.
+Voces/v_b4837ab9	Aviso	2.52	CRUZÁ LA LÍNEA ROJA PARA ENFRENTAR AL BLINDADO
+Voces/v_b49009b4	Aviso	1.54	LLEGASTE AL CENTRO: RESISTÍ
+Voces/v_b4c1c72a	Aviso	0.96	Punto de reunion
+Voces/v_b4dcf43c	Instructor	11.1	Estás cerca. MIRÁ al tanque y mantené [Q]: TANQUE aparece en dorado; elegí SUBIRME YO (la cuarta opción). (En este paso [E] está desactivado para que practiques el radial.)
+Voces/v_b530e132	Tadeo	2.0	¡Es Vega! ¡Abran paso, abran paso!
+Voces/v_b530f5d3	Aviso	0.88	CURARME (RADIAL)
+Voces/v_b54860da	Aviso	1.7	EL TANQUE NECESITA UN CONDUCTOR
+Voces/v_b59f0297	Aviso	0.42	RONDA
+Voces/v_b5c86cc7	Doc	5.5	Libreta de Doc. Noventa y un trabajadores cruzaron el puente. A uno le di mi abrigo.
+Voces/v_b5df3bba	Aviso	1.12	Yacimiento agotado
+Voces/v_b63ab692	Instructor	3.3	DEMOLER en dorado; ASALTO DEMUELE es la primera opción.
+Voces/v_b69ff04a	Kes	3.9	Vos poné el ojo, yo vuelo. Cuando tiren, avisame para dónde me corro.
+Voces/v_b6b53f72	Vera	1.29	PISTA: SURTIDORES:
+Voces/v_b6cacfd1	Aviso	1.63	[E] TREPAR LA ESCALERA
+Voces/v_b6e7f899	Aviso	5.24	Silencio de radio salvo urgencia. Paciencia: los reflectores repiten el mismo barrido.
+Voces/v_b73a91bc	Aviso	0.46	Taladro
+Voces/v_b772d706	Aviso	0.43	HALCON
+Voces/v_b7bbcb3a	Aviso	2.6	MINAS ADELANTE: PASÁ POR EL SENDERO DEL OESTE
+Voces/v_b7d7d265	Aviso	0.75	MUNICIONERO
+Voces/v_b8295bf0	Aviso	1.43	¡TREN! SALÍ DE LA VIA
+Voces/v_b883cceb	Aldana	2.8	Transmitiendo. Que no la toquen.
+Voces/v_b88bc440	Aviso	0.64	Estallido
+Voces/v_b8b3942d	Narrador	8.5	Veinte años de servicio y una sola regla: nadie queda atrás. Habla poco por radio; cuando habla de más, es que algo salió mal.
+Voces/v_b8bfccf7	Aviso	3.90	Avancen juntos. Primero el centro; el refugio queda al norte.
+Voces/v_b8fe4a66	Aviso	1.65	SÍGANME Y QUIETOS (RADIAL)
+Voces/v_b9396b8f	Aviso	2.8	Las bombas arrancan... y algo se despierta adentro
+Voces/v_b9664086	Instructor	7.7	Manteniendo el muro en la mira, mantené [Q]: DEMOLER aparece en dorado. Elegí YO DEMUELO (la segunda opción).
+Voces/v_b9fbdec7	Aviso	2.00	Falta cupo: construye viviendas
+Voces/v_ba0b9e58	Aviso	0.54	COMANDO
+Voces/v_ba11a947	Instructor	8.0	Mantené [Q], elegí POSICIÓN y seguí hasta FORMAR LÍNEA: los aliados se colocan uno al lado del otro, de cara hacia donde mirás.
+Voces/v_ba514d55	Aviso	1.31	NADIE PUEDE REANIMARLO
+Voces/v_ba64d001	Aviso	2.6	2.O PISO LLEGÁ A LAS CELDAS DEL NORTE
+Voces/v_ba66b447	Aviso	1.13	SIN SOBREVIVIENTES
+Voces/v_ba7565e2	Instructor	6.2	Seguí disparando: hay que derribar a 3 enemigos. (La metralleta de un aliado también ayuda.)
+Voces/v_ba8167ce	Instructor	4.0	Parate dentro del círculo del piso, junto al tanque, y apretá E.
+Voces/v_ba8c0b70	Aviso	0.73	GUIA DE PERRO
+Voces/v_badf1549	Aviso	0.32	más
+Voces/v_bae868fc	Aviso	1.80	¡TIBURONES! MIRÁ LA ALETA
+Voces/v_baf20686	Aviso	0.71	RASTREADOR
+Voces/v_baf823a7	Instructor	4.3	Apretá [F4] de nuevo para apagarlo y volver al daño normal.
+Voces/v_bb390381	Instructor	2.8	Está al norte, al final del camino de tierra.
+Voces/v_bb98adc4	Aldana	4.4	Tres camiones con el equipo de Tadeo para la antena. Sin él la ciudad queda muda.
+Voces/v_bb98d9da	Aviso	0.93	NADA QUE DEMOLER
+Voces/v_bc012287	Aviso	0.58	GANADA:
+Voces/v_bc12eb06	Aviso	1.50	VER COBERTURAS Y RUTAS
+Voces/v_bc703469	Instructor	5.8	Presioná [2]: pasás al CAÑÓN. Si el puesto está ocupado, INTERCAMBIÁS con quien lo ocupa.
+Voces/v_bc7966a2	Instructor	2.5	Soltá el botón derecho y apretá 2.
+Voces/v_bcb8ecdf	Aviso	0.94	CASCOS AZULES
+Voces/v_bccb9320	Aviso	1.8	LA TRIPULACION BAJA DEL BLINDADO
+Voces/v_bcf1173f	Aviso	1.2	FORMACION EN CUÑA
+Voces/v_bd207c3f	Aviso	0.72	Buey de Sal
+Voces/v_bd2dc36d	Aviso	0.98	LlamaDeBengala
+Voces/v_bd2de673	Aviso	1.1	NADIE SELECCIONADO
+Voces/v_bd9440bb	Aviso	3.18	¡TREN BLINDADO! Pará la locomotora antes de que llegue al paso
+Voces/v_be112225	Aviso	0.94	Mastin Cornudo
+Voces/v_bead9f71	Aviso	3.1	LA ESCUADRA ESPERA: LLAMALA CON [Y]
+Voces/v_beb5751f	Aviso	1.37	ENEMIGOS + CAMIONETA
+Voces/v_bedb0385	Aviso	1.17	MUNICION PERFORANTE
+Voces/v_beec716e	Instructor	2.7	Cae solo, no hace falta apretar nada.
+Voces/v_bfb43cf4	Aviso	2.84	Valle largo y sin techo. De piedra en piedra.
+Voces/v_bfc58245	Aviso	1.37	BAJAR DEL TANQUE (RADIAL)
+Voces/v_bff6489b	Aviso	0.56	Corredor
+Voces/v_c045c8d5	Aviso	1.54	CREDITOS INSUFICIENTES
+Voces/v_c04828a8	Aviso	0.9	CANON RECARGANDO
+Voces/v_c0b6a1bc	Aviso	1.85	EL OJO DEL HURACAN: AVANZÁ AHORA
+Voces/v_c0dddcfa	Aviso	1.9	Todos arriba. ¡El techo cruje!
+Voces/v_c12cc876	Aviso	0.51	: el dial
+Voces/v_c16316a0	Aviso	0.93	MONTE Y LLUVIA
+Voces/v_c1a7f581	Aviso	0.71	Solitaria
+Voces/v_c1a939a8	Aviso	0.87	Lanzacohetes
+Voces/v_c22ba3b5	Aviso	0.32	¡OLA
+Voces/v_c2c25e6e	Aviso	1.14	MODO DIOS APAGADO
+Voces/v_c2cb48b0	Aviso	2.85	¡HELICOPTERO ENEMIGO SOLTANDO TROPAS EN CUERDAS!
+Voces/v_c2cc1a56	Aviso	1.09	EngranajeDeRevivir
+Voces/v_c2ccc9bf	Aviso	1.30	¡SALMUERA EN LOS OJOS! ·
+Voces/v_c2e0abea	Aviso	1.03	Coraza de basalto
+Voces/v_c2edf19c	Aviso	0.72	! ENTRAN POR
+Voces/v_c327ce77	Aviso	4.13	Es práctica, pero háganla en serio. Allá afuera no hay segunda vuelta.
+Voces/v_c3df6fd4	Aviso	1.36	NECESITÁS UNA BANDERA
+Voces/v_c3e7575d	Aviso	0.76	200
+Voces/v_c42ae613	Aviso	1.90	CAIDO! NECESITA REANIMACION
+Voces/v_c437bb7e	Doc	7.0	Libreta de Doc. Vega desactivó una carga y se quedó mirándose las manos un rato largo. No hizo ningún chiste.
+Voces/v_c4c2e0a0	Aviso	2.74	MANTENÉ [E] 1 s PARA SOLTAR LA RADIO
+Voces/v_c4c95609	Aviso	0.68	PARA CURARLO
+Voces/v_c5235ca4	Aviso	2.2	Antes hay que destruir el tanque enemigo
+Voces/v_c548acda	Aviso	1.5	NADIE CERCA PARA SEGUIRTE
+Voces/v_c58564f7	Aviso	1.00	CAPTURA ENEMIGA
+Voces/v_c6003077	Aviso	0.76	sin soldado
+Voces/v_c659fb9f	Aviso	0.65	MACHETERO
+Voces/v_c83a399e	Aviso	1.04	SE ACABO EL TIEMPO
+Voces/v_c85603ee	Instructor	4.3	Primero gastá una bala con el clic izquierdo: con el cargador lleno no recarga.
+Voces/v_c8c68690	Aviso	1.70	EL PUENTE VOLO POR LOS AIRES
+Voces/v_c8f2b662	Aviso	0.49	Anguila
+Voces/v_c9121d1b	Vera	4.8	PISTA: atraiganlo junto a un hidrante y ábranlo: el agua dulce le ablanda la costra
+Voces/v_c95425b3	Aviso	1.08	Medusa de Salmuera
+Voces/v_c95a6ab9	Aviso	2.9	TANQUE DESTRUIDO LIMPIÁ LA PLAZA Y TOMÁ LA MANSION
+Voces/v_c95f7fee	Aviso	4.5	¡UN HELICOPTERO ENEMIGO! TIENE UN LIMITE DE ELEVACION: APUNTÁ ARRIBA CON EL CANON
+Voces/v_c9663c18	Aviso	1.04	EstelaDeBengala
+Voces/v_c9beafe5	Aviso	4.16	AGUARDE, ESTA SIENDO CURADO · APRIETE [ESPACIO] PARA DETENERLO
+Voces/v_c9d34b52	Aviso	0.56	Chispas
+Voces/v_ca847a03	Aviso	0.72	RECUPERADO
+Voces/v_cab8f983	Aviso	0.8	TODOS AL TANQUE
+Voces/v_cae16a10	Aviso	1.62	CURVA CERRADA A LA IZQUIERDA
+Voces/v_caf282c9	Aviso	1.60	COLOCADA · EXPLOTA EN
+Voces/v_cb8f487d	Aviso	0.24	mil
+Voces/v_cbb7bb99	Aviso	1.53	IR ALLÍ Y ATACAR (RADIAL)
+Voces/v_cbdf866c	Aviso	0.49	Lince
+Voces/v_cbe540fd	Aviso	0.57	granada
+Voces/v_cc3bc21c	Aviso	0.81	Guia de Jauria
+Voces/v_cc4e1fe5	Aviso	0.36	sur
+Voces/v_ccc83ffa	Aviso	3.2	La locomotora tiene corriente. Ahora, los cambios
+Voces/v_cccb0b02	Aviso	1.01	ChispasDeChapa
+Voces/v_ccfaf96f	Aviso	0.54	MINADOR
+Voces/v_ccfe4c45	Aviso	0.36	PANEL
+Voces/v_cd5a0d02	Aviso	0.61	Pregonero
+Voces/v_cd60ea0e	Aviso	1.15	AstillasDeCubierto
+Voces/v_cdb0a0c2	Aviso	0.89	¡KES BAJO FUEGO!
+Voces/v_cdd272fa	Aviso	2.5	La boca de la mina esta abierta: adentro
+Voces/v_cdffa18d	Aviso	0.92	Colmillo gris
+Voces/v_ce41a794	Instructor	8.8	Bajá la mira hasta ver el suelo delante del tanque. TANQUE ALLÍ es la tercera opción. El tanque APLASTA los obstáculos y los enemigos que se le cruzan.
+Voces/v_ce66ac0b	Aviso	2.43	ESTO NO SE VUELA CON UNA CARGA DE DEMOLICIÓN
+Voces/v_ce9a2f7c	Aviso	0.43	Lastre
+Voces/v_cea95bf5	Instructor	1.07	ERROR: sin director
+Voces/v_cf185bc3	Aviso	0.82	¡PORTÓN VOLADO!
+Voces/v_cf4ca05c	Instructor	9.1	Dispará unas balas y apretá [R]: cada arma recarga con su propia secuencia (cargador, cerrojo, cartuchos, tapa de la caja...) y avisa RECARGANDO.
+Voces/v_cf861b28	Aviso	0.41	CIVIL
+Voces/v_cfe574d7	Aviso	3.01	casa/edificio con su techo (indestructible G1)
+Voces/v_cfef81b3	Aviso	0.49	norte
+Voces/v_d01fe537	Instructor	3.2	POSICIÓN; SÍGANME es la segunda opción del anillo de afuera.
+Voces/v_d07de1b7	Aviso	1.22	¡El Anzuelo agarro a
+Voces/v_d08b3884	Aviso	1.4	NO QUEDAN ALIADOS VIVOS
+Voces/v_d0931810	Aviso	0.84	Expediente
+Voces/v_d153281c	Instructor	1.74	Basta con dejar de apretar X.
+Voces/v_d19974b5	Aviso	0.48	LLEVÁ A
+Voces/v_d1f10de4	Aviso	0.60	Alambique
+Voces/v_d225cc5b	Aviso	0.53	ciento
+Voces/v_d22e6b5f	Aviso	0.79	Comandante
+Voces/v_d2482ec7	Aviso	3.38	LLEGÓ LA CAMIONETA: CLIC DERECHO SOBRE ELLA PARA ATACAR
+Voces/v_d25a04fd	Aviso	0.49	Arcos
+Voces/v_d26ba477	Aviso	3.9	SOS EL ASALTO: ACERCATE Y MANTENÉ [E] QUIETO FRENTE AL MURO
+Voces/v_d2878fd9	Instructor	3.3	Ahora mové el MOUSE hacia arriba y hacia abajo.
+Voces/v_d2ca9424	Aviso	0.59	TRIANGULO
+Voces/v_d2db6ab9	Aviso	1.74	¡HELICOPTERO ENEMIGO DERRIBADO!
+Voces/v_d318b45a	Aviso	0.35	unity
+Voces/v_d330f670	Aviso	0.60	FUSILERO
+Voces/v_d3365bf9	Aviso	0.82	El código tiene
+Voces/v_d3577642	Aviso	1.46	FINAL · EL VALLE ESPERO
+Voces/v_d3e1a6b3	Aviso	0.48	Fragua
+Voces/v_d3e41032	Aviso	0.49	Linea
+Voces/v_d3f80da5	Aviso	0.61	ATAQUEN A
+Voces/v_d4e2d3cb	Instructor	3.9	Esperá: caminan, se agachan detrás de los sacos y quedan a cubierto.
+Voces/v_d4f17368	Instructor	3.1	Subí y bajá el mouse: la mira sigue tu mano.
+Voces/v_d52cdaa2	Aviso	3.21	ALIADOS ESPERAN - [Q] RADIAL > TANQUE > SUBIR TODOS
+Voces/v_d53dda18	Aviso	0.73	Luciernaga
+Voces/v_d548ce45	Aviso	1.2	ORDEN DESDE EL MINIMAPA
+Voces/v_d54a6bdc	Aviso	0.81	TREN DETENIDO
+Voces/v_d550348b	Aviso	0.84	NO HACE FALTA
+Voces/v_d55dc76a	Aviso	0.61	Perro Bomba
+Voces/v_d5753ead	Aviso	0.8	NADIE HERIDO
+Voces/v_d6205af7	Aviso	0.90	VA A LA TORRETA
+Voces/v_d6545e2b	Aviso	0.49	TRAMOS
+Voces/v_d6ad668b	Instructor	7.6	Ahora mirá al ENEMIGO ROJO y mantené [Q]: ATACAR aparece en dorado. Elegí TODOS: tus aliados le disparan.
+Voces/v_d6f3a860	Instructor	5.3	¡Vienen enemigos! Apuntá con el mouse y dispará el cañón con el CLIC IZQUIERDO.
+Voces/v_d6fa0d9c	Instructor	6.7	Dispará con el CLIC IZQUIERDO: la cinta tiene 100 balas. Con el CLIC DERECHO mantenido mirás por la mira.
+Voces/v_d759c77f	Aviso	0.90	HumoDeDesgaste
+Voces/v_d7785357	Aviso	2.5	¡Abiertas! El agua viene: ¡al camión!
+Voces/v_d7810cce	Aviso	1.43	No alcanzan los recursos
+Voces/v_d786b5ec	Aviso	1.09	Cangrejo de Cuenca
+Voces/v_d78f83c1	Aviso	1.1	YA ESTA HECHO
+Voces/v_d791b8d7	Instructor	11.4	Mantené Q sin soltarla. Un TOQUE corto de Q hace otra cosa: ejecuta al instante la acción rápida de lo que mirás (ATACAR al enemigo, CURAR/REANIMAR al herido o caído, que un aliado te SIGA).
+Voces/v_d7a77563	Aviso	0.55	¡HEADSHOT!
+Voces/v_d7e3b5cb	Doc	6.9	Libreta de Doc. Contamos vagones toda la noche. Nadie se durmió: el suelo temblaba cada pocos minutos.
+Voces/v_d81b6251	Aviso	1.11	CAMBIAR A LA TORRETA
+Voces/v_d82898fe	Instructor	5.1	Llevá el punto de la mira sobre el soldado. Si no hay balas, recargá con R.
+Voces/v_d887fb1e	Aviso	1.23	AMETRALLADORA FIJA
+Voces/v_d8bb959a	Doc	6.1	Libreta de Doc. Paciente 1: Tadeo Ríos. Heridas leves. La culpa no se la puedo vendar.
+Voces/v_d8de3681	Aviso	0.95	VA A COLOCAR LA
+Voces/v_d8e0c5e9	Aviso	3.23	DIFICULTAD ADAPTATIVA: VAS SOBRADO, SUBE LA PRESION
+Voces/v_d916af9b	Aviso	0.64	COMPAÑERO
+Voces/v_d923a5db	Aviso	0.87	Francotirador
+Voces/v_d9745f70	Aviso	0.94	Cota remachada
+Voces/v_d9a3b740	Aviso	1.5	Malena tiene sus planos
+Voces/v_d9ae1bf8	Instructor	1.6	Soltá la tecla G.
+Voces/v_d9af48b5	Instructor	3.6	Tecla F. Tiene una pequeña espera entre tajos.
+Voces/v_d9c8d478	Aviso	0.51	Aureola
+Voces/v_d9e02500	Aviso	1.52	) · TAB PARA CAMBIAR DE SOLDADO
+Voces/v_da02b645	Aviso	2.0	APUNTÁ A UN PANEL O A LA COMPUTADORA
+Voces/v_da145d9e	Instructor	2.3	Está unos 9 m delante de vos.
+Voces/v_daa16cbb	Aviso	0.70	La Prensa
+Voces/v_daa8ffc5	Aviso	0.37	dano
+Voces/v_daabf441	Aviso	1.08	EL CAÑÓN DEL TANQUE
+Voces/v_dac3269c	Aviso	0.65	MILICIANO
+Voces/v_db350284	Aviso	1.64	LOGRO · CUCHILLADA LETAL
+Voces/v_db42632f	Aviso	1.9	Sin presión el mando no responde
+Voces/v_db4428e2	Aviso	1.11	PreguntaDeTutorial
+Voces/v_db6ac678	Aviso	0.67	Metralleta
+Voces/v_db6eb8d1	Aviso	1.01	ChispasDeBengala
+Voces/v_db72a30b	Doc	5.7	Libreta de Doc. Diecisiete nombres nuevos, ninguno herido de bala. Fue un buen día raro.
+Voces/v_dbd52ca7	Aviso	1.09	NADIE PARA ORDENAR
+Voces/v_dc4a1fe4	Aviso	0.89	HojasAlViento
+Voces/v_dc57615b	Aviso	0.60	CRÉDITOS
+Voces/v_dca5b1a3	Aviso	1.45	¡LA BOMBA LE PEGO A ELLOS!
+Voces/v_dcafd56c	Aviso	0.67	MERCENARIO
+Voces/v_dcc86338	Aviso	0.76	AGACHARSE
+Voces/v_dce0df61	Aviso	0.9	NADIE PARA SUBIR
+Voces/v_dce36a7b	Aviso	1.33	YA SOS ESE SOLDADO
+Voces/v_dd3bd813	Instructor	3.1	El médico tiene que llegar a menos de 2,5 m.
+Voces/v_dd44c5c1	Aviso	1.05	LANZADOR DE CARGA
+Voces/v_dd4c2280	Aviso	0.95	ColumnaDeTierra
+Voces/v_dd7ecfe1	Instructor	10.3	Sin dejar de mirar el muro, mantené [Q] otra vez: DEMOLER ofrece CANCELAR (la última opción) mientras el asalto está yendo o plantando. Elegila: se detiene.
+Voces/v_dd883fd8	Aviso	2.69	Embudo a tu izquierda. No le apuestes carreras.
+Voces/v_dd95c048	Aviso	0.45	Fusil
+Voces/v_ddb8f7db	Aviso	0.61	Mirador
+Voces/v_ddcad4b4	Aviso	0.81	900
+Voces/v_ddd6b8c4	Aviso	1.97	Teo Lanza, enfermero de campaña
+Voces/v_de0a6fce	Aviso	1.94	Volviendo al último punto de control...
+Voces/v_dea437ac	Aviso	1.94	[E] RETOMAR LA COMPUTADORA ·
+Voces/v_deb39b88	Instructor	0.55	corriendo
+Voces/v_deba61b1	Aviso	1.2	APUNTÁ A UN ALIADO
+Voces/v_ded03996	Aviso	0.53	SALTAR
+Voces/v_df04a217	Aviso	1.4	NO HAY COBERTURA HACIA AHI
+Voces/v_df259a83	Aviso	0.53	chapas
+Voces/v_df777859	Doc	5.8	Libreta de Doc. Desde arriba el valle parece intacto. Vega dice que así quiere recordarlo.
+Voces/v_df78aeef	Instructor	4.1	Dispará a la CAJA AMARILLA hasta destruirla: cada impacto la daña.
+Voces/v_df80142d	Aviso	0.50	TE SIGUE
+Voces/v_dfa7e5be	Aviso	0.72	Antiaereas
+Voces/v_dff777a1	Aviso	0.59	AGARRÓ A
+Voces/v_e00c22e0	Aviso	0.17	E
+Voces/v_e07e8917	Aviso	0.40	murio
+Voces/v_e08d9247	Aviso	1.54	El anfitrion cerro la sala
+Voces/v_e09ebccb	Aviso	2.56	Cohetes en las lomas. Reventalos en el aire.
+Voces/v_e0b5f456	Aviso	0.71	RIO ABAJO
+Voces/v_e0cbe311	Aviso	0.56	Montero
+Voces/v_e0ed8eef	Instructor	3.1	Apuntá al piso (no a una pared) y clic derecho.
+Voces/v_e0eef03d	Aviso	0.51	Arriero
+Voces/v_e0fa5b82	Aviso	0.63	abatio a
+Voces/v_e10c2473	Aviso	0.28	D
+Voces/v_e138f74d	Aviso	0.82	Dogo Blindado
+Voces/v_e1bd6f71	Aviso	0.62	Ingeniero
+Voces/v_e2488b89	Aviso	2.58	TORRETAS DESTRUIDAS · EL PORTÓN NORTE SE ABRE
+Voces/v_e2a541a9	Instructor	1.23	¡TUTORIAL COMPLETADO!
+Voces/v_e2aa8254	Aviso	1.27	DOMINIO TOTAL CORTADO
+Voces/v_e2f2b217	Aviso	5.66	¡EL ENEMIGO CERRO LA CARRETERA CENTRAL! VOLVÉ POR UNO EN VERDE EN EL MAPA O ABRÍ LA BARRICADA CON EL ASALTO
+Voces/v_e2ff2a0c	Aviso	1.31	LANZACOHETES MULTIPLE
+Voces/v_e30c2799	Aviso	0.34	F
+Voces/v_e34b1dda	Aviso	2.92	Estas caido: seguís disparando. Esperá ayuda.
+Voces/v_e35abdfb	Aviso	1.67	RTS: ORDEN A LOS 2
+Voces/v_e385250b	Aviso	1.43	Derribaron el helicóptero
+Voces/v_e396969e	Aviso	3.8	TANQUE DESTRUIDO ANDÁ A LA RADIO DEL AYUNTAMIENTO Y DIRIGÍ LA DEFENSA
+Voces/v_e3e48403	Aviso	0.31	Odre
+Voces/v_e40c292c	Aviso	0.17	A
+Voces/v_e4212ae8	Aviso	1.08	ChispasDeRebote
+Voces/v_e44ec1d8	Aviso	1.37	No se puede construir ahi
+Voces/v_e453fdcf	Aviso	0.72	INTERROGADOR
+Voces/v_e45cfef0	Aviso	5.78	Estoy en su frecuencia. Los puestos alimentan al centro de datos: primero uno, después el otro.
+Voces/v_e45ec0a9	Aviso	2.20	De lejos llama a mas: bajalo primero.
+Voces/v_e48b5d5d	Instructor	5.0	Mantené apretado el CLIC DERECHO: apuntás con la mira del arma y la cámara hace zoom.
+Voces/v_e4b0f31b	Instructor	13.4	Mirá hacia las 2 coberturas de sacos (columnas naranjas). Mantené [Q], elegí CUBRIRSE (los discos celestes de cobertura se ven mientras el radial está ahí) y seguí hasta TODOS: se ponen del lado protegido, lejos de donde mirás.
+Voces/v_e4f6a8cc	Aviso	0.53	Coloso
+Voces/v_e55b95d0	Aviso	0.42	Chillon
+Voces/v_e5a3544b	Aviso	2.04	EL ASALTO ALIADO PONE LA BOMBA (RADIAL)
+Voces/v_e5bd5cb3	Aviso	1.3	ALARMA: TE DESCUBRIERON
+Voces/v_e60c2c52	Aviso	0.27	C
+Voces/v_e67c0055	Aviso	0.46	Rocket
+Voces/v_e68b9c52	Aviso	0.48	NORMAL
+Voces/v_e691818f	Aviso	0.58	¡SECTOR
+Voces/v_e6967ea5	Aviso	1.82	FORMACIONES Y RETIRADA (RADIAL)
+Voces/v_e6a9ac31	Aviso	0.88	MOVER LA CÁMARA
+Voces/v_e6b7e4a3	Aviso	0.96	Salpicaduras
+Voces/v_e6bea520	Aviso	0.82	LA BANDERA E
+Voces/v_e6cf1f43	Aviso	1.05	Perdimos el convoy
+Voces/v_e705161d	Aviso	0.56	Liniero
+Voces/v_e70c2de5	Aviso	0.27	B
+Voces/v_e73ac2ae	Aviso	0.64	Smg
+Voces/v_e7bea6b3	Aviso	0.84	LA BANDERA D
+Voces/v_e7e12d54	Instructor	8.0	Apretá la barra ESPACIADORA: tu soldado salta. Mirá el cuerpo: las piernas se recogen en el aire y no se hunde en el piso.
+Voces/v_e7f84707	Instructor	4.3	Presioná [TAB] otra vez para volver a mirar por los ojos de tu soldado.
+Voces/v_e80c2f78	Aviso	0.51	m)
+Voces/v_e8933bfc	Aviso	0.82	Obra lista:
+Voces/v_e8ae4150	Instructor	4.7	Quedate cerca: el médico llega, suena la campanita y recuperás la vida.
+Voces/v_e8c6df82	Tadeo	4.9	Veo el circuito: tres cargas, repartidas a lo largo del puente. Sin apuro, pero rápido.
+Voces/v_e8ee287b	Aviso	1.8	¡Embiste! ¡Salgan del medio!
+Voces/v_e8ef21cd	Aviso	1.57	FINAL · NADIE ATRAS
+Voces/v_e901a5e6	Instructor	0.63	inactivo
+Voces/v_e911988b	Aviso	2.01	s · Rescate · Helicoptero
+Voces/v_e9405e4e	Aviso	1.18	CON [Q]
+Voces/v_e9656407	Vera	7.0	PISTA: uno se queda en la bomba, otro gira la traba con la presión arriba de 45% y después se baja el mando
+Voces/v_e97329ba	Aviso	0.56	Candilero
+Voces/v_e97df081	Instructor	4.3	Apuntá a la torreta antes de mantener Q; el cartel dorado la marca.
+Voces/v_e9891691	Aviso	0.83	PARACAIDISTA
+Voces/v_e99c8719	Aviso	0.37	CAIDO
+Voces/v_e9b99d34	Aviso	1.5	¡La luz enfurecio al Farolero!
+Voces/v_e9d206a2	Aviso	2.4	PLANOS COPIADOS: SEGUÍ CON EL SEGUNDO TANQUE
+Voces/v_e9f98c1b	Instructor	5.7	Caminá hasta la AMETRALLADORA FIJA marcada con la columna naranja. Es fija: no se lleva.
+Voces/v_ea52ebf3	Aviso	2.4	UN OFICIAL INTERFIERE LA SEÑAL: BAJALO
+Voces/v_ea68c355	Aviso	0.27	Doc
+Voces/v_ea7bee91	Aviso	2.13	¡VIENEN ENEMIGOS! EL HELI NOS CUBRE
+Voces/v_eaa14a55	Instructor	2.4	Basta con soltar el botón derecho.
+Voces/v_eab98802	Aviso	1.79	5 · PUESTO AVANZADO
+Voces/v_eabeab6c	Aviso	0.73	LA BANDERA A
+Voces/v_eabf5fed	Aviso	0.84	ArenaDeSaco
+Voces/v_eac5c3d8	Aviso	0.77	HumoDeAceite
+Voces/v_eaf3f54a	Aviso	2.21	CAPITULO 7 · HUMO SOBRE EL VALLE
+Voces/v_eb0829d7	Aviso	0.79	FORMACION:
+Voces/v_ebffbc71	Aviso	2.3	BASE ASEGURADA · ESCUADRA REAGRUPADA
+Voces/v_ec0f4baa	Aviso	0.54	Volante
+Voces/v_ec5c2f77	Aviso	2.35	ALIADO(S) QUE LLEGAN AL HELICOPTERO...
+Voces/v_ecbeae92	Aviso	0.79	LA BANDERA C
+Voces/v_ecd610a8	Aviso	2.24	¡OLA CRUZADA! TE TIRA A LA IZQUIERDA
+Voces/v_ecf16b29	Aviso	1.31	¡La Costra se llevo a
+Voces/v_ecf5e8ae	Aviso	0.81	Erizo de Mina
+Voces/v_ed077901	Aviso	0.39	Panal
+Voces/v_edbeb025	Aviso	0.77	LA BANDERA B
+Voces/v_edd9a683	Aviso	1.25	TORRETA EN AUTOMATICO
+Voces/v_ee2324d3	Aviso	2.53	EL OPERADOR SIGUE EN LA RADIO · CONTROLÁS A
+Voces/v_ee378141	Aviso	0.73	Desertor
+Voces/v_ee554ca1	Aviso	0.56	CAMILLERO
+Voces/v_ee639919	Aviso	0.40	oeste
+Voces/v_ee8e8666	Instructor	4.9	Por último RETIRADA (la última opción): los aliados vuelven hacia vos a cubierto.
+Voces/v_eeb0e5bb	Aviso	0.73	Insectos
+Voces/v_eec9d849	Aviso	0.39	ALTO
+Voces/v_eef068a0	Instructor	8.2	Apretá [F]: tu soldado saca el cuchillo y da un tajo (arco brillante y silbido). No gasta balas y funciona con cualquier arma.
+Voces/v_ef0c8f48	Aviso	1.5	QUEDATE QUIETO Y AGACHADO
+Voces/v_ef5a7a40	Aviso	2.59	MANDALO A LA PLAZA: CLIC DERECHO EN EL CÍRCULO
+Voces/v_ef9da476	Aviso	1.75	: ACERCATE Y MANTENÉ [E]
+Voces/v_efc3e6af	Aviso	0.37	Terron
+Voces/v_efc4392c	Aviso	0.82	ACERCATE A
+Voces/v_efffc403	Aviso	0.62	: el cambio
+Voces/v_f00042b6	Aviso	5.4	DATOS DESCARGADOS LA SALIDA NORTE SE ABRIO AVANZÁ AL PATIO: UN BLINDADO ENEMIGO CUSTODIA LA FUGA
+Voces/v_f04eb92a	Aviso	5.15	GUARDADO: [F7] RETOMAR AHI · [F8] SALTA EL PASO ACTUAL
+Voces/v_f0b82566	Aviso	0.94	sin puerto libre
+Voces/v_f13ab370	Aviso	1.56	Cmte. Rafael Aldana
+Voces/v_f16f1185	Aviso	0.62	Aliento
+Voces/v_f1d11174	Aviso	1.3	NO HAY ALIADO CERCA
+Voces/v_f1dce00d	Aviso	0.68	MENSAJERO
+Voces/v_f1fbef68	Aldana	4.4	Cortaron la radio en todo el valle. El parte sale en moto o no sale.
+Voces/v_f224285d	Instructor	4.0	Esperá: el médico llega junto al herido y le devuelve la vida.
+Voces/v_f2372d62	Aviso	1.33	ESTO NO SE PUEDE DEMOLER
+Voces/v_f24b9f30	Instructor	0.58	Bandera
+Voces/v_f26e1382	Aviso	1.20	EL TREN SE ESCAPA
+Voces/v_f2974a52	Aviso	2.86	¡HELICOPTEROS ENEMIGOS! DERRIBALOS A TIROS
+Voces/v_f2e1ce1c	Aviso	1.34	TODA LA ESCUADRA CAYO
+Voces/v_f312170f	Aviso	1.74	sin mouse/rig/aim
+Voces/v_f320b522	Instructor	2.8	Dejá al caído en la mira antes de mantener Q.
+Voces/v_f32417d3	Aviso	0.77	VA A DEMOLER
+Voces/v_f386d4b9	Aviso	1.33	AVANZAR Y DISPARAR
+Voces/v_f3878620	Aviso	0.49	Ratero
+Voces/v_f43281de	Aviso	0.45	Sello
+Voces/v_f446c049	Instructor	11.3	Ahora sos el soldado de ASALTO: apuntá al muro de práctica (a unos 5 m). Al apuntarlo, el radial [Q] ofrece DEMOLER en dorado. Solo el asalto puede demoler.
+Voces/v_f473f531	Aviso	2.90	VAGONES LIMPIOS: EL TREN FRENA Y QUEDA ATRAS
+Voces/v_f4867a4a	Aviso	1.02	NO HAY QUIEN ATIENDA
+Voces/v_f507b903	Aviso	0.49	Elias
+Voces/v_f5522b68	Aviso	0.62	TODOS ALLI
+Voces/v_f55b2ad4	Aviso	0.77	RADIOOPERADOR
+Voces/v_f5bd46db	Aviso	1.15	TE ROBARON LA BANDERA
+Voces/v_f60c4582	Aviso	0.63	S
+Voces/v_f652b7f5	Aviso	1.3	NO HAY LUGAR EN EL TANQUE
+Voces/v_f6997c06	Aviso	0.37	cien
+Voces/v_f6b5dd05	Aviso	1.52	ORDEN DE MOVER EN FPS
+Voces/v_f6c0e2ca	Aviso	1.26	- NUEVO MEJOR PUNTAJE
+Voces/v_f6e587a3	Aviso	1.42	El montacargas subio a
+Voces/v_f716324f	Instructor	9.46	Arrastrá un recuadro con el CLIC IZQUIERDO alrededor de tus 2 aliados (columnas celestes), o G+A. Rueda del mouse: zoom hacia donde apuntás con el cursor.
+Voces/v_f73ba5c1	Aviso	2.07	¡EL HELICOPTERO TE MARCA! MOVETE
+Voces/v_f7451d05	Instructor	4.3	CUBRIRSE; TODOS es la primera opción. Mirá antes hacia los sacos.
+Voces/v_f8747367	Kes	4.3	Buen pulso, artillero. Volvemos a casa antes de que prendan las luces.
+Voces/v_f88195b7	Aviso	1.00	PolvoDeCubierto
+Voces/v_f8b49588	Instructor	2.7	Dejá al herido en la mira antes de mantener Q.
+Voces/v_f8d44d87	Aviso	0.77	NO DISPONIBLE
+Voces/v_f8d92f5f	Aviso	1.96	¡LAS BOYAS ROJAS! HUNDILA YA
+Voces/v_f9014010	Aviso	1.11	4 · ALDEA
+Voces/v_f9214cd2	Aviso	4.23	¿Son ustedes? Oigo pasos afuera. No sé cuánto aguanta esta puerta.
+Voces/v_f93a551b	Aviso	1.80	TENÉS LAS 5: AGUANTALAS
+Voces/v_f97a14a0	Instructor	0.88	Nivel 3
+Voces/v_f9930fce	Aviso	1.12	AnimacionDeLogro
+Voces/v_f9aa7f78	Aviso	0.77	Agrimensor
+Voces/v_fa00da9a	Instructor	4.9	Seguí quieto hasta que el anillo se llene: la carga explota y el muro desaparece.
+Voces/v_fa06242c	Aviso	1.09	TIRADOR DESIGNADO
+Voces/v_fa4ccc59	Aviso	3.1	HAY 2 TORRETAS EN LA CIMA: USALAS CON [E]
+Voces/v_fa7a1633	Instructor	0.75	Nivel 2
+Voces/v_fa865cc9	Aviso	0.77	DESACTIVAR
+Voces/v_fab3667d	Aviso	0.98	VISTA RTS
+Voces/v_fac1a49b	Aviso	2.52	Pegados al blindado. Yo miro las alturas.
+Voces/v_fad3158e	Instructor	4.4	Girá el mouse hasta tener a un aliado en la mira (están unos 9 metros delante).
+Voces/v_fae26cf8	Aviso	2.1	¡TE ESTÁ ILUMINANDO! SALÍ DEL HAZ
+Voces/v_fae34940	Aviso	0.57	sobre UI
+Voces/v_faf3a16d	Aviso	0.62	Guadanero
+Voces/v_faf9cd54	Aviso	2.9	SIN CORRIENTE: LOS REFLECTORES QUEDARON A OSCURAS
+Voces/v_fb19afa7	Aviso	0.95	AnilloDePolvo
+Voces/v_fb308104	Instructor	6.1	IR ALLÍ es la primera categoría; TODOS la primera opción. Apuntá al piso antes de mantener Q.
+Voces/v_fb313911	Aviso	7.30	MODO DIOS: NADIE DE TU BANDO RECIBE DAÑO · PEGAS x3 · TODO x2 MAS RAPIDO · [F4] PARA APAGAR
+Voces/v_fb7a17c6	Instructor	0.62	Nivel 1
+Voces/v_fb9c4178	Aviso	1.43	NO SE COMPRAN FUSILEROS
+Voces/v_fbd43b81	Instructor	3.1	Seguí manteniendo el clic derecho un segundo más.
+Voces/v_fbd4ea62	Aviso	1.25	TORRETA BAJO TU CONTROL
+Voces/v_fc2fdb19	Aviso	0.42	: PEGALE
+Voces/v_fc37c50c	Aviso	0.51	FACIL
+Voces/v_fc667bc9	Aviso	1.03	¡Atacan tu base!
+Voces/v_fc8dc73f	Aviso	1.03	PolvoDeImpacto
+Voces/v_fc965b02	Aviso	2.1	A BORDO DESTRUÍ LOS AUTOS CON EL CAÑÓN
+Voces/v_fcc9a881	Aviso	0.84	GoteoDeAlero
+Voces/v_fce58807	Aviso	1.11	NO SE PUEDE DEMOLER
+Voces/v_fcf516f5	Aviso	1.01	SALIDA ABIERTA ·
+Voces/v_fd0e96d2	Aviso	0.68	Chupasal
+Voces/v_fd12d7d8	Aviso	1.20	ARTILLERO DE AFUSTE
+Voces/v_fd1334b2	Aviso	2.15	PUESTO NUEVO: PODÉS LLEVAR MÁS TROPA
+Voces/v_fd1b018b	Aviso	1.8	¡EL OFICIAL PIDIO REFUERZOS!
+Voces/v_fd69d9f7	Aviso	0.73	ARENA NEGRA
+Voces/v_fd8e19f2	Aviso	0.34	Hongal
+Voces/v_fd98786c	Instructor	2.8	Si te levantás o te movés, la carga se cancela.
+Voces/v_fdc4b741	Aviso	3.75	PUEDE DESACTIVARLO · APUNTALE Y TOCÁ [Q] PARA MANDARLO
+Voces/v_fdfc1f97	Instructor	3.6	Mirá cómo se paran a disparar. Esperá a que caiga.
+Voces/v_fe0c915b	Aviso	2.11	FINAL · A TIEMPO, NO ENTEROS
+Voces/v_fe24a0cb	Instructor	3.1	Mové el MOUSE hacia los costados para girar la cámara.
+Voces/v_fe3401b6	Aviso	0.76	Viuda Roja
+Voces/v_feb9d6af	Aviso	0.94	Cristal de foco
+Voces/v_ff07b790	Aviso	2.45	Estas muerto. Volves al terminar la ola.
+Voces/v_ff3bd651	Aviso	0.55	ESCUDERO
+Voces/v_ff79d7ee	Aviso	2.7	1.ER PISO CADA CUARTO ESCONDE UN GRUPO
+Voces/v_ff7a1e12	Instructor	0.82	Nivel 5
+Voces/v_ffd94fcb	Aviso	5.69	TU TROPA ACTÚA SOLA · MANTENÉ [Q] SOBRE UNA UNIDAD: TE SIGUE · [Ñ] COMPRAR
+Voces/v_fffe9686	Aviso	0.93	ChispasDeCable
+Zombis/ep_1	Vera	7.0	Transmitiendo para quien escuche. Tengo planos, partes firmados y una confesión. Nadie pidió ayuda: la pedimos ahora.
+Zombis/ep_2	Ines	5.9	Los cuatro. Encontraron a Nico en el refugio alto de la galería. Lavado con agua dulce, volvió a ver.
+Zombis/ep_3	Malena	5.6	Declaramos los cuatro. Esta vez los planos sí se leyeron, y el nombre de Meridiana salió en todos lados.
+Zombis/ep_4	Narrador	6.3	Donde había sal hay una laguna. En Ombú volvieron a encender las luces. FIN.
+Zombis/n1_f1	Vera	4.6	¿Me reciben? Revisé los registros de la represa y de la central de emergencias.
+Zombis/n1_f2	Vera	4.8	Nadie pidió la evacuación. Ni la comisaría ni el municipio. Nadie va a venir.
+Zombis/n1_f3	Malena	4.3	Yo avisé que esa veta seguía hasta debajo del pueblo. Tengo que recuperar mis planos.
+Zombis/n1_f4	Elias	4.9	Antes de los planos hay que cruzar el control de la ruta. Conozco las garitas.
+Zombis/n1_f5	Narrador	6.9	Viene una tormenta de viento. En cuatro días la sal llega a todos los pueblos. Continuará: CORDON.
+Zombis/n1_i1	Narrador	4.2	Valle de Ombú. Aquí todos viven de la Salinera Meridiana.
+Zombis/n1_i2	Narrador	5.1	Hace tres noches la mina tocó una veta profunda. La llaman sal negra.
+Zombis/n1_i3	Narrador	5.6	Se cristaliza sobre los nervios. Quedan casi ciegos, se guían por el oído... y atacan.
+Zombis/n1_i4	Ines	4.3	Mi hermano Nico hacía el turno de noche. No me voy del valle sin saber de él.
+Zombis/n1_i5	Vera	6.4	Habla Vera, desde la represa. La comisaría tiene persiana y radio. Sin luz no abre: faltan tres fusibles.
+Zombis/n1_i6	Tano	4.2	Yo arreglo lo que sea. Después me voy en mi camión, ¿estamos?
+Zombis/n2_f1	Ines	5.3	Elías... esos partes. Hay una firma tuya de hace tres semanas. Antes de la veta.
+Zombis/n2_f2	Elias	4.9	Hubo un primer caso. Un perforista. Me ordenaron callarlo y lo callé.
+Zombis/n2_f3	Malena	5.8	Lo discutimos vivos. Mis planos están en el archivo de Meridiana, y la planta baja se está inundando.
+Zombis/n2_f4	Narrador	4.3	Quedan tres días para la tormenta. Continuará: EL ARCHIVO.
+Zombis/n2_i1	Narrador	6.4	Ruta 14. El ejército cerró el valle la segunda noche. Después dejó de contestar.
+Zombis/n2_i2	Elias	5.8	El portón se abre con dos llaves, una en cada garita. Las llaves quedaban en el armero.
+Zombis/n2_i3	Tano	4.8	¿Y eso qué fue? Saltó el camión entero. Eso no estaba en el pueblo.
+Zombis/n2_i4	Elias	5.1	La clave del armero está en los partes de la guardia. Yo los escribí mil veces.
+Zombis/n2_i5	Vera	5.5	Del otro lado hay un galpón de Vialidad. Lleguen ahí y busco una salida hacia la oficina de Malena.
+Zombis/n3_f1	Malena	4.4	Están los planos. La veta pasa bajo el pueblo, la ruta y llega al salar.
+Zombis/n3_f2	Ines	4.9	En el margen hay una lista de turnos. Nico bajó a la Galería 9 la noche del derrame.
+Zombis/n3_f3	Elias	5.0	La Galería se entra desde la playa de carga. Lanz sacaba la sal en tren.
+Zombis/n3_f4	Narrador	4.8	A lo lejos, una locomotora encendida. Continuará: VIA MUERTA.
+Zombis/n3_i1	Narrador	4.0	Archivo de Salinera Meridiana. Aquí guardan lo que firman.
+Zombis/n3_i2	Malena	5.0	La bóveda está en el subsuelo, bajo agua. Con la corriente conectada, el que pise mal no vuelve.
+Zombis/n3_i3	Tano	5.6	Válvulas, bomba y afuera. Uno lee el plano y otro gira. Yo giro.
+Zombis/n3_i4	Vera	4.5	Cuando abran la bóveda va a sonar la sirena. La salida segura es por el techo.
+Zombis/n4_f1	Elias	5.4	El perforista era Ramón Paz. Lo encerré en la enfermería y firmé que fue insolación.
+Zombis/n4_f2	Ines	4.0	Mi hermano bajó tres semanas después. Si hablabas, Nico no bajaba.
+Zombis/n4_f3	Elias	4.5	Ya lo sé. Por eso voy adelante en la Galería 9. Ese es mi turno.
+Zombis/n4_f4	Narrador	6.5	El ramal termina en la boca de la mina. Quedan dos días. Continuará: GALERIA 9.
+Zombis/n4_i1	Narrador	4.9	Playa de cargas de Meridiana. De aquí salía la sal en tren, de noche.
+Zombis/n4_i2	Tano	6.4	La locomotora está entera. Le falta la batería, que pesa como un muerto. La llevamos entre dos.
+Zombis/n4_i3	Ines	4.1	¡Ahí hay uno acorazado! No lo encaren: la costra no le cubre la espalda.
+Zombis/n4_i4	Elias	6.3	Los cambios se mueven desde la cabina, pero el tablero miente. Alguien tiene que mirar cada poste.
+Zombis/n4_i5	Vera	4.7	Cuando enciendan ese motor los va a oír todo el valle. No suban hasta que tome temperatura.
+Zombis/n5_f1	Narrador	6.3	Inés... no te acerques. Ya casi no veo. Te reconozco por cómo respirás.
+Zombis/n5_f2	Narrador	6.6	El agua dulce disuelve la costra. Toda. La represa de Vera alcanza para inundar el salar.
+Zombis/n5_f3	Ines	4.2	Voy a volver con esa agua. No te muevas de acá. ¿Me oís? Voy a volver.
+Zombis/n5_f4	Vera	5.4	Se levantó el viento. Tienen que cruzar la cuenca con la tormenta encima. Continuará: LA CUENCA.
+Zombis/n5_i1	Narrador	6.6	Galería 9. Sin ventilación el aire dura una hora. Sin luz, se oye todo.
+Zombis/n5_i2	Malena	4.3	Las compuertas del aire siguen un orden. El capataz lo dejaba anotado en su tablero.
+Zombis/n5_i3	Elias	5.2	Faroleros. Mientras no les pegue la luz, no se mueven. Linternas abajo.
+Zombis/n5_i4	Ines	4.8	Nico grababa sus turnos. Si sigue aquí abajo, las cintas me van a decir dónde.
+Zombis/n6_f1	Vera	5.8	Ahora sí. Si abren las compuertas, la represa inunda el salar entero. La veta queda abajo del agua.
+Zombis/n6_f2	Narrador	6.5	Habla Lanz. Tengo las muestras y un comprador. Quédense quietos y los saco del valle en avioneta.
+Zombis/n6_f3	Tano	6.2	Toda la vida me fui antes de que se pusiera feo. Esta vez no. El camión va a la represa.
+Zombis/n6_f4	Narrador	4.4	A lo lejos, la luz verde de Vera. Continuará: COMPUERTAS.
+Zombis/n6_i1	Narrador	5.1	El salar. La tormenta llegó un día antes, y el viento ya levanta la sal.
+Zombis/n6_i2	Ines	4.8	Le prometí a Nico que volvía con esa agua. Y agua es lo que sobra en la represa de Vera.
+Zombis/n6_i3	Vera	4.0	...me oyen... entrecortados... las antenas... una con otra... hasta mi luz...
+Zombis/n6_i4	Malena	4.1	Cadena de antenas: cada plato mira al siguiente. El último, a la represa.
+Zombis/n6_i5	Elias	6.3	Esa es la estación de bombeo. El sereno nunca salió de ahí. Lo llamábamos el Mojón.
+Zombis/n7_f1	Narrador	4.6	Las cuatro compuertas ceden a la vez. El agua baja por el valle.
+Zombis/n7_f2	Tano	5.8	¡Agárrense! Este camión aguantó quince años de ripio; aguanta un poco de agua.
+Zombis/n7_f3	Narrador	6.3	¿Qué hicieron? El camino de la mina se está llenando. ¡Las muestras! Vuelvan por mí...
+Zombis/n7_f4	Narrador	5.7	La radio de Lanz se apagó bajo el salar. La veta quedó debajo de ocho metros de agua.
+Zombis/n7_i1	Narrador	4.9	Represa de Ombú. Cuatro compuertas cerradas sobre un año entero de lluvia.
+Zombis/n7_i2	Vera	6.0	Tanta radio y recién nos vemos. Los volantes de maniobra los sacaron ellos. Sin eso no muevo nada.
+Zombis/n7_i3	Narrador	6.4	Última oferta. Esa sal vale más que el pueblo. Me llevo las muestras por el camino de la mina.
+Zombis/n7_i4	Elias	6.4	El camino de la mina va por abajo del salar. Yo callé una vez. Vera, grabá todo: quién, cuándo y cuánto.
+Zombis/n7_i5	Vera	5.4	Bomba de presión, traba manual y mando. Están lejos una de otra: van a tener que relevarse.

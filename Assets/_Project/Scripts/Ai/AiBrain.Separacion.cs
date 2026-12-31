@@ -23,6 +23,10 @@ namespace SP.Ai
         static readonly List<Soldier> vecinosDeSeparacion = new List<Soldier>(8);
         Func<Soldier, bool> filtroDeSeparacion;
         Func<Soldier, bool> filtroSiguiendo;
+        // Quien tiene un puesto fijo al que llegar (Kes reparando el blindado) no puede ser frenado ni corrido por este empuje: a 2,4 m de un
+        // companero quieto el empuje igualaba al paso y no llegaba nunca. 0 = no se separa de nadie.
+        public float TopeDeSeparacion { get; set; } = float.MaxValue;
+
         public int EmpujesDeSeparacion { get; private set; }
         float tUltimaSeparacion = -99f;   // la logica de cobertura no lo tironea de vuelta a su punto mientras se esta separando de un companero
         bool SeparandoseDeUnCompanero => Time.time - tUltimaSeparacion < 0.25f;
@@ -44,6 +48,8 @@ namespace SP.Ai
             // empujaba a los aliados fuera de su ranura y oscilaban sin llegar. Siguiendo con ranura: ignora al lider y separa chico.
             bool siguiendoConRanura = SeparacionAlSeguirActiva && State == AiState.Follow && followTarget != null && followOffsetLocal.sqrMagnitude > 0.0001f;
             float radio = siguiendoConRanura ? RadioDeSeparacionSiguiendo : (enCobertura ? RadioDeSeparacionEnCobertura : RadioDeSeparacion);
+            radio = Mathf.Min(radio, TopeDeSeparacion);
+            if (radio <= 0f) return;
             SpatialGrid.QueryInRange(p, radio, vecinosDeSeparacion, siguiendoConRanura ? filtroSiguiendo : filtroDeSeparacion);
             if (vecinosDeSeparacion.Count == 0) return;
 

@@ -99,7 +99,7 @@ namespace SP.EditorTools
             }
             limite = Time.realtimeSinceStartup + float.Parse(Arg("-tope") ?? "1500", CultureInfo.InvariantCulture);
             string que = Arg("-f4") ?? "campana";
-            rutina = Aplanar(que == "tarjetas" ? Tarjetas() : que == "modos" ? Modos() : que == "pausas" ? Pausas() : que == "pelea" ? Pelea() : que == "terreno" ? Terreno() : que == "finales" ? Finales() : Campana());
+            rutina = Aplanar(que == "tarjetas" ? Tarjetas() : que == "modos" ? Modos() : que == "pausas" ? Pausas() : que == "pelea" ? Pelea() : que == "terreno" ? Terreno() : que == "finales" ? Finales() : que == "voces" ? Voces() : que == "reparacion" ? Reparacion() : Campana());
             previo = EditorApplication.timeSinceStartup;
         }
 
@@ -117,6 +117,7 @@ namespace SP.EditorTools
         {
             if (t != LogType.Error && t != LogType.Exception && t != LogType.Assert) return;
             if ((m + pila).Contains("UnityEditor.Search")) return;   // el buscador del Editor falla solo al arrancar en batch: no es del juego
+            File.AppendAllText(Path.Combine(salida, "errores.txt"), fase + ": " + m + "\n" + pila + "\n");
             errores.Add(fase + ": " + m.Split('\n')[0] + " | " + string.Join(" < ", pila.Split('\n').Where(l => l.Contains("SP.") || l.Contains("Assets/")).Take(3)));
         }
 

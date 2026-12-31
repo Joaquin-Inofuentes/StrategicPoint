@@ -123,7 +123,9 @@ namespace SP.Ambiente
             if (huracan.Rafagas > rafagas) { rafagas = huracan.Rafagas; GameLog.Line($"[Ambiente] rafaga {rafagas}, escombros que golpearon: {huracan.Impactos}"); }
             var camara = juego.Camara;
             if (camara != null && lienzo.worldCamera != camara) { lienzo.worldCamera = camara; lienzo.planeDistance = camara.nearClipPlane + 0.03f; }
-            aviso.text = sopla && camara != null ? huracan.Aviso(camara.transform.position) ?? "" : "";
+            var dicho = sopla && camara != null ? huracan.Aviso(camara.transform.position) ?? "" : "";
+            SP.Sonido.Voz.Dialogo.SiCambia(aviso.text, dicho);
+            aviso.text = dicho;
         }
     }
 }

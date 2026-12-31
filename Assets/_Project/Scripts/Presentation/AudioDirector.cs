@@ -208,6 +208,9 @@ namespace SP.Presentation
             return Mathf.Clamp(Mathf.Pow(10f, (RmsReferenciaDb - rmsDb) / 20f), RecorteMinimo, 1f);
         }
 
+        // De un clip que queda comprimido en memoria no se pueden leer muestras: GetData tira un error de consola en cada intento.
+        public static bool SePuedeLeer(AudioClip clip) => clip != null && clip.loadType == AudioClipLoadType.DecompressOnLoad;
+
         public static float RecorteDe(AudioClip clip)
         {
             if (clip == null) return 1f;
@@ -215,13 +218,14 @@ namespace SP.Presentation
             r = 1f;
             try
             {
+                if (clip.loadState != AudioDataLoadState.Loaded) { if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData(); return 1f; }
                 // Un clip largo (musica, ambiente) no pasa por aca: se mide como mucho 6 s, de sobra para un disparo o un rotor.
                 int n = Mathf.Min(clip.samples, clip.frequency * 6);
                 // Un clip de Resources con preload apagado llega 'Unloaded': GetData no puede leerlo todavia. Se lo manda cargar y NO se
                 // cachea el 1 provisorio (se mide en la proxima reproduccion); cachearlo lo dejaria sin nivelar para siempre.
                 if (clip.loadState == AudioDataLoadState.Unloaded) { clip.LoadAudioData(); return 1f; }
                 if (clip.loadState == AudioDataLoadState.Loading) return 1f;
-                if (n > 0 && clip.loadState == AudioDataLoadState.Loaded)
+                if (n > 0 && SePuedeLeer(clip) && clip.loadState == AudioDataLoadState.Loaded)
                 {
                     var datos = new float[clip.samples * clip.channels];
                     if (clip.GetData(datos, 0))
@@ -675,7 +679,7 @@ namespace SP.Presentation
             // dividir por cero si alguna vez llega un pitch degenerado.
             voices3D[slot].Free = false;
             voices3D[slot].Audibility = audibility;
-            voices3D[slot].ExpiresAt = now + clip.length / Mathf.Max(0.01f, tono);
+            voices3D[slot].ExpiresAt = now + SfxDuracion.De(clip, 2f) / Mathf.Max(0.01f, tono);
             return true;
         }
 
@@ -720,7 +724,7 @@ namespace SP.Presentation
 
             voices2D[slot].Free = false;
             voices2D[slot].Audibility = audibility;
-            voices2D[slot].ExpiresAt = now + clip.length / Mathf.Max(0.01f, tono);
+            voices2D[slot].ExpiresAt = now + SfxDuracion.De(clip, 2f) / Mathf.Max(0.01f, tono);
             return true;
         }
 
@@ -763,7 +767,9 @@ namespace SP.Presentation
             => Instance != null && Instance.PlayUi(kind, volume, priority);
 
         public static bool PlayVoice2D(SfxKind kind, float volume, float priority = 1f)
-            => kind == SfxKind.OrderBark && SP.Sonido.VocesGrabadas.Orden() || Instance != null && Instance.PlayVoice(kind, volume, priority);
+            => kind == SfxKind.OrderBark && Application.isPlaying ? Hablar() : Instance != null && Instance.PlayVoice(kind, volume, priority);
+
+        static bool Hablar() { SP.Core.EventBus.Instance.Publish(new SP.Sonido.Voz.OrdenHabladaEvent()); return true; }
 
         public static float DistanceOrUnknown(Transform listener, Vector3 position) =>
             listener != null ? Vector3.Distance(listener.position, position) : float.MaxValue;

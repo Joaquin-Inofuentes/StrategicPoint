@@ -189,7 +189,7 @@ namespace SP.Sonido
             if (Mostrada == null) return null;
             Escuchada = variante;
             UltimoClip = variante == 0 ? SonidosPropios.Anterior(Mostrada.Clave) : SonidosPropios.Variante(Mostrada.Clave, variante);
-            estado.text = UltimoClip == null ? SinClip : $"Sonando: {(variante == 0 ? "el anterior" : "v" + variante.ToString("00"))}  ({UltimoClip.length:0.00} s)";
+            estado.text = UltimoClip == null ? SinClip : $"Sonando: {(variante == 0 ? "el anterior" : "v" + variante.ToString("00"))}  ({SP.Presentation.SfxDuracion.De(UltimoClip, 0f):0.00} s)";
             if (UltimoClip != null && Application.isPlaying && fuente != null)
             {
                 fuente.Stop();

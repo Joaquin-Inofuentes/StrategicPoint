@@ -48,7 +48,7 @@ namespace SP.Sonido
                 case Moba.TipoDeEvento.Salto: if (cerca > 0f) AudioTotal.Tocar(SonidoTotal.MobaSalto, cerca * 0.4f); break;
                 case Moba.TipoDeEvento.Curacion: if (cerca > 0f) AudioTotal.Tocar(SonidoTotal.MobaCuracion, cerca * 0.4f); break;
                 case Moba.TipoDeEvento.SubeNivel: if (e.Unidad == yo) AudioTotal.Tocar(SonidoTotal.MobaSubeNivel, 0.8f); break;
-                case Moba.TipoDeEvento.Anuncio: AudioTotal.Tocar(SonidoTotal.MobaAnuncio, 0.6f); break;
+                case Moba.TipoDeEvento.Anuncio: AudioTotal.Tocar(SonidoTotal.MobaAnuncio, 0.6f); Voz.Dialogo.Decir(e.Texto); break;
                 case Moba.TipoDeEvento.Aviso: if (cerca > 0f) AudioTotal.Tocar(SonidoTotal.AvisoEnemigo, 0.4f + 0.4f * cerca); break;
                 case Moba.TipoDeEvento.Muerte: if (e.Unidad == yo) AudioTotal.Tocar(SonidoTotal.MobaCaida, 0.8f); break;
             }
@@ -59,7 +59,7 @@ namespace SP.Sonido
     {
         public static void Enganchar(Rts.RtsDirector director)
         {
-            director.AvisoDeTexto += texto => { AudioTotal.Tocar(De(texto), De(texto) == SonidoTotal.RtsBaseAtacada ? 0.9f : 0.6f); VocesGrabadas.Decir(texto); };
+            director.AvisoDeTexto += texto => { AudioTotal.Tocar(De(texto), De(texto) == SonidoTotal.RtsBaseAtacada ? 0.9f : 0.6f); Voz.Dialogo.Decir(texto); };
         }
 
         // Los avisos del director llegan como texto.
@@ -132,7 +132,6 @@ namespace SP.Sonido
 
     public static class SonidosDeHistoria
     {
-        public static void Empezar() { VocesGrabadas.Callar(); AudioTotal.Lecho(SonidoTotal.LechoSala); }
-        public static void Radio(AudioSource voz, float segundos) { AudioTotal.Radio(voz, segundos); VocesGrabadas.DialogoAfuera(segundos); SP.Historia.SonidoDeRadio.CallarLetras(segundos); }
+        public static void Empezar() => AudioTotal.Lecho(SonidoTotal.LechoSala);
     }
 }

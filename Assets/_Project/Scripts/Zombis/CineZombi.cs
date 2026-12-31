@@ -39,8 +39,8 @@ namespace SP.Zombis
             toma++; enToma = 0f;
             if (toma >= tomas.Length) { Cerrar(); return; }
             voz.Stop();
-            var clip = RecursosCache.Cargar<AudioClip>("Audio/Zombis/" + tomas[toma].Voz);
-            if (clip != null) { voz.PlayOneShot(clip, AudioDirector.GainFor(SfxChannel.Voice)); SP.Sonido.VocesGrabadas.DialogoAfuera(clip.length); }
+            SP.Sonido.Voz.Dialogo.Callar();
+            SP.Sonido.Voz.Dialogo.Decir(tomas[toma].Texto, SP.Sonido.Voz.PrioridadDeVoz.Historia, tomas[toma].Quien, "Zombis/" + tomas[toma].Voz);
             Dibujar(0f);
         }
 
@@ -84,7 +84,7 @@ namespace SP.Zombis
             nivel.FinDeCinematica(EsFinal);
             for (int i = 0; i < 4; i++) Gesto?.Invoke(i, 0f);
             voz.Stop();
-            SP.Sonido.VocesGrabadas.Callar();
+            SP.Sonido.Voz.Dialogo.Callar();
             hud.Cine(false);
             hud.Subtitulo("", "", "", "");
             Termino?.Invoke();
