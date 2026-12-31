@@ -362,9 +362,8 @@ namespace SP.Zombis
         {
             CopiarAmbiente();
             Parar(false);
-            if (Cine.EsFinal) return;   // en el proximo Tick la fase queda cumplida y sale el resultado
-            var yo = sistemas.Mando.Brain.Current;
-            if (yo != null && EnPrimeraPersona) yo.SetBodyVisible(false, true);
+            // Aca no se oculta el cuerpo de nadie: la vista a pie va por encima del hombro y al apuntar lo esconde (y lo devuelve) PlayerInputDriver.
+            // Antes quedaba sin cuerpo, solo con las armas, el que el mando tenia poseido al cortar la cinematica.
         }
 
         void Parar(bool si)
@@ -420,10 +419,7 @@ namespace SP.Zombis
             gemido -= dt;
             if (gemido > 0f || alertas == 0) return;
             gemido = Mathf.Max(0.35f, 2.5f - alertas * 0.15f);
-            var c = SonidosZombi.Clip("gemido");
-            if (c == null) return;
-            efectos.PlayOneShot(c, 0.45f * SonidosZombi.Volumen);
-            SP.Sonido.EntornoSonoro.AcompanarAlOyente(c, 0.45f * SonidosZombi.Volumen);
+            SonidosZombi.Gemir(sistemas.Camara);
         }
     }
 }

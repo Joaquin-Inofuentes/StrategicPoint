@@ -15,6 +15,7 @@ namespace SP.Red
     {
         bool EsAnfitrion { get; }
         string Codigo { get; }
+        bool Listo => true;       // anfitrion: la sala ya existe y se puede entrar con el codigo (Photon tarda unos segundos)
         void Paso(float dt);
         // Desde un cliente 'par' se ignora: todo va al anfitrion. 'fiable' = llega, una sola vez y en orden.
         void Enviar(int par, byte[] datos, bool fiable);

@@ -380,7 +380,7 @@ namespace SP.Zombis
             for (; n < zumbidos.Length; n++) zumbidos[n].Stop();
             foreach (var i in Infectado.Vivos) if (i.Alerta && i.Salud.IsAlive) alertas++;
             gemido -= dt;
-            if (gemido <= 0f && alertas > 0) { gemido = Mathf.Max(0.35f, 2.5f - alertas * 0.15f); Sonar(SonidosZombi.Clip("gemido"), 0.45f); }
+            if (gemido <= 0f && alertas > 0) { gemido = Mathf.Max(0.35f, 2.5f - alertas * 0.15f); SonidosZombi.Gemir(Camara); }
         }
 
         void OnDestroy()

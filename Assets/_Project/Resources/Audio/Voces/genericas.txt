@@ -1,0 +1,73 @@
+# Textos armados en el momento (con nombres o numeros): expresion regular <tab> frase hablada sin ellos. La primera que coincide gana.
+# La usan SP.Sonido.VocesGrabadas y Tools/Sonido/generar_voces.py. El texto llega en una sola linea.
+MURIO: NADIE LLEGO	Perdimos a un compañero. Nadie llegó a levantarlo.
+CAIDO! NECESITA REANIMACION	¡Compañero caído! Necesita reanimación.
+^DIFICULTAD 	Dificultad elegida.
+^No alcanzan las chapas	No alcanzan las chapas.
+^¡Ola \d|^¡OLA \d	¡Viene otra ola!
+^OLA \d+ SUPERADA	Ola superada.
+^Aparece: 	¡Apareció algo nuevo!
+Zancudo inmovilizo	¡El Zancudo agarró a uno! Empujalo.
+Anzuelo agarro	¡El Anzuelo agarró a uno de los nuestros!
+Costra se llevo	¡La Costra se llevó a uno! Pegale en la espalda.
+ volvio a ponerse en pie$	Uno de los nuestros volvió a ponerse en pie.
+ volvio al grupo$	Un compañero volvió al grupo.
+ reanimo a 	Compañero reanimado.
+ cayo$	¡Cayó uno de los nuestros!
+ murio$	Perdimos a uno del grupo.
+^PISTA: SURTIDORES	Pista: mirá los surtidores, la comisaría y el cartel.
+^Fusible 	Un fusible más.
+^Expediente \d	Leíste un expediente. Anotá el número del dial.
+el cambio \d+ va en	Anotá la posición de ese cambio de vía.
+^Parte \d+: la rueda	Leíste un parte. Anotá el número de la rueda.
+^Volante \d	Un volante más.
+^El montacargas subio	El montacargas subió.
+^RONDA \d+ GANADA	Ronda ganada.
+^RONDA \d+ PERDIDA	Ronda perdida.
+^RONDA \d	Empieza otra ronda.
+FRANCOTIRADOR EN UNA AZOTEA	¡Francotirador en una azotea!
+^ESPERANDO A \d	Esperando a los que están llegando al helicóptero.
+^LLEGARON \d+ MILICIANOS	Llegaron los milicianos.
+MILICIANOS LIBERADOS$	Milicianos liberados.
+VA A OPERAR LA RADIO$	Van a operar la radio.
+OPERA LA RADIO$	La radio ya está atendida.
+SECTOR .* CAÍDO	¡Cayó un sector! Sus enemigos avanzan hacia la radio.
+^SECTOR .* RECUPERADO	Sector recuperado.
+^¡OLEADA |^OLEADA \d	¡Otra oleada en camino!
+EL ALIADO CAYO	El aliado cayó. Volvé a mandar a alguien.
+^PARTIDA CARGADA	Partida cargada.
+^CARGA ADOSADA	Carga adosada al blindado. ¡Alejate!
+ COLOCADA · EXPLOTA EN	Carga colocada. ¡Alejate!
+ VA A COLOCAR 	Van a colocar la carga.
+^PUESTO .* VOLADO	Puesto volado.
+^TANQUE DESTRUIDO RESISTE	Tanque destruido. Resistí, que el helicóptero está en camino.
+^ACERCATE A LA BASE	Acercate a la base y apretá la tecla e.
+^SOLDADO CAIDO|^SOLDADO \d+ CAIDO	Soldado caído.
+^VOLVÉ A LA RUTA	¡Volvé a la ruta!
+^AUTO ENEMIGO DESTRUIDO	Auto enemigo destruido.
+^REFUERZOS POR LA ESCALERA	¡Refuerzos por la escalera!
+^PASO \d+ GUARDADO	Paso guardado.
+^CARGA DESACTIVADA	Carga desactivada.
+^EXPLOTA EL TANQUE	¡Explota un tanque!
+^ARMA PRINCIPAL	Cambiaste de arma principal.
+ES AHORA EL Nº	Cambiado el orden de la escuadra.
+^SOLO EL .* PUEDE	Eso lo puede hacer otro soldado.
+^VOS SOS EL 	Eso te toca a vos. Acercate y mantené la tecla e.
+^NADIE VIVO PUEDE	No queda nadie vivo que pueda hacerlo.
+^ATAQUEN A 	¡Ataquen a ese!
+^AHORA SOS 	Cambiaste de soldado.
+^LLEVÁ A 	Mové la mira y soltá la barra espaciadora.
+ VA A 	Van para allá.
+^GRUPO \d+ SIN	Ese grupo no tiene tropa.
+^GRUPO \d+ GUARDADO	Grupo guardado.
+^GRUPO \d+ SELECCIONADO	Grupo seleccionado.
+^META \d	Sumá puntos para ganar.
+^BANDERA .* CAPTURADA	Bandera capturada.
+^BANDERA .* TOMADA	El enemigo tomó una bandera.
+^BANDERA .* PERDIDA	Perdimos una bandera.
+^BANDERA .* BAJO ATAQUE	¡Una bandera bajo ataque!
+^VICTORIA \d	¡Victoria!
+^DERROTA \d	Derrota.
+^PUNTO \d+/\d+	Punto reconocido.
+^SIN ACCION	Sin acción. La escuadra se recupera.
+^LLEGASTE AL CENTRO	Llegaste al centro. ¡Resistí!

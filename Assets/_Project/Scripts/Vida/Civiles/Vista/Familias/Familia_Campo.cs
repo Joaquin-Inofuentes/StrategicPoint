@@ -57,19 +57,20 @@ namespace SP.Vida.Gente
                         // banquito
                         Bloque(c, y, Madera, new Vector3(0f, H * 0.19f, -0.05f), new Vector3(0.3f, 0.05f, 0.26f), 0.01f);
                         for (int i = -1; i <= 1; i += 2) Palo(c, y, Madera, new Vector3(i * 0.14f, 0f, -0.08f), new Vector3(i * 0.08f, H * 0.18f, -0.05f), 0.022f);
-                        // vaca de costado
-                        float z = H * 0.3f + 0.24f;
-                        c.Capsula(Hueso.Puesto, Blanco, R(y, 0f, H * 0.55f, z), 0.25f, 1.15f, new Vector3(0f, y, 90f), 12);
-                        Bola(c, y, Negro, new Vector3(-0.27f, H * 0.6f, z - 0.17f), 0.15f, new Vector3(1.2f, 0.9f, 1f));
-                        Bola(c, y, Negro, new Vector3(0.3f, H * 0.56f, z - 0.17f), 0.14f, new Vector3(1.1f, 1.1f, 1f));
-                        Bola(c, y, Rosa, new Vector3(0f, H * 0.42f, H * 0.3f + 0.05f), 0.11f, new Vector3(1.2f, 0.85f, 1f));
+                        // vaca de costado, a tamaño real: 1,45 m a la cruz, panza a 0,6 m y 1,6 m de cuerpo (con 0,25 de radio parecia aplastada)
+                        float z = H * 0.3f + 0.38f;
+                        c.Capsula(Hueso.Puesto, Blanco, R(y, 0.05f, 1.02f, z), 0.42f, 1.6f, new Vector3(0f, y, 90f), 12);
+                        Bola(c, y, Negro, new Vector3(-0.3f, 1.14f, z - 0.29f), 0.19f, new Vector3(1.2f, 0.9f, 1f));
+                        Bola(c, y, Negro, new Vector3(0.42f, 1.06f, z - 0.29f), 0.18f, new Vector3(1.1f, 1.1f, 1f));
+                        Bola(c, y, Rosa, new Vector3(0f, H * 0.42f, H * 0.3f + 0.07f), 0.13f, new Vector3(1.2f, 0.85f, 1f));
                         for (int i = -1; i <= 1; i += 2) Palo(c, y, Rosa, new Vector3(i * 0.055f, H * 0.4f, H * 0.29f), new Vector3(i * 0.065f, H * 0.33f, H * 0.28f), 0.018f);
                         for (int i = -1; i <= 1; i += 2)
-                            for (int k = -1; k <= 1; k += 2) Palo(c, y, Blanco, new Vector3(i * 0.4f, 0f, z + k * 0.14f), new Vector3(i * 0.4f, H * 0.45f, z + k * 0.14f), 0.05f);
-                        Bloque(c, y, Blanco, new Vector3(-0.72f, H * 0.68f, z), new Vector3(0.28f, 0.24f, 0.22f), 0.06f);
-                        Bloque(c, y, Rosa, new Vector3(-0.87f, H * 0.63f, z), new Vector3(0.08f, 0.13f, 0.18f), 0.02f);
-                        for (int i = -1; i <= 1; i += 2) Palo(c, y, Clara, new Vector3(-0.68f, H * 0.75f, z + i * 0.08f), new Vector3(-0.72f, H * 0.83f, z + i * 0.17f), 0.02f);
-                        Palo(c, y, Negro, new Vector3(0.6f, H * 0.62f, z), new Vector3(0.72f, H * 0.3f, z), 0.02f);
+                            for (int k = -1; k <= 1; k += 2) Palo(c, y, Blanco, new Vector3(0.05f + i * 0.55f, 0f, z + k * 0.22f), new Vector3(0.05f + i * 0.55f, 0.8f, z + k * 0.22f), 0.08f);
+                        Palo(c, y, Blanco, new Vector3(-0.68f, 1.12f, z), new Vector3(-0.92f, 1.3f, z), 0.17f);   // cuello
+                        Bloque(c, y, Blanco, new Vector3(-1.08f, 1.32f, z), new Vector3(0.42f, 0.34f, 0.3f), 0.08f);
+                        Bloque(c, y, Rosa, new Vector3(-1.3f, 1.24f, z), new Vector3(0.1f, 0.18f, 0.24f), 0.03f);
+                        for (int i = -1; i <= 1; i += 2) Palo(c, y, Clara, new Vector3(-1.0f, 1.46f, z + i * 0.11f), new Vector3(-1.04f, 1.58f, z + i * 0.23f), 0.025f);
+                        Palo(c, y, Negro, new Vector3(0.88f, 1.2f, z), new Vector3(1.0f, 0.55f, z), 0.025f);
                         break;
                     }
                 case "tijera_esquilar":

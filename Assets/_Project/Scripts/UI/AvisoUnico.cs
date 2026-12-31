@@ -77,6 +77,7 @@ namespace SP.UI
         {
             string t = Normalizar(mensaje);
             if (t.Length == 0) return;
+            SP.Sonido.VocesGrabadas.Decir(mensaje);
             historial.Add(t); if (historial.Count > 64) historial.RemoveAt(0);
             var a = new Aviso { texto = t, color = color ?? Color.white, segundos = Mathf.Max(0.8f, segundos), encolado = Time.unscaledTime, prioridad = prioridad, vibra = vibra };
             var v = Asegurar();
