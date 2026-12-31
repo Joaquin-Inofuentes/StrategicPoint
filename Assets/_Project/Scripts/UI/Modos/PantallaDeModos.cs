@@ -217,7 +217,7 @@ namespace SP.UI.Modos
                 encimaCierraSola = modo.Id == "historia" || modo.Id == "galerias";
                 if (encima != null)
                 {
-                    PiezasDeMenu.Pantalla("ventana", ("modo", modo.Id));
+                    PiezasDeMenu.Pantalla("ventana");
                     var primero = encima.GetComponentInChildren<Selectable>();
                     if (primero != null) UiKit.Elegir(primero);
                 }

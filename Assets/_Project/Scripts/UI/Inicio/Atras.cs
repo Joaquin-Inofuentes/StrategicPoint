@@ -132,13 +132,9 @@ namespace SP.UI.Inicio
             }
         }
 
-        public static void Pantalla(string nombre, params (string clave, object valor)[] mas)
-        {
-            var datos = new (string clave, object valor)[1 + (mas?.Length ?? 0)];
-            datos[0] = ("pantalla", nombre);
-            for (int i = 1; i < datos.Length; i++) datos[i] = mas[i - 1];
-            SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.PantallaVista, datos);
-        }
+        // pantalla_vista lleva UN solo parametro, "pantalla": el catalogo de metricas descarta cualquier otro.
+        public static void Pantalla(string nombre)
+            => SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.PantallaVista, ("pantalla", nombre));
 
         public static void Destruir(Object o)
         {

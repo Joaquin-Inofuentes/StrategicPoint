@@ -213,7 +213,7 @@ namespace SP.UI.Modos
                     new[] { Nivel("dominio", "DOMINIO · EL CRUCE", "SC_Dominio", null, null, Ganado(ProgresoDeNiveles.IdDominio)), Nivel("ciudadela_bruma", "DOMINIO II · CIUDADELA BRUMA", SP.Presentation.MainMenuController.EscenaDeBruma, null, null, Ganado(ProgresoDeNiveles.IdBruma)) },
                     "SC_Dominio", "SC_DominioBruma"),
                 M("moba", "CRUCE DE VÍAS", "Elegí un héroe y derribá las torres rivales.", "MobaButton", new Color(0.3f, 0.21f, 0.47f),
-                    new[] { Nivel("cruce_de_vias", "CRUCE DE VÍAS", SP.Moba.JuegoMoba.Escena) }, SP.Moba.JuegoMoba.Escena),
+                    new[] { Nivel("cruce_de_vias", "CRUCE DE VÍAS", SP.Moba.JuegoMoba.Escena, () => SP.Moba.JuegoMoba.EntrarDirecto = true) }, SP.Moba.JuegoMoba.Escena),
                 M("rts", "ESTRATEGIA RTS", "Construí la base, juntá recursos y destruí al rival.", "RtsButton", new Color(0.14f, 0.32f, 0.28f), mapasDeRts, SP.Rts.RtsDirector.Escena),
                 M("vehiculos", "EN VEHÍCULO", "Manejá la moto o dispará desde la lancha y el helicóptero.", "SecuenciasButton", new Color(0.17f, 0.29f, 0.39f), mapasDeVehiculos, SP.Secuencias.Catalogo.Escenas),
                 M("catastrofes", "CATÁSTROFES", "Escapá de trenes, tornados y huracanes.", "AmbienteButton", new Color(0.13f, 0.3f, 0.37f),
@@ -264,6 +264,14 @@ namespace SP.UI.Modos
                 Op("minutos", () => "MINUTOS POR RONDA: " + SP.Estandarte.AjustesDeBandera.MinutosPorRonda,
                     () => SP.Estandarte.AjustesDeBandera.MinutosPorRonda = SP.Estandarte.AjustesDeBandera.Siguiente(SP.Estandarte.AjustesDeBandera.Minutos, SP.Estandarte.AjustesDeBandera.MinutosPorRonda)),
                 DificultadDePartida(),
+            };
+            // El heroe y la dificultad del MOBA se elegian en una pantalla propia dentro de la escena: ahora van aca y el mapa entra directo.
+            Array.Find(modos, m => m.Id == "moba").Opciones = new[]
+            {
+                Op("heroe", () => "HÉROE: " + SP.Moba.DatosMoba.Heroes[Mathf.Clamp(PlayerPrefs.GetInt(SP.Moba.JuegoMoba.PrefHeroe, 0), 0, SP.Moba.DatosMoba.Heroes.Length - 1)].Nombre.ToUpperInvariant(),
+                    () => { PlayerPrefs.SetInt(SP.Moba.JuegoMoba.PrefHeroe, (Mathf.Clamp(PlayerPrefs.GetInt(SP.Moba.JuegoMoba.PrefHeroe, 0), 0, SP.Moba.DatosMoba.Heroes.Length - 1) + 1) % SP.Moba.DatosMoba.Heroes.Length); PlayerPrefs.Save(); }),
+                Op("dificultad", () => "DIFICULTAD: " + new[] { "FÁCIL", "NORMAL", "DIFÍCIL" }[Mathf.Clamp(PlayerPrefs.GetInt(SP.Moba.JuegoMoba.PrefDificultad, 1), 0, 2)],
+                    () => { PlayerPrefs.SetInt(SP.Moba.JuegoMoba.PrefDificultad, (Mathf.Clamp(PlayerPrefs.GetInt(SP.Moba.JuegoMoba.PrefDificultad, 1), 0, 2) + 1) % 3); PlayerPrefs.Save(); }),
             };
             Array.Find(modos, m => m.Id == "rts").Opciones = new[]
             {

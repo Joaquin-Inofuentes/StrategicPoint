@@ -92,6 +92,9 @@ namespace SP.EditorTools
             readonly System.Func<string, bool> interceptor = SceneLoader.Interceptor;
             readonly bool simple = SP.Tutorial.TutorialManager.ModoSimple;
             readonly string modo = PartidaActual.Modo, mapa = PartidaActual.Mapa;
+            // Las partidas guardadas REALES no entran en la prueba: da lo mismo en un contenedor limpio que en uno con partidas jugadas.
+            readonly string rutaZombi = SP.Zombis.GuardadoZombi.RutaDePrueba;
+            readonly bool modoPrueba = PartidaGuardada.ModoPrueba;
             public readonly List<string> Eventos = new List<string>();
             public string Pedido;
             readonly SP.Metricas.MetricasBus.Oyente oyente;
@@ -102,11 +105,17 @@ namespace SP.EditorTools
                 oyente = (evento, datos) => Eventos.Add(evento + "(" + string.Join(",", datos.Select(d => d.clave + "=" + d.valor)) + ")");
                 SP.Metricas.MetricasBus.Publicado += oyente;
                 PreguntaDeTutorial.Olvidar();
+                SP.Zombis.GuardadoZombi.RutaDePrueba = "Temp/partida_zombi_menu_sub40.json";
+                if (System.IO.File.Exists(SP.Zombis.GuardadoZombi.Ruta)) System.IO.File.Delete(SP.Zombis.GuardadoZombi.Ruta);
+                PartidaGuardada.ModoPrueba = true;
             }
 
             public void Dispose()
             {
                 SP.Metricas.MetricasBus.Publicado -= oyente;
+                if (System.IO.File.Exists(SP.Zombis.GuardadoZombi.Ruta)) System.IO.File.Delete(SP.Zombis.GuardadoZombi.Ruta);
+                SP.Zombis.GuardadoZombi.RutaDePrueba = rutaZombi;
+                PartidaGuardada.ModoPrueba = modoPrueba;
                 SceneLoader.Interceptor = interceptor;
                 SP.Tutorial.TutorialManager.ModoSimple = simple;
                 if (tenia) PlayerPrefs.SetString(PreguntaDeTutorial.Clave, respuesta); else PlayerPrefs.DeleteKey(PreguntaDeTutorial.Clave);
@@ -428,6 +437,15 @@ namespace SP.EditorTools
                 int mapaDeRts = SP.Rts.RtsAjustes.Mapa;
                 for (int i = 0; i < rts.Mapas.Length; i++) { CatalogoDeModos.Entrar(rts, rts.Mapas[i]); if (SP.Rts.RtsAjustes.Mapa != i) f.Add("rts: el mapa " + i + " no queda elegido al entrar"); }
                 SP.Rts.RtsAjustes.Mapa = mapaDeRts;
+                // El MOBA entra directo a la partida (sin su pantalla "elegi tu heroe") solo cuando viene del menu.
+                var moba = CatalogoDeModos.PorId("moba");
+                SP.Moba.JuegoMoba.EntrarDirecto = false;
+                CatalogoDeModos.Entrar(moba, moba.Mapas[0]);
+                if (!SP.Moba.JuegoMoba.EntrarDirecto) f.Add("moba: el mapa no pide entrar directo a la partida");
+                SP.Moba.JuegoMoba.EntrarDirecto = false;
+                // pantalla_vista viaja solo con "pantalla" (el catalogo de metricas descarta cualquier otro parametro).
+                foreach (var ev in e.Eventos.Where(x => x.StartsWith("pantalla_vista(")))
+                    if (!ev.StartsWith("pantalla_vista(pantalla=") || ev.Contains(",")) f.Add("pantalla_vista con parametros de mas: " + ev);
                 var tutorial = CatalogoDeModos.PorId(CatalogoDeModos.IdTutorial);
                 CatalogoDeModos.Entrar(tutorial, tutorial.MapaPorId(CatalogoDeModos.MapaTutorialCompleto));
                 if (SP.Tutorial.TutorialManager.ModoSimple) f.Add("tutorial completo: entra como simple");
@@ -604,7 +622,7 @@ namespace SP.EditorTools
                 if (CatalogoDeModos.PorId("campana").MapaPorId("continuar") == null) f.Add("campaña: falta CONTINUAR");
 
                 // Los ajustes que tenian pantalla propia siguen estando: cada uno cambia su valor y su texto, y vuelve al dar la vuelta.
-                var esperadas = new Dictionary<string, int> { { "campana", 1 }, { "puestos", 4 }, { "bandera", 4 }, { "rts", 1 } };
+                var esperadas = new Dictionary<string, int> { { "campana", 1 }, { "puestos", 4 }, { "bandera", 4 }, { "rts", 1 }, { "moba", 2 } };
                 e.Pedido = null;
                 PlayerPrefs.SetString(PreguntaDeTutorial.Clave, PreguntaDeTutorial.RespuestaNo);
                 foreach (var par in esperadas)

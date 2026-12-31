@@ -57,7 +57,7 @@ namespace SP.UI.Inicio
             p.Armar();
             go.transform.SetAsLastSibling();
             Transiciones.Aparecer(go);
-            PiezasDeMenu.Pantalla("mapas", ("modo", modo.Id));
+            PiezasDeMenu.Pantalla("mapas");   // solo "pantalla": el modo ya viaja en modo_elegido (catalogo de Docs/METRICAS.md)
             p.ElegirPrimero();
             return p;
         }
