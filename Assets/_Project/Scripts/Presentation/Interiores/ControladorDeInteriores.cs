@@ -37,6 +37,8 @@ namespace SP.Presentation
             var go = new GameObject("ControladorDeInteriores") { hideFlags = HideFlags.HideInHierarchy };
             DontDestroyOnLoad(go);
             Instancia = go.AddComponent<ControladorDeInteriores>();
+            // El entorno sonoro pregunta aca por los techos que su rayo no ve (chapas sin colisionador): una sola idea de "bajo techo".
+            SP.Sonido.EntornoSonoro.TechoExterno = Logica.HayTechoSobre;
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += (s, m) => { Logica.Vaciar(); indicePendiente = true; };
             UnityEngine.SceneManagement.SceneManager.sceneUnloaded += s => { Logica.Vaciar(); indicePendiente = true; };
             indicePendiente = true;
@@ -60,6 +62,7 @@ namespace SP.Presentation
             {
                 indicePendiente = false; avisos = 0;
                 Logica.Indexar(PiezasDeLaEscena());
+                SP.Sonido.EntornoSonoro.Olvidar();   // lo que recordaba de cada lugar era de antes de conocer los techos de esta escena
                 Debug.Log($"[Interiores] {UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}: {Logica.Indexadas} piezas en el indice, {TechoOcultable.Todos.Count} techos registrados");
             }
             var cam = SP.Core.CamaraPrincipal.Actual;
@@ -106,6 +109,34 @@ namespace SP.Presentation
 
         static long Clave(int x, int z) => ((long)x << 32) ^ (uint)z;
         static int C(float v) => Mathf.FloorToInt(v / Celda);
+
+        // Hay techo sobre este punto? Para quien necesita saber "bajo techo" sin ocultar nada (el entorno sonoro): los techos registrados
+        // (con su zona) y las piezas chatas del indice. Muchas chapas no tienen colisionador y un rayo no las ve. No pide memoria.
+        public const float AlturaDeTechoSobre = 12f;
+        public bool HayTechoSobre(Vector3 p)
+        {
+            var techos = TechoOcultable.Todos;
+            for (int i = 0; i < techos.Count; i++)
+            {
+                var t = techos[i];
+                if (t != null && t.ConZona && ReglasDeInteriores.BajoTecho(t.Zona, p, true)) return true;
+            }
+            int cx = C(p.x), cz = C(p.z), alcance = Mathf.CeilToInt(LadoMaximo * 0.5f / Celda);
+            for (int dx = -alcance; dx <= alcance; dx++)
+                for (int dz = -alcance; dz <= alcance; dz++)
+                {
+                    if (!celdas.TryGetValue(Clave(cx + dx, cz + dz), out var l)) continue;
+                    for (int i = 0; i < l.Count; i++)
+                    {
+                        var q = l[i];
+                        if (!q.valida || !q.chata) continue;
+                        var b = q.b;
+                        if (p.x < b.min.x || p.x > b.max.x || p.z < b.min.z || p.z > b.max.z) continue;
+                        if (b.min.y > p.y + 1.2f && b.min.y < p.y + AlturaDeTechoSobre) return true;
+                    }
+                }
+            return false;
+        }
 
         // Devuelve todo y olvida las tablas (cambio de escena).
         public void Vaciar()
