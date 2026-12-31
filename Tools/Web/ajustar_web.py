@@ -120,7 +120,20 @@ const boxeo = (() => {
   } };
 })();
 if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) { const a = document.getElementById("aviso"); a.style.display = "block"; setTimeout(() => a.style.display = "none", 7000); }
+// Si el equipo se queda sin memoria (o el juego no arranca), se explica en criollo y se ofrece reintentar.
+function fallo(detalle) {
+  if (document.getElementById("fallo")) return;
+  const d = document.createElement("div"); d.id = "fallo";
+  d.style.cssText = "position:fixed;inset:0;z-index:5;background:#0b0e16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center";
+  const memoria = /OOM|out of memory|memory/i.test(detalle);
+  d.innerHTML = "<div style='font-size:clamp(20px,4vw,32px);font-weight:800'></div><div style='max-width:520px;line-height:1.5'></div><button style='font:700 18px Arial;padding:12px 28px;border:0;border-radius:8px;background:#ff8a1e;color:#0b0e16;cursor:pointer'>REINTENTAR</button>";
+  d.children[0].textContent = memoria ? "Este equipo se quedó sin memoria" : "No se pudo cargar el juego";
+  d.children[1].textContent = memoria ? "Cerrá otras pestañas y programas y volvé a intentar. Si estás en el celular, probalo en una computadora." : "Revisá la conexión y volvé a intentar.";
+  d.children[2].onclick = () => location.reload();
+  document.body.appendChild(d); console.error("fallo: " + detalle);
+}
 createUnityInstance(canvas, {
+  errorHandler: m => { if (!/OOM|out of memory/i.test(String(m))) return false; fallo(String(m)); return true; },
   dataUrl: "@DATA@",
   frameworkUrl: "@FRAMEWORK@",
   codeUrl: "@WASM@",
@@ -139,7 +152,7 @@ createUnityInstance(canvas, {
   // Mientras se juega (mouse capturado) no se puede tocar el boton: se esconde para no tapar nada.
   document.addEventListener("pointerlockchange", () => { b.style.display = document.pointerLockElement ? "none" : "block"; });
   canvas.focus();
-}).catch(m => { document.getElementById("pct").textContent = "No se pudo cargar: " + m; });
+}).catch(m => { boxeo.terminar(); fallo(String(m)); });
 </script>
 </body>
 </html>
