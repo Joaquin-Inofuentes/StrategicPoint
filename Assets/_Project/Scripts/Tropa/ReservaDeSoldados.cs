@@ -18,6 +18,8 @@ namespace SP.Tropa
         static readonly Vector3 Deposito = new Vector3(0f, -2000f, 0f);
 
         static readonly Dictionary<GameObject, List<FotoDeSoldado>> libres = new Dictionary<GameObject, List<FotoDeSoldado>>();
+        // Los que se guardaron ya convertidos en un enemigo especial (un infectado), por prefab y clase: vuelven a salir armados.
+        static readonly Dictionary<(GameObject, int), List<FotoDeSoldado>> especiales = new Dictionary<(GameObject, int), List<FotoDeSoldado>>();
         static Transform raiz;
         static object dueno;
 
@@ -26,7 +28,7 @@ namespace SP.Tropa
         public static int Guardados { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { libres.Clear(); raiz = null; dueno = null; Reusados = Guardados = 0; }
+        static void Reiniciar() { libres.Clear(); especiales.Clear(); raiz = null; dueno = null; Reusados = Guardados = 0; }
 
         public static void Activar(object quien)
         {
@@ -44,7 +46,7 @@ namespace SP.Tropa
 
         static void Vaciar()
         {
-            libres.Clear();
+            libres.Clear(); especiales.Clear();
             if (raiz != null) Quitar(raiz.gameObject);
             raiz = null;
             Reusados = Guardados = 0;
@@ -61,10 +63,26 @@ namespace SP.Tropa
             return raiz;
         }
 
-        static List<FotoDeSoldado> De(GameObject prefab)
+        static List<FotoDeSoldado> De(GameObject prefab, int especial = 0)
         {
+            if (especial != 0)
+            {
+                if (!especiales.TryGetValue((prefab, especial), out var e)) especiales[(prefab, especial)] = e = new List<FotoDeSoldado>(16);
+                return e;
+            }
             if (!libres.TryGetValue(prefab, out var l)) libres[prefab] = l = new List<FotoDeSoldado>(32);
             return l;
+        }
+
+        // Un enemigo especial ya montado (cuerpo humano oculto, modelo propio armado) pide volver a la reserva tal como esta ahora. Antes,
+        // Devolver los rechazaba a todos: en Horda cada infectado se llevaba un cuerpo precalentado y no lo devolvia, asi que agotada la
+        // reserva cada aparicion instanciaba un soldado entero, le tomaba una foto que no se usaba y armaba el modelo de nuevo.
+        public static void MarcarEspecial(Soldier s, GameObject prefab, int especial)
+        {
+            if (!Activa || s == null || prefab == null || especial == 0) return;
+            if (!s.TryGetComponent<FotoDeSoldado>(out var f)) f = s.gameObject.AddComponent<FotoDeSoldado>();
+            f.Prefab = prefab; f.Especial = especial;
+            f.Tomar();
         }
 
         // Carga del modo: cuerpos armados de antemano, apagados en el deposito. Sus Start corren la primera vez que salen.
@@ -107,14 +125,17 @@ namespace SP.Tropa
             go.transform.SetParent(Raiz(), false);
             go.transform.position = Deposito;
             f.GuardadoEn = Time.time;
-            De(f.Prefab).Add(f);
+            De(f.Prefab, f.Especial).Add(f);
             Guardados++;
         }
 
         // El cuerpo en condiciones de recien nacido, apagado; null si no hay ninguno listo.
-        internal static Soldier Tomar(GameObject prefab, Vector3 punto, Quaternion rumbo, Transform padre)
+        internal static Soldier Tomar(GameObject prefab, Vector3 punto, Quaternion rumbo, Transform padre, int especial = 0)
         {
-            if (!Activa || !libres.TryGetValue(prefab, out var l)) return null;
+            if (!Activa) return null;
+            List<FotoDeSoldado> l;
+            if (especial != 0) { if (!especiales.TryGetValue((prefab, especial), out l)) return null; }
+            else if (!libres.TryGetValue(prefab, out l)) return null;
             for (int i = 0; i < l.Count; i++)   // el mas viejo primero
             {
                 var f = l[i];
@@ -137,9 +158,14 @@ namespace SP.Tropa
         {
             if (!Activa || s == null) return false;
             var f = s.GetComponent<FotoDeSoldado>();
-            if (f == null || s.GetComponent<SP.Enemigos.EnemigoDeCampo>() != null) return false;
+            if (f == null) return false;
+            // Un especial vuelve solo si se le tomo la foto ya montado (MarcarEspecial); el que no llego a montarse se destruye.
+            var campo = s.GetComponent<SP.Enemigos.EnemigoDeCampo>();
+            if (campo != null && (f.Especial == 0 || !campo.Montado)) return false;
+            if (campo == null && f.Especial != 0) return false;
             var v = s.GetComponentInParent<Vehicle>();
             if (v != null) return false;
+            if (campo != null) campo.AlGuardarEnReserva();
             CubeDeCadaveres(s);
             Guardar(f);
             return true;
@@ -164,6 +190,7 @@ namespace SP.Tropa
     {
         internal GameObject Prefab;
         internal float GuardadoEn;
+        internal int Especial;   // 0: soldado comun; otro: enemigo especial de esa clase, fotografiado ya montado
 
         struct Parte { public Transform T, Padre; public Vector3 P, S; public Quaternion R; public bool Activa; public int Capa; }
         struct Encendido { public Component C; public bool Si; }

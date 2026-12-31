@@ -57,9 +57,11 @@ Capturas: `coordinador_web_capturas/`.
 
 - **Los efectos hechos con VFX Graph no se ven** en el navegador: el motor los saltea porque WebGL 2 no tiene sombreadores
   de cómputo (46 avisos «Invalid VFX Particle System» al entrar al tutorial). Las partículas comunes sí se ven.
-- **El mouse**: con la captura de puntero del navegador, en la prueba automática la cámara saltaba a mirar el cielo al
-  empezar la partida. Sin esa captura se ve bien. Lo más probable es que sea el mouse simulado de la prueba, pero no se
-  pudo comprobar con un mouse de verdad.
+- **El mouse, corregido**: al capturar el puntero, el navegador entregaba en un cuadro un movimiento igual a toda la posición
+  del cursor (medido: -926, +302 px) y la partida arrancaba mirando al cielo (45° arriba) y girada. Ahora los primeros cuadros
+  tras capturar no giran y, solo en el navegador, un cuadro más rápido que una mano se descarta (`MiraDelMouse`, prueba
+  `WEB-MOUSE-SALTO`). Medido con el mismo recorrido: el salto llega y se filtra, la cámara queda en 0°. Sigue sin probarse con
+  un mouse de verdad.
 - **Rendimiento sin medir**: Chromium corría sin placa de video, así que los cuadros por segundo de la prueba no dicen nada.
 - **Cooperativo en red**: no se probó en el navegador.
 - **SALIR** del menú no hace nada en un navegador (no hay ventana que cerrar).

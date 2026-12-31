@@ -20,6 +20,13 @@ namespace SP.Mil.Fx.Vista
         static readonly Dictionary<string, (bool, Capa)> capas = new Dictionary<string, (bool, Capa)>();
         static readonly Dictionary<string, (bool, Forma)> formas = new Dictionary<string, (bool, Forma)>();
 
+        // Al cargar: los nombres de capa y de forma ya resueltos (la primera lectura de cada uno pide memoria).
+        public static void Precalentar()
+        {
+            foreach (var nombre in CapasFx.Nombres) Base(nombre, out _);
+            foreach (var nombre in System.Enum.GetNames(typeof(Forma))) if (!formas.ContainsKey(nombre)) formas[nombre] = (true, (Forma)System.Enum.Parse(typeof(Forma), nombre));
+        }
+
         static bool Base(string nombre, out Capa capa)
         {
             if (!capas.TryGetValue(nombre, out var r))

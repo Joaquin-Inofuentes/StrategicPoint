@@ -3,7 +3,7 @@
 # Revisada tras la auditoria A15 (hallazgo A15-05): cada roja lleva su explicacion; se distingue "no alcanzado" de "no medido".
 # Puesta al dia el 29/12 tras la auditoria A16 (A16-01): cuenta real de comprobaciones y TOT-DDA-CAMBIO, que faltaba.
 errores_cs	0
-coh_total	691
+coh_total	699
 #
 # --- Dificultad adaptativa (sub02; cerro tras cinco vueltas sin lograr verde; la adaptativa sigue APAGADA de fabrica) ---
 # TOT-DDA-CONVERGE: antes se media sobre un modelo; ahora sobre olas reales y el nivel se mueve en el ultimo tercio (0,45 / 1,05 / 0,45).
@@ -39,7 +39,6 @@ coh_falla	TOT-REN-RTS	sub15	f80c050b
 coh_falla	TOT-REN-BASURA-NUEVA	unificacion-opus	f41ae561
 coh_falla	TOT-REN-HORDA	unificacion-opus	f41ae561
 coh_falla	TOT-REN-OLAS-BESTIARIO	unificacion-opus	f41ae561
-coh_falla	TOT-REN-SEC-MOTO	sub29	f41ae561
 #
 # --- Mediana de cuadro (sub06). Medidas el 29/12 sobre 2d25c99b (f3825db6, Docs/FASE_TOTAL/rendimiento.md): MEDIANA roja en 16 de 36
 # escenas (capitulos de Sal Negra +78 a +152 % no comparables; otras 9 escenas +17 a +29 %, de 0,09 a 0,19 ms, sin causa hallada) y

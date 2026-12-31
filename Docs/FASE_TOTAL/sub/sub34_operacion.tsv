@@ -1,0 +1,8 @@
+# operacion en esta maquina (4 nucleos, arranque c6eff3ef), 2026-12-30. base = 658ab210, rama = 77ca99c9. Pasadas de 600 cuadros, alternadas.
+# La fila de rendimiento_medicion.tsv es la mediana (por p95) de las tres pasadas de la rama: la del par 1.
+codigo	pasada	escenario	ms_p50	ms_p95	ms_max	gc_media	gc_p50	gc_max	abrir_ms	recarga_ms	cuadros	gc_nuevos	vivos	nav_pedidos	nav_rehechos
+rama	tabla completa (primera sesion del Editor tras recompilar)	operacion	10.14	18.48	73.56	30165	14654	1279228	425	11739	600	0	87	1	1
+base	par 1 (tras tutorial y gameplay)	operacion	7.75	11.85	34.02	29696	13828	1278350	430	10442	600	2	88	3	1
+rama	par 1 (tras tutorial y gameplay)	operacion	8.30	11.40	36.55	29557	13632	1293509	423	10073	600	2	88	0	0
+rama	par 2 (sola)	operacion	6.46	9.60	117.59	30066	13802	1294957	567	10043	600	7	87	0	0
+base	par 2 (sola)	operacion	8.46	12.35	36.80	29252	13871	1287724	518	9970	600	0	87	2	1

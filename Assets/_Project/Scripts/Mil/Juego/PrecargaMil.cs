@@ -46,6 +46,8 @@ namespace SP.Mil.Juego
             {
                 _ = CatalogoFx.Actual;
                 NucleoMil.Actual.Precalentar();   // el nucleo es de la escena: se rehace en cada una
+                EnganchesMil.Precalentar();
+                LienzoNucleo.Precalentar();
                 PrecargarSonidos();
             }
             if (ContenidoMil.Decorado)

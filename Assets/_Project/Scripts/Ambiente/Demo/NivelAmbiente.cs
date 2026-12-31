@@ -315,7 +315,7 @@ namespace SP.Ambiente
                 if (Estado == EstadoAmbiente.Ganado && t.enterKey.wasPressedThisFrame) { Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); return; }
             }
             var m = new MandoAmbiente();
-            if (r != null) { var d = r.delta.ReadValue() * sensibilidad; rumbo += d.x; elevacion += d.y; m.disparar = r.leftButton.isPressed; }
+            if (r != null) { var d = SP.Player.MiraDelMouse.Delta(r) * sensibilidad; rumbo += d.x; elevacion += d.y; m.disparar = r.leftButton.isPressed; }
             if (t != null)
             {
                 m.mover = new Vector2((t.dKey.isPressed ? 1 : 0) - (t.aKey.isPressed ? 1 : 0), (t.wKey.isPressed ? 1 : 0) - (t.sKey.isPressed ? 1 : 0));

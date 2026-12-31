@@ -263,10 +263,14 @@ namespace SP.Horda
         void ActualizarTexto()
         {
             if (fase == null) return;
-            fase.texto = Partida.Fase == FaseDeHorda.Preparacion
-                ? $"OLA {Partida.Ola + 1} EN {Mathf.CeilToInt(Mathf.Max(0f, Partida.Reloj))} S"
-                : $"OLA {Partida.Ola} · QUEDAN {Partida.Faltan}";
+            // El texto se rearma solo cuando cambia lo que dice: armarlo en cada cuadro pedia unos 90 B por cuadro.
+            bool prepara = Partida.Fase == FaseDeHorda.Preparacion;
+            int numero = prepara ? Mathf.CeilToInt(Mathf.Max(0f, Partida.Reloj)) : Partida.Faltan;
+            if (fase.texto != null && prepara == textoPrepara && Partida.Ola == textoOla && numero == textoNumero) return;
+            textoPrepara = prepara; textoOla = Partida.Ola; textoNumero = numero;
+            fase.texto = prepara ? $"OLA {Partida.Ola + 1} EN {numero} S" : $"OLA {Partida.Ola} · QUEDAN {numero}";
         }
+        bool textoPrepara; int textoOla = -1, textoNumero = -1;
 
         void Decir(string texto, float segundos, TeamId color)
         {

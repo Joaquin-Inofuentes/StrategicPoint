@@ -71,12 +71,47 @@ Las partidas grabadas de abajo son de un ejecutable anterior a la unión (c02613
 
 Polígono grabado: 4 cuadros con vaivén (el clip del v8 tenía 27), 0 excepciones.
 
+## Por qué rendía menos de la mitad, y cómo quedó (30/12, noche)
+
+El piloto hacía 2 olas y 58 bajas en 170 s contra 5 y 135 del motor viejo. La primera explicación (el fusil de la campaña es más
+débil) era cierta pero no era la causa. Medido con el piloto, tiro por tiro:
+
+1. **El blanco de cada infectado se soltaba de su cuerpo.** Con la escuadra, cada infectado lleva adentro un soldado que solo
+   hace de blanco (balas, mira de los compañeros, conteos). Los sistemas de la campaña que mueven soldados (el empuje de una
+   explosión, la caída de los cuerpos) lo movían a él y no al infectado, y al reusar al infectado de la reserva el corrimiento
+   quedaba. Medido: el cuerpo en (-4,6; -2,6) y el blanco en (5,6; -2,5), a 10 m. Se veía a un infectado a 2 m, a la vista, y
+   250 balas seguidas iban al piso de atrás; la ola quedaba un minuto o más con uno o tres infectados que nadie podía matar.
+   Ahora el blanco se ancla al cuerpo en cada paso y al aparecer (`Infectado.Anclar`); un empujón de este cuadro (hasta 3 m)
+   se lo lleva el infectado. **Vale también para Sal Negra**, que usa los mismos infectados.
+2. **La bala podía pasar entre dos muestras.** La bala revisa su tramo cada 1 m y toca a 12 cm; el infectado mide 0,6 m de
+   ancho y le quedaba un hueco de 16 cm. Ahora también se prueba el tramo entre muestras contra el cuerpo (`Projectile.CruzaElCuerpo`).
+3. **El último de la ola que no se ve** (un especial que ronda por afuera del muro): el bot lo esperaba en el puesto. Ahora, en
+   la cola de la ola, va hacia él hasta tenerlo a la vista.
+4. **El arma de la arena** rinde como el fusil de las olas de siempre: 34 de daño cada 0,12 s y el cono a un tercio
+   (`OlasDirector.AjustarArma`). Va por soldado: en el resto de los modos el arma no cambia.
+
+| Estación, piloto automático, 170 s | Motor viejo (v9) | Escuadra, antes | Escuadra, ahora |
+|---|---|---|---|
+| Sin la plaga: olas superadas / bajas | 5 / 135 | 1 a 2 / 37 a 65 (cinco partidas) | 4 / 108 |
+| Con la plaga: olas superadas / bajas | — | 2 / 58 a 63 | 4 / 107 |
+| Balas que pegan en un infectado (impactos / disparos de la escuadra) | — | 11 a 34 % | 54 % sin la plaga, 64 % con la plaga |
+| Excepciones | 0 | 0 | 0 |
+
+Es una partida de cada una con el arreglo completo; entre partidas iguales el resultado se mueve (antes del arreglo, de 37 a
+65 bajas). Pruebas nuevas: `OLA-ESC-BLANCO`, `OLA-ESC-BALA-CERCA`, `OLA-ESC-FUSIL`.
+
 ## Lo que no está bien o no se sabe
 
-- **El ritmo es menos de la mitad** que con el motor viejo cuando juega el piloto automático: el fusil de la campaña tira balas con
-  dispersión (no un rayo) y el piloto acierta poco de lejos. No se sabe cómo le va a una persona: **no se probó con personas**.
-- **La dificultad y la economía no se volvieron a equilibrar**: los precios y la cantidad por ola son los de antes, con soldados que
-  aguantan más (la vida de la escuadra de campaña) y pegan menos por bala (26 contra 34).
+- **El ritmo queda en cuatro quintos** del motor viejo con el piloto automático (4 olas y 108 bajas contra 5 y 135). No se sabe cómo
+  le va a una persona: **no se probó con personas**.
+- **Los precios y la cantidad por ola son los de antes**; lo que se igualó es el arma. Los soldados aguantan más que los
+  supervivientes viejos (la vida de la escuadra de campaña), así que es probable que ahora sea más fácil morir menos.
+- **El arreglo del blanco suelto cambia Sal Negra**: ahí también había balas que no pegaban. Jugados los siete capítulos con el
+  piloto sobre la unión con la rama de sub33 (una partida cada uno): siete victorias, 0 excepciones, en 115, 127, 128, 127, 87,
+  228 y 148 s, con una sola caída en total (capítulo 6). Antes del arreglo sub33 midió 154 a 262 s en el capítulo 1 (con una
+  derrota en tres) y 108 s en el 5. **Sal Negra quedó más fácil y no se reequilibró.**
+- El arreglo del civil del Nivel 1 (`TOT-MIS-CIVIL-A-LA-VISTA`): el piloto ganó el nivel en 218 s, pero en esa partida el civil
+  no se trabó, así que el remedio no llegó a actuar en juego.
 - **Los estados de la plaga que tocan el mando** (lento, congelado, mira sacudida) no le llegan a quien maneja la persona: se aplican
   sobre el comando del superviviente viejo. El daño en el tiempo sí. Pasa igual en Sal Negra.
 - **El minimapa** muestra posiciones pero no dibuja la arena (igual que en Sal Negra).

@@ -60,7 +60,9 @@ namespace SP.Core
             proximoBarrido = 0f;
         }
 
-        public static IReadOnlyList<Soldier> All => soldiers;
+        // La lista misma y no IReadOnlyList: un foreach sobre la interfaz pide 40 B por recorrido (encaja el enumerador) y hay cientos
+        // por cuadro. Es de solo lectura por convenio: se cambia unicamente con Register, Unregister y Clear.
+        public static List<Soldier> All => soldiers;
 
         // Fuerza que el proximo EnsureAllRegistered vuelva a barrer. Lo
         // llama quien instancia soldados fuera del ciclo normal: un
