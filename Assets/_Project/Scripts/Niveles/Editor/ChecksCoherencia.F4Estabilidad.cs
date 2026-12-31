@@ -49,6 +49,24 @@ namespace SP.EditorTools
             return f;
         }
 
+        // A1: las miras no se pintan en el cuadro en que el jugador toma el control, y ninguna es mas grande de lo que se ve.
+        [Coherencia("F4-A-MIRAS")]
+        static List<string> F4Miras()
+        {
+            var f = new List<string>();
+            foreach (var _ in SP.UI.MirillaView.PrecargarPorPasos()) { }
+            var reloj = System.Diagnostics.Stopwatch.StartNew();
+            foreach (SP.Combat.ReticleStyle e in System.Enum.GetValues(typeof(SP.Combat.ReticleStyle)))
+            {
+                var s = SP.UI.MirillaView.SpriteDe(e);
+                if (s.texture.width != SP.UI.MirillaView.LadoDe(e) || s.texture.width > 1536) f.Add($"{e}: {s.texture.width} px");
+                int tinta = s.texture.GetPixels32().Count(p => p.a > 128);
+                if (tinta < 200) f.Add($"{e}: casi vacia ({tinta} px)");
+            }
+            if (!File.ReadAllText(Path.Combine(Application.dataPath, "_Project/Scripts/Presentation/PrecalentadoDeCombate.cs")).Contains("MirillaView.PrecargarPorPasos()")) f.Add("no se preparan durante la carga");
+            return f;
+        }
+
         // A4: la carga se queda 2 s como minimo despues de activar la escena; con cuadros largos espera mas, pero nunca para siempre.
         [Coherencia("F4-A-CARGA-ENCIMA")]
         static List<string> F4CargaEncima()

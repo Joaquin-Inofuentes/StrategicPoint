@@ -35,6 +35,8 @@ namespace SP.Presentation
             var total = System.Diagnostics.Stopwatch.StartNew();
             var cuadro = System.Diagnostics.Stopwatch.StartNew();
             int sprites = 0, sonidos = 0, cuadros = 1;
+            foreach (var ok in SP.UI.MirillaView.PrecargarPorPasos())   // primero: es lo que se usa apenas se toma el control
+                if (cuadro.ElapsedMilliseconds >= SP.Core.TrabajoDeArranque.Presupuesto(MsPorCuadro)) { yield return null; cuadros++; cuadro.Restart(); }
             foreach (var ok in SpritesReales.PrecargarPorPasos())
             {
                 if (ok) sprites++;
