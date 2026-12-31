@@ -556,15 +556,11 @@ namespace SP.Rts
             Ganador = ganador;
             MotivoDeFin = motivo;
             SP.Sonido.SonidosDeRts.Fin(ganador == Vista);
-            MedirFin();
             foreach (var u in Unidades) Detener(u);
             AiBrain.IAPausada = true;
             foreach (var u in Unidades) u.CerebroDeVehiculo?.Stop();
             GameLog.Line($"[RTS] fin: gana {(ganador == TeamId.Player ? "AZUL" : "ROJO")} ({motivo}) a los {Tiempo:0} s");
         }
-
-        // Fase 3: fin de partida (metricas y record). Puntaje: el de la partida (recolectado / 2 + 20 por baja + lo que quedo en pie).
-        void MedirFin() => SP.Mision.EstadisticasDeMision.TerminarPartida(Ganador == Vista, Puntaje(Vista), MotivoDeFin, Bando(Vista).Bajas, Tiempo);
 
         void Aviso_(string texto) => AvisoDeTexto?.Invoke(texto);
 

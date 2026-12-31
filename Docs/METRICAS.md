@@ -93,7 +93,7 @@ Hay que asignarlos a cada evento de la lista.
 | Parámetro | Tipo | Ejemplo | Qué es |
 |---|---|---|---|
 | `tutorial` | STRING | `moba` | Id del tutorial: `basico` (el del menú) o el del modo (moba, rts, bandera, moto, lancha, artillero, vias, temporal, bestiario, poligono). |
-| `paso` | INTEGER | `3` | Número de paso alcanzado (empieza en 0). |
+| `paso` | INTEGER | `3` | Número de paso al que llegó. En el tutorial `basico` el primero es el 0; en los de los modos el primero que se manda es el 1 (el 0 es el arranque). |
 | `pasos_total` | INTEGER | `8` | Cantidad de pasos del tutorial. |
 | `tiempo_s` | FLOAT | `41.5` | Segundos desde que empezó el tutorial. |
 

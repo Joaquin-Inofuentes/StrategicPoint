@@ -229,7 +229,7 @@ namespace SP.Rts
             if (c.Arbol) textoArbol.text = TextoDelArbol(b);
             panelPausa.SetActive(c.Pausado);
             panelFinal.SetActive(d.Terminada);
-            if (d.Terminada) textoFinal.text = TextoFinal();
+            if (d.Terminada) { d.MedirFin(); textoFinal.text = TextoFinal(); }   // fase 3: el fin de partida se mide antes de armar el texto (dice si fue record)
             if (d.Terminada && d.Ganador == d.Vista && !SP.UI.Modos.CatalogoDeModos.Completado("rts")) SP.UI.Modos.CatalogoDeModos.MarcarGanado("rts");
         }
 
