@@ -22,7 +22,10 @@ namespace SP.Zombis
         public static bool ALaVista => Actual != null && Actual.caja != null && Actual.caja.gameObject.activeSelf;
         public static bool BotonALaVista => ALaVista && Actual.boton.gameObject.activeSelf;
         public static float BarraMostrada => Actual != null ? Actual.valor : 0f;
-        public static bool HayTactil => ForzarTactil || Touchscreen.current != null;
+        // Tambien cuando manda la capa tactil del jugador (MandoTactil), aunque se la haya forzado sin pantalla: una sola idea de "hay tactil".
+        // El boton va abajo a la derecha, encima del de FUEGO de esa capa (se dibuja sobre ella): agarrado el arma esta trabada, asi que
+        // ese lugar del pulgar queda para soltarse.
+        public static bool HayTactil => ForzarTactil || Touchscreen.current != null || SP.Player.MandoTactil.Activo;
 
         static float hasta = -100f, pedida;
 
