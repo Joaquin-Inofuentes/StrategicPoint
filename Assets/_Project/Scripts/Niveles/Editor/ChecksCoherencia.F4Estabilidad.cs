@@ -148,6 +148,21 @@ namespace SP.EditorTools
             return f;
         }
 
+        // A3: los sonidos cortos de zombi se nivelan leyendo sus muestras: comprimidos en memoria tiraban un error de consola en cada gemido.
+        [Coherencia("F4-A-SONIDOS")]
+        static List<string> F4Sonidos()
+        {
+            var f = new List<string>();
+            int n = 0;
+            foreach (var carpeta in new[] { "gemido", "grito", "impacto", "muerte", "salto" })
+                foreach (var c in Resources.LoadAll<AudioClip>("Audio/Zombis/" + carpeta)) { n++; if (!AudioDirector.SePuedeLeer(c)) f.Add($"{carpeta}/{c.name}: queda comprimido y no se puede leer"); }
+            if (n == 0) f.Add("no encontro sonidos de zombi");
+            var hecho = AudioClip.Create("f4", 64, 1, 22050, false);   // los sintetizados se siguen leyendo
+            if (!AudioDirector.SePuedeLeer(hecho)) f.Add("un sonido hecho por codigo no se podria leer");
+            Object.DestroyImmediate(hecho);
+            return f;
+        }
+
         // A5: ningun atajo del juego lee Ctrl (el navegador se queda con Ctrl+W, Ctrl+A...). Quedan: borrar palabra al escribir un reporte de
         // bug (edicion de texto, no es un atajo del juego), el cartel de la herramienta de Unity y el dibujo generico de teclas.
         // Rts/ lo cambia el area F: al integrar su rama hay que sacar esa excepcion de aca.

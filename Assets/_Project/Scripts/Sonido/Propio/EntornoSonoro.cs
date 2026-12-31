@@ -93,7 +93,7 @@ namespace SP.Sonido
         static bool Leer(AudioClip clip, out float[] mono)
         {
             mono = null;
-            if (clip == null || clip.samples <= 0) return false;
+            if (clip == null || clip.samples <= 0 || !SP.Presentation.AudioDirector.SePuedeLeer(clip)) return false;
             if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
             if (clip.loadState != AudioDataLoadState.Loaded) return false;
             int canales = Mathf.Max(1, clip.channels);

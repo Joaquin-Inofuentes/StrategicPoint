@@ -118,7 +118,12 @@ namespace SP.EditorTools
             ModoDios.Poner(false);
             var enemigo = ActorRegistry.All.FirstOrDefault(s => s != null && s.Team == TeamId.Enemy && s.Health.IsAlive && s.gameObject.activeInHierarchy);
             if (enemigo != null) foreach (var s in ActorRegistry.All) if (s != null && s.Team == TeamId.Player && (s.transform.position - enemigo.transform.position).magnitude > 20f) s.transform.position = enemigo.transform.position + new Vector3(4f, 0f, 4f);
-            foreach (var s in ActorRegistry.All.ToArray()) if (s != null && s.Team == TeamId.Player && s.Health.IsAlive) s.Health.TakeDamage(1000000, -1);
+            foreach (var s in ActorRegistry.All.ToArray())
+            {
+                if (s == null || s.Team != TeamId.Player) continue;
+                if (s.Health.IsAlive) s.Health.TakeDamage(1000000, -1);
+                if (enemigo == null) s.Health.MorirDeVerdad();   // fase sin enemigos: solo pierde el que ya no puede volver
+            }
         }
 
         // Devuelve como lo forzo (null si el modo no tiene ese final) y como saber que llego.
@@ -174,20 +179,17 @@ namespace SP.EditorTools
                 for (int i = 0; i < 9 && p.Fase != SP.Estandarte.FaseDeBandera.Terminada; i++) Llamar(p, "CerrarRonda", otro, SP.Estandarte.MotivoDeRonda.Capturas);
                 return "CerrarRonda, como con la ultima captura";
             }
+            var puestos = SP.Dominio.DominioDirector.Activo;
+            if (puestos != null && SP.Horda.HordaDirector.Activo == null)
+            {
+                llego = () => puestos.Tablero.Fase == SP.Dominio.FaseDePartida.Terminada && puestos.Tablero.Ganador == otro;
+                Llamar(puestos.Tablero, "Terminar", otro, SP.Dominio.MotivoDeFin.Meta); return "Terminar, como al llegar a la meta";
+            }
             var nivel = UnityObject.FindObjectsByType<SP.Niveles.DirectorDeNivelBase>(FindObjectsInactive.Exclude).FirstOrDefault();
             if (nivel != null)
             {
                 if (victoria) { if (nivel is SP.Zombis.Olas.OlasDirector) return null; nivel.Ganar(); return "Ganar, como tras el ultimo objetivo"; }
                 Matar(); return "dano a toda la escuadra";
-            }
-            var dominio = SP.Dominio.DominioDirector.Activo;
-            if (dominio != null)
-            {
-                bool horda = SP.Horda.HordaDirector.Activo != null;
-                if (horda && victoria) return null;   // olas sin fin
-                if (horda) { Matar(); llego = () => dominio == null || dominio.Tablero.Fase == SP.Dominio.FaseDePartida.Terminada || Pantalla(); return "dano a toda la escuadra"; }
-                llego = () => dominio.Tablero.Fase == SP.Dominio.FaseDePartida.Terminada && dominio.Tablero.Ganador == otro;
-                Llamar(dominio.Tablero, "Terminar", otro, SP.Dominio.MotivoDeFin.Meta); return "Terminar, como al llegar a la meta";
             }
             throw new Exception("sin director conocido en " + SceneManager.GetActiveScene().name);
         }
