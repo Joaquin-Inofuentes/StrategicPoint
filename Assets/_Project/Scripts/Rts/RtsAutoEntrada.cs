@@ -111,11 +111,11 @@ namespace SP.Rts
             yield return Arrastrar(min - Vector2.one * 15f, max + Vector2.one * 15f);
             Comprobar(c.Seleccion.Count == 4, "arrastrar un recuadro selecciona los 4 obreros (" + c.Seleccion.Count + ")");
 
-            yield return Tecla(Key.LeftCtrl, Key.Digit3);
+            yield return Tecla(Key.G, Key.Digit3);
             yield return Clic(Vacio);
             Comprobar(c.Seleccion.Count == 0 && c.Edificio == null, "clic en el suelo vacio deselecciona");
             yield return Tecla(Key.Digit3);
-            Comprobar(c.Seleccion.Count == 4, "Ctrl+3 guarda y 3 recupera el grupo (" + c.Seleccion.Count + ")");
+            Comprobar(c.Seleccion.Count == 4, "G+3 guarda y 3 recupera el grupo (" + c.Seleccion.Count + ")");
 
             yield return Clic(Vacio);
             yield return Clic(() => c.EnPantalla(obreros[0].Posicion));

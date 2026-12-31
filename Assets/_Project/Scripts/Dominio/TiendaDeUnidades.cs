@@ -128,6 +128,8 @@ namespace SP.Dominio
         ResultadoDeCompra ITiendaDeDominio.Comprar(TeamId bando, TipoDeCompra tipo, Vector3 punto) => Comprar(bando, tipo, (Vector3?)punto);
         ConteoDeTropa ITiendaDeDominio.Contar(TeamId bando, TipoDeCompra tipo) => Conteo(bando, tipo);
 
+        public int BanderasDe(TeamId bando) => director.Tablero.BanderasDe(bando);
+
         public ResultadoDeCompra Validar(TeamId bando, TipoDeCompra tipo)
             => CatalogoDeUnidades.Validar(tipo, bando, director.Economia.Creditos(bando), Conteo(bando, tipo), director.Tablero.BanderasDe(bando));
 

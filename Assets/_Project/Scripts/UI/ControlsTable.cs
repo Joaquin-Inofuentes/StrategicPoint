@@ -128,6 +128,7 @@ namespace SP.UI
 
             new ControlEntry("X", "agacharse (mantener)", ControlContext.FpsAPie, SP.Player.KeyBindings.Agacharse),
             new ControlEntry("Espacio", "saltar (también trepa obstáculos bajos)", ControlContext.FpsAPie, SP.Player.KeyBindings.Saltar),
+            new ControlEntry("Q", "Captura de puestos: mantenela apuntando a una unidad propia y te sigue; repetila y vuelve a actuar sola", ControlContext.FpsAPie),
             new ControlEntry("Q", "tocar apuntando: terreno = que te sigan, enemigo = atacar, aliado herido = curar, muro destructible = demoler, panel/computadora = enviar al que corresponde (mantener = radial)", ControlContext.FpsAPie, SP.Player.KeyBindings.CiclarPosesion),
             new ControlEntry("E", "mantener 1 s mientras operás la radio: soltarla (el reloj del helicóptero se detiene; un toque NO la suelta)", ControlContext.FpsAPie, SP.Player.KeyBindings.Interactuar),
             new ControlEntry("E", "mantener frente a un muro (solo el ASALTO): plantar la carga y demoler. Si estás lejos de algo interactuable, avisa que te acerques", ControlContext.FpsAPie, SP.Player.KeyBindings.Interactuar),

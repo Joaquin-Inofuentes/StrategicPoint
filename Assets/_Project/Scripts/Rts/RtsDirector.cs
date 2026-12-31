@@ -72,6 +72,7 @@ namespace SP.Rts
             {
                 if (SP.Red.Sesion.EnRed) { RtsAjustes.Mapa = SP.Red.CampanaEnRed.MapaDeRts(SP.Red.Sesion.Red.Capitulo); Vista = LadoDe(SP.Red.Sesion.JugadorLocal); }
                 Preparar(RtsAjustes.Mapa);
+                TropaAutomatica = true;
                 if (!EsCopia && !Duelo) Comandantes.Add(new RtsIA(this, TeamId.Enemy, RtsAjustes.Dificultad));
                 gameObject.AddComponent<RtsControles>().Iniciar(this);
             }
@@ -183,6 +184,7 @@ namespace SP.Rts
             Tiempo += dt;
             if (EsCopia) { AvanzarCopia(dt); return; }
             TickEdificios(dt);
+            TickTropaSola(dt);
             // A08-10: lo que sobra del intervalo se guarda (antes se descartaba y todo iba mas lento segun los cuadros por segundo).
             relojDeOrdenes -= dt;
             if (relojDeOrdenes <= 0.0001f)

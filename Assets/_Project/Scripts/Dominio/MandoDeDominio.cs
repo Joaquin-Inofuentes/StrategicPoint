@@ -12,7 +12,7 @@ namespace SP.Dominio
     // DOMINIO (7.H): mando del jugador sobre lo que ya existe (posesion, vista tactica, seleccion). Ordenes rapidas a las
     // banderas, grupos 1-4 (el 4 es la reserva: ahi entran los reclutas, que siguen al jugador hasta recibir orden) y
     // "comprar y enviar". Las ordenes dadas se sostienen: una unidad que queda ociosa lejos de su punto vuelve a ir.
-    public class MandoDeDominio : MonoBehaviour
+    public partial class MandoDeDominio : MonoBehaviour
     {
         public const int Grupos = 4, GrupoReserva = 4;
         const float Intervalo = 0.5f, DistanciaDeReenvio = 2.5f, DistanciaDeSeguimiento = 10f;
@@ -68,8 +68,8 @@ namespace SP.Dominio
         }
 
         // En red el anfitrion sostiene las ordenes de todos: la ultima que recibe una unidad es la que vale.
-        void OnEnable() { SP.Red.CoopDeCampana.OrdenDeInvitado += Adoptar; SP.Red.CoopDeCampana.OrdenDeInvitadoAVehiculo += Adoptar; }
-        void OnDisable() { SP.Red.CoopDeCampana.OrdenDeInvitado -= Adoptar; SP.Red.CoopDeCampana.OrdenDeInvitadoAVehiculo -= Adoptar; }
+        void OnEnable() { SP.Red.CoopDeCampana.OrdenDeInvitado += Adoptar; SP.Red.CoopDeCampana.OrdenDeInvitadoAVehiculo += Adoptar; EscucharOrdenes(); }
+        void OnDisable() { SP.Red.CoopDeCampana.OrdenDeInvitado -= Adoptar; SP.Red.CoopDeCampana.OrdenDeInvitadoAVehiculo -= Adoptar; DejarDeEscuchar(); }
 
         void Adoptar(Soldier s, Vector3? punto, Soldier jefe)
         {
@@ -95,6 +95,7 @@ namespace SP.Dominio
             if (banderas == null) return;
             LeerTeclas(Keyboard.current);
             Tick(Time.deltaTime);
+            TickDeRonda(Time.deltaTime);
         }
 
         void LeerTeclas(Keyboard kb)
@@ -122,6 +123,7 @@ namespace SP.Dominio
             Leer();
             SumarNuevas();
             Sostener();
+            if (!SP.Red.CampanaEnRed.SoyInvitado) ActuarSolas();
         }
 
         void Leer()
@@ -150,7 +152,7 @@ namespace SP.Dominio
                 Soldier jefe = null;
                 if (pedido >= 0) { bandera = pedidos[pedido].Bandera; jefe = pedidos[pedido].Jefe; pedidos.RemoveAt(pedido); }
                 if (bandera >= 0) Enviar(u, banderas[bandera]);
-                else Acompanar(u, jefe);
+                else if (!Autonomas) Acompanar(u, jefe);
             }
         }
 
