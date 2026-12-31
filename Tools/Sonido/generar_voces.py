@@ -162,6 +162,9 @@ def main():
                 viejas += 1
     with open(tsv, 'w', encoding='utf-8', newline='\n') as f:
         f.write('archivo\tpersonaje\tsegundos\ttexto\n' + '\n'.join(lista) + '\n')
+    # la tabla que usa el juego: en web no se puede leer la duracion de un clip hasta que cargo
+    with open(os.path.join(AUDIO, 'Voces', 'duraciones.txt'), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(''.join(f"{c[0]}\t{c[2]}\n" for c in (linea.split('\t') for linea in lista)))
     print(len(lista), 'voces,', nuevas, 'nuevas,', viejas, 'borradas,', round(total), 's;', len(largos), 'no entran en su toma')
     print('\n'.join(largos))
 

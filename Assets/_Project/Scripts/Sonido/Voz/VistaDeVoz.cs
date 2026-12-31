@@ -6,7 +6,7 @@ using SP.Presentation;
 namespace SP.Sonido.Voz
 {
     // Vista: un solo AudioSource que sobrevive a las escenas. Escucha el bus, le pasa todo al controlador y reproduce sus clips en
-    // fila. La pausa del audio la detiene y la retoma sola; cambiar de escena la corta.
+    // fila, cada uno recien cuando termino de cargar. El menu de pausa la detiene y la retoma; cambiar de escena la corta.
     public sealed class VistaDeVoz : MonoBehaviour, ISalidaDeVoz
     {
         static VistaDeVoz actual;
@@ -14,8 +14,10 @@ namespace SP.Sonido.Voz
         public static int Reproducidos { get; private set; }
         AudioSource fuente;
         ControladorDeVoz controlador;
-        readonly Queue<AudioClip> fila = new Queue<AudioClip>();
-        AudioClip cargando;
+        TablaDeDuraciones tabla;
+        FilaDeVoz fila;
+        bool pausada;
+        int sinVoz;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { actual = null; Reproducidos = 0; }
@@ -29,21 +31,35 @@ namespace SP.Sonido.Voz
             actual = go.AddComponent<VistaDeVoz>();
         }
 
-        static bool Existe(string ruta) => RecursosCache.Cargar<AudioClip>(ruta) != null;
-
         void Awake()
         {
             fuente = gameObject.AddComponent<AudioSource>();
             fuente.playOnAwake = false; fuente.spatialBlend = 0f;
             var plantillas = RecursosCache.Cargar<TextAsset>(ArmadoDeFrases.Voces + "plantillas");
-            controlador = new ControladorDeVoz(new ArmadoDeFrases(Existe, plantillas != null ? plantillas.text : ""), Existe, this, () => Time.unscaledTime);
+            var duraciones = RecursosCache.Cargar<TextAsset>(ArmadoDeFrases.Voces + "duraciones");
+            tabla = new TablaDeDuraciones(duraciones != null ? duraciones.text : "");
+            fila = new FilaDeVoz(Estado, Pedir, () => Time.unscaledTime);
+            controlador = new ControladorDeVoz(new ArmadoDeFrases(tabla.Existe, plantillas != null ? plantillas.text : ""), tabla.Existe, this, () => Time.unscaledTime);
             EventBus.Instance.Subscribe<DialogoEvent>(AlDecir);
             EventBus.Instance.Subscribe<CallarVozEvent>(AlCallar);
             EventBus.Instance.Subscribe<OrdenHabladaEvent>(AlOrdenar);
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargar;
         }
 
-        int sinVoz;
+        static CargaDeClip Estado(string ruta)
+        {
+            var c = RecursosCache.Cargar<AudioClip>(ruta);
+            if (c == null || c.loadState == AudioDataLoadState.Failed) return CargaDeClip.Fallo;
+            if (c.loadState == AudioDataLoadState.Loaded) return CargaDeClip.Cargado;
+            return c.loadState == AudioDataLoadState.Loading ? CargaDeClip.Cargando : CargaDeClip.SinCargar;
+        }
+
+        static void Pedir(string ruta)
+        {
+            var c = RecursosCache.Cargar<AudioClip>(ruta);
+            if (c != null && c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData();
+        }
+
         // Deja en el registro lo que hizo falta decir y no tenia voz, y cualquier pedido que haya frenado el cuadro.
         void AlDecir(DialogoEvent e)
         {
@@ -59,48 +75,39 @@ namespace SP.Sonido.Voz
 
         static float GainDeVoz => AudioDirector.GainFor(SfxChannel.Voice);
 
-        bool pausada;
-
-        void OnApplicationQuit() => GameLog.Line($"[Voz] clips reproducidos {Reproducidos}");
-
-        public bool Sonando => fila.Count > 0 || cargando != null || pausada || fuente.isPlaying;
+        public bool Sonando => fila.Pendiente || pausada || fuente.isPlaying;
 
         public void Reproducir(IReadOnlyList<string> clips, bool enPausaTambien)
         {
             Cortar();
             fuente.ignoreListenerPause = enPausaTambien;
-            float total = 0f;
-            foreach (var ruta in clips)
-            {
-                var c = RecursosCache.Cargar<AudioClip>(ruta);
-                if (c == null) continue;
-                // en web el clip se decodifica al pedirlo: no frena el cuadro, se espera en Update
-                if (c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData();
-                fila.Enqueue(c); total += c.length;
-            }
+            fila.Poner(clips);
+            float total = tabla.Total(clips);
             if (total > 0f) { AudioTotal.Radio(fuente, total); SP.Historia.SonidoDeRadio.CallarLetras(total); }
             Seguir();
         }
 
         public void Cortar()
         {
-            fila.Clear(); cargando = null; pausada = false;
+            fila.Vaciar(); pausada = false;
             fuente.Stop(); fuente.clip = null;
         }
 
         void Seguir()
         {
             if (pausada || fuente.isPlaying) return;
-            if (cargando == null && fila.Count > 0) cargando = fila.Dequeue();
-            if (cargando == null || cargando.loadState == AudioDataLoadState.Loading) return;
-            fuente.clip = cargando; cargando = null;
-            Reproducidos++;
+            var ruta = fila.Siguiente();
+            if (ruta == null) return;
+            fuente.clip = RecursosCache.Cargar<AudioClip>(ruta);
             fuente.volume = GainDeVoz;
             fuente.Play();
+            Reproducidos++;
         }
 
-        // El menu de pausa frena la voz donde va y al volver sigue. Las escenas y el diario no se frenan solo
-        // porque el juego tenga el audio en pausa.
+        void OnApplicationQuit() => GameLog.Line($"[Voz] clips reproducidos {Reproducidos}");
+
+        // El menu de pausa frena la voz donde va y al volver sigue. Las escenas y el diario no se frenan solo porque el juego
+        // tenga el audio en pausa.
         void Update()
         {
             bool frenar = SP.Presentation.Pausa.Abierta || AudioListener.pause && !fuente.ignoreListenerPause;

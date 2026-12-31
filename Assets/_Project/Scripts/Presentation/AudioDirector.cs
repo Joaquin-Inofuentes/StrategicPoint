@@ -215,6 +215,7 @@ namespace SP.Presentation
             r = 1f;
             try
             {
+                if (clip.loadState != AudioDataLoadState.Loaded) { if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData(); return 1f; }
                 // Un clip largo (musica, ambiente) no pasa por aca: se mide como mucho 6 s, de sobra para un disparo o un rotor.
                 int n = Mathf.Min(clip.samples, clip.frequency * 6);
                 // Un clip de Resources con preload apagado llega 'Unloaded': GetData no puede leerlo todavia. Se lo manda cargar y NO se
@@ -675,7 +676,7 @@ namespace SP.Presentation
             // dividir por cero si alguna vez llega un pitch degenerado.
             voices3D[slot].Free = false;
             voices3D[slot].Audibility = audibility;
-            voices3D[slot].ExpiresAt = now + clip.length / Mathf.Max(0.01f, tono);
+            voices3D[slot].ExpiresAt = now + SfxDuracion.De(clip, 2f) / Mathf.Max(0.01f, tono);
             return true;
         }
 
@@ -720,7 +721,7 @@ namespace SP.Presentation
 
             voices2D[slot].Free = false;
             voices2D[slot].Audibility = audibility;
-            voices2D[slot].ExpiresAt = now + clip.length / Mathf.Max(0.01f, tono);
+            voices2D[slot].ExpiresAt = now + SfxDuracion.De(clip, 2f) / Mathf.Max(0.01f, tono);
             return true;
         }
 

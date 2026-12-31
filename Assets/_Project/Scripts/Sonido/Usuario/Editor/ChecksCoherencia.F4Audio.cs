@@ -125,6 +125,46 @@ namespace SP.EditorTools
             return f;
         }
 
+        [Coherencia("F4-H-SINCARGAR un clip que todavia no cargo (web) no se da por terminado, no se lee su duracion y la tabla coincide")]
+        static List<string> F4HSinCargar()
+        {
+            var f = new List<string>();
+            float t = 0f;
+            var estado = new Dictionary<string, CargaDeClip> { { "a", CargaDeClip.SinCargar }, { "b", CargaDeClip.Cargado }, { "c", CargaDeClip.Cargando } };
+            var pedidos = new List<string>();
+            var fila = new FilaDeVoz(r => estado[r], pedidos.Add, () => t);
+            fila.Poner(new[] { "a", "b" });
+            if (string.Join(",", pedidos) != "a,b") f.Add("la carga no se pide antes de reproducir");
+            if (fila.Siguiente() != null || !fila.Pendiente) f.Add("con el clip sin cargar se dio por dicho o se salteo");
+            estado["a"] = CargaDeClip.Cargando; t = 2f;
+            if (fila.Siguiente() != null || !fila.Pendiente) f.Add("mientras carga tiene que seguir esperando");
+            estado["a"] = CargaDeClip.Cargado;
+            if (fila.Siguiente() != "a" || fila.Siguiente() != "b" || fila.Pendiente) f.Add("al cargar no salieron en orden");
+            fila.Poner(new[] { "c", "b" }); fila.Siguiente(); t += FilaDeVoz.EsperaMaxima + 1f;
+            if (fila.Siguiente() != null || fila.Siguiente() != "b") f.Add("un clip que nunca llega traba la voz");
+
+            var tabla = new TablaDeDuraciones(Resources.Load<TextAsset>(ArmadoDeFrases.Voces + "duraciones").text);
+            var n1 = "Audio/Historia/n1_a1";
+            var clip = Resources.Load<AudioClip>(n1);
+            if (!tabla.Existe(n1) || Mathf.Abs(tabla.Total(new[] { n1 }) - clip.length) > 0.15f) f.Add("la tabla de duraciones no coincide con los clips");
+            if (tabla.Cantidad != File.ReadAllLines(ManifiestoDeVoces.Lista).Length - 1) f.Add("la tabla no tiene todos los clips");
+
+            // un clip real sin sus datos: nadie lee su duracion
+            clip.UnloadAudioData();
+            if (clip.loadState != AudioDataLoadState.Loaded && Mathf.Abs(SP.Presentation.SfxDuracion.De(clip, 7f) - 7f) > 0.001f && !SP.Presentation.SfxDuracion.Cargado(clip))
+                f.Add("con el clip sin cargar no devolvio el valor de reserva");
+
+            var lee = new Regex(@"\b\w*([Cc]lip|seco|[Vv]oz)\w*(\.clip)?\??\.length\b");
+            foreach (var ruta in Directory.GetFiles(EscanerDeDialogos.Raiz, "*.cs", SearchOption.AllDirectories))
+            {
+                var r = ruta.Replace('\\', '/');
+                if (r.Contains("/Editor/") || r.EndsWith("SfxDuracion.cs") || r.EndsWith("VozDeCinematica.cs") || r.EndsWith("EntornoSonoro.cs")) continue;
+                int n = 0;
+                foreach (var l in File.ReadAllLines(ruta)) { n++; if (lee.IsMatch(l.Split(new[] { "//" }, System.StringSplitOptions.None)[0])) f.Add($"{r}:{n} lee la duracion de un clip sin SfxDuracion"); }
+            }
+            return f;
+        }
+
         [Coherencia("F4-H-MVC fuera de Sonido/Voz nadie llama al controlador ni a la vista ni carga clips de voz")]
         static List<string> F4HMvc()
         {

@@ -120,7 +120,7 @@ namespace SP.Sonido
             var canal = CatalogoTotal.De(s).EsAviso ? SfxChannel.Sfx : SfxChannel.Ui;
             float v = Mathf.Clamp01(volumen * AudioDirector.GainFor(canal)) * AudioDirector.MargenDeSfx;
             if (v <= 0f) return;
-            int i = host.reparto.Pedir(s, Ahora, clip.length);
+            int i = host.reparto.Pedir(s, Ahora, SfxDuracion.De(clip, 1f));
             if (i < 0) return;
             var a = host.fuentes[i] != null ? host.fuentes[i] : host.fuentes[i] = host.Nueva("Voz" + i);
             a.Stop();

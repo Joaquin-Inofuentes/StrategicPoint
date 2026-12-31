@@ -50,7 +50,7 @@ namespace SP.EditorTools
             int antes = VistaDeVoz.Reproducidos;
             Dialogo.Decir("¡El Anzuelo agarro a Tano!");
             yield return Segundos(5f);
-            Anotar(true, $"armado: clip {(fuente.clip == null ? "-" : fuente.clip.name + " " + fuente.clip.loadState)}, suena {fuente.isPlaying}, pausaMenu {SP.Presentation.Pausa.Abierta}, resuelve {new ArmadoDeFrases(r => Resources.Load<AudioClip>(r) != null, Resources.Load<TextAsset>(ArmadoDeFrases.Voces + "plantillas").text).Resolver("¡El Anzuelo agarro a Tano!")?.Count}");
+            Anotar(true, $"armado: clip {(fuente.clip == null ? "-" : fuente.clip.name + " " + fuente.clip.loadState)}, suena {fuente.isPlaying}, pausaMenu {SP.Presentation.Pausa.Abierta}, resuelve {new ArmadoDeFrases(new TablaDeDuraciones(Resources.Load<TextAsset>(ArmadoDeFrases.Voces + "duraciones").text).Existe, Resources.Load<TextAsset>(ArmadoDeFrases.Voces + "plantillas").text).Resolver("¡El Anzuelo agarro a Tano!")?.Count}");
             Anotar(VistaDeVoz.Reproducidos - antes >= 2, $"un texto armado suena por partes ({VistaDeVoz.Reproducidos - antes} clips)");
 
             // cuanto cuesta pedir cada dialogo del juego: resolver y empezar a cargar, sin frenar el cuadro
