@@ -169,7 +169,7 @@ namespace SP.Red
                     if (deCarga == carga) return;
                     carga = deCarga; preparada = false;
                     if (!Application.isPlaying) return;   // comprobaciones: la escena la abren ellas
-                    int numeroDeMision = r.ReadInt16(); string cual = r.ReadString();
+                    int numeroDeMision = r.ReadInt16(); string cual = TextoDeRed.Leer(r);
                     SP.Horda.HordaActiva.Elegir(numeroDeMision == SupervivenciaEnElMapa ? cual : null);
                     MisionActiva.Elegir(Libreta.Por(numeroDeMision));
                     SceneLoader.CargarDirecto(cual);
@@ -218,7 +218,7 @@ namespace SP.Red
                     break;
                 case E.Clips:
                     int clips = r.ReadUInt16();
-                    for (int k = 0; k < clips; k++) { ushort de = r.ReadUInt16(); string clip = r.ReadString(); if (porNumero.TryGetValue(de, out var v)) v.Clip = clip; }
+                    for (int k = 0; k < clips; k++) { ushort de = r.ReadUInt16(); string clip = TextoDeRed.Leer(r); if (porNumero.TryGetValue(de, out var v)) v.Clip = clip; }
                     break;
                 case E.Turno:
                     if (r.ReadByte() != red.JugadorLocal) return;
@@ -241,7 +241,7 @@ namespace SP.Red
                 case E.Modo: EstadosDeModo++; ModoEnRed.Actual?.Leer(r); break;
                 case E.ModoAviso: ModoEnRed.Actual?.Aviso(r); break;
                 case E.Objetivo:
-                    string texto = r.ReadString(); puntoDelObjetivo = Leer(r);
+                    string texto = TextoDeRed.Leer(r); puntoDelObjetivo = Leer(r);
                     if (texto != textoDelObjetivo)
                     {
                         textoDelObjetivo = texto;
@@ -249,7 +249,7 @@ namespace SP.Red
                     }
                     break;
                 case E.Resultado:
-                    bool victoria = r.ReadBoolean(); string motivo = r.ReadString();
+                    bool victoria = r.ReadBoolean(); string motivo = TextoDeRed.Leer(r);
                     AvisoUnico.Fijo("coop_objetivo", null);
                     ResultadoRecibido = victoria ? "victoria" : "derrota";
                     var fin = GameOutcomeController.Activo;
@@ -287,13 +287,13 @@ namespace SP.Red
         void DarDeAlta(BinaryReader r)
         {
             ushort numero = r.ReadUInt16(); int clave = r.ReadInt32(); byte clase = r.ReadByte(); bool soldado = clase == 0;
-            string nombre = r.ReadString(); Vector3 lugar = Leer(r); float rumbo = r.ReadSingle();
+            string nombre = TextoDeRed.Leer(r); Vector3 lugar = Leer(r); float rumbo = r.ReadSingle();
             string mostrado = ""; TeamId bando = TeamId.Enemy; RoleType rol = RoleType.Enemy; WeaponKind arma = WeaponKind.Rifle; byte especial = 0; var claseDeTropa = ClaseDeTropa.SinDefinir;
-            if (soldado) mostrado = r.ReadString();
+            if (soldado) mostrado = TextoDeRed.Leer(r);
             if (soldado) { bando = (TeamId)r.ReadByte(); rol = (RoleType)r.ReadByte(); }
             int vida = r.ReadUInt16();
             string clip = "";
-            if (soldado) { arma = (WeaponKind)r.ReadByte(); especial = r.ReadByte(); claseDeTropa = (ClaseDeTropa)r.ReadByte(); } else clip = r.ReadString();
+            if (soldado) { arma = (WeaponKind)r.ReadByte(); especial = r.ReadByte(); claseDeTropa = (ClaseDeTropa)r.ReadByte(); } else clip = TextoDeRed.Leer(r);
             TeamId deQuien = TeamId.Player; bool conCanon = true; float velocidad = 0f, aceleracion = 0f;
             if (clase == 1) { deQuien = (TeamId)r.ReadByte(); conCanon = r.ReadBoolean(); velocidad = r.ReadSingle(); aceleracion = r.ReadSingle(); }
             if (porNumero.ContainsKey(numero)) return;   // ya la tenia: el alta general se repite cuando entra otro

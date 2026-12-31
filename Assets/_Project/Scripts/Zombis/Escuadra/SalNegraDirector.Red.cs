@@ -46,7 +46,7 @@ namespace SP.Zombis
 
         public void Aviso(BinaryReader r)
         {
-            byte que = r.ReadByte(); string texto = r.ReadString();
+            byte que = r.ReadByte(); string texto = SP.Red.TextoDeRed.Leer(r);
             if (que == AvisoDeSonido) Sonar(texto);
             else AvisoUnico.Mostrar(texto, 3f, new Color(1f, 0.9f, 0.6f), AvisoUnico.PrioridadAlta);
         }

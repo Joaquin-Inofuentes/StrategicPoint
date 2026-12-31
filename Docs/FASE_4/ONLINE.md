@@ -9,7 +9,7 @@
 | Entrada con Crear sala y Unirse a sala | sí | F4-I-20, F4-I-23, capturas | |
 | Creador: En la sala, Disponibles, Invitar, Invitar a todos, Empezar | sí | F4-I-20 a 22, cuatro procesos | |
 | Espera con boxeo, quiénes están y quién es el dueño | sí | F4-I-24, cuatro procesos | |
-| Carteles con Aceptar, Rechazar, creador, cupo y barra (hasta 3) | sí | F4-I-25, F4-I-06, cuatro procesos | contestar con teclado o mando: hoy es con mouse o dedo |
+| Carteles con Aceptar, Rechazar, creador, cupo y barra (hasta 3) | sí | F4-I-25, F4-I-06, cuatro procesos | nadie apretó las teclas de verdad: se probó lo que hacen |
 | Todas las partidas que ya se jugaban en red | sí, se llega a todas con las flechas de modo y mapa | F4-I-22; Puente Cortado jugado de a dos por sockets | |
 | Presencia, invitaciones, tiempos y casos borde | sí | F4-I-01 a 17 y dos guiones con procesos | |
 | Canal de presencia sobre Photon (`CanalFusion`) | sí | cuatro procesos sobre Photon (región `sa`, `-redwss`) | UDP: este contenedor lo bloquea |
@@ -84,9 +84,10 @@ El creador reserva el lugar 20 s al que acepta. La sala tiene su propio tope de 
 Los relojes de las máquinas simuladas están corridos miles de segundos entre sí: si algo restara horas de dos equipos, fallarían todas.
 
 ## Error encontrado por las pruebas
-Un mensaje de pocos bytes con un largo de texto inventado hacía que Unity pidiera gigas de memoria y se cerrara el juego. Los textos del lobby y de la sala ahora se leen con tope (`TextoDeRed`). `JuegoEnRed` y `CoopDeCampana` siguen leyendo textos como antes: solo le creen al anfitrión, pero conviene pasarlos.
+Un mensaje de pocos bytes con un largo de texto inventado hacía que Unity pidiera gigas de memoria y se cerrara el juego. Los textos del lobby y de la sala ahora se leen con tope (`TextoDeRed`). Después se pasaron también las lecturas de todos los modos (F4-I-26 vigila que nadie vuelva a usar `ReadString`). El formato no cambió: se probó sobre Photon con Puestos (401), RTS en equipo (405) y Sal Negra 2.
 
 ## Decisiones
+- **Carteles sin mouse:** el primero de la pila se contesta con Y o N, o en el mando con Y (arriba) o X (izquierda); el botón lo dice. No responde mientras se escribe el código ni hasta que el cartel terminó de entrar.
 - **Nombres al azar** ("PUMA 11"): no se piden datos ni se muestra texto libre entre desconocidos.
 - Sin Photon, al crear una sala aparecen tres compañeros de práctica para probar cómo se invita; el segundo rechaza la primera vez.
 - Aceptar una invitación cancela las demás al instante, aunque después salga "Sala llena".
@@ -94,14 +95,15 @@ Un mensaje de pocos bytes con un largo de texto inventado hacía que Unity pidie
 - El protocolo de la sala pasó de 5 a 6: una versión vieja y una nueva no se mezclan.
 
 ## Sonidos (para el área H)
-Se reemplazan dejando el archivo en `Resources/Audio/Online/`: `invitacion`, `entra`, `sale`, `rechazo`, `empieza`. Mientras no estén suenan otros del juego.
+Se reemplazan dejando el archivo en `Resources/Audio/Online/`: `invitacion`, `entra`, `sale`, `rechazo`, `empieza`. La invitación ya usa `Audio/UI/invitacion`, del área H; mientras no estén los demás, suenan otros del juego.
 
 ## Portón rápido
 749 comprobaciones de coherencia, 14 rojas: 13 conocidas y `MIL-PRE-COSTO` (2,07 ms contra 2), que la línea base ya describe como dependiente de la máquina. Se corrió antes de los últimos retoques; después se repitieron la suite, F4-I (23 de 23) y los dos guiones con procesos.
 
-La suite queda con **una roja que ya venía en `claude/fase4`**: "Los Transform.Find por nombre no crecen (147 de 143)". Las cuatro de más entraron con 938a4885: dos en `UI/Inicio/Estilo.cs` y dos en `UI/CreditosDeMenu.cs`. No se tocó el tope ni se escondieron.
+Tras unir `claude/fase4` (con el arreglo de `Estilo.cs`), la suite sale **sin ninguna roja**, F4-I da 24 de 24, y siguen en verde las de red (COH-RED, TOT-RED) y las de inicio. El portón entero no se repitió.
 
 ## Archivos ajenos tocados
+- `Dominio/DominioDirector.cs`, `Rts/RtsDirector.Red.cs` y `Zombis/Escuadra/SalNegraDirector.Red.cs`: solo la lectura de textos con tope.
 - `Campana/PantallaDeLibreta.cs`, una línea: con el lobby encima, ESC ya no cierra también la libreta.
 
 ## Repetir

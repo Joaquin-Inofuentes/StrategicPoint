@@ -121,7 +121,7 @@ namespace SP.Rts
         public void Aviso(BinaryReader r)
         {
             byte que = r.ReadByte();
-            if (que == 2) { var b = (TeamId)r.ReadByte(); string t = r.ReadString(); if (b == Vista) Aviso_(t); return; }
+            if (que == 2) { var b = (TeamId)r.ReadByte(); string t = SP.Red.TextoDeRed.Leer(r); if (b == Vista) Aviso_(t); return; }
             for (int n = r.ReadByte(); n > 0; n--)
             {
                 var boca = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle()); var fin = new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
@@ -163,7 +163,7 @@ namespace SP.Rts
         public void Leer(BinaryReader r)
         {
             if (!preparado) return;
-            Tiempo = r.ReadUInt16(); bool fin = r.ReadBoolean(); var gano = (TeamId)r.ReadByte(); string motivo = r.ReadString();
+            Tiempo = r.ReadUInt16(); bool fin = r.ReadBoolean(); var gano = (TeamId)r.ReadByte(); string motivo = SP.Red.TextoDeRed.Leer(r);
             foreach (var b in Bandos)
             {
                 b.Chatarra = r.ReadInt32(); b.Combustible = r.ReadInt32(); b.Recolectado = r.ReadInt32(); b.UnidadesCreadas = r.ReadUInt16(); b.UnidadesPerdidas = r.ReadUInt16(); b.EdificiosPerdidos = r.ReadUInt16(); b.Bajas = r.ReadUInt16();
