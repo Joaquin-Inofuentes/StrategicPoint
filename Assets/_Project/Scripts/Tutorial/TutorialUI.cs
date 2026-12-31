@@ -246,7 +246,7 @@ namespace SP.Tutorial
 
         public void Refrescar(string textoInstruccion, bool[] hechas, string[] textosSub, string textoPista, float progresoTotal)
         {
-            if (instruccion.text != textoInstruccion) { SP.Sonido.VocesGrabadas.Decir(textoInstruccion, SP.Sonido.VocesGrabadas.Guia); instruccion.text = textoInstruccion; pop = Mathf.Max(pop, 0.5f); Reflow(); }
+            if (instruccion.text != textoInstruccion) { SP.Sonido.Voz.Dialogo.Decir(textoInstruccion, SP.Sonido.Voz.PrioridadDeVoz.Guia, "Instructor"); instruccion.text = textoInstruccion; pop = Mathf.Max(pop, 0.5f); Reflow(); }
             for (int i = 0; i < SubsVisibles; i++)
             {
                 bool h = hechas != null && i < hechas.Length && hechas[i];
@@ -254,7 +254,7 @@ namespace SP.Tutorial
                 subCasillas[i].texture = TutorialTextures.Casilla(h);
                 subTextos[i].color = h ? new Color(0.55f, 0.95f, 0.68f) : new Color(0.82f, 0.86f, 0.94f);
             }
-            if (!string.IsNullOrEmpty(textoPista) && pista.text != textoPista) SP.Sonido.VocesGrabadas.Decir(textoPista, SP.Sonido.VocesGrabadas.Guia);
+            if (!string.IsNullOrEmpty(textoPista) && pista.text != textoPista) SP.Sonido.Voz.Dialogo.Decir(textoPista, SP.Sonido.Voz.PrioridadDeVoz.Guia, "Instructor", encadenado: true);
             pista.text = textoPista ?? "";
             barraRelleno.anchorMax = new Vector2(Mathf.Clamp01(progresoTotal), 1f);
         }
@@ -337,6 +337,7 @@ namespace SP.Tutorial
 
         public void Mensaje(string texto, Color color)
         {
+            SP.Sonido.Voz.Dialogo.Decir(texto, SP.Sonido.Voz.PrioridadDeVoz.Guia, "Instructor");
             banner.text = texto;
             banner.color = color;
             banner.gameObject.SetActive(true);

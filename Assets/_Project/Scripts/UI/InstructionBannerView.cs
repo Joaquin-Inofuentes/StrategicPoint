@@ -35,7 +35,7 @@ namespace SP.UI
             // domain reload al entrar en Play mode queda null aunque Bind()
             // ya se haya llamado en editor, así que se re-busca sola.
             if (label == null) label = GetComponentInChildren<Text>(true);
-            if (label != null) { label.text = message; label.enabled = false; }   // se muestra en el texto unico de abajo al centro
+            if (label != null) { SP.Sonido.Voz.Dialogo.SiCambia(label.text, message, SP.Sonido.Voz.PrioridadDeVoz.Guia); label.text = message; label.enabled = false; }   // se muestra en el texto unico de abajo al centro
             if (string.IsNullOrEmpty(message)) AvisoUnico.QuitarFijo("instruccion"); else AvisoUnico.FijoPermanente("instruccion", Resumir(message));
         }
     }

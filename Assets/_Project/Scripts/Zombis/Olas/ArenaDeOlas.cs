@@ -155,7 +155,7 @@ namespace SP.Zombis.Olas
 
         void OnDestroy() => Desarmar();
 
-        void Avisar(string s) { SP.Sonido.VocesGrabadas.Decir(s); AlAvisar?.Invoke(s); }
+        void Avisar(string s) { SP.Sonido.Voz.Dialogo.Decir(s); AlAvisar?.Invoke(s); }
         void Sonar(string id) => AlSonar?.Invoke(id);
 
         // ------------------------------------------------------------ compras

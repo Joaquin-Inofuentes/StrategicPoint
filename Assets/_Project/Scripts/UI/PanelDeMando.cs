@@ -154,6 +154,7 @@ namespace SP.UI
             bool hay = !string.IsNullOrEmpty(texto);
             avisoFondo.gameObject.SetActive(hay);
             if (!hay) return;
+            SP.Sonido.Voz.Dialogo.SiCambia(avisoTexto.text, texto);
             if (avisoTexto.text != texto) avisoTexto.text = texto;
             avisoTexto.color = color;
             avisoFondo.color = new Color(color.r, color.g, color.b, 0.2f);

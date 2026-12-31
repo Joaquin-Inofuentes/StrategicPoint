@@ -18,7 +18,7 @@ namespace SP.EditorTools
             s.compressionFormat = AudioCompressionFormat.Vorbis;
             s.quality = voz ? 0.3f : 0.45f;
             imp.defaultSampleSettings = s;
-            imp.loadInBackground = !voz;   // las voces son cortas y hace falta la duracion al pedirlas
+            imp.loadInBackground = true;   // en web se decodifican sin frenar el cuadro; la vista espera a que esten
         }
     }
 }

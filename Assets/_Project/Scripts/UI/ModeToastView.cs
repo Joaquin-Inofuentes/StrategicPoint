@@ -63,6 +63,7 @@ namespace SP.UI
                 label.resizeTextMinSize = Mathf.Max(12, Mathf.RoundToInt(label.fontSize * 0.55f));
                 label.resizeTextForBestFit = true;
             }
+            SP.Sonido.Voz.Dialogo.Decir(text);
             label.text = text;
             // Todos los avisos van al texto unico de abajo al centro (AvisoUnico); este cartel ya no se dibuja.
             AvisoUnico.Mostrar(text, Mathf.Max(2.2f, fadeSeconds + 1f), null, AvisoUnico.PrioridadMedia);

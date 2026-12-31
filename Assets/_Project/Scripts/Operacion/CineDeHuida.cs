@@ -227,14 +227,14 @@ namespace SP.Operacion
         public void Subtitulo(string texto, float alfa)
         {
             if (subtitulo == null) return;
-            if (texto != null) subtitulo.text = texto;
+            if (texto != null) { SP.Sonido.Voz.Dialogo.SiCambia(subtitulo.text, texto, SP.Sonido.Voz.PrioridadDeVoz.Historia); subtitulo.text = texto; }
             grupoSub.alpha = Mathf.Clamp01(alfa);
         }
 
         public void Cartel(string texto, float alfa, Color? color = null)
         {
             if (cartel == null) return;
-            if (texto != null) cartel.text = texto;
+            if (texto != null) { SP.Sonido.Voz.Dialogo.SiCambia(cartel.text, texto); cartel.text = texto; }
             if (color.HasValue) cartel.color = color.Value;
             grupoCartel.alpha = Mathf.Clamp01(alfa);
             // El subtitulo (abajo) sube mientras el cartel esta a la vista para que no se pisen.

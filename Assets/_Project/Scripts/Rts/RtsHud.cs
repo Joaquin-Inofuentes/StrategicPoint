@@ -172,7 +172,7 @@ namespace SP.Rts
             Texto(p, texto, 20, TextAnchor.MiddleCenter);
         }
 
-        public void Mostrar(string s) { aviso.text = s; relojDeAviso = 3.5f; }
+        public void Mostrar(string s) { SP.Sonido.Voz.Dialogo.Decir(s); aviso.text = s; relojDeAviso = 3.5f; }
 
         public void Recuadro(Vector2? a, Vector2? b)
         {

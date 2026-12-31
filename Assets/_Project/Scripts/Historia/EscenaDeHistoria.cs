@@ -155,11 +155,11 @@ namespace SP.Historia
             if (audioDeEscena != null)
             {
                 audioDeEscena.Stop();
-                var voz = SP.Core.RecursosCache.Cargar<AudioClip>($"Audio/Historia/{Capitulo.Id}_{(Momento == Momento.Antes ? "a" : "d")}{i + 1}");
                 SP.Sonido.SonidosDeHistoria.Empezar();
-                if (voz != null) SP.Sonido.SonidosDeHistoria.Radio(audioDeEscena, voz.length);
-                if (voz != null) audioDeEscena.PlayOneShot(voz, SonidoDeRadio.Volumen);
-                else if (l.PorRadio) audioDeEscena.PlayOneShot(SonidoDeRadio.Chasquido(), SonidoDeRadio.Volumen);
+                SP.Sonido.Voz.Dialogo.Callar();
+                if (l.PorRadio) audioDeEscena.PlayOneShot(SonidoDeRadio.Chasquido(), SonidoDeRadio.Volumen);
+                SP.Sonido.Voz.Dialogo.Decir(l.Texto, SP.Sonido.Voz.PrioridadDeVoz.Historia, l.Quien.ToString(),
+                    $"Historia/{Capitulo.Id}_{(Momento == Momento.Antes ? "a" : "d")}{i + 1}", enPausaTambien: true);
             }
             Dibujar();
         }
@@ -230,6 +230,7 @@ namespace SP.Historia
         {
             if (Cerrada) return;
             Cerrada = true;
+            SP.Sonido.Voz.Dialogo.Callar();
             SP.Presentation.Pausa.Quitar(this);
             if (Activa == this) Activa = null;
             if (Application.isPlaying)

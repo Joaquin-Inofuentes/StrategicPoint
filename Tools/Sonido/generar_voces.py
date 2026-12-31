@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Genera las voces del juego con Piper (local) a partir de los textos del codigo. Fase 4, area H.
+"""Genera las voces del juego con Piper (local). Fase 4, area H. Antes, el manifiesto (que hay que decir):
+  unity -batchmode -projectPath . -executeMethod SP.EditorTools.ManifiestoDeVoces.Exportar -quit   (escribe Logs/voces.tsv)
 Uso:  python3 Tools/Sonido/generar_voces.py <carpeta-con-los-modelos> [--solo-faltantes]
 Modelos (rhasspy/piper-voices en Hugging Face, ver Resources/Audio/Voces/CREDITOS.txt): es_ES-davefx-medium,
 es_MX-ald-medium, es_ES-sharvard-medium (.onnx y .onnx.json). Necesita: pip install piper-tts numpy; ffmpeg.
@@ -9,7 +10,6 @@ import numpy as np
 from piper import PiperVoice, SynthesisConfig
 
 RAIZ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
-S = os.path.join(RAIZ, 'Assets/_Project/Scripts')
 AUDIO = os.path.join(RAIZ, 'Assets/_Project/Resources/Audio')
 MODELOS = {'davefx': 'es_ES-davefx-medium', 'ald': 'es_MX-ald-medium', 'sharvard': 'es_ES-sharvard-medium'}
 HZ = 22050
@@ -22,105 +22,21 @@ REPARTO = {
     'Tano': ('ald', None, 0.93, 0.96), 'Elias': ('sharvard', 0, 0.87, 1.08), 'Malena': ('sharvard', 1, 1.11, 0.97),
     'Aviso': ('sharvard', 1, 0.95, 0.94), 'Instructor': ('davefx', None, 0.95, 0.96), 'Soldado': ('ald', None, 0.97, 0.90), 'Soldado2': ('sharvard', 0, 0.95, 0.90),
 }
-ORDENES = ['Entendido.', 'Voy.', 'Listo, jefe.', 'En camino.', 'Recibido.', 'Dale, voy.']
-
-
-def clave(texto):
-    """La misma clave que SP.Sonido.VocesGrabadas.Clave: FNV-1a de 32 bits sobre las letras y numeros."""
-    h = 2166136261
-    for c in texto.lower():
-        if c.isalnum():
-            for b in c.encode('utf-8'):
-                h = ((h ^ b) * 16777619) & 0xffffffff
-    return 'v_%08x' % h
-
-
-def leer(ruta):
-    return open(os.path.join(S, ruta), encoding='utf-8').read()
-
-
-def cadena(s):
-    return s.replace('\\n', ' ').replace('\\"', '"')
-
-
-Q = r'"((?:[^"\\]|\\.)*)"'
-
-
-def quien_de(nombre, texto):
-    n = nombre.upper()
-    for trozo, p in (('ALDANA', 'Aldana'), ('VEGA', 'Vega'), ('KES', 'Kes'), ('DOC', 'Doc'), ('TADEO', 'Tadeo'), ('KRELL', 'Krell'),
-                     ('IN', 'Ines'), ('VERA', 'Vera'), ('TANO', 'Tano'), ('EL', 'Elias'), ('MALENA', 'Malena')):
-        if trozo in n:
-            return p
-    return 'Vera' if texto.startswith('VERA:') else 'Narrador'
 
 
 def textos():
-    """(carpeta, nombre, personaje, texto, radio, maximo de segundos o None)."""
-    r = []
-    g = leer('Historia/GuionDeCampana.cs')
-    for bloque in g.split('new CapituloDeCampana')[1:]:
-        cap = re.search(r'Id = "(\w+)"', bloque).group(1)
-        for momento, letra in (('Antes', 'a'), ('Despues', 'd')):
-            m = re.search(r'\b%s = new\[\]\s*\{(.*?)\n\s*\},' % momento, bloque, re.S)
-            for i, (t, quien, texto) in enumerate(re.findall(r'\b([LR])\(Quien\.(\w+), ' + Q, m.group(1) if m else '')):
-                r.append(('Historia', f'{cap}_{letra}{i + 1}', quien, cadena(texto), t == 'R', None))
-        for quien, texto in re.findall(r'new Aviso\([^,]+, [^,]+, Quien\.(\w+), ' + Q + r'\)', bloque):
-            r.append(('Voces', None, quien, cadena(texto), True, None))
-    for f in glob.glob(S + '/Zombis/**/Historia*.cs', recursive=True):
-        for m in re.finditer(r'new Toma\("(\w+)", ([\d.]+)f,.*?' + Q + r',\s*' + Q + r'\)', open(f, encoding='utf-8').read(), re.S):
-            vid, seg, quien, texto = m.groups()
-            r.append(('Zombis', vid, quien_de(quien, texto) if quien else 'Narrador', cadena(texto), 'radio' in quien, float(seg)))
-    for f in ('MisionMoto', 'MisionLancha', 'MisionArtillero'):
-        for m in re.finditer(r'new Plano\(([\d.]+)f,.*?' + Q + r', ' + Q + r'\)', leer(f'Secuencias/{f}.cs')):
-            seg, quien, texto = m.groups()
-            r.append(('Voces', None, quien_de(quien, texto), cadena(texto), False, float(seg)))
-    v = leer('Operacion/VozDeCinematica.cs')
-    for vid, ventana, texto in re.findall(r'new Linea\("(\w+)", ([\d.]+)f,\s*' + Q, v + leer('Operacion/OperacionDirector.Mansion.cs')):
-        r.append(('Cine', vid, 'Aldana', cadena(texto), True, float(ventana)))
-    avisos = re.compile(r'(?:\bAvisar(?:DeCombate)?|\.Aviso|\bAviso|AlertQueue\.Push|AvisoUnico\.Mostrar|RejectOrder|AvisoDeCombate)\s*\(\s*(?:TeamId\.\w+,\s*)?' + Q + r'\s*[,)]')
-    vistos = set()
-    for f in sorted(glob.glob(S + '/**/*.cs', recursive=True)):
-        rel = os.path.relpath(f, S).replace(os.sep, '/')
-        if '/Editor/' in '/' + rel or rel.split('/')[0] in ('Metricas', 'Tutorial', 'Core', 'Red'):
-            continue
-        for texto in avisos.findall(open(f, encoding='utf-8').read()):
-            t = cadena(texto)
-            if len(re.findall(r'\w', t)) < 6 or '{' in t or clave(t) in vistos:
-                continue
-            vistos.add(clave(t))
-            r.append(('Voces', None, 'Vera' if t.startswith('VERA:') else 'Aviso', t, t.startswith('VERA:'), None))
-    # tanda 2: tutorial (instruccion y ayuda), diario, fichas, pistas y las frases genericas de los textos armados
-    for f in sorted(glob.glob(S + '/Tutorial/**/*.cs', recursive=True)):
-        if '/Editor/' in f.replace(os.sep, '/'):
-            continue
-        t = open(f, encoding='utf-8-sig').read()
-        for m in re.finditer(r'(?<![\w.])S\(\s*' + Q + r',\s*' + Q + r',\s*' + Q, t):
-            r.append(('Voces', None, 'Instructor', cadena(m.group(2)), True, None))
-            r.append(('Voces', None, 'Instructor', cadena(m.group(3)), True, None))
-        for texto in re.findall(r'MensajeVivo\s*=\s*\(\)\s*=>\s*' + Q, t):
-            r.append(('Voces', None, 'Instructor', cadena(texto), True, None))
-    for texto in re.findall(r'\bDiario = ' + Q, g):
-        r.append(('Voces', None, 'Doc', cadena(texto), False, None))
-    for texto in re.findall(r'\bFicha = ' + Q, g):
-        r.append(('Voces', None, 'Narrador', cadena(texto), False, None))
-    for f in sorted(glob.glob(S + '/Zombis/**/*.cs', recursive=True)):
-        for texto in re.findall(r'override string Pista => ' + Q, open(f, encoding='utf-8-sig').read()):
-            r.append(('Voces', None, 'Vera', 'PISTA: ' + cadena(texto), True, None))
-    for linea in open(os.path.join(AUDIO, 'Voces', 'genericas.txt'), encoding='utf-8'):
-        p = linea.rstrip('\r\n').split('\t')
-        if len(p) == 2 and not linea.startswith('#'):
-            r.append(('Voces', None, 'Aviso', p[1], False, None))
-    for i, t in enumerate(ORDENES):
-        r.append(('Voces', f'orden_{i + 1}', 'Soldado' if i % 2 == 0 else 'Soldado2', t, True, None))
-    return r
+    """El manifiesto que arma el proyecto (SP.EditorTools.ManifiestoDeVoces.Exportar): ruta, personaje, radio, maximo, texto."""
+    for linea in open(os.path.join(RAIZ, 'Logs/voces.tsv'), encoding='utf-8'):
+        ruta, personaje, radio, maximo, texto = linea.rstrip('\n').split('\t')
+        yield ruta, personaje, texto, radio == '1', float(maximo) or None
 
 
 ARREGLOS = {  # palabras que en el codigo van sin tilde: sin ella la voz acentua mal
     'volvio': 'volvió', 'salto': 'saltó', 'revento': 'reventó', 'llamo': 'llamó', 'subio': 'subió', 'vacio': 'vació', 'cayo': 'cayó',
     'porton': 'portón', 'galpon': 'galpón', 'corto': 'cortó', 'presion': 'presión', 'ultima': 'última', 'ultimo': 'último',
     'helicoptero': 'helicóptero', 'artilleria': 'artillería', 'posicion': 'posición', 'municion': 'munición', 'vehiculo': 'vehículo',
-    'proximo': 'próximo', 'esta': 'está', 'estan': 'están', 'aqui': 'aquí', 'mas': 'más', 'metodo': 'método', 'boton': 'botón',
+    'proximo': 'próximo', 'cuna': 'cuña', 'cuadricula': 'cuadrícula', 'smg': 'subfusil', 'sniper': 'francotirador', 'heavy': 'ametralladora pesada', 'shotgun': 'escopeta',
+    'rocket': 'lanzacohetes', 'pistol': 'pistola', 'rifle': 'fusil', 'line': 'línea', 'wedge': 'cuña', 'column': 'columna', 'metros': 'metros', 'max': 'máximo', 'esta': 'está', 'estan': 'están', 'aqui': 'aquí', 'mas': 'más', 'metodo': 'método', 'boton': 'botón',
     'extraccion': 'extracción', 'operacion': 'operación', 'refugiense': 'refúgiense', 'capitulo': 'capítulo',
 }
 
@@ -133,6 +49,8 @@ def hablado(t):
     if mayus:
         t = t.lower()
     t = re.sub(r'\b(\w+)\b', lambda m: ARREGLOS.get(m.group(1).lower(), m.group(1)), t)
+    t = re.sub(r'\bm\b(?=\s*[\(\)·]|\s*$)', 'metros', t)
+    t = re.sub(r'\bs\b(?=\s*[:\)·]|\s*$)', 'segundos', t)
     t = t.replace('Cmte.', 'comandante').replace('Sgto.', 'sargento').replace('...', ', ')
     return re.sub(r'\s+', ' ', t).strip(' ,')
 
@@ -191,35 +109,60 @@ def guardar(x, ruta):
                     '-c:a', 'libvorbis', '-q:a', '1', ruta], input=x.astype('<f4').tobytes(), check=True)
 
 
+def recortar(x):
+    """Sin silencio en las puntas: las piezas se encadenan."""
+    fuerte = np.nonzero(np.abs(x) > 0.02 * np.max(np.abs(x)))[0]
+    if not len(fuerte):
+        return x
+    return x[max(0, fuerte[0] - int(0.015 * HZ)):fuerte[-1] + int(0.05 * HZ)]
+
+
 def main():
     modelos, faltantes = sys.argv[1], '--solo-faltantes' in sys.argv
-    lista, total, largos, hechas = [], 0.0, [], set()
-    for carpeta, nombre, quien, texto, es_radio, maximo in textos():
-        nombre = nombre or clave(texto)
-        if (carpeta, nombre) in hechas:
+    anterior = {}
+    tsv = os.path.join(AUDIO, 'Voces', 'lista.tsv')
+    if os.path.exists(tsv):
+        for linea in open(tsv, encoding='utf-8').read().split('\n')[1:]:
+            c = linea.split('\t')
+            if len(c) == 4:
+                anterior[c[0]] = c
+    lista, total, largos, hechas, nuevas = [], 0.0, [], set(), 0
+    for ruta_rel, quien, texto, es_radio, maximo in textos():
+        ruta = os.path.join(AUDIO, ruta_rel + '.ogg')
+        hechas.add(os.path.normpath(ruta))
+        previa = anterior.get(ruta_rel)
+        # se conserva lo que ya dice exactamente ese texto con ese personaje
+        if faltantes and previa and previa[1] == quien and previa[3] == texto and os.path.exists(ruta):
+            lista.append('\t'.join(previa))
+            total += float(previa[2])
             continue
-        hechas.add((carpeta, nombre))
-        ruta = os.path.join(AUDIO, carpeta, nombre + '.ogg')
-        if faltantes and os.path.exists(ruta):
-            continue
-        dicho = hablado(texto)
+        dicho = hablado(texto) or texto
         x = sintetizar(modelos, quien, dicho)
         factor = 1.0
         for _ in range(3):   # que entre en su toma: se acelera (la duracion no baja en proporcion, por eso se repite)
-            if not maximo or len(x) / HZ <= maximo or factor <= 0.6:
+            if not maximo or len(x) / HZ <= maximo or factor <= 0.5:
                 break
-            factor = max(0.6, factor * maximo / (len(x) / HZ) * 0.98)
+            factor = max(0.5, factor * maximo / (len(x) / HZ) * 0.98)
             x = sintetizar(modelos, quien, dicho, factor)
+        x = recortar(x)
         if maximo and len(x) / HZ > maximo + 0.2:
-            largos.append(f'{carpeta}/{nombre}: {len(x) / HZ:.1f} s para {maximo} s')
-        x = nivelar(radio(x) if es_radio else x)
-        guardar(x, ruta)
+            largos.append(f'{ruta_rel}: {len(x) / HZ:.1f} s para {maximo} s')
+        guardar(nivelar(radio(x) if es_radio else x), ruta)
         total += len(x) / HZ
-        lista.append(f'{carpeta}/{nombre}\t{quien}\t{len(x) / HZ:.1f}\t{texto}')
-    if not faltantes:
-        with open(os.path.join(AUDIO, 'Voces', 'lista.tsv'), 'w', encoding='utf-8') as f:
-            f.write('archivo\tpersonaje\tsegundos\ttexto\n' + '\n'.join(lista) + '\n')
-    print(len(lista), 'voces,', round(total), 's;', len(largos), 'no entran en su toma')
+        nuevas += 1
+        lista.append(f'{ruta_rel}\t{quien}\t{len(x) / HZ:.2f}\t{texto}')
+    # lo que ya no dice nadie se borra (solo voces generadas: las grabaciones de zombis van en subcarpetas)
+    viejas = 0
+    for patron in ('Voces/*.ogg', 'Historia/*.ogg', 'Cine/*.ogg', 'Zombis/*.ogg'):
+        for f in glob.glob(os.path.join(AUDIO, patron)):
+            if os.path.normpath(f) not in hechas:
+                os.remove(f)
+                if os.path.exists(f + '.meta'):
+                    os.remove(f + '.meta')
+                viejas += 1
+    with open(tsv, 'w', encoding='utf-8', newline='\n') as f:
+        f.write('archivo\tpersonaje\tsegundos\ttexto\n' + '\n'.join(lista) + '\n')
+    print(len(lista), 'voces,', nuevas, 'nuevas,', viejas, 'borradas,', round(total), 's;', len(largos), 'no entran en su toma')
     print('\n'.join(largos))
 
 
