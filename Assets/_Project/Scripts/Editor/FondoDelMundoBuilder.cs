@@ -33,7 +33,63 @@ namespace SP.EditorTools
             var previo = GameObject.Find(NombreObjeto);
             if (previo != null) Object.DestroyImmediate(previo);
             AssetDatabase.DeleteAsset(RutaDatos);
+            var td = Datos(principal, out var origen);
 
+            AssetDatabase.CreateAsset(td, RutaDatos);
+            var go = Terrain.CreateTerrainGameObject(td);
+            go.name = NombreObjeto;
+            go.transform.position = origen;
+            var padre = GameObject.Find("Environment");
+            if (padre != null) go.transform.SetParent(padre.transform, true);
+            var col = go.GetComponent<TerrainCollider>();
+            if (col != null) Object.DestroyImmediate(col);
+
+            var terreno = go.GetComponent<Terrain>();
+            terreno.materialTemplate = principal.materialTemplate;
+            terreno.treeDistance = 900f;
+            terreno.treeBillboardDistance = 900f;
+            terreno.drawInstanced = true;
+            terreno.heightmapPixelError = 24f;
+            terreno.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
+
+            var mod = go.GetComponent<Unity.AI.Navigation.NavMeshModifier>();
+            if (mod == null) mod = go.AddComponent<Unity.AI.Navigation.NavMeshModifier>();
+            mod.ignoreFromBuild = true;
+
+            AssetDatabase.SaveAssets();
+            EditorSceneManager.MarkSceneDirty(go.scene);
+            Debug.Log($"[FondoDelMundo] Terreno de fondo {Lado} m con {arboles.Count} arboles, lomas de hasta {AlturaLomas} m.");
+        }
+
+        // Fase 4 (A3): el .asset estaba dañado en el repositorio (6 bytes menos: Git le cambio saltos de linea a un binario) y Unity tiraba
+        // "Unknown error occurred while loading" al cargar los niveles 1 y 2. Vuelve a escribir los mismos datos sin tocar escenas ni el .meta.
+        //   Tools/Linux/unity_cola.sh fondo -nographics -quit -executeMethod SP.EditorTools.FondoDelMundoBuilder.Regenerar
+        public static void Regenerar()
+        {
+            UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_Gameplay.unity");
+            var principal = Terrain.activeTerrains.First(t => t.name == "Terrain_Main");
+            var viejo = AssetDatabase.LoadAssetAtPath<TerrainData>(RutaDatos);
+            const string Temporal = "Assets/_Project/Terrains/TerrainData_Fondo_nuevo.asset";
+            var td = Datos(principal, out var origen);
+            Debug.Log($"[FondoDelMundo] viejo: {(viejo == null ? "no carga" : viejo.size + " arboles " + viejo.treeInstanceCount + " alto " + viejo.bounds.max.y + " capas " + viejo.terrainLayers.Length)} · nuevo: {td.size} arboles {td.treeInstanceCount} alto {td.bounds.max.y} capas {td.terrainLayers.Length}");
+            if (viejo != null)
+            {
+                float peor = 0f; var a = viejo.GetHeights(0, 0, Resolucion, Resolucion); var b = td.GetHeights(0, 0, Resolucion, Resolucion);
+                for (int z = 0; z < Resolucion; z++) for (int x = 0; x < Resolucion; x++) peor = Mathf.Max(peor, Mathf.Abs(a[z, x] - b[z, x]) * AlturaMax);
+                Debug.Log($"[FondoDelMundo] mayor diferencia de altura: {peor:0.000} m");
+            }
+            AssetDatabase.CreateAsset(td, Temporal);
+            AssetDatabase.SaveAssets();
+            AssetDatabase.TryGetGUIDAndLocalFileIdentifier(td, out string _, out long id);
+            Debug.Log("[FondoDelMundo] fileID " + id);
+            System.IO.File.Copy(Temporal, RutaDatos, true);
+            AssetDatabase.DeleteAsset(Temporal);
+            AssetDatabase.ImportAsset(RutaDatos, ImportAssetOptions.ForceUpdate);
+        }
+
+        static TerrainData Datos(Terrain principal, out Vector3 origen)
+        {
             var pp = principal.transform.position;
             var ps = principal.terrainData.size;
             float xMin = pp.x, xMax = pp.x + ps.x, zMin = pp.z, zMax = pp.z + ps.z;
@@ -41,7 +97,7 @@ namespace SP.EditorTools
 
             var td = new TerrainData { heightmapResolution = Resolucion };
             td.size = new Vector3(Lado, AlturaMax, Lado);
-            var origen = new Vector3(centro.x - Lado * 0.5f, -BajoElPiso, centro.y - Lado * 0.5f);
+            origen = new Vector3(centro.x - Lado * 0.5f, -BajoElPiso, centro.y - Lado * 0.5f);
 
             // --- relieve: lomas que suben con la distancia al rectangulo del nivel
             var alturas = new float[Resolucion, Resolucion];
@@ -87,32 +143,7 @@ namespace SP.EditorTools
                 });
             }
             td.SetTreeInstances(arboles.ToArray(), true);
-
-            AssetDatabase.CreateAsset(td, RutaDatos);
-            var go = Terrain.CreateTerrainGameObject(td);
-            go.name = NombreObjeto;
-            go.transform.position = origen;
-            var padre = GameObject.Find("Environment");
-            if (padre != null) go.transform.SetParent(padre.transform, true);
-            var col = go.GetComponent<TerrainCollider>();
-            if (col != null) Object.DestroyImmediate(col);
-
-            var terreno = go.GetComponent<Terrain>();
-            terreno.materialTemplate = principal.materialTemplate;
-            terreno.treeDistance = 900f;
-            terreno.treeBillboardDistance = 900f;
-            terreno.drawInstanced = true;
-            terreno.heightmapPixelError = 24f;
-            terreno.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            GameObjectUtility.SetStaticEditorFlags(go, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
-
-            var mod = go.GetComponent<Unity.AI.Navigation.NavMeshModifier>();
-            if (mod == null) mod = go.AddComponent<Unity.AI.Navigation.NavMeshModifier>();
-            mod.ignoreFromBuild = true;
-
-            AssetDatabase.SaveAssets();
-            EditorSceneManager.MarkSceneDirty(go.scene);
-            Debug.Log($"[FondoDelMundo] Terreno de fondo {Lado} m con {arboles.Count} arboles, lomas de hasta {AlturaLomas} m.");
+            return td;
         }
 
         static float DistanciaAlRectangulo(float x, float z, float xMin, float xMax, float zMin, float zMax)
