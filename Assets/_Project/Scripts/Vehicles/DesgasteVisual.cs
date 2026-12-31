@@ -221,7 +221,7 @@ namespace SP.Vehicles
         {
             if (Fuente != null && Time.time >= proximaLectura) { proximaLectura = Time.time + 0.2f; Poner(Fuente()); }
             if (Tramo < 2) return;
-            var cam = Camera.main;
+            var cam = SP.Core.CamaraPrincipal.Actual;
             if (cam != null && (cam.transform.position - transform.position).sqrMagnitude > DistanciaDeAnimacion * DistanciaDeAnimacion) return;
             Animar(Time.deltaTime);
         }
