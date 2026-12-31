@@ -11,13 +11,13 @@ namespace SP.EditorTools
         [Coherencia("TOT-RED-FUSION-COMPILA el transporte de Photon compila con el codigo de hoy (firmas propias; y contra el SDK si esta instalado)")]
         static string RedFusionCompila()
         {
-            const string fuente = "Assets/_Project/Scripts/Red/Fusion/TransporteFusion.cs", firmas = "Tools/Online/firmas_fusion/Fusion.cs";
-            var falla = CompilarFusion(new[] { fuente, firmas }, null);
+            const string fuente = "Assets/_Project/Scripts/Red/Fusion/TransporteFusion.cs", canal = "Assets/_Project/Scripts/Red/Fusion/CanalFusion.cs", firmas = "Tools/Online/firmas_fusion/Fusion.cs";
+            var falla = CompilarFusion(new[] { fuente, canal, firmas }, null);
             if (falla != null) return "con las firmas: " + falla;
             // Que la prueba pueda fallar: con una firma de menos tiene que quejarse.
             string recortada = Path.Combine(Path.GetTempPath(), "sp_firmas_recortadas.cs");
             File.WriteAllText(recortada, File.ReadAllText(firmas).Replace("public int ReliableDataSendRate { get; set; }", ""));
-            falla = CompilarFusion(new[] { fuente, recortada }, null);
+            falla = CompilarFusion(new[] { fuente, canal, recortada }, null);
             File.Delete(recortada);
             if (falla == null || !falla.Contains("ReliableDataSendRate")) return "no detecta una firma que falta: " + falla;
             if (!Directory.Exists("Assets/Photon/Fusion/Assemblies")) return null;
@@ -25,7 +25,7 @@ namespace SP.EditorTools
             foreach (var d in Directory.GetFiles("Assets/Photon", "*.dll", SearchOption.AllDirectories))
                 if (!d.Contains("Editor") && !d.Contains("CodeGen") && !d.Contains("Metro") && !Path.GetFileName(d).StartsWith("nanosockets")) sdk.Add(d);
             foreach (var d in Directory.GetFiles("Library/ScriptAssemblies", "Fusion*.dll")) if (!d.Contains("Editor") && !d.Contains("CodeGen")) sdk.Add(d);
-            falla = CompilarFusion(new[] { fuente }, sdk);
+            falla = CompilarFusion(new[] { fuente, canal }, sdk);
             return falla != null ? "con el SDK instalado: " + falla : null;
         }
 
