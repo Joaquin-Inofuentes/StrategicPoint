@@ -72,7 +72,48 @@ namespace SP.EditorTools
             const BindingFlags B = BindingFlags.Instance | BindingFlags.NonPublic;
             if (De("SettingsButton") == null) t.GetMethod("PrepararConfiguraciones", B).Invoke(menu, new object[] { lienzo, De("ExitButton") });
             if (De("TutorialCompletoButton") == null) t.GetMethod("PrepararTutorialCompleto", B).Invoke(menu, new object[] { lienzo, De("TutorialButton") });
+            if (De("CreditosButton") == null) SP.UI.CreditosDeMenu.Agregar(lienzo, De("PlayButton"));
             return PantallaInicial.Instalar(menu, lienzo, null, De("PlayButton"), De("TutorialButton"), De("TutorialCompletoButton"), De("SettingsButton"), De("ExitButton"), modos);
+        }
+
+        // El boton CRÉDITOS (pedido del usuario, componente CreditosDeMenu) esta a la vista en la pantalla inicial y abre su panel.
+        [Coherencia("TOT-INICIO-CREDITOS")]
+        static List<string> InicioCreditos()
+        {
+            var f = new List<string>();
+            var (menu, lienzo, abrir) = MenuArmado();
+            var inicio = InicioArmado(menu, lienzo, abrir);
+            var b = inicio.Creditos;
+            if (b == null) { f.Add("la pantalla inicial no tiene el boton CRÉDITOS"); return f; }
+            if (!b.gameObject.activeInHierarchy || !b.IsInteractable() || Oculto(b.transform, lienzo)) f.Add("el boton CRÉDITOS no esta a la vista");
+            if (b.GetComponentsInChildren<Text>(true).All(t => t.text != "CRÉDITOS")) f.Add("el boton no dice CRÉDITOS");
+            foreach (var (w, h) in PantallasDeInicio)
+            {
+                (menu, lienzo, abrir) = MenuArmado();
+                inicio = InicioArmado(menu, lienzo, abrir);
+                var tam = LienzoDe(w, h);
+                var raiz = LienzoComo(lienzo, tam);
+                inicio.Disponer(tam);
+                Canvas.ForceUpdateCanvases();
+                var caja = RectTransformUtility.CalculateRelativeRectTransformBounds(raiz, (RectTransform)inicio.Creditos.transform);
+                var borde = raiz.rect;
+                if (caja.min.x < borde.xMin - 1f || caja.max.x > borde.xMax + 1f || caja.min.y < borde.yMin - 1f || caja.max.y > borde.yMax + 1f) f.Add($"{w}x{h}: CRÉDITOS queda fuera de pantalla");
+                if (caja.size.x < tam.x * 0.1f) f.Add($"{w}x{h}: CRÉDITOS mide {caja.size.x:0} de ancho en un lienzo de {tam.x:0}");
+            }
+            b = inicio.Creditos;
+            int antes = lienzo.childCount;
+            b.onClick.Invoke();
+            Transform panel = null;
+            foreach (Transform hijo in lienzo) if (hijo.name == "PanelCreditos") panel = hijo;
+            if (panel == null) { f.Add("CRÉDITOS no abre su panel"); return f; }
+            var textos = panel.GetComponentsInChildren<Text>(true).Select(t => t.text).ToList();
+            if (!textos.Contains(SP.UI.CreditosDeMenu.Autor)) f.Add("el panel no muestra el autor");
+            if (!textos.Any(t => t.Contains(SP.UI.CreditosDeMenu.Telefono))) f.Add("el panel no muestra el WhatsApp");
+            var nombres = panel.GetComponentsInChildren<Button>(true).Select(x => x.name).ToList();
+            if (!nombres.Contains("WhatsAppButton")) f.Add("el panel no tiene el boton para escribirle");
+            if (!nombres.Contains("CerrarButton")) f.Add("el panel no tiene CERRAR");
+            Object.DestroyImmediate(panel.gameObject);
+            return f;
         }
 
         [Coherencia("TOT-INICIO-PREGUNTA")]
@@ -265,7 +306,7 @@ namespace SP.EditorTools
                 inicio.Disponer(tam);
                 var botones = lienzo.Cast<Transform>().Select(x => x.GetComponent<Button>()).Where(x => x != null).Concat(inicio.Fichas.Select(x => x.Boton)).ToList();
                 RevisarRectangulos(f, res + " inicio", raiz, lienzo, botones);
-                if (botones.Count(x => x.gameObject.activeInHierarchy && !Oculto(x.transform, raiz)) < 5 + CatalogoDeModos.Todos.Length) f.Add(res + " inicio: faltan botones visibles");
+                if (botones.Count(x => x.gameObject.activeInHierarchy && !Oculto(x.transform, raiz)) < 6 + CatalogoDeModos.Todos.Length) f.Add(res + " inicio: faltan botones visibles");
 
                 // Pregunta del tutorial.
                 menu.OnPlayClicked();

@@ -16,7 +16,8 @@ namespace SP.UI.Inicio
 
         MainMenuController menu;
         RectTransform raiz, titulo, linea, subtitulo, panel, consejo, version, accesos;
-        Button continuar, jugar, tutorial, completo, ajustes, salir, modos;
+        Button continuar, jugar, tutorial, completo, ajustes, salir, modos, creditos;
+        public Button Creditos => creditos;
         readonly List<TarjetaDeModo> fichas = new List<TarjetaDeModo>();
         Vector2 dispuesto;
 
@@ -41,6 +42,7 @@ namespace SP.UI.Inicio
                     case "PanelBotones": p.panel = hijo as RectTransform; break;
                     case "Consejo": p.consejo = hijo as RectTransform; break;
                     case "Version": p.version = hijo as RectTransform; break;
+                    case "CreditosButton": p.creditos = hijo.GetComponent<Button>(); break;   // componente de la sesion principal (CreditosDeMenu): aca solo se lo ubica
                 }
             if (p.consejo != null) { var t = p.consejo.GetComponent<Text>(); if (t != null) t.text = Consejo; }
             p.ArmarAccesos();
@@ -127,7 +129,14 @@ namespace SP.UI.Inicio
             }
             else Fila(tutorial, xCol, ref y, anchoCol, 46f * k, aire, 20f * k);
             Fila(ajustes, xCol, ref y, anchoCol, 46f * k, aire, 20f * k);
-            Fila(salir, xCol, ref y, anchoCol, 40f * k, aire, 20f * k);
+            // CRÉDITOS y SALIR comparten el ultimo renglon.
+            if (creditos != null && salir != null)
+            {
+                Boton(creditos, new Vector2(xCol - (medio + aire) * 0.5f, y - 20f * k), new Vector2(medio, 40f * k), 18f * k);
+                Boton(salir, new Vector2(xCol + (medio + aire) * 0.5f, y - 20f * k), new Vector2(medio, 40f * k), 20f * k);
+                y -= 40f * k + aire;
+            }
+            else Fila(salir, xCol, ref y, anchoCol, 40f * k, aire, 20f * k);
             float yFin = y + aire;
             if (panel != null)
             {
