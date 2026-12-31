@@ -227,15 +227,16 @@ namespace SP.Secuencias
 
         protected override void Programar()
         {
-            Reservar("escolta", 8, NuevaEscolta);
+            Reservar("escolta", 8, () => PiezasReusadas.ConDesgaste(NuevaEscolta()));
             Reservar("nido+", 6, () => NuevoNido(1));
             Reservar("nido-", 6, () => NuevoNido(-1));
             Reservar("mina", 24, NuevaMina);
-            Reservar("urraca", 1, NuevaUrraca);
+            Reservar("urraca", 1, () => PiezasReusadas.ConDesgaste(NuevaUrraca()));
             Reservar("bomba", 14, NuevaBomba);
-            Reservar("bombardera", 3, NuevaBombardera);
+            Reservar("bombardera", 3, () => PiezasReusadas.ConDesgaste(NuevaBombardera()));
             Reservar("tiburon", 6, NuevoTiburon);
             Reservar("escombro", 10, NuevoEscombro);
+            PiezasReusadas.Desgastable(lancha, true);
             ArmarOlas();
             ArmarHuracan();
             for (int i = 0; i < 64; i++) minasLibres.Push(new Mina { Suelta = true });
@@ -336,7 +337,7 @@ namespace SP.Secuencias
             Piezas.Caja(t, "Plataforma", new Vector3(0f, 0.1f, 0f), new Vector3(2.6f, 0.3f, 2.6f), Piezas.Madera);
             Piezas.Caja(t, "Bolsas", new Vector3(-lado * 1.1f, 0.6f, 0f), new Vector3(0.5f, 0.8f, 2.4f), Piezas.Arena);
             Piezas.Persona(t, Piezas.Rojo, false, new Vector3(0f, 0.2f, 0f)).localRotation = Quaternion.Euler(0f, 180f + lado * 35f, 0f);
-            return new Blanco { Tipo = "nido", T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 1.3f, Vida = 4f, Cadencia = 2.6f, Dano = 12f, Alcance = 75f };
+            return new Blanco { Tipo = "nido", SinDesgaste = true, T = t, Centro = new Vector3(0f, 1.4f, 0f), Radio = 1.3f, Vida = 4f, Cadencia = 2.6f, Dano = 12f, Alcance = 75f };
         }
 
         void Nido(float z, int lado)
