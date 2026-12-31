@@ -92,7 +92,12 @@ namespace SP.Sonido
 
     public static class SonidosDeSecuencia
     {
-        public static void Cine(bool si) => AudioTotal.Musica(si ? SonidoTotal.MusicaCine : (SonidoTotal?)null);
+        public static void Cine(bool si)
+        {
+            MusicaDeUsuario.Cinematica(si);
+            // Con introduccion.* del usuario, la musica de cine sintetizada le deja el lugar.
+            AudioTotal.Musica(si && !MusicaDeUsuario.Hay(Pista.Introduccion) ? SonidoTotal.MusicaCine : (SonidoTotal?)null);
+        }
         public static void AvisoEnemigo(bool cohete, Vector3 donde) => AudioTotal.TocarEn(cohete ? SonidoTotal.AvisoCohete : SonidoTotal.AvisoEnemigo, donde, 0.8f, 200f);
         public static void PuntoDeControl() => AudioTotal.Tocar(SonidoTotal.PuntoDeControl);
         public static void Recalentado() => AudioTotal.Tocar(SonidoTotal.Recalentado, 0.7f);
@@ -127,7 +132,7 @@ namespace SP.Sonido
 
     public static class SonidosDeHistoria
     {
-        public static void Empezar() => AudioTotal.Lecho(SonidoTotal.LechoSala);
-        public static void Radio(AudioSource voz, float segundos) { AudioTotal.Radio(voz, segundos); SP.Historia.SonidoDeRadio.CallarLetras(segundos); }
+        public static void Empezar() { VocesGrabadas.Callar(); AudioTotal.Lecho(SonidoTotal.LechoSala); }
+        public static void Radio(AudioSource voz, float segundos) { AudioTotal.Radio(voz, segundos); VocesGrabadas.DialogoAfuera(segundos); SP.Historia.SonidoDeRadio.CallarLetras(segundos); }
     }
 }

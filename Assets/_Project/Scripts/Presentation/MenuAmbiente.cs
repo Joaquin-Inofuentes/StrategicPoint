@@ -145,10 +145,14 @@ namespace SP.Presentation
             else if (pesoSelector <= 0f && deSelector.isPlaying) deSelector.Stop();
         }
 
-        // El selector es cualquiera de las pantallas para elegir que jugar (solo se consultan las activas).
-        static bool HaySelector()
-            => FindAnyObjectByType<SP.UI.Modos.PantallaDeModos>() != null || FindAnyObjectByType<SP.UI.Inicio.PantallaDeMapas>() != null
-               || FindAnyObjectByType<MainMenuController>() is MainMenuController m && m.PanelNiveles != null && m.PanelNiveles.activeInHierarchy;
+        // El selector es cualquiera de las pantallas para elegir que jugar: todas cuelgan del lienzo del menu (solo cuentan las activas).
+        bool HaySelector()
+        {
+            var lienzo = transform.parent;
+            if (lienzo.GetComponentInChildren<SP.UI.Modos.PantallaDeModos>() != null || lienzo.GetComponentInChildren<SP.UI.Inicio.PantallaDeMapas>() != null) return true;
+            var menu = lienzo.GetComponentInChildren<MainMenuController>();
+            return menu != null && menu.PanelNiveles != null && menu.PanelNiveles.activeInHierarchy;
+        }
 
         void OnDestroy()
         {

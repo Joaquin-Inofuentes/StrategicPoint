@@ -20,6 +20,10 @@ namespace SP.EditorTools
             foreach (var n in nombres.Split(',')) if (!hoja.Contains("`" + n + "`")) f.Add("la hoja no explica " + n);
             if (MusicaDeUsuario.Pedida(true, true) != Pista.Introduccion || MusicaDeUsuario.Pedida(false, true) != Pista.Accion || MusicaDeUsuario.Pedida(false, false) != null)
                 f.Add("prioridad entre introduccion y accion");
+            var m = MusicaDeUsuario.Siguiente(MusicaDeUsuario.MomentoDeSecuencia.Ninguno, true);
+            var j = MusicaDeUsuario.Siguiente(m, false);
+            if (m != MusicaDeUsuario.MomentoDeSecuencia.Intro || j != MusicaDeUsuario.MomentoDeSecuencia.Jugando
+                || MusicaDeUsuario.Siguiente(j, true) != MusicaDeUsuario.MomentoDeSecuencia.Final) f.Add("intro, juego y final de una secuencia mal separados");
             float v = MusicaDeUsuario.Fundido(0f, 1f, MusicaDeUsuario.SegundosDeFundido * 0.5f);
             if (Mathf.Abs(v - 0.5f) > 0.001f) f.Add("a medio fundido la ganancia es " + v);
             return f;
@@ -51,6 +55,24 @@ namespace SP.EditorTools
             foreach (var l in SP.Operacion.VozDeCinematica.Todas) if (SP.Operacion.VozDeCinematica.Clip(l) == null) f.Add("comandante sin voz: " + l.Id);
             for (int i = 1; i <= VocesGrabadas.Ordenes; i++) if (Resources.Load<AudioClip>(VocesGrabadas.Carpeta + "orden_" + i) == null) f.Add("falta orden_" + i);
             if (VocesGrabadas.Clip("¡ESCUADRA REVIVIDA!") == null) f.Add("un aviso fijo (ESCUADRA REVIVIDA) no encuentra su voz por el texto");
+            return f;
+        }
+
+        [Coherencia("F4-H-TANDA2 diario, fichas, pistas, tutorial y textos armados tienen voz")]
+        static List<string> F4HTanda2()
+        {
+            var f = new List<string>();
+            foreach (var cap in GuionDeCampana.Capitulos) if (!string.IsNullOrEmpty(cap.Diario) && VocesGrabadas.Clip(cap.Diario) == null) f.Add("diario sin voz: " + cap.Id);
+            foreach (var p in GuionDeCampana.Personajes) if (VocesGrabadas.Clip(p.Ficha) == null) f.Add("ficha sin voz: " + p.Nombre);
+            foreach (var t in new[] { "Ahora mové el MOUSE hacia arriba y hacia abajo.", "Subí y bajá el mouse: la mira sigue tu mano.",
+                         "PISTA: las dos llaves se giran juntas: uno en cada garita", "¡El Anzuelo agarro a Vera!", "Tano cayo", "Fusible A (1/3)", "BANDERA B PERDIDA" })
+                if (VocesGrabadas.Clip(t) == null) f.Add("sin voz: " + t);
+            if (VocesGrabadas.Generica("Tano volvio a ponerse en pie") != "Uno de los nuestros volvió a ponerse en pie.") f.Add("la generica de reanimacion no es la primera que coincide");
+            foreach (var linea in Resources.Load<TextAsset>(VocesGrabadas.Carpeta + "genericas").text.Split('\n'))
+            {
+                var p = linea.TrimEnd('\r').Split('\t');
+                if (p.Length == 2 && linea[0] != '#' && VocesGrabadas.Clip(p[1]) == null) f.Add("generica sin voz: " + p[1]);
+            }
             return f;
         }
 

@@ -36,13 +36,30 @@ namespace SP.Sonido
         // Que pista propia pide el momento (null = ninguna).
         public static Pista? Pedida(bool introduccion, bool secuenciaJugando) => introduccion ? Pista.Introduccion : secuenciaJugando ? Pista.Accion : (Pista?)null;
 
+        // En que anda la secuencia (moto, lancha, helicoptero) segun sus avisos de cinematica: la primera es la intro y la otra, el final.
+        public enum MomentoDeSecuencia { Ninguno, Intro, Jugando, Final }
+        static MomentoDeSecuencia momento;
+
+        public static MomentoDeSecuencia Siguiente(MomentoDeSecuencia m, bool cine)
+            => cine ? (m == MomentoDeSecuencia.Ninguno ? MomentoDeSecuencia.Intro : MomentoDeSecuencia.Final)
+                    : (m == MomentoDeSecuencia.Intro ? MomentoDeSecuencia.Jugando : MomentoDeSecuencia.Ninguno);
+
+        public static void Cinematica(bool si) => momento = Siguiente(momento, si);
+
         static MusicaDeUsuario actual;
         AudioSource intro, accion, despedida;
         float pesoIntro, pesoAccion, proximaMirada;
         bool hayIntro, haySecuencia;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() => actual = null;
+        static void Reiniciar()
+        {
+            actual = null; momento = MomentoDeSecuencia.Ninguno;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= AlCargar;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargar;
+        }
+
+        static void AlCargar(UnityEngine.SceneManagement.Scene escena, UnityEngine.SceneManagement.LoadSceneMode modo) => momento = MomentoDeSecuencia.Ninguno;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Iniciar() => Asegurar();
@@ -79,11 +96,10 @@ namespace SP.Sonido
         void Mirar()
         {
             var historia = SP.Historia.EscenaDeHistoria.Activa;
-            var secuencia = FindAnyObjectByType<SP.Secuencias.Secuencia>();
             hayIntro = historia != null && historia.Momento == SP.Historia.Momento.Antes
                 || SP.Operacion.CinematicaDeOperacion.IntroActiva
-                || secuencia != null && secuencia.Fase == SP.Secuencias.FaseDeSecuencia.Intro;
-            haySecuencia = secuencia != null && (secuencia.Fase == SP.Secuencias.FaseDeSecuencia.Jugando || secuencia.Fase == SP.Secuencias.FaseDeSecuencia.Caido);
+                || momento == MomentoDeSecuencia.Intro;
+            haySecuencia = momento == MomentoDeSecuencia.Jugando;
         }
 
         void Update()

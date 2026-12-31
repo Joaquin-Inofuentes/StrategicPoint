@@ -20,7 +20,7 @@ REPARTO = {
     'Doc': ('sharvard', 1, 0.93, 1.06), 'Tadeo': ('sharvard', 0, 1.09, 0.90), 'Krell': ('davefx', None, 0.82, 1.14),
     'Narrador': ('davefx', None, 0.97, 1.08), 'Ines': ('sharvard', 1, 1.00, 1.00), 'Vera': ('sharvard', 1, 0.97, 0.96),
     'Tano': ('ald', None, 0.93, 0.96), 'Elias': ('sharvard', 0, 0.87, 1.08), 'Malena': ('sharvard', 1, 1.11, 0.97),
-    'Aviso': ('sharvard', 1, 0.95, 0.94), 'Soldado': ('ald', None, 0.97, 0.90), 'Soldado2': ('sharvard', 0, 0.95, 0.90),
+    'Aviso': ('sharvard', 1, 0.95, 0.94), 'Instructor': ('davefx', None, 0.95, 0.96), 'Soldado': ('ald', None, 0.97, 0.90), 'Soldado2': ('sharvard', 0, 0.95, 0.90),
 }
 ORDENES = ['Entendido.', 'Voy.', 'Listo, jefe.', 'En camino.', 'Recibido.', 'Dale, voy.']
 
@@ -90,6 +90,27 @@ def textos():
                 continue
             vistos.add(clave(t))
             r.append(('Voces', None, 'Vera' if t.startswith('VERA:') else 'Aviso', t, t.startswith('VERA:'), None))
+    # tanda 2: tutorial (instruccion y ayuda), diario, fichas, pistas y las frases genericas de los textos armados
+    for f in sorted(glob.glob(S + '/Tutorial/**/*.cs', recursive=True)):
+        if '/Editor/' in f.replace(os.sep, '/'):
+            continue
+        t = open(f, encoding='utf-8-sig').read()
+        for m in re.finditer(r'(?<![\w.])S\(\s*' + Q + r',\s*' + Q + r',\s*' + Q, t):
+            r.append(('Voces', None, 'Instructor', cadena(m.group(2)), True, None))
+            r.append(('Voces', None, 'Instructor', cadena(m.group(3)), True, None))
+        for texto in re.findall(r'MensajeVivo\s*=\s*\(\)\s*=>\s*' + Q, t):
+            r.append(('Voces', None, 'Instructor', cadena(texto), True, None))
+    for texto in re.findall(r'\bDiario = ' + Q, g):
+        r.append(('Voces', None, 'Doc', cadena(texto), False, None))
+    for texto in re.findall(r'\bFicha = ' + Q, g):
+        r.append(('Voces', None, 'Narrador', cadena(texto), False, None))
+    for f in sorted(glob.glob(S + '/Zombis/**/*.cs', recursive=True)):
+        for texto in re.findall(r'override string Pista => ' + Q, open(f, encoding='utf-8-sig').read()):
+            r.append(('Voces', None, 'Vera', 'PISTA: ' + cadena(texto), True, None))
+    for linea in open(os.path.join(AUDIO, 'Voces', 'genericas.txt'), encoding='utf-8'):
+        p = linea.rstrip('\r\n').split('\t')
+        if len(p) == 2 and not linea.startswith('#'):
+            r.append(('Voces', None, 'Aviso', p[1], False, None))
     for i, t in enumerate(ORDENES):
         r.append(('Voces', f'orden_{i + 1}', 'Soldado' if i % 2 == 0 else 'Soldado2', t, True, None))
     return r
@@ -183,8 +204,12 @@ def main():
             continue
         dicho = hablado(texto)
         x = sintetizar(modelos, quien, dicho)
-        if maximo and len(x) / HZ > maximo:   # que entre en su toma: hasta un 25 % mas rapido
-            x = sintetizar(modelos, quien, dicho, max(0.75, maximo / (len(x) / HZ)))
+        factor = 1.0
+        for _ in range(3):   # que entre en su toma: se acelera (la duracion no baja en proporcion, por eso se repite)
+            if not maximo or len(x) / HZ <= maximo or factor <= 0.6:
+                break
+            factor = max(0.6, factor * maximo / (len(x) / HZ) * 0.98)
+            x = sintetizar(modelos, quien, dicho, factor)
         if maximo and len(x) / HZ > maximo + 0.2:
             largos.append(f'{carpeta}/{nombre}: {len(x) / HZ:.1f} s para {maximo} s')
         x = nivelar(radio(x) if es_radio else x)
