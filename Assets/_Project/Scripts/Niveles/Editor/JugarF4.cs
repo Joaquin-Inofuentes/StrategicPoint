@@ -237,6 +237,7 @@ namespace SP.EditorTools
         static float Foto(string nombre, bool guardar = true)
         {
             ajenos = 2;
+            if (Tiene("-sinfotos")) { ajenos = 0; return 1f; }   // para medir cuadros sin que las fotos ensucien
             const int W = 960, H = 540;
             var mundo = RenderTexture.GetTemporary(W, H, 24); var todo = RenderTexture.GetTemporary(W, H, 24);
             var principal = SP.Core.CamaraPrincipal.Actual != null ? SP.Core.CamaraPrincipal.Actual : Camera.main;
@@ -363,7 +364,11 @@ namespace SP.EditorTools
                     if (i == 0) { float v = Foto("tarjeta_" + c.Id + "_" + m); if (v < 0.3f) Anotar(false, $"{id}: casi no se ve ({v:0.00})"); }
                     int medio = (n + i) % 3;
                     if (medio == 0) yield return Tecla(Key.Space);
-                    else if (medio == 1) yield return Clic(new Vector2(Screen.width * 0.5f, Screen.height * 0.4f));
+                    else if (medio == 1)
+                    {
+                        if (i > 0) yield return Segundos(0.6f);   // un clic pegado al toque anterior se descarta a proposito (eco del navegador)
+                        yield return Clic(new Vector2(Screen.width * 0.5f, Screen.height * 0.4f));
+                    }
                     else yield return Toque(new Vector2(Screen.width * 0.5f, Screen.height * 0.4f));
                     if (!e.Cerrada && e.Indice == i) Anotar(false, $"{id}: no avanza de la linea {i + 1} con {new[] { "espacio", "clic", "toque" }[medio]}");
                     if (!e.Cerrada && e.Indice == i) { e.Cerrar(true); break; }
