@@ -341,10 +341,7 @@ namespace SP.Zombis.Olas
             gemido -= dt;
             if (gemido > 0f || alertas == 0) return;
             gemido = Mathf.Max(0.35f, 2.5f - alertas * 0.15f);
-            var c = SonidosZombi.Clip("gemido");
-            if (c == null) return;
-            efectos.PlayOneShot(c, 0.45f * SonidosZombi.Volumen);
-            SP.Sonido.EntornoSonoro.AcompanarAlOyente(c, 0.45f * SonidosZombi.Volumen);
+            SonidosZombi.Gemir(sistemas.Camara);
         }
     }
 }

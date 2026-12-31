@@ -56,11 +56,14 @@ namespace SP.UI
         static void Reiniciar() { Instancia = null; Mostradas = 0; UltimaFueBaja = false; UltimaFueHeadshot = false; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Crear()
+        static void Crear() => Asegurar();
+
+        // Los modos que no pasan por una carga de escena en Play (comprobaciones, lamina de capturas) la piden aca.
+        public static MarcaDeImpacto Asegurar()
         {
-            if (Instancia != null) return;
+            if (Instancia != null) return Instancia;
             var go = new GameObject("MarcaDeImpacto", typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
-            DontDestroyOnLoad(go);
+            if (Application.isPlaying) DontDestroyOnLoad(go);
             var c = go.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 55;
             var sc = go.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1280, 720); sc.matchWidthOrHeight = 0.5f;
             var m = go.AddComponent<MarcaDeImpacto>();
@@ -90,6 +93,7 @@ namespace SP.UI
             }
             m.Esconder();
             Instancia = m;
+            return m;
         }
 
         static RectTransform NuevoAnillo(Transform padre, string nombre, Sprite sprite, out Image img)

@@ -13,7 +13,8 @@ namespace SP.Zombis
         Text objetivo, aviso, cartel, municion, pista, subtitulo, quien, saltar, titulo, grande;
         readonly Text[] nombre = new Text[4];
         readonly Image[] barra = new Image[4];
-        Image dano, progreso, progresoFondo, negro, mira;
+        Image dano, progreso, progresoFondo, negro;
+        public SP.UI.CursorDeCombate Cursor { get; private set; }
         Salmuera salmuera;
         public MarcadoresZombi Marcadores { get; private set; }
         GameObject pausa, final;
@@ -56,7 +57,7 @@ namespace SP.Zombis
             progresoFondo = Panel(juego, "ProgresoFondo", new Color(0f, 0f, 0f, 0.6f), new Vector2(0.5f, 0.32f), new Vector2(0.5f, 0.32f), new Vector2(224f, 14f));
             progreso = Panel(progresoFondo.rectTransform, "Progreso", new Color(0.4f, 0.9f, 0.5f), new Vector2(0f, 0.5f), new Vector2(0f, 0.5f), new Vector2(220f, 10f));
             progreso.rectTransform.pivot = new Vector2(0f, 0.5f); progreso.rectTransform.anchoredPosition = new Vector2(2f, 0f);
-            mira = Panel(juego, "Mira", new Color(1f, 1f, 1f, 0.9f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(4f, 4f));
+            Cursor = SP.UI.CursorDeCombate.Crear(juego);   // el cursor comun con el modo clasico
             municion = Texto(juego, 28, new Vector2(1f, 0f), new Vector2(-170f, 40f), new Vector2(300f, 70f), Color.white, TextAnchor.LowerRight);
             for (int i = 0; i < 4; i++)
             {
@@ -167,7 +168,8 @@ namespace SP.Zombis
             float p = yo.Curando > 0f ? yo.Curando / SupervivienteZombi.SegundosDeBotiquin : n.Progreso(yo.Jugador);
             progresoFondo.gameObject.SetActive(p > 0.01f);
             progreso.rectTransform.sizeDelta = new Vector2(220f * Mathf.Clamp01(p), 10f);
-            mira.enabled = yo.Vivo;
+            Cursor.gameObject.SetActive(yo.Vivo);
+            Cursor.Municion(yo.Balas, yo.Reserva, yo.Recargando > 0f ? 1f - yo.Recargando / SupervivienteZombi.SegundosDeRecarga : -1f);
             cartelHasta -= dt;
             if (cartelHasta <= 0f) cartel.text = "";
             danoActual = Mathf.MoveTowards(danoActual, yo.EnPie ? 0f : 0.3f, dt * 0.8f);

@@ -35,6 +35,11 @@ namespace SP.Zombis
         readonly AudioSource[] zumbidos = new AudioSource[2];
         readonly LineRenderer[] trazos = new LineRenderer[8];
         readonly float[] trazoHasta = new float[8];
+        SP.CameraSystem.ZoomDeMira zoom;
+        public const float AumentoDeZoom = 2f;
+        bool quiereZoom;
+        public float Zoom01 => zoom.K;
+        public void PedirZoom(bool si) => quiereZoom = si;
         int trazo;
         CineZombi cine;
         float gemido, derrota;
@@ -94,6 +99,7 @@ namespace SP.Zombis
             foreach (var s in Nivel.Supervivientes) s.AlCaer += q => { if (q == Yo) SP.Metricas.Partida.Muerte("infectado", q.transform.position); };
             foreach (var s in Nivel.Supervivientes) { s.AlDisparar += Disparo; s.AlDisparar += SP.Vida.Fauna.FaunaDeNivel.TiroDeZombis; s.AlRecargar += q => Sonar(GenericSfx.GetWeaponReload(WeaponKind.Rifle), q == Yo ? 0.8f : 0.25f); s.AlEmpujar += q => Sonar(GenericSfx.Get(SfxKind.KnifeSwing), 0.7f); }
             Yo.GetComponent<CuerpoDeSuperviviente>().Mostrar(false);
+            Yo.AlAcertar += (q, abatido) => Hud.Cursor.Impacto(abatido);
             Nivel.AlAvisar += Hud.Cartel;
             Nivel.AlSonar += id => Sonar(id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id), 0.8f);
             Nivel.AlCambiarDeFase += CambioDeFase;
@@ -149,6 +155,10 @@ namespace SP.Zombis
             Vector3 boca = mio ? arma.TransformPoint(new Vector3(0f, 0.015f, 0.42f)) : s.transform.TransformPoint(new Vector3(0.14f, 0.3f, 0.75f));
             l.SetPosition(0, boca); l.SetPosition(1, hasta); l.enabled = true;
             if (mio) { retroceso = 1f; fogonazo.enabled = true; }
+            // Invitado de un cooperativo: el impacto lo simula el anfitrion; la marca sale del punto de llegada del tiro.
+            if (mio && !Sesion.TengoAutoridad)
+                foreach (var c in Physics.OverlapSphere(hasta, 0.1f))
+                    if (c.TryGetComponent<Infectado>(out var inf)) { Hud.Cursor.Impacto(!inf.Salud.IsAlive); break; }
         }
 
         void CambioDeFase(FaseDelNivel f)
@@ -165,6 +175,7 @@ namespace SP.Zombis
         {
             if (final) Posar();
             alarma.Stop();
+            quiereZoom = false; zoom.Soltar(Camara);
             arma.gameObject.SetActive(false);
             linterna.enabled = false; fogonazo.enabled = false;
             foreach (var s in Nivel.Supervivientes) s.GetComponent<CuerpoDeSuperviviente>().Mostrar(true);
@@ -280,6 +291,7 @@ namespace SP.Zombis
             var r = Mouse.current;
             var pad = Gamepad.current;
             Vector2 mirar = Vector2.zero;
+            PedirZoom(SP.CameraSystem.ZoomDeMira.Pedido());
             if (t != null)
             {
                 c.Mover = new Vector2((t.dKey.isPressed ? 1f : 0f) - (t.aKey.isPressed ? 1f : 0f), (t.wKey.isPressed ? 1f : 0f) - (t.sKey.isPressed ? 1f : 0f));
@@ -290,15 +302,16 @@ namespace SP.Zombis
             if (r != null)
             {
                 if (r.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) Cursor.lockState = CursorLockMode.Locked;
-                mirar = SP.Player.MiraDelMouse.Delta(r) * sensibilidad;
+                mirar = SP.Player.MiraDelMouse.Delta(r) * (sensibilidad * zoom.Sensibilidad(Camara));
                 c.Disparar = r.leftButton.isPressed;
-                c.Empujar |= r.rightButton.isPressed;
+                // Clic derecho es zoom (antes empujaba): el empujon queda en [V], la rueda apretada y el boton LB del mando.
+                c.Empujar |= r.middleButton.isPressed;
             }
             if (pad != null)
             {
                 c.Mover = Vector2.ClampMagnitude(c.Mover + pad.leftStick.ReadValue(), 1f);
-                mirar += pad.rightStick.ReadValue() * (160f * dt);
-                c.Disparar |= pad.rightTrigger.isPressed; c.Empujar |= pad.leftTrigger.isPressed;
+                mirar += pad.rightStick.ReadValue() * (160f * dt * zoom.Sensibilidad(Camara));
+                c.Disparar |= pad.rightTrigger.isPressed; c.Empujar |= pad.leftShoulder.isPressed;
                 c.Recargar |= pad.buttonWest.isPressed; c.Usar |= pad.buttonSouth.isPressed; c.Habilidad |= pad.buttonNorth.isPressed;
                 if (pad.rightShoulder.wasPressedThisFrame) linternaPrendida = !linternaPrendida;
             }
@@ -335,9 +348,10 @@ namespace SP.Zombis
                 if (Red != null && !Sesion.TengoAutoridad && (pos - Camara.transform.position).sqrMagnitude < 9f) pos = Vector3.Lerp(Camara.transform.position, pos, 1f - Mathf.Exp(-18f * dt));
                 if (sacudida > 0f) pos += new Vector3((float)azar.NextDouble() - 0.5f, (float)azar.NextDouble() - 0.5f, 0f) * (0.12f * sacudida);
                 Camara.transform.SetPositionAndRotation(pos, giro);
+            zoom.Aplicar(Camara, quiereZoom && yo.Vivo, dt, AumentoDeZoom);
                 for (int i = 0; i < 4; i++)
                     if (Nivel.Supervivientes[i] != yo) Nivel.Supervivientes[i].GetComponent<CuerpoDeSuperviviente>().DejarVer(pos);
-                arma.gameObject.SetActive(yo.Vivo && !yo.Cargando);
+                arma.gameObject.SetActive(yo.Vivo && !yo.Cargando && zoom.K < 0.5f);
                 arma.localPosition = new Vector3(0.2f, -0.2f - (yo.Recargando > 0f ? 0.16f : 0f) - (yo.Curando > 0f ? 0.3f : 0f), 0.42f - 0.05f * retroceso);
                 if (!Nivel.Automatico) yo.Linterna = linternaPrendida;
                 linterna.enabled = yo.Linterna && yo.Vivo;
@@ -366,7 +380,7 @@ namespace SP.Zombis
             for (; n < zumbidos.Length; n++) zumbidos[n].Stop();
             foreach (var i in Infectado.Vivos) if (i.Alerta && i.Salud.IsAlive) alertas++;
             gemido -= dt;
-            if (gemido <= 0f && alertas > 0) { gemido = Mathf.Max(0.35f, 2.5f - alertas * 0.15f); Sonar(SonidosZombi.Clip("gemido"), 0.45f); }
+            if (gemido <= 0f && alertas > 0) { gemido = Mathf.Max(0.35f, 2.5f - alertas * 0.15f); SonidosZombi.Gemir(Camara); }
         }
 
         void OnDestroy()

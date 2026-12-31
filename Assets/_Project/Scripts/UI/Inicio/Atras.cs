@@ -14,10 +14,14 @@ namespace SP.UI.Inicio
         public static bool Simulado;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        public static void Reiniciar() { cuadroAtendido = -1; Simulado = false; }
+        public static void Reiniciar() { cuadroAtendido = -1; Simulado = false; Primero = null; }
 
-        public static bool Pedido()
+        // Pantalla abierta por encima de todas (el lobby cuando se acepta una invitacion desde cualquier menu): el "atras" es suyo.
+        public static GameObject Primero;
+
+        public static bool Pedido(GameObject quien = null)
         {
+            if (Primero != null && Primero.activeInHierarchy && Primero != quien) return false;
             if (Time.frameCount == cuadroAtendido || SP.Presentation.Pausa.Abierta) return false;
             var k = Keyboard.current;
             var pad = Gamepad.current;

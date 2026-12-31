@@ -1,4 +1,4 @@
-// Solo las firmas de Photon Fusion 2.0.12 que usa TransporteFusion.cs, escritas a mano: sirven para comprobar que ese archivo compila en una
+// Solo las firmas de Photon Fusion 2.0.12 que usan TransporteFusion.cs y CanalFusion.cs, escritas a mano: sirven para comprobar que ese archivo compila en una
 // maquina sin el SDK (prueba TOT-RED-FUSION-COMPILA). No hacen nada, no van en el juego y Unity no las ve (estan fuera de Assets).
 // Con el SDK instalado la misma prueba compila tambien contra el SDK de verdad: si estas firmas quedan viejas, se nota ahi.
 using System;
@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 namespace Fusion
 {
     public enum GameMode { Single = 1, Shared, Server, Host, Client, AutoHostOrClient }
-    public enum ShutdownReason { Ok, DisconnectedByPluginLogic }
+    public enum ShutdownReason { Ok, DisconnectedByPluginLogic, GameClosed, GameNotFound, MaxCcuReached, GameIsFull }
     public struct PlayerRef : IEquatable<PlayerRef>
     {
         public int PlayerId => 0;

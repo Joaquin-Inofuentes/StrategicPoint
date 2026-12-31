@@ -39,7 +39,9 @@ namespace SP.Mil.Piezas.Vista
             float boca = 0f;
             c.En(cano, () => boca = Canon(c, canon, pie, largoCanon, cal));
             c.Boca(new Vector3(0f, pie.y, boca));
-            if (armas == "ambas") Metralleta(c, new Vector3(ancho * 0.22f, yDeck + (torreta == "casamata" ? 0.6f : torreta == "baja" ? 0.3f : ht + 0.05f), torreta == "casamata" ? -h * 0.2f : zt - lt * 0.18f), true);
+            var mg = new Vector3(ancho * 0.22f, yDeck + (torreta == "casamata" ? 0.6f : torreta == "baja" ? 0.3f : ht + 0.05f), torreta == "casamata" ? -h * 0.2f : zt - lt * 0.18f);
+            if (armas == "ambas") Metralleta(c, mg, true);
+            if (armas == "ambas" && torreta == "abierta") c.Barra(Mat.MetalOscuro, new Vector3(mg.x, yDeck, mg.z), mg + Vector3.up * 0.04f, 0.05f, 6);   // sin techo, la ametralladora flotaba
             var asientos = new[] { new Vector3(-0.35f, yDeck, h * 0.35f), new Vector3(0f, yDeck + ht, zt), new Vector3(0.35f, yDeck, h * 0.35f) };
             for (int i = 0; i < Mathf.Min(f.Entero("asientos", 2), asientos.Length); i++) c.Asiento(asientos[i]);
 
@@ -165,7 +167,7 @@ namespace SP.Mil.Piezas.Vista
                 {
                     for (int i = 0; i < 3; i++) c.Caja(Mat.MetalOscuro, new Vector3(x + lado * 0.18f, yTop - r * 0.75f + i * r * 0.5f, -largo * 0.08f), new Vector3(0.05f, 0.05f, largo * 0.8f));
                     for (int i = 0; i < 9; i++) c.Caja(Mat.MetalOscuro, new Vector3(x + lado * 0.18f, yTop - r * 0.25f, -largo * 0.47f + i * largo * 0.0975f), new Vector3(0.05f, r * 1.15f, 0.05f));
-                    for (int i = 0; i < 3; i++) c.Barra(Mat.MetalOscuro, new Vector3(lado * (xOut - 0.05f), yTop, (i - 1) * largo * 0.3f), new Vector3(x + lado * 0.18f, yTop, (i - 1) * largo * 0.3f), 0.035f, 6);
+                    for (int i = 0; i < 3; i++) c.Barra(Mat.MetalOscuro, new Vector3(lado * (xOut - 0.2f), yTop + r * 0.25f, (i - 1) * largo * 0.3f), new Vector3(x + lado * 0.18f, yTop + r * 0.25f, (i - 1) * largo * 0.3f), 0.035f, 6);
                 }
             }
         }
@@ -181,7 +183,7 @@ namespace SP.Mil.Piezas.Vista
             else if (tipo == "recto")
             {
                 c.Perfil(Mat.Acento, new[] { new Vector2(-h, y0), new Vector2(h * 0.96f, y0), new Vector2(h * 0.96f, yDeck - 0.08f), new Vector2(h * 0.88f, yDeck), new Vector2(-h, yDeck) }, ancho * 0.96f, 0f, 0.97f);
-                for (int i = -2; i <= 2; i++) c.Caja(Mat.Metal, new Vector3(i * ancho * 0.18f, ym, h * 0.97f), new Vector3(0.09f, (yDeck - yTop) * 0.7f, 0.05f), 0.015f);
+                for (int i = -2; i <= 2; i++) c.Caja(Mat.Metal, new Vector3(i * ancho * 0.18f, ym, h * 0.96f + 0.015f), new Vector3(0.09f, (yDeck - yTop) * 0.7f, 0.05f), 0.015f);
             }
             else if (tipo == "escalonado")
             {

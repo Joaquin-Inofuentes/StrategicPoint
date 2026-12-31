@@ -61,10 +61,12 @@ namespace SP.Red
             poblador = null;
             foreach (var raiz in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects()) if (poblador == null) poblador = raiz.GetComponentInChildren<PobladorDeMision>(true);
             for (int i = 1; i < invitados.Length; i++) invitados[i] = red.Ocupado[i] ? new Invitado() : null;
-            Projectile.AlExplotar = (punto, radio, tipo) => Avisar(E.Explosion, w => { Escribir(w, punto); w.Write(radio); w.Write((byte)tipo); });
+            Projectile.AlExplotar -= AvisarExplosion; Projectile.AlExplotar += AvisarExplosion;   // los animales tambien la escuchan
             escuchas.Add(EventBus.Instance.Subscribe<EntityDiedEvent>(AlMorirAlguien));
             MandarEscena();
         }
+
+        void AvisarExplosion(Vector3 punto, float radio, SP.Presentation.TipoDeExplosion tipo) => Avisar(E.Explosion, w => { Escribir(w, punto); w.Write(radio); w.Write((byte)tipo); });
 
         const short SupervivenciaEnElMapa = -2;
         void MandarEscena() => Avisar(E.Escena, w => { w.Write((short)(MisionActiva.Actual != null ? MisionActiva.Actual.Numero : SP.Horda.HordaActiva.Mapa != null ? SupervivenciaEnElMapa : -1)); w.Write(escena); });

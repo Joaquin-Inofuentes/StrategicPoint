@@ -22,7 +22,7 @@ namespace SP.UI.Inicio
         public static Sprite Arte(string nombre, float borde = 0f)
         {
             if (cache.TryGetValue(nombre, out var s) && s != null) return s;
-            var t = Resources.Load<Texture2D>("UI/Estilo/" + nombre);
+            var t = SP.Core.RecursosCache.Cargar<Texture2D>("UI/Estilo/" + nombre);
             if (t == null) return null;
             s = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, Vector4.one * borde);
             s.hideFlags = HideFlags.HideAndDontSave;
@@ -49,8 +49,9 @@ namespace SP.UI.Inicio
         // Hijo decorativo (sin toques). 'sobra' es cuanto se sale del padre por cada lado.
         public static Image Capa(Transform padre, string nombre, Sprite sprite, float sobra, int orden = 0)
         {
-            var t = padre.Find(nombre);
-            Image img = t != null ? t.GetComponent<Image>() : null;
+            var capas = padre.GetComponent<CapasDeEstilo>();
+            if (capas == null) capas = padre.gameObject.AddComponent<CapasDeEstilo>();
+            var img = capas.Buscar(nombre);
             if (img == null)
             {
                 var go = new GameObject(nombre, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
@@ -58,6 +59,7 @@ namespace SP.UI.Inicio
                 go.GetComponent<LayoutElement>().ignoreLayout = true;
                 img = go.GetComponent<Image>();
                 img.raycastTarget = false;
+                capas.Capas.Add(img);
                 if (orden >= 0) go.transform.SetSiblingIndex(orden);
             }
             img.sprite = sprite;
@@ -111,7 +113,8 @@ namespace SP.UI.Inicio
         {
             var sprite = Arte(nombre);
             if (padre == null || sprite == null) return null;
-            var t = padre.Find("FondoIlustrado") as RectTransform;
+            RectTransform t = null;
+            foreach (Transform hijo in padre) if (hijo.TryGetComponent<FondoCubriente>(out _)) { t = (RectTransform)hijo; break; }
             if (t == null)
             {
                 var go = new GameObject("FondoIlustrado", typeof(RectTransform), typeof(FondoCubriente));
@@ -123,6 +126,18 @@ namespace SP.UI.Inicio
                 img.texture = sprite.texture; img.raycastTarget = false;
             }
             return t;
+        }
+    }
+
+    // Las capas que Estilo le puso a un objeto. La lista es publica para que, al clonar el boton, apunte a las capas del clon.
+    public sealed class CapasDeEstilo : MonoBehaviour
+    {
+        public List<Image> Capas = new List<Image>();
+
+        public Image Buscar(string nombre)
+        {
+            foreach (var c in Capas) if (c != null && c.name == nombre) return c;
+            return null;
         }
     }
 

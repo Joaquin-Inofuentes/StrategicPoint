@@ -29,6 +29,7 @@ namespace SP.Red
 
         public bool EsAnfitrion { get; private set; }
         public string Codigo { get; private set; }
+        public bool Listo { get; private set; }
         public static TransporteFusion Ultimo { get; private set; }   // medicion
 
         public static TransporteFusion Abrir(GameMode modo, string codigo)
@@ -56,25 +57,38 @@ namespace SP.Red
                 config.Simulation.TickRateSelection = new TickRate.Selection { Client = 64, ServerIndex = 0, ClientSendIndex = 0, ServerSendIndex = 0 };
                 config.Network.ConnectionTimeout = SesionEnRed.SilencioAlCargar;   // una PC lenta se queda muda mientras carga la escena
                 args.Config = config;
-                if (PorWebSocket)
-                {
-                    var a = PhotonAppSettings.Global.AppSettings.GetCopy();
-                    a.Protocol = ExitGames.Client.Photon.ConnectionProtocol.WebSocketSecure;
-                    string proxy = Environment.GetEnvironmentVariable("HTTPS_PROXY");
-                    if (!string.IsNullOrEmpty(proxy)) a.ProxyServer = new Uri(proxy).Authority;
-                    args.CustomPhotonAppSettings = a;
-                    args.DisableNATPunchthrough = true;
-                }
+                PorDonde(ref args);
                 var r = await runner.StartGame(args);
-                if (!r.Ok) Fallar("No se pudo conectar: " + r.ShutdownReason);
+                if (!r.Ok) Fallar(Motivo(r.ShutdownReason, Codigo));
                 else if (!cerrado)
                 {
+                    Listo = true;
                     if (Medir) Debug.Log("[RedMedida] mensajes fiables por segundo, de fabrica: " + runner.ReliableDataSendRate);
                     runner.ReliableDataSendRate = 60;   // con el valor de fabrica pasan unos 10 mensajes por segundo, del tamano que sean
                 }
             }
             catch (Exception e) { Fallar("No se pudo conectar: " + e.Message); }
         }
+
+        public static void PorDonde(ref StartGameArgs args)
+        {
+            if (!PorWebSocket) return;
+            var a = PhotonAppSettings.Global.AppSettings.GetCopy();
+            a.Protocol = ExitGames.Client.Photon.ConnectionProtocol.WebSocketSecure;
+            string proxy = Environment.GetEnvironmentVariable("HTTPS_PROXY");
+            if (!string.IsNullOrEmpty(proxy)) a.ProxyServer = new Uri(proxy).Authority;
+            args.CustomPhotonAppSettings = a;
+            args.DisableNATPunchthrough = true;
+        }
+
+        public static string Motivo(ShutdownReason r, string codigo) => r switch
+        {
+            ShutdownReason.GameIsFull => SesionEnRed.SalaLlena,
+            ShutdownReason.GameNotFound => "No hay ninguna sala con el código " + codigo,
+            ShutdownReason.GameClosed => "La sala se cerró",
+            ShutdownReason.MaxCcuReached => "Hay demasiada gente conectada. Probá de nuevo en unos minutos.",
+            _ => "No se pudo conectar: " + r,
+        };
 
         void Fallar(string motivo) => entrada.Enqueue(new Paquete { Tipo = TipoDePaquete.Fallo, Motivo = motivo });
 

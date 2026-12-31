@@ -77,10 +77,10 @@ namespace SP.UI
             t.text = rotulo; t.resizeTextForBestFit = true; t.resizeTextMinSize = 11; t.fontSize = t.resizeTextMaxSize = tam;
             ButtonSfx.Attach(b);
             // El panel clona JUGAR ya vestido: sin su triangulo (tapaba el texto) y con la placa que le toca a cada uno.
-            if (go.transform.Find("Placa") != null)
+            if (go.TryGetComponent<SP.UI.Inicio.CapasDeEstilo>(out var capas) && capas.Buscar("Placa") != null)
             {
-                var icono = go.transform.Find("Icono");
-                if (icono != null) { icono.SetParent(null, false); SP.UI.Inicio.PiezasDeMenu.Destruir(icono.gameObject); }
+                var icono = capas.Buscar("Icono");
+                if (icono != null) { icono.transform.SetParent(null, false); SP.UI.Inicio.PiezasDeMenu.Destruir(icono.gameObject); }
                 go.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0f);
                 SP.UI.Inicio.Estilo.Placa(b, nombre == NombreDeCerrar ? "btn_secundario" : "btn_si");
             }

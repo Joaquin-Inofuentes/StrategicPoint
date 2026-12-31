@@ -48,7 +48,7 @@ namespace SP.Red
             codigo = CodigoDeSala.Normalizar(codigo);
             var e = new Extremo { Red = this, Codigo = codigo, Par = -1 };
             if (!salas.TryGetValue(codigo, out var sala)) { Fallar(e, "No hay ninguna sala con el codigo " + codigo); return e; }
-            if (sala.Clientes.Count >= MaximoPorSala - 1) { Fallar(e, "La sala esta llena"); return e; }
+            if (sala.Clientes.Count >= MaximoPorSala - 1) { Fallar(e, SesionEnRed.SalaLlena); return e; }
             e.Par = sala.Proximo++;
             sala.Clientes[e.Par] = e;
             Mandar(e, sala.Anfitrion, new Paquete { Tipo = TipoDePaquete.Entro, De = e.Par }, true);
