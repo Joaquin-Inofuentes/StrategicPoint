@@ -409,8 +409,37 @@ namespace SP.Presentation
             Encajar(controlsPanel, area, vertical);
             Encajar(rebindPanel, area, vertical);
             Encajar(confirmExitPanel, area, vertical);
-            if (pausePanel != null && pausePanel.activeSelf && (Pausa.Anfitrion != null || vertical)) OrdenarColumna(area);
+            if (pausePanel != null && pausePanel.activeSelf && (Pausa.Anfitrion != null || vertical))
+            {
+                if (!columnaOrdenada) GuardarColumna();
+                OrdenarColumna(area);
+                columnaOrdenada = true;
+            }
+            else if (columnaOrdenada && pausePanel != null && Pausa.Anfitrion == null && !vertical)
+            {
+                // El telefono volvio a apaisado (lo vi en una captura: la columna quedaba con el reparto del vertical).
+                RestaurarColumna();
+                columnaOrdenada = false;
+            }
             if (notaDeGuardado != null) notaDeGuardado.rectTransform.sizeDelta = new Vector2(Mathf.Min(760f, area.x * 0.94f), 30f);
+        }
+
+        // La columna tal como la dejo la escena (y el acomodo de GUARDAR / CARGAR), para devolverla al salir del vertical.
+        bool columnaOrdenada;
+        readonly Dictionary<RectTransform, (Vector2 posicion, Vector2 medida)> columnaDeFabrica = new Dictionary<RectTransform, (Vector2, Vector2)>();
+        void GuardarColumna()
+        {
+            columnaDeFabrica.Clear();
+            foreach (Transform h in pausePanel.transform)
+                if (h is RectTransform rt) columnaDeFabrica[rt] = (rt.anchoredPosition, rt.sizeDelta);
+        }
+
+        void RestaurarColumna()
+        {
+            foreach (var par in columnaDeFabrica)
+                if (par.Key != null) { par.Key.anchoredPosition = par.Value.posicion; par.Key.sizeDelta = par.Value.medida; }
+            columnaDeFabrica.Clear();
+            if (botonGuardar != null) RefrescarBotonesDeGuardado();
         }
 
         static void Encajar(GameObject panel, Vector2 area, bool vertical)

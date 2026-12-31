@@ -403,6 +403,22 @@ namespace SP.EditorTools
                     pc.OnContinueClicked();
                 }
             }
+            // Sin modo anfitrion (campana): en vertical la columna se reparte y al volver a apaisado queda EXACTAMENTE como estaba
+            // (lo encontre en una captura: quedaba con el reparto del vertical).
+            using (var p = new PausaDePrueba(false))
+            {
+                var pc = p.Pc;
+                pc.Abrir(Pausa.PorTecla);
+                p.Medir(960, 540);
+                var antes = pc.PanelDePausa.transform.Cast<Transform>().OfType<RectTransform>().ToDictionary(r => r, r => (r.anchoredPosition, r.sizeDelta));
+                var vertical = p.Medir(390, 844);
+                foreach (var x in RevisarColumna(p.Lienzo, pc.PanelDePausa, vertical)) f.Add("campana en vertical: pausa: " + x);
+                p.Medir(960, 540);
+                foreach (var par in antes)
+                    if ((par.Key.anchoredPosition - par.Value.anchoredPosition).sqrMagnitude > 0.01f || (par.Key.sizeDelta - par.Value.sizeDelta).sqrMagnitude > 0.01f)
+                        f.Add($"al volver de vertical a apaisado '{par.Key.name}' no queda donde estaba");
+                pc.OnContinueClicked();
+            }
             Directory.CreateDirectory("Logs");
             File.WriteAllText(InformeDeTamanos, informe.ToString());
             return f;

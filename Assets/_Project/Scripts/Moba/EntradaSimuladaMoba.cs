@@ -268,7 +268,8 @@ namespace SP.Moba
             if (continuar != null)
             {
                 Vector2 px = RectTransformUtility.WorldToScreenPoint(null, continuar.TransformPoint(continuar.rect.center));
-                yield return Clic(new Vector2(px.x * 1280f / Mathf.Max(1, Screen.width), px.y * 720f / Mathf.Max(1, Screen.height)), MouseButton.Left);
+                // El lienzo de la pausa es de pantalla (no de la camara de 1280x720 del HUD del MOBA): el punto va en pixeles de pantalla.
+                yield return Clic(px, MouseButton.Left);
             }
             yield return Cuadros(5);
             Comprobar("CONTINUAR reanuda", !juego.Pausado && s.Tiempo > t);

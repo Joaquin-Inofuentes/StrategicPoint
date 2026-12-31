@@ -1,0 +1,38 @@
+escena	mecanismo	lista_en_cuadros	esc_abre	tiempo_detenido	sonido_en_pausa	esc_cierra	escala_al_cerrar	puntero_perdido	boton_tactil	resultado
+SC_MainMenu	sin partida	40	no							bien: Esc no pausa (vuelve un paso)
+SC_Gameplay	jugador de campana	5	si	si	si	si	1 -> 1	no pausa (cursor libre a proposito)	boton comun: pausa	bien
+SC_TestLevel	jugador de campana	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_Tutorial	jugador de campana	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_Loading	sin partida	0								no corresponde (pantalla de carga)
+SC_Operacion	jugador de campana	5	si	si	si	si	1 -> 1	no pausa (cursor libre a proposito)	boton comun: pausa	bien
+SC_Operacion_Cuarteles	pieza aditiva	0								no corresponde (entorno que carga SC_Operacion; la partida es SC_Operacion)
+SC_Operacion_Ruta	pieza aditiva	0								no corresponde (entorno que carga SC_Operacion; la partida es SC_Operacion)
+SC_Operacion_Ciudad	pieza aditiva	0								no corresponde (entorno que carga SC_Operacion; la partida es SC_Operacion)
+SC_Nivel3	jugador de campana	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_Nivel4	jugador de campana	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_Nivel5	jugador de campana	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_Dominio	jugador de campana	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_DominioBruma	jugador de campana	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_Zombi_N1	jugador de campana	5	si	si	si	si	1 -> 1	no pausa (cursor libre a proposito)	boton comun: pausa	bien
+SC_ZombiOlas_Estacion	jugador de campana	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_ZombiOlas_Playa	jugador de campana	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_ZombiOlas_Represa	jugador de campana	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_Zombi_N2	jugador de campana	5	si	si	si	si	1 -> 1	no pausa (cursor libre a proposito)	boton comun: pausa	bien
+SC_Zombi_N3	jugador de campana	5	si	si	si	si	1 -> 1	no pausa (cursor libre a proposito)	boton comun: pausa	bien
+SC_Zombi_N4	jugador de campana	5	si	si	si	si	1 -> 1	no pausa (cursor libre a proposito)	boton comun: pausa	bien
+SC_Zombi_N5	jugador de campana	5	si	si	si	si	1 -> 1	no pausa (cursor libre a proposito)	boton comun: pausa	bien
+SC_Zombi_N6	jugador de campana	5	si	si	si	si	1 -> 1	no pausa (cursor libre a proposito)	boton comun: pausa	bien
+SC_Zombi_N7	jugador de campana	5	si	si	si	si	1 -> 1	no pausa (cursor libre a proposito)	boton comun: pausa	bien
+SC_RTS	anfitrion RtsControles	5	si	si	si	si	1 -> 1	no pausa (cursor libre a proposito)	boton comun: pausa	bien
+Secuencia_Moto	anfitrion MisionMoto	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+Secuencia_Lancha	anfitrion MisionLancha	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+Secuencia_Artillero	anfitrion MisionArtillero	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_Bandera_Rio	jugador de campana	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_Bandera_Cantera	jugador de campana	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+Amb_Vias	anfitrion NivelVias	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+Amb_Temporal	anfitrion NivelTemporal	5	si	si	si	si	1 -> 1	pausa (el juego lo queria)	boton comun: pausa	bien
+SC_Moba	anfitrion JuegoMoba	5	si	si	si	si	1 -> 1	no pausa (cursor libre a proposito)	boton comun: pausa	bien
+SC_Zombi_Desfile	sin partida	40	no							bien: Esc no pausa (vuelve un paso)
+SC_GaleriaVfx	sin partida	40	no							bien: Esc no pausa (vuelve un paso)
+SC_Galeria	sin partida	40	no							bien: Esc no pausa (vuelve un paso)
+OK
