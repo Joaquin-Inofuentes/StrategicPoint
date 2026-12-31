@@ -275,7 +275,7 @@ namespace SP.UI.Modos
             foreach (var t in sala.GetComponentsInChildren<Text>(true))
             {
                 if (t.name == "Nota" && (t.text.Contains("Docs/") || t.text.Contains("Photon") || t.text.Contains("simulada"))) { t.text = NotaDeCooperativo; t.color = UiKit.TextoSuave; t.fontSize = 17; }
-                else if (t.name == "Titulo") { t.color = UiKit.Dorado; t.font = FuentesBelicas.Para(32); t.fontStyle = FontStyle.Bold; }
+                else if (t.name == "Titulo") { t.color = UiKit.Dorado; t.font = FuentesBelicas.Para(32); t.fontStyle = FontStyle.Bold; t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = 32; }   // el titulo cambia con la partida elegida: se achica solo para entrar en un renglon
                 else if (t.text == "SUMAR JUGADOR DE PRUEBA") t.text = "SUMAR UN COMPAÑERO";
                 else t.text = CatalogoDeModos.Tildes(t.text);
             }

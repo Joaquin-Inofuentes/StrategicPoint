@@ -23,6 +23,13 @@ Rama `claude/sub40-menu` (base `380a7601`). Fase 3 del pedido, secciones 1, 3 y 
 
 10. **Ajustes pedidos por el coordinador tras ensayar la unión** (commit `784e21ff`): el MOBA entra directo a la partida desde su mapa (`JuegoMoba.EntrarDirecto`; héroe y dificultad son opciones recordadas de la pantalla de mapas; la pantalla "elegí tu héroe" sigue para la red, las pruebas y ELEGIR OTRO HÉROE de la pausa); `pantalla_vista` viaja solo con `pantalla`; las pruebas del menú corren con las partidas guardadas reales apartadas (`GuardadoZombi.RutaDePrueba`, `PartidaGuardada.ModoPrueba`).
 
+11. **Correcciones pedidas al ver las capturas** (commits `89fe3125` y siguiente):
+    - COOPERATIVO: la sala es de otro módulo y no la toqué por dentro; `PantallaDeModos.Vestir` le pone el fondo, el título y los botones de las pantallas nuevas y cambia el aviso de desarrollo por "Armá una sala y practicá con compañeros en esta compu. El juego por internet todavía no está disponible." No se tocó nada de Photon.
+    - Tildes: subtítulo "COMANDO TÁCTICO EN PRIMERA PERSONA"; los nombres que llegan sin tilde de otros módulos (CORDÓN, VÍA MUERTA, GALERÍA 9, ESTACIÓN, RÍO, HELICÓPTERO, FÁCIL, DIFÍCIL, SÍ, CÓDIGO…) se corrigen al mostrarlos con `CatalogoDeModos.Tildes`; los ids no cambian.
+    - NUEVO: ya dependía de las marcas de modo abierto (en las capturas todos decían NUEVO porque el contenedor nunca había abierto ninguno); ahora tiene prueba, `TOT-INICIO-NUEVO`.
+    - Vertical: la escala sale del alto disponible (2,6 en 390x844; 1,8 en una tableta parada). Modos en dos columnas con el nombre grande, aviso en varios renglones. Medido en 390x844: toda letra para leer a 13,5 px o más y todo botón de 48 px o más.
+    - El modo de olas pasó a llamarse SUPERVIVENCIA (el nombre largo no entraba legible en vertical); su id sigue siendo `olas`.
+
 ## Ids de modo y de mapa (para `PartidaActual` y `Records`)
 
 | Modo | Mapas |
@@ -90,7 +97,7 @@ Ya no existe: SALIR (pedido del usuario).
 | Piloto `z1 60` | LISTO; carga SC_Zombi_N1, capítulo 1 con la escuadra |
 | Piloto `n1 60` | LISTO; carga SC_Gameplay, objetivos Infiltrar y Resistir. Tarda unos 17 min reales (dibujo por software): la primera corrida la cortó mi límite de 15 min justo al cerrar y la repetí con más margen |
 
-Pruebas de coherencia **nuevas**: `TOT-INICIO-TRES-BOTONES`, `TOT-INICIO-ATRAS`, `TOT-INICIO-MAPAS`, `TOT-INICIO-RECORD`, `TOT-INICIO-LOGRO`, `TOT-INICIO-DESTINOS` (6; `coh_total` pasa de 730 a 736).
+Pruebas de coherencia **nuevas**: `TOT-INICIO-TRES-BOTONES`, `TOT-INICIO-ATRAS`, `TOT-INICIO-MAPAS`, `TOT-INICIO-RECORD`, `TOT-INICIO-LOGRO`, `TOT-INICIO-DESTINOS`, `TOT-INICIO-NUEVO` (7; `coh_total` pasa de 730 a 737).
 
 Pruebas **reescritas** (en el código de cada una dice qué medía, qué mide y por qué no es más débil):
 
@@ -116,7 +123,7 @@ Capturas: `sub40_capturas/` — `piloto_*.jpg` (cuadros del video del ejecutable
 ## Lo que no está bien o no se sabe
 
 - **Botones recogidos**: en el lienzo siguen existiendo, invisibles y sin poder tocarse ni navegarse, los botones de fase 2 que los módulos usan de molde para sus ventanas (ZombiButton, MobaButton, RtsButton, AmbienteButton, SecuenciasButton, DiarioButton y ModosButton). A la vista y tocables hay exactamente tres; la prueba cuenta esos.
-- **Vertical (390x844)**: entra todo y sin encimarse, pero queda mucho espacio vacío y el aviso de estadísticas se lee a unos 9 px.
+- **Vertical (390x844)**: corregido (ver punto 11). Queda que en la pantalla de modos la marca NUEVO / COMPLETADO tapa parte de la miniatura, porque las tarjetas son anchas y bajas. Las letras dentro de los dibujos (A, B, C) no entran en la medida de lectura.
 - **ESC en BESTIARIO y COOPERATIVO**: esas ventanas no atienden ESC; lo hace la pantalla de modos apretando su VOLVER. Jugado solo en COOPERATIVO; en BESTIARIO está medido fuera de Play (que ESC aprieta su VOLVER).
 - **Botón atrás del navegador** en el celular: no lo atiende el juego (sale de la página). Cada pantalla tiene su VOLVER / ATRÁS / CERRAR táctil.
 - **Récords**: hoy todos los mapas dicen "SIN RÉCORD TODAVÍA" hasta que sub43 llame a `Records.Anotar` con estos ids. Lo comprobado es que un récord guardado se ve.
@@ -129,4 +136,5 @@ Capturas: `sub40_capturas/` — `piloto_*.jpg` (cuadros del video del ejecutable
 - **Un build inválido antes del bueno**: el primero lo hice copiando la carpeta Library mientras otro Editor la usaba y salió con 10.706 componentes sin script. Lo descarté y rehice el clon con importación limpia; los pilotos de arriba son del build bueno.
 - **Pantallas intermedias que quedan, con su motivo**: COOPERATIVO abre la sala (hay que crear o unirse antes de jugar: no es un mapa); las misiones con historia pasan por su escena "Antes de la misión" (no es del menú); LEER LA LIBRETA abre la libreta en papel, que tiene su propio EMPEZAR. Tutorial completo, libreta por ficha y el resto entran directo.
 - **Después de `784e21ff`** corrí: TOT-INICIO 11/11, TOT-UI-MODOS 6/6, suite salida 0 y el recorrido en Play solo de MOBA y RTS (18 OK, 0 fallas). El build y los pilotos son del commit anterior (`543e8daf`); no rehice el build.
+- **Estado final medido (último commit)**: compilar 26 OK; TOT-INICIO 12/12 y TOT-UI-MODOS 6/6 (corridas antes del último retoque del título de la sala); suite salida 0 (964 pasos); RecorridoDeModos completo 132 OK y 1 falla (el título de la sala no entraba en su caja), corregida y repetido solo cooperativo y olas: 30 OK, 0 fallas. No repetí el recorrido completo después de ese retoque.
 - La coherencia entera (80 min) no la corrí.
