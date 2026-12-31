@@ -297,6 +297,13 @@ namespace SP.EditorTools
                     case "catastrofes": paso = BotonLlamado(SP.Ambiente.NivelAmbiente.EscenaDeVias); esperada = SP.Ambiente.NivelAmbiente.EscenaDeVias; break;
                     case "cooperativo": paso = BotonLlamado("Salir"); break;
                     case "historia": paso = BotonLlamado("Volver"); break;
+                    // [sub39] LA LIBRETA y GALERIAS se sumaron al catalogo despues de este recorrido y no tenian su caso: fallaban siempre con
+                    // "no aparecio el boton esperado". Ahora se prueban como los demas (no se quita nada de lo que ya se media).
+                    case "libreta": paso = BotonLlamado("Volver"); break;
+                    case "galerias":
+                        if (!SP.Galerias.ListaDeGalerias.Activas) { Anotar(true, "galerias: apagadas en CONTENIDO, la tarjeta no abre nada"); yield break; }
+                        paso = UnityEngine.Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude).FirstOrDefault(b => b.name.StartsWith("Galeria_") && b.IsInteractable());
+                        esperada = SP.Galerias.VisorDeGaleria.Escena; break;
                     case "bestiario": paso = BotonLlamado("VerDesfile"); esperada = SP.Bestiario.DesfileDeBestiario.Escena; break;
                 }
                 if (paso == null) { Anotar(false, modo.Id + ": no aparecio el boton esperado en su ventana"); yield break; }
@@ -325,7 +332,7 @@ namespace SP.EditorTools
                 yield return Volvio(modo, "ENTER en su cartel final");
                 yield break;
             }
-            if (modo.Id == "bestiario" || modo.Id == "catastrofes")
+            if (modo.Id == "bestiario" || modo.Id == "catastrofes" || modo.Id == "galerias")   // el visor de galerias tambien sale con ESC, sin pausa
             {
                 yield return Foto("dentro_" + modo.Id);
                 yield return Tecla(Key.Escape);

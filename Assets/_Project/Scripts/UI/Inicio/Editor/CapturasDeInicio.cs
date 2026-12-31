@@ -134,4 +134,41 @@ namespace SP.EditorTools
             Foto(lienzo, 2560, 1440, null, salida + "/laminas.png");
         }
     }
+
+    // Lanza por linea de comandos checks de ChecksBugs065 (cada uno en un Play fresco) y sale con 0 si todos dan OK.
+    //   XVFB=1 Tools/Linux/unity_cola.sh b130 -executeMethod SP.EditorTools.ChecksDeBugsPorCli.Correr -bugs Bug130      (SIN -quit: sale solo)
+    public static class ChecksDeBugsPorCli
+    {
+        const string Clave = "sp_bugs_cli";
+
+        public static void Correr()
+        {
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, "-bugs");
+            SessionState.SetBool(Clave, true);
+            SessionState.SetString(Clave + "_hasta", DateTime.UtcNow.AddMinutes(12).Ticks.ToString());
+            ChecksBugs065.CorrerLista(i >= 0 && i + 1 < a.Length ? a[i + 1] : "Bug130");
+            Enganchar();
+        }
+
+        [InitializeOnLoadMethod]
+        static void Enganchar()
+        {
+            if (!SessionState.GetBool(Clave, false)) return;
+            EditorApplication.update -= Paso;
+            EditorApplication.update += Paso;
+        }
+
+        static void Paso()
+        {
+            bool vencido = DateTime.UtcNow.Ticks > long.Parse(SessionState.GetString(Clave + "_hasta", "0"));
+            if (ChecksBugs065.Estado != "listo" && !vencido) return;
+            SessionState.SetBool(Clave, false);
+            EditorApplication.update -= Paso;
+            string informe = ChecksBugs065.Informe;
+            Debug.Log("[ChecksDeBugsPorCli] " + (vencido ? "SE ACABO EL TIEMPO\n" : "") + informe);
+            File.WriteAllText("Temp/bugs_cli.txt", (vencido ? "SE ACABO EL TIEMPO\n" : "") + informe);
+            EditorApplication.Exit(!vencido && informe.Contains("OK") && !informe.Contains("FALLO") ? 0 : 1);
+        }
+    }
 }
