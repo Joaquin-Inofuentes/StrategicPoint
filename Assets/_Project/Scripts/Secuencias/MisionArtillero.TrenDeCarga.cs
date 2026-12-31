@@ -53,6 +53,7 @@ namespace SP.Secuencias
                 if (i == 1) PiezasReusadas.Mil(v, "barriles-03", 1.1f, new Vector3(-0.5f, 1.05f, -3.8f), 1);
                 Ruedas(v);
             }
+            foreach (var v in Carga.Vagones) PiezasReusadas.Desgastable(v, false);
             VerTren(false);
         }
 
@@ -98,6 +99,17 @@ namespace SP.Secuencias
             SP.Ambiente.KitDeAmbiente.SonarEn("bocina", Carga.Loco.position, 0.9f);
         }
 
+        // Cada vagon se ve mas golpeado cuanta menos gente le queda: sano, manchado, y con humo y chispas cuando quedo vacio.
+        void GastarVagones()
+        {
+            for (int i = 0; i < Carga.Vagones.Length; i++)
+            {
+                int vivos = 0;
+                foreach (var b in Carga.Gente) if (b.Vivo && (int)b.P == i) vivos++;
+                SP.Vehicles.DesgasteVisual.De(Carga.Vagones[i]).Poner(vivos == GentePorVagon ? 1f : vivos > 0 ? 0.65f : 0.3f);
+            }
+        }
+
         public int GenteEnElTren { get { int n = 0; foreach (var b in Carga.Gente) if (b.Vivo) n++; return n; } }
 
         void MoverTrenDeCarga(float dt)
@@ -140,6 +152,7 @@ namespace SP.Secuencias
                 GuardarTrenDeCarga();
                 return;
             }
+            GastarVagones();
             PonerTrenDeCarga();
             if (c.Fase != FaseDeCarga.Frena && (int)(c.Edad * 10f) % 3 == 0) Particula(c.Loco.position + Vector3.up * 4f, 0.7f, 2.8f, 1.1f, new Vector3(0f, 2.5f, -4f), Piezas.Mat("humo", 0.16f, 0.15f, 0.14f));
         }
@@ -148,6 +161,7 @@ namespace SP.Secuencias
         {
             Carga.Gente.Clear();
             Carga.Fase = FaseDeCarga.Lejos; Carga.V = 0f;
+            foreach (var v in Carga.Vagones) SP.Vehicles.DesgasteVisual.De(v).Poner(1f);
             VerTren(false);
         }
 

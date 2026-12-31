@@ -436,5 +436,138 @@ namespace SP.EditorTools
                 });
             return f;
         }
+
+        static Control F4Apuntar(Secuencia s, Vector3 a, bool tira)
+        {
+            var v = a - s.Camara.transform.position;
+            float frente = s is MisionArtillero ? -90f : 0f;
+            return new Control { Rumbo = Mathf.DeltaAngle(frente, Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg), Elevacion = Mathf.Asin(v.normalized.y) * Mathf.Rad2Deg, Disparar = tira };
+        }
+
+        static int F4Gasto(Transform t) => SP.Vehicles.DesgasteVisual.De(t).Tramo;
+
+        // Con el clic derecho apretado y la mira encima: se ve mas grande, sigue en la mira y al soltar vuelve.
+        static string F4ZoomSobre(Secuencia s, string que, System.Func<Blanco> cual)
+        {
+            // Hasta tenerlo quieto en la mira, sin zoom.
+            if (!F4Pasar(s, () => F4Apuntar(s, cual().Posicion, false), () => s.EnLaMira(out _) == cual(), 6f)) return que + ": no se lo puede apuntar";
+            float normal = s.Camara.fieldOfView;
+            s.PedirZoom(true);
+            int enMira = 0, cuadros = 0;
+            F4Pasar(s, () => F4Apuntar(s, cual().Posicion, false), () => { if (s.Zoom01 > 0.95f) { cuadros++; if (s.EnLaMira(out _) != null) enMira++; } return cuadros >= 15; }, 3f);
+            float cerca = s.Camara.fieldOfView;
+            var p = s.Camara.WorldToViewportPoint(cual().Posicion);
+            s.PedirZoom(false);
+            F4Pasar(s, () => F4Apuntar(s, cual().Posicion, false), () => false, 0.6f);
+            if (cerca > normal * 0.6f) return $"{que}: el zoom no acerca ({normal:0} -> {cerca:0})";
+            if (enMira < cuadros * 0.7f || cuadros < 15) return $"{que}: con zoom se pierde de la mira ({enMira} de {cuadros} cuadros)";
+            if (p.z < 0f || Mathf.Abs(p.x - 0.5f) > 0.2f || Mathf.Abs(p.y - 0.5f) > 0.25f) return $"{que}: con zoom queda corrido en pantalla ({p.x:0.00}, {p.y:0.00})";
+            return Mathf.Abs(s.Camara.fieldOfView - normal) > 2f ? $"{que}: al soltar no vuelve ({s.Camara.fieldOfView:0} de {normal:0})" : null;
+        }
+
+        [Coherencia("F4-VEH-ZOOM con el zoom se sigue apuntando al tiburon y a la gente del tren, y al soltar vuelve")]
+        static List<string> F4ZoomDeVehiculos()
+        {
+            var f = new List<string>();
+            void Ver(string x) { if (x != null) f.Add(x); }
+            ConMision<MisionLancha>(s => { s.Traer("tiburon"); var t = F4Buscar(s, "tiburon"); Ver(F4ZoomSobre(s, "tiburon", () => t)); return null; });
+            ConMision<MisionArtillero>(s =>
+            {
+                s.Traer("tren de carga");
+                F4Pasar(s, () => F4Piloto(s), () => s.Carga.Fase == FaseDeCarga.AlLado, 20f);
+                Ver(F4ZoomSobre(s, "tren", () => s.Carga.Gente.First(b => b.Vivo)));
+                return null;
+            });
+            return f;
+        }
+
+        [Coherencia("F4-VEH-MARCAS a tiros o con una bomba, cada enemigo nuevo marca impacto y destruccion en el cursor")]
+        static List<string> F4Marcas()
+        {
+            var f = new List<string>();
+            void ATiros<T>(string traer, string tipo) where T : Secuencia => ConMision<T>(s =>
+            {
+                if (s is MisionLancha l) l.Traer(traer); else ((MisionArtillero)(Secuencia)s).Traer(traer);
+                var b = F4Buscar(s, tipo);
+                int impactos = s.Hud.Cursor.Impactos, bajas = s.Hud.Cursor.Destrucciones;
+                bool cayo = F4Pasar(s, () => F4Apuntar(s, b.Posicion, b.Edad > 0.5f), () => !b.Vivo || b.Vida <= 0f, 20f);
+                if (!cayo) f.Add(tipo + ": a tiros no cae");
+                if (s.Hud.Cursor.Impactos <= impactos) f.Add(tipo + ": los tiros no marcan impacto");
+                if (s.Hud.Cursor.Destrucciones <= bajas) f.Add(tipo + ": no marca la destruccion");
+                return null;
+            });
+            ATiros<MisionLancha>("tiburon", "tiburon"); ATiros<MisionLancha>("bombardera", "bombardera"); ATiros<MisionLancha>("escombros", "escombro");
+            ATiros<MisionArtillero>("motos", "moto"); ATiros<MisionArtillero>("camion bomba", "camion bomba"); ATiros<MisionArtillero>("drones", "dron");
+            ATiros<MisionArtillero>("suicida", "suicida"); ATiros<MisionArtillero>("tren de carga", "carguero");
+            ConMision<MisionLancha>(s =>
+            {
+                s.Traer("escolta"); s.Paso(new Control(), DtSec);
+                var e = F4Buscar(s, "escolta");
+                e.Mover = null;
+                var bomba = s.SoltarBomba(e.T.position.z - 3f, e.T.position.x - MisionLancha.Centro(e.T.position.z - 3f));
+                int impactos = s.Hud.Cursor.Impactos, bajas = s.Hud.Cursor.Destrucciones;
+                s.Destruir(bomba);
+                if (e.Vivo) f.Add("la bomba no hunde a la escolta de al lado");
+                if (s.Hud.Cursor.Destrucciones <= bajas || s.Hud.Cursor.Impactos <= impactos) f.Add("la escolta hundida por la bomba no marca");
+                return null;
+            });
+            return f;
+        }
+
+        [Coherencia("F4-VEH-DESGASTE lanchas, convoy y trenes se ven cada vez mas golpeados y vuelven sanos al reponerse")]
+        static List<string> F4DesgasteDeVehiculos()
+        {
+            var f = new List<string>();
+            ConMision<MisionLancha>(s =>
+            {
+                s.Traer("bombardera"); s.Traer("escolta"); s.Paso(new Control(), DtSec);
+                foreach (var tipo in new[] { "bombardera", "escolta" })
+                {
+                    var b = F4Buscar(s, tipo);
+                    if (F4Gasto(b.T) != 0) f.Add(tipo + ": arranca golpeada");
+                    b.Vida = b.VidaBase * 0.5f; s.Paso(new Control(), DtSec); int medio = F4Gasto(b.T);
+                    b.Vida = b.VidaBase * 0.1f; s.Paso(new Control(), DtSec);
+                    if (medio < 1 || F4Gasto(b.T) <= medio) f.Add($"{tipo}: no se desgasta de a poco ({medio} -> {F4Gasto(b.T)})");
+                }
+                if (F4Gasto(s.VehiculoPropio) != 0) f.Add("la lancha propia arranca golpeada");
+                s.Herir(70f); s.Paso(new Control(), DtSec);
+                if (F4Gasto(s.VehiculoPropio) < 2) f.Add("la lancha propia no muestra el dano");
+                s.Herir(1000f);
+                F4Pasar(s, F4Quieto, () => false, 0.1f);
+                Volar(s, () => s.Fase == FaseDeSecuencia.Jugando, false, 6f);
+                if (F4Gasto(s.VehiculoPropio) != 0) f.Add("al volver al control sigue golpeada");
+                return null;
+            });
+            ConMision<MisionArtillero>(s =>
+            {
+                if (s.VehiculoEscoltado == null || F4Gasto(s.VehiculoEscoltado) != 0) f.Add("el convoy arranca golpeado");
+                // El piloto esquiva pero no tira: los camiones bomba llegan y el helicoptero sigue en el aire.
+                for (int i = 0; i < 4 && s.Escoltado >= 50f; i++) { s.Traer("camion bomba"); F4Pasar(s, () => F4Piloto(s), () => s.Escoltado < 50f, 12f); }
+                if (s.Escoltado < 50f && F4Gasto(s.VehiculoEscoltado) < 2) f.Add($"el convoy con {s.Escoltado:0} de vida se ve sano");
+                if (s.Escoltado >= 50f) f.Add("no se pudo medir el convoy");
+                return null;
+            });
+            ConMision<MisionArtillero>(s =>
+            {
+                s.Traer("tren de carga");
+                F4Pasar(s, () => F4Piloto(s), () => s.Carga.Fase == FaseDeCarga.AlLado, 20f);
+                var v = s.Carga.Vagones[0];
+                var gente = s.Carga.Gente.Where(b => b.P == 0f).ToArray();
+                int sano = F4Gasto(v);
+                s.Destruir(gente[0]); s.Paso(new Control(), DtSec); int uno = F4Gasto(v);
+                s.Destruir(gente[1]); s.Paso(new Control(), DtSec); int vacio = F4Gasto(v);
+                if (sano != 0 || uno <= sano || vacio <= uno) f.Add($"el vagon de carga no se desgasta de a poco ({sano}, {uno}, {vacio})");
+                return null;
+            });
+            ConMision<MisionArtillero>(s =>
+            {
+                if (!Llegar(s, MisionArtillero.SalidaDelTren + 20f) || s.Locomotora == null) { f.Add("no sale el tren blindado"); return null; }
+                var l = s.Locomotora;
+                l.Vida = l.VidaBase * 0.3f; s.Paso(new Control(), DtSec);
+                if (F4Gasto(l.T) < 3) f.Add("la locomotora blindada no muestra el dano");
+                return null;
+            });
+            return f;
+        }
     }
 }
