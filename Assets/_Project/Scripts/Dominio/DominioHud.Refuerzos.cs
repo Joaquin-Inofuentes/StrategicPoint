@@ -8,7 +8,7 @@ using UnityEngine.UI;
 
 namespace SP.Dominio
 {
-    // Fase 4 (F): en lugar del panel de ordenes, una tira arriba (tienda, reclutas por ronda, quien sigue y quien actua
+    // Fase 4 (F): en lugar del panel de ordenes, una tira arriba (tienda, fusileros por ronda, quien sigue y quien actua
     // solo) y un rotulo sobre cada unidad propia.
     public partial class DominioHud
     {
@@ -42,7 +42,7 @@ namespace SP.Dominio
         void RefrescarRefuerzos()
         {
             if (porRondaTexto == null || mando == null) return;
-            Poner(porRondaTexto, "RECLUTAS CADA " + (int)MandoDeDominio.SegundosPorRonda + " S: " + mando.PorRonda);
+            Poner(porRondaTexto, "FUSILEROS CADA " + (int)MandoDeDominio.SegundosPorRonda + " S: " + mando.PorRonda);
             int siguen = 0, solas = 0, van = 0;
             var drv = SP.Player.PlayerInputDriver.Activo;
             var yo = drv != null && drv.Brain != null ? drv.Brain.Current : null;
@@ -73,7 +73,7 @@ namespace SP.Dominio
                 {
                     var s = todos[i];
                     if (!EsTropa(s, yo)) continue;
-                    var p = camara.WorldToViewportPoint(s.transform.position + Vector3.up * 1.9f);
+                    var p = camara.WorldToViewportPoint(s.transform.position + Vector3.up * 1.35f);
                     if (p.z <= 0f || p.z > DistanciaDeRotulo || p.x < 0f || p.x > 1f || p.y < 0f || p.y > 1f) continue;
                     if (n == rotulos.Count)
                     {

@@ -9,10 +9,10 @@ namespace SP.Dominio
     public enum ConductaDeTropa { Sola, Sigue, AlPunto }
 
     // Fase 4 (F): la tropa propia actua sola salvo orden. Una orden de ir a un punto se sostiene; [Q] mantenida sobre una
-    // unidad la pone a seguir y repetirla la suelta. Cada ronda llega un recluta solo y se compran los que se hayan elegido.
+    // unidad la pone a seguir y repetirla la suelta. Cada ronda llega un fusilero solo y se compran los que se hayan elegido.
     public partial class MandoDeDominio
     {
-        public const TipoDeCompra TropaBarata = TipoDeCompra.Recluta;
+        public const TipoDeCompra TropaBarata = TipoDeCompra.Fusilero;   // no el recluta: ese se pega a un veterano por su cuenta
         public const float SegundosPorRonda = 20f;
         public const int MaximoPorRonda = 5, LugaresLibresParaElegir = 2;
 
@@ -28,7 +28,7 @@ namespace SP.Dominio
         public void ElegirPorRonda(int cuantas)
         {
             PorRonda = Mathf.Clamp(cuantas, 0, MaximoPorRonda);
-            Avisar(PorRonda == 0 ? "NO SE COMPRAN RECLUTAS" : "CADA " + (int)SegundosPorRonda + " S: " + PorRonda + " RECLUTA" + (PorRonda > 1 ? "S" : ""));
+            Avisar(PorRonda == 0 ? "NO SE COMPRAN FUSILEROS" : "CADA " + (int)SegundosPorRonda + " S: " + PorRonda + " FUSILERO" + (PorRonda > 1 ? "S" : ""));
         }
 
         void EscucharOrdenes()
@@ -79,6 +79,9 @@ namespace SP.Dominio
             else
             {
                 Acompanar(u);
+                // "Seguime" corta la pelea en la que estaba, igual que el "siganme" de [Q] dos veces.
+                var jefe = lider();
+                if (jefe != null) OrderService.IssueFollowOrder(s, jefe, Quaternion.Euler(0f, s.Id * 47f, 0f) * Vector3.back * 3f, PlayerInputDriver.SeguirForzadoSegundos, true);
                 Avisar(OrderService.NombreCorto(s) + " TE SIGUE");
             }
             return true;
@@ -114,7 +117,7 @@ namespace SP.Dominio
             }
         }
 
-        // La ronda: un recluta que se crea solo (el anfitrion) y los que el jugador eligio comprar.
+        // La ronda: un fusilero que se crea solo (el anfitrion) y los que el jugador eligio comprar.
         public void TickDeRonda(float dt)
         {
             if (!Autonomas || banderas == null || tienda == null || dt <= 0f) return;

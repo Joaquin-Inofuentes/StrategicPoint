@@ -265,6 +265,7 @@ namespace SP.Dominio
                 return;
             }
             if (u.Bando != TeamId.Player || u.Soldado == null || !Application.isPlaying) return;
+            if (DominioDirector.TropaAutonoma) return;   // fase 4 (F): el recien llegado actua solo
             var drv = PlayerInputDriver.Activo;
             var lider = drv != null && drv.Brain != null ? drv.Brain.Current : null;
             if (lider != null && lider != u.Soldado && lider.Health.IsAlive) OrderService.IssueFollowOrder(u.Soldado, lider, default, 0f, true);

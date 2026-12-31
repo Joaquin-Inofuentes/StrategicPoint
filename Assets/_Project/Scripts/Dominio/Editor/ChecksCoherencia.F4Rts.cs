@@ -10,7 +10,7 @@ namespace SP.EditorTools
     // Fase 4, area F, sobre Captura de puestos: sin panel de ordenes, reclutas por ronda y tropa que actua sola.
     public static partial class ChecksCoherencia
     {
-        [Coherencia("F4-F-PANEL Captura de puestos no tiene el panel de ordenes; trae tienda, reclutas por ronda y quien sigue; bandera y horda no cambian")]
+        [Coherencia("F4-F-PANEL Captura de puestos no tiene el panel de ordenes; trae tienda, fusileros por ronda y quien sigue; bandera y horda no cambian")]
         static List<string> F4RtsPanel()
         {
             var f = new List<string>();
@@ -31,11 +31,11 @@ namespace SP.EditorTools
                 {
                     if (panel || hud.Raiz.Find("Mando") != null) f.Add("sigue el panel de ordenes");
                     if (!textos.Any(x => x.StartsWith("TIENDA"))) f.Add("se perdio el boton de la tienda");
-                    if (!hud.TextoPorRonda.EndsWith(": 0")) f.Add("no muestra los reclutas por ronda: " + hud.TextoPorRonda);
+                    if (!hud.TextoPorRonda.EndsWith(": 0")) f.Add("no muestra la compra por ronda: " + hud.TextoPorRonda);
                     hud.CambiarPorRonda(2);
                     if (mando.PorRonda != 2 || !hud.TextoPorRonda.EndsWith(": 2")) f.Add("no se puede elegir cuantos comprar");
                     hud.CambiarPorRonda(99);
-                    if (mando.PorRonda != MandoDeDominio.MaximoPorRonda) f.Add("sin tope de reclutas por ronda");
+                    if (mando.PorRonda != MandoDeDominio.MaximoPorRonda) f.Add("sin tope de compra por ronda");
                     hud.CambiarPorRonda(-99);
                     if (mando.PorRonda != 0) f.Add("no se puede dejar de comprar");
                     var fuera = new List<string>();
@@ -47,7 +47,7 @@ namespace SP.EditorTools
             return f;
         }
 
-        [Coherencia("F4-F-SOLAS sin orden la tropa va a las banderas que no son propias; el recluta nuevo no sigue al jugador; las rondas compran lo elegido")]
+        [Coherencia("F4-F-SOLAS sin orden la tropa va a las banderas que no son propias; el soldado nuevo no sigue al jugador; las rondas compran lo elegido")]
         static List<string> F4RtsSolas()
         {
             var f = new List<string>();
@@ -71,7 +71,7 @@ namespace SP.EditorTools
             if (tropa.Count == 0) { f.Add("sin tropa"); return f; }
             foreach (var u in tropa)
             {
-                if (mando.TieneOrden(u.Id)) f.Add("un recluta nuevo quedo con orden");
+                if (mando.TieneOrden(u.Id)) f.Add("un soldado nuevo quedo con orden");
                 var destino = mando.ObjetivoDe(u.Posicion, u.Id);
                 if (!destino.HasValue || Vector3.Distance(destino.Value, banderas[ReglasDeDominio.BanderaA]) < 5f) f.Add("va sola a una bandera propia o a ninguna");
             }
