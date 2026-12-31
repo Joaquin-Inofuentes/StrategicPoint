@@ -43,11 +43,22 @@ namespace SP.Moba
             SP.Presentation.Pausa.Registrar(this);
             Elegido = Mathf.Clamp(PlayerPrefs.GetInt("sp_moba_heroe", 0), 0, DatosMoba.Heroes.Length - 1);
             DificultadElegida = (Dificultad)Mathf.Clamp(PlayerPrefs.GetInt("sp_moba_dificultad", 1), 0, 2);
-            MostrarSeleccion();
+            // [fase 3] Desde el menu se entra directo: el heroe y la dificultad ya se eligieron en la pantalla de mapas. La seleccion sigue
+            // existiendo para la partida en red, las pruebas y "ELEGIR OTRO HEROE" de la pausa.
+            bool directo = EntrarDirecto && !EnRed;
+            EntrarDirecto = false;
+            if (directo) Jugar(); else MostrarSeleccion();
             var args = Environment.GetCommandLineArgs();
             if (Array.IndexOf(args, AutoPartidaMoba.Argumento) >= 0) gameObject.AddComponent<AutoPartidaMoba>().Iniciar(this, args);
             if (Array.IndexOf(args, EntradaSimuladaMoba.Argumento) >= 0) gameObject.AddComponent<EntradaSimuladaMoba>().Iniciar(this, args);
         }
+
+        public const string PrefHeroe = "sp_moba_heroe", PrefDificultad = "sp_moba_dificultad";
+        // La pone el menu justo antes de cargar la escena; se consume en Start.
+        public static bool EntrarDirecto;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarEntrada() => EntrarDirecto = false;
 
         public void MostrarSeleccion()
         {

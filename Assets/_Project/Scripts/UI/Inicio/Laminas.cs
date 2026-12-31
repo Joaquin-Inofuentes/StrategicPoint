@@ -290,6 +290,24 @@ namespace SP.UI.Inicio
                 l.Tri(72f, 22f, 80f, 40f, 88f, 22f, Azul); l.Circulo(84f, 38f, 3f, Blanco);
             };
 
+            // [fase 3] El tutorial y las olas son modos propios de la lista.
+            t["mini_tutorial"] = l =>
+            {
+                Cielo(l, new Color(0.14f, 0.30f, 0.42f), new Color(0.08f, 0.16f, 0.24f)); Piso(l);
+                Persona(l, 26f, 12f, 30f, Azul, true);
+                l.Anillo(74f, 34f, 13f, 2.4f, Blanco); l.Anillo(74f, 34f, 7f, 2.4f, Rojo); l.Circulo(74f, 34f, 2.4f, Oro);
+                l.Flecha(42f, 34f, 58f, 34f, 3f, Oro);
+                Tilde(l, 50f, 48f, 4f, Verde);
+            };
+            t["mini_olas"] = l =>
+            {
+                Cielo(l, new Color(0.22f, 0.12f, 0.10f), new Color(0.34f, 0.16f, 0.10f)); Piso(l);
+                l.Caja(40f, 12f, 20f, 7f, Madera); l.Caja(43f, 19f, 14f, 5f, Madera);
+                Persona(l, 50f, 24f, 22f, Azul, true);
+                Zombi(l, 10f, 12f, 24f, 1); Zombi(l, 24f, 12f, 18f, 1); Zombi(l, 78f, 12f, 18f, -1); Zombi(l, 92f, 12f, 24f, -1);
+                l.Estrella(50f, 52f, 5f, Oro);
+            };
+
             // ---------------------------------------------------------------- viñetas de "como se juega"
             t["a_pie"] = ControlesAPie;
             t["marca"] = l =>

@@ -18,7 +18,8 @@ namespace SP.EditorTools
     // (el lienzo se escala igual que en el juego: referencia 960x540, modo Expand).
     public static class CapturasDeInicio
     {
-        static readonly (int w, int h)[] Pantallas = { (360, 640), (640, 360), (768, 1024), (1920, 1080), (2560, 1440) };
+        // [fase 3, sub40] Los cinco tamaños del pedido primero; los de la fase 2 se conservan.
+        static readonly (int w, int h)[] Pantallas = { (1280, 720), (960, 540), (1920, 1080), (844, 390), (390, 844), (360, 640), (640, 360), (768, 1024), (2560, 1440) };
 
         static string Arg(string nombre)
         {
@@ -36,14 +37,37 @@ namespace SP.EditorTools
                 foreach (var (w, h) in Pantallas)
                 {
                     string r = $"{w}x{h}";
+                    // [fase 3, sub40] Pantalla inicial de tres botones, creditos, pregunta (SÍ / NO / ATRÁS), modos, animacion de logro y los
+                    // mapas de varios modos (con ajustes, con paginas, con record y bloqueados). "-sincarga" saltea las pantallas de carga.
+                    PreguntaDeTutorial.Olvidar();
                     Menu(out var menu, out var lienzo, out var modos, out var inicio);
                     Foto(lienzo, w, h, () => inicio.Disponer(Tam(lienzo)), $"{salida}/inicio_{r}.png");
+                    inicio.Creditos.onClick.Invoke();
+                    var creditos = SP.UI.PanelDeCreditos.Abierto;
+                    Foto(lienzo, w, h, () => creditos.Disponer(Tam(lienzo)), $"{salida}/creditos_{r}.png");
+                    creditos.Cerrar();
                     menu.OnPlayClicked();
                     var p = menu.Pregunta;
                     Foto(lienzo, w, h, () => p.Disponer(Tam(lienzo)), $"{salida}/pregunta_{r}.png");
-                    p.Cancelar();
+                    p.No.onClick.Invoke();
                     var panel = PantallaDeModos.Abrir(menu, lienzo, modos);
                     Foto(lienzo, w, h, () => panel.Disponer(Tam(lienzo)), $"{salida}/modos_{r}.png");
+                    var logro = AnimacionDeLogro.Crear(lienzo, CatalogoDeModos.PorId("zombis"));
+                    Foto(lienzo, w, h, () => { logro.Disponer(Tam(lienzo)); logro.Pintar(0.6f); }, $"{salida}/logro_{r}.png");
+                    UnityEngine.Object.DestroyImmediate(logro.gameObject);
+                    var marca = SP.Core.Records.Mejor("campana", "nivel1");
+                    SP.Core.Records.Borrar("campana", "nivel1"); SP.Core.Records.Anotar("campana", "nivel1", 1250, 222f);   // para que se vea un record en la foto
+                    foreach (var id in new[] { "campana", "zombis", "puestos", "libreta", "olas" })
+                    {
+                        var mapas = PantallaDeMapas.Abrir(lienzo, CatalogoDeModos.PorId(id));
+                        Foto(lienzo, w, h, () => mapas.Disponer(Tam(lienzo)), $"{salida}/mapas_{id}_{r}.png");
+                        if (mapas.Paginas > 1) Foto(lienzo, w, h, () => { mapas.Disponer(Tam(lienzo)); mapas.IrAPagina(mapas.Paginas - 1, false); }, $"{salida}/mapas_{id}_ultima_{r}.png");
+                        UnityEngine.Object.DestroyImmediate(mapas.gameObject);
+                    }
+                    SP.Core.Records.Borrar("campana", "nivel1");
+                    if (marca.Hay) SP.Core.Records.Anotar("campana", "nivel1", marca.Puntaje, marca.Segundos);
+                    PreguntaDeTutorial.Olvidar();
+                    if (Environment.GetCommandLineArgs().Contains("-sincarga")) continue;
 
                     foreach (var (nombre, escena, tactil) in new[] {
                         ("campana", "SC_Gameplay", false), ("zombis", SP.Zombis.ModoZombi.Escena(1), false), ("bandera", SP.Estandarte.AjustesDeBandera.EscenaDeRio, false),
@@ -67,7 +91,7 @@ namespace SP.EditorTools
                         FichasDeCarga.ForzarTactil = null;
                     }
                 }
-                Lamina(salida);
+                if (!Environment.GetCommandLineArgs().Contains("-sincarga")) Lamina(salida);
                 Debug.Log("[CapturasDeInicio] listo en " + salida);
             }
             catch (Exception e) { Debug.LogError("[CapturasDeInicio] " + e); EditorApplication.Exit(1); }

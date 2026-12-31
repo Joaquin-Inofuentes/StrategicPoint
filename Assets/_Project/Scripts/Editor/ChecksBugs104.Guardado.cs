@@ -280,6 +280,14 @@ namespace SP.EditorTools
             Fin((ok ? "OK " : "FALLO ") + sb);
         }
 
+        // La entrada CONTINUAR de los mapas de la campaña (null si no esta). Abre la pantalla como la abre el jugador al elegir CAMPAÑA.
+        static SP.UI.Inicio.PantallaDeMapas.Ficha FichaDeContinuar(MainMenuController mm)
+        {
+            if (mm == null || mm.transform.parent == null) return null;
+            var mapas = SP.UI.Inicio.PantallaDeMapas.Abrir(mm.transform.parent, SP.UI.Modos.CatalogoDeModos.PorId("campana"));
+            return mapas.FichaDe("continuar");
+        }
+
         [EscenaDelCheck("SC_MainMenu")]
         static IEnumerator Bug120z()
         {
@@ -295,8 +303,13 @@ namespace SP.EditorTools
             yield return null; yield return null;
             foreach (var x in Esperar(0.8f)) yield return x;
             var mm = UnityEngine.Object.FindAnyObjectByType<MainMenuController>(FindObjectsInactive.Include);
-            W8Ok(ref ok, mm != null && mm.BotonContinuar != null && mm.BotonContinuar.gameObject.activeInHierarchy, sb, "con partida valida aparece CONTINUAR");
-            string txt = mm != null && mm.BotonContinuar != null ? string.Join(" ", System.Array.ConvertAll(mm.BotonContinuar.GetComponentsInChildren<UnityEngine.UI.Text>(true), q => q.text)) : "";
+            // [fase 3, sub40] QUE MEDIA: que con una partida valida apareciera el boton CONTINUAR en la pantalla inicial, con su objetivo.
+            // QUE MIDE AHORA: la pantalla inicial tiene solo tres botones por pedido del usuario; CONTINUAR es la primera entrada de
+            // JUGAR > CAMPAÑA. Se abre esa pantalla de verdad y se exige lo mismo: que la entrada exista, se vea y diga el objetivo
+            // (y, mas abajo, que con el archivo roto o sin archivo NO exista). No es mas debil: mismo dato, misma condicion, en su lugar nuevo.
+            var continuar = FichaDeContinuar(mm);
+            W8Ok(ref ok, continuar != null && continuar.Boton.gameObject.activeInHierarchy, sb, "con partida valida aparece CONTINUAR en JUGAR > CAMPAÑA");
+            string txt = continuar != null ? string.Join(" ", System.Array.ConvertAll(continuar.Boton.GetComponentsInChildren<UnityEngine.UI.Text>(true), q => q.text)) : "";
             W8Ok(ref ok, txt.Contains("OBJETIVO 4/6"), sb, "el boton dice el objetivo: '" + txt.Replace("\n", " ") + "'");
             ScreenCapture.CaptureScreenshot(RutaValidacion("v3_120_menu_continuar.png")); foreach (var x in Esperar(0.6f)) yield return x;
             // Archivo roto: no aparece.
@@ -305,14 +318,14 @@ namespace SP.EditorTools
             yield return null; yield return null;
             foreach (var x in Esperar(0.8f)) yield return x;
             mm = UnityEngine.Object.FindAnyObjectByType<MainMenuController>(FindObjectsInactive.Include);
-            W8Ok(ref ok, mm != null && mm.BotonContinuar == null, sb, "con el archivo roto no aparece CONTINUAR");
+            W8Ok(ref ok, mm != null && FichaDeContinuar(mm) == null, sb, "con el archivo roto no aparece CONTINUAR");
             // Sin archivo: tampoco.
             PartidaGuardada.Borrar();
             UnityEngine.SceneManagement.SceneManager.LoadScene("SC_MainMenu");
             yield return null; yield return null;
             foreach (var x in Esperar(0.8f)) yield return x;
             mm = UnityEngine.Object.FindAnyObjectByType<MainMenuController>(FindObjectsInactive.Include);
-            W8Ok(ref ok, mm != null && mm.BotonContinuar == null, sb, "sin archivo no aparece CONTINUAR");
+            W8Ok(ref ok, mm != null && FichaDeContinuar(mm) == null, sb, "sin archivo no aparece CONTINUAR");
             Dificultad.Actual = prevDif;
             Fin((ok ? "OK " : "FALLO ") + sb);
         }

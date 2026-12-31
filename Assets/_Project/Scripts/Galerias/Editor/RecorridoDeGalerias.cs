@@ -116,13 +116,17 @@ namespace SP.EditorTools
             yield return Cuadros(3);
             yield return Segundos(1.5f);
             var lienzo = MainMenuController.Activo.transform.parent;
-            Apretar(lienzo.Find(PantallaDeModos.NombreDelBoton).gameObject);
+            // [fase 3, sub40] Los modos se abren con JUGAR (el boton MODOS ya no esta a la vista); la pregunta del tutorial se da por contestada.
+            if (!SP.UI.Inicio.PreguntaDeTutorial.Respondida) PlayerPrefs.SetString(SP.UI.Inicio.PreguntaDeTutorial.Clave, SP.UI.Inicio.PreguntaDeTutorial.RespuestaNo);
+            Apretar(lienzo.Find("PlayButton").gameObject);
             yield return Cuadros(3);
+            yield return Segundos(0.5f);
             var modos = lienzo.Find(PantallaDeModos.NombreDelPanel).GetComponent<PantallaDeModos>();
             int i = Array.FindIndex(CatalogoDeModos.Todos, m => m.Id == "galerias");
             yield return Foto("modos");
             Apretar(modos.Tarjetas[i].gameObject);
             yield return Cuadros(3);
+            yield return Segundos(SP.UI.Inicio.AnimacionDeLogro.Duracion + 0.5f);   // animacion de logro antes de la ventana
             Anotar(PanelAbierto, "la tarjeta GALERIAS de MODOS abre la pantalla");
             yield return Foto("galerias");
 
