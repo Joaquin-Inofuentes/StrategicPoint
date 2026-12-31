@@ -3,7 +3,8 @@
 Palabras del usuario: "Está mal. Debe ser así". Reemplaza la pantalla inicial de la fase 2.
 
 ## 1. Pantalla inicial
-- Solo dos botones: **JUGAR** y **CRÉDITOS**. Nada más (configuraciones van en la pausa; tutorial, como un modo más).
+- Solo tres botones: **JUGAR**, **CONFIGURACIONES** y **CRÉDITOS** (corrección del usuario, 31/12 ~02:15). Configuraciones
+  también sigue en la pausa. El tutorial es un modo más; no hay SALIR.
 - JUGAR pregunta "¿Querés jugar el tutorial?" SÍ / NO / ATRÁS. Cualquiera de las tres respuestas se **recuerda** en el
   navegador (PlayerPrefs en WebGL persiste) y no se vuelve a preguntar.
 - Con NO (o ya respondido): botones con los modos de juego, todos con reacción al pasar el cursor (y al tocar).
