@@ -119,6 +119,8 @@ namespace SP.EditorTools
             {
                 var sal = SP.Zombis.SalNegraDirector.Activo;
                 if (sal != null && sal.Cine != null && sal.Cine.Activa) sal.Cine.Cerrar();
+                var intro = UnityEngine.Object.FindAnyObjectByType<SP.Mision.CinematicaDeIntro>();
+                if (intro != null && intro.EnCurso) intro.Saltar();
                 for (int k = 0; k < 600 && (PlayerInputDriver.Activo == null || PlayerInputDriver.Activo.Brain?.Current == null || Camera.main == null); k++) yield return null;
                 yield return Cuadros(120);
                 camara = PlayerInputDriver.Activo != null ? PlayerInputDriver.Activo.Rig.Cam : Camera.main;
@@ -129,6 +131,14 @@ namespace SP.EditorTools
             float normal = camara.fieldOfView;
             yield return Boton(true, 20);
             float conZoom = camara.fieldOfView;
+            // Las campañas abren con un cartel o una entrada que todavia no lee el raton: se insiste hasta 30 s de juego.
+            for (int k = 0; k < 600 && conZoom > normal * 0.8f; k += 20) { yield return Boton(false, 4); yield return Boton(true, 16); conZoom = camara.fieldOfView; }
+            if (conZoom > normal * 0.8f)
+            {
+                var dr = PlayerInputDriver.Activo;
+                Debug.Log($"[F4Disparo] diagnostico: raton={Mouse.current == raton} derecho={Mouse.current.rightButton.isPressed} driver={(dr != null ? dr.name : "-")} "
+                    + $"modo={(dr != null ? dr.Rig.Mode.ToString() : "-")} zoom={(dr != null && dr.Rig.EstaConZoom)} vehiculo={(dr != null && dr.Vehicle != null)} escala={Time.timeScale} camaras={Camera.allCamerasCount}");
+            }
             yield return Boton(true, 4, true);
             if (s != null) s.Hud.Cursor.Impacto(false);
             yield return Cuadros(1);
@@ -159,6 +169,67 @@ namespace SP.EditorTools
             bool desgasteOk = gastados == vehiculos;
             if (!zoomOk || !desgasteOk) fallas++;
             Fila(escena, modo, normal, conZoom, suelto, vehiculos, gastados, zoomOk && desgasteOk ? "OK" : "FALLA " + (zoomOk ? "desgaste" : "zoom"));
+            if (s == null) { yield return EnTorreta(escena, camara); yield return EnTanque(escena, camara); }
+        }
+
+        static IEnumerator EnTorreta(string escena, Camera camara)
+        {
+            var dr = PlayerInputDriver.Activo;
+            var t = TorretaFija.Todas.FirstOrDefault(x => x != null && x.isActiveAndEnabled && x.Libre);
+            Debug.Log($"[F4Disparo] {escena} torretas={TorretaFija.Todas.Count} driver={dr != null} libre={t != null}");
+            if (dr == null || t == null || dr.CurrentSeat != null) yield break;
+            var yo = dr.Brain.Current;
+            yo.transform.position = t.transform.position - t.transform.forward * 1.2f + Vector3.up * 0.2f;
+            yield return Cuadros(4);
+            bool usa = dr.UsarTorreta(t);
+            Debug.Log($"[F4Disparo] {escena} usa torreta={usa}");
+            if (!usa) yield break;
+            yield return Boton(false, 20);
+            float normal = camara.fieldOfView;
+            yield return Boton(true, 20);
+            float conZoom = camara.fieldOfView;
+            yield return Boton(true, 6, true);
+            Foto(camara, escena + "_torreta");
+            yield return Boton(false, 20);
+            bool ok = conZoom < normal * 0.8f;
+            if (!ok) fallas++;
+            Fila(escena, "torreta", normal, conZoom, camara.fieldOfView, 0, 0, ok ? "OK" : "FALLA zoom");
+            t.Liberar();
+            yield return Cuadros(10);
+        }
+
+        static IEnumerator EnTanque(string escena, Camera camara)
+        {
+            var dr = PlayerInputDriver.Activo;
+            if (dr == null || dr.CurrentSeat != null) yield break;
+            var v = Vehicle.Todos.FirstOrDefault(x => x != null && x.gameObject.activeInHierarchy && !x.IsDestroyed && x.Bando == SP.Combat.TeamId.Player && x.TorretaCanon != null);
+            Debug.Log($"[F4Disparo] {escena} vehiculos={string.Join(",", Vehicle.Todos.Select(x => x.name + ":" + x.Bando + ":" + (x.TorretaCanon != null)))}");
+            if (v == null) yield break;
+            v.PonerVida01(0.3f);
+            var yo = dr.Brain.Current;
+            yo.transform.position = v.transform.position + v.transform.right * 3f;
+            yield return Cuadros(4);
+            dr.EnterVehicle(v);
+            yield return Cuadros(40);
+            Debug.Log($"[F4Disparo] {escena} subio={dr.CurrentSeat} vivo={yo.Health.IsAlive} puede={v.PuedeAbordar(yo, out var motivo)} {motivo}");
+            if (dr.CurrentSeat == null) yield break;
+            dr.SwitchSeat(VehicleSeatRole.Gunner);
+            yield return Cuadros(60);
+            // La mira del canon puede ser fija (el clic derecho la alterna) o sostenida: se mide con un clic y con el boton apretado.
+            yield return Boton(false, 25);
+            float a = camara.fieldOfView;
+            yield return Boton(true, 4);
+            yield return Boton(false, 25);
+            float b = camara.fieldOfView;
+            Foto(camara, escena + (b < a ? "_canon_zoom" : "_canon_normal"));
+            yield return Boton(true, 4);
+            yield return Boton(false, 25);
+            float c = camara.fieldOfView;
+            Foto(camara, escena + (c < b ? "_canon_zoom" : "_canon_normal"));
+            bool ok = Mathf.Min(a, b) < Mathf.Max(a, b) * 0.85f;
+            if (!ok) { yield return Boton(true, 25); b = camara.fieldOfView; ok = b < a * 0.85f; yield return Boton(false, 5); }
+            if (!ok) fallas++;
+            Fila(escena, "canon", Mathf.Max(a, b), Mathf.Min(a, b), c, 1, v.GetComponent<DesgasteVisual>()?.Tramo > 0 ? 1 : 0, ok ? "OK" : "FALLA zoom");
         }
 
         // Retrato de hasta cuatro vehiculos dañados, desde tres cuartos.
