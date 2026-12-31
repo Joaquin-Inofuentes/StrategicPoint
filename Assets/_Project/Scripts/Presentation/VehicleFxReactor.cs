@@ -159,6 +159,8 @@ namespace SP.Presentation
         void Update()
         {
             if (vehicle == null) return;
+            // El humo progresivo lo pone DesgasteVisual (piezas reutilizadas); estas bocanadas quedan para vehiculos sin el.
+            if (GetComponent<DesgasteVisual>() != null) return;
 
             bool shouldSmoke;
             if (vehicle.IsDestroyed)
