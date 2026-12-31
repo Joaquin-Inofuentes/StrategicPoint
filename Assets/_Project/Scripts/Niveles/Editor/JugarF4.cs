@@ -99,7 +99,7 @@ namespace SP.EditorTools
             }
             limite = Time.realtimeSinceStartup + float.Parse(Arg("-tope") ?? "1500", CultureInfo.InvariantCulture);
             string que = Arg("-f4") ?? "campana";
-            rutina = Aplanar(que == "tarjetas" ? Tarjetas() : que == "modos" ? Modos() : que == "pausas" ? Pausas() : que == "pelea" ? Pelea() : que == "terreno" ? Terreno() : que == "finales" ? Finales() : Campana());
+            rutina = Aplanar(que == "tarjetas" ? Tarjetas() : que == "modos" ? Modos() : que == "pausas" ? Pausas() : que == "pelea" ? Pelea() : que == "terreno" ? Terreno() : que == "finales" ? Finales() : que == "voces" ? Voces() : Campana());
             previo = EditorApplication.timeSinceStartup;
         }
 

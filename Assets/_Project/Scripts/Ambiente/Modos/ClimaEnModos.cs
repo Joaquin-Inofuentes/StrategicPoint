@@ -169,6 +169,7 @@ namespace SP.Ambiente
             string texto = camara != null && Peligro.gameObject.activeSelf ? Peligro.Aviso(camara.transform.position) : null;
             // La pasada se anuncia a todos al entrar, ademas del aviso al que queda dentro de la marca.
             if (texto == null && Datos.Peligro == PeligroDeModo.Helicoptero && Peligro.gameObject.activeSelf && reloj < 4f) texto = "HELICOPTERO ENEMIGO: BUSCÁ TECHO";
+            SP.Sonido.Voz.Dialogo.SiCambia(aviso.text, texto);
             aviso.text = texto ?? "";
         }
 

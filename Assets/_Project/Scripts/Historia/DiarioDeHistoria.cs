@@ -84,7 +84,7 @@ namespace SP.Historia
         public void Ver(int capitulo)
         {
             Capitulo = capitulo;
-            SP.Sonido.VocesGrabadas.Callar();
+            SP.Sonido.Voz.Dialogo.Callar();
             for (int i = hoja.childCount - 1; i >= 0; i--)
             {
                 var hijo = hoja.GetChild(i).gameObject;
@@ -117,7 +117,7 @@ namespace SP.Historia
             string pagina = !abierto ? "Jugá la misión para escribir esta página."
                 : ProgresoDeHistoria.Disponible(c, Momento.Despues) ? c.Diario : "La página se escribe cuando termines la misión.";
             Parrafo(pagina, 21, Color.white, 0.04f, 0.22f, 0.96f, 0.36f, FontStyle.Italic);
-            SP.Sonido.VocesGrabadas.Leer(pagina);
+            SP.Sonido.Voz.Dialogo.Decir(pagina, SP.Sonido.Voz.PrioridadDeVoz.Historia, "Doc", enPausaTambien: true);
             Escena(c, Momento.Antes, "VER ESCENA: ANTES", 0.04f, 0.34f);
             Escena(c, Momento.Despues, "VER ESCENA: DESPUES", 0.36f, 0.66f);
             if (ProgresoDeHistoria.Jugable(c))
@@ -170,12 +170,12 @@ namespace SP.Historia
                 // La ficha va debajo del retrato, a todo el ancho: a 960x540 se sigue leyendo (16 de referencia = 12 px).
                 Parrafo(p.Ficha, 16, new Color(0.86f, 0.88f, 0.93f), x0, y1 - 0.315f, x0 + 0.465f, y1 - 0.182f);
             }
-            SP.Sonido.VocesGrabadas.Leer(fichas.ToArray());
+            foreach (var ficha in fichas) SP.Sonido.Voz.Dialogo.Decir(ficha, SP.Sonido.Voz.PrioridadDeVoz.Historia, "Narrador", enPausaTambien: true, encadenado: true);
         }
 
         public void Cerrar()
         {
-            SP.Sonido.VocesGrabadas.Callar();
+            SP.Sonido.Voz.Dialogo.Callar();
             if (Activo == this) Activo = null;
             UiDeHistoria.Quitar(gameObject);
             if (Application.isPlaying && botonDeOrigen != null) UiKit.Elegir(botonDeOrigen);

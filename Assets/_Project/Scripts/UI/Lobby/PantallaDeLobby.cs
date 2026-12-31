@@ -256,7 +256,7 @@ namespace SP.UI.Lobby
         }
 
         // ------------------------------------------------------------ lo que se ve
-        void Avisar(string t) { aviso.text = t; avisoHasta = tiempo + 6f; if (t.Length > 0) SonidosDeLobby.Tocar(SonidosDeLobby.Sale); }
+        void Avisar(string t) { SP.Sonido.Voz.Dialogo.Decir(t); aviso.text = t; avisoHasta = tiempo + 6f; if (t.Length > 0) SonidosDeLobby.Tocar(SonidosDeLobby.Sale); }
 
         void Ir(Vista v)
         {

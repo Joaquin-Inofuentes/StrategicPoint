@@ -116,7 +116,7 @@ namespace SP.Zombis
             return t;
         }
 
-        public void Cartel(string s) { cartel.text = s; cartelHasta = 4f; }
+        public void Cartel(string s) { SP.Sonido.Voz.Dialogo.Decir(s); cartel.text = s; cartelHasta = 4f; }
         public void Golpe(float fuerza) => danoActual = Mathf.Min(0.45f, danoActual + fuerza);
         public const float MargenDeArriba = 16f;
         // Salmuera del Odre en los ojos: tapa la vista y se va en el ultimo segundo y medio.
@@ -162,8 +162,10 @@ namespace SP.Zombis
             Marcadores.Refrescar(lienzo.worldCamera, n.Supervivientes, yo, n.Especiales);
             var caido = yo.EnPie ? n.ParaReanimar(yo) : null;
             var usable = yo.EnPie ? n.UsableCercano(yo) : null;
-            aviso.text = !yo.Vivo ? "Estas muerto. Un compañero puede rescatarte." : yo.Estado == EstadoDeSuperviviente.Caido ? "Estas caido: seguís disparando. Esperá ayuda."
+            { var estado = !yo.Vivo ? "Estas muerto. Un compañero puede rescatarte." : yo.Estado == EstadoDeSuperviviente.Caido ? "Estas caido: seguís disparando. Esperá ayuda."
                 : caido != null ? "Mantené [E] para reanimar a " + caido.Nombre : usable != null ? usable.Texto(yo) : "";
+                SP.Sonido.Voz.Dialogo.SiCambia(aviso.text, estado);
+                aviso.text = estado; }
             if (VistaDeForcejeo.Seguir(yo, dt)) aviso.text = "";   // agarrado: el cartel, la barra y la tecla son de VistaDeForcejeo (igual en todos los modos)
             float p = yo.Curando > 0f ? yo.Curando / SupervivienteZombi.SegundosDeBotiquin : n.Progreso(yo.Jugador);
             progresoFondo.gameObject.SetActive(p > 0.01f);

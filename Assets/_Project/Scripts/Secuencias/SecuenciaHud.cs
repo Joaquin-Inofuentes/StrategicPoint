@@ -86,8 +86,16 @@ namespace SP.Secuencias
             if (si) dano.color = new Color(0.7f, 0f, 0f, 0f);
         }
 
-        public void Subtitulo(string q, string texto, string tit) { quien.text = q; subtitulo.text = texto; titulo.text = tit; }
-        public void Cartel(string texto, float segundos) { cartel.text = texto; cartelQueda = segundos; }
+        public void Subtitulo(string q, string texto, string tit)
+        {
+            SP.Sonido.Voz.Dialogo.SiCambia(subtitulo.text, texto, SP.Sonido.Voz.PrioridadDeVoz.Historia, q);
+            quien.text = q; subtitulo.text = texto; titulo.text = tit;
+        }
+        public void Cartel(string texto, float segundos)
+        {
+            SP.Sonido.Voz.Dialogo.SiCambia(cartelQueda > 0f ? cartel.text : "", texto);
+            cartel.text = texto; cartelQueda = segundos;
+        }
         public void Golpe() => golpe = 0.45f;
         public void Mira(bool sobre) => Cursor.Apuntando(sobre);
 

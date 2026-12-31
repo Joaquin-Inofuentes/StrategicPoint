@@ -428,7 +428,7 @@ namespace SP.Operacion
 
         public void Aviso(string texto, float segundos = 3.5f)
         {
-            SP.Sonido.VocesGrabadas.Decir(texto);
+            SP.Sonido.Voz.Dialogo.Decir(texto);
             if (aviso != null) aviso.text = texto;
             avisoHasta = Time.unscaledTime + segundos;
             SP.UI.AvisoUnico.Mostrar(texto, segundos, new Color(1f, 0.9f, 0.4f), SP.UI.AvisoUnico.PrioridadAlta);

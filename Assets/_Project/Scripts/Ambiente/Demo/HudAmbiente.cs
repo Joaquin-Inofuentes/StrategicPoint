@@ -136,7 +136,9 @@ namespace SP.Ambiente
             bool jugando = n.Estado == EstadoAmbiente.Jugando;
             objetivo.text = jugando ? Mayus(n.TextoDelObjetivo()) : "";
             fondoObjetivo.enabled = jugando;
-            aviso.text = jugando ? Mayus(n.AvisoActual()) : "";
+            var dicho = jugando ? Mayus(n.AvisoActual()) : "";
+            SP.Sonido.Voz.Dialogo.SiCambia(aviso.text, dicho);
+            aviso.text = dicho;
             aviso.color = Mathf.Repeat(Time.unscaledTime * 3f, 1f) < 0.5f ? new Color(1f, 0.75f, 0.15f) : new Color(1f, 0.35f, 0.15f);
             var w = Viento.En(j.transform.position);
             if (w.magnitude > 1f)

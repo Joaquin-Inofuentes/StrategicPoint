@@ -49,6 +49,7 @@ namespace SP.UI
             if (label == null) return;
             if (rt == null) rt = label.rectTransform;
 
+            SP.Sonido.Voz.Dialogo.Decir(message);
             label.text = message;
             AvisoUnico.Mostrar(message, holdSeconds + 1f, new Color(1f, 0.9f, 0.4f), AvisoUnico.PrioridadAlta);
             if (Application.isPlaying) { label.gameObject.SetActive(false); OcultarHijos(); return; }   // en juego el cartel no se dibuja: va al texto unico de abajo al centro

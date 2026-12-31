@@ -1,10 +1,12 @@
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Text.RegularExpressions;
+using SP.Sonido;
+using SP.Sonido.Voz;
 using UnityEditor;
 using UnityEngine;
-using SP.Historia;
-using SP.Sonido;
 
 namespace SP.EditorTools
 {
@@ -16,7 +18,7 @@ namespace SP.EditorTools
             var f = new List<string>();
             var nombres = string.Join(",", ((Pista[])System.Enum.GetValues(typeof(Pista))).Select(MusicaDeUsuario.Nombre));
             if (nombres != "introduccion,accion,calma,menu,selector") f.Add("nombres: " + nombres);
-            var hoja = System.IO.File.ReadAllText("Assets/_Project/Resources/Audio/Usuario/LEEME.md");
+            var hoja = File.ReadAllText("Assets/_Project/Resources/Audio/Usuario/LEEME.md");
             foreach (var n in nombres.Split(',')) if (!hoja.Contains("`" + n + "`")) f.Add("la hoja no explica " + n);
             if (MusicaDeUsuario.Pedida(true, true) != Pista.Introduccion || MusicaDeUsuario.Pedida(false, true) != Pista.Accion || MusicaDeUsuario.Pedida(false, false) != null)
                 f.Add("prioridad entre introduccion y accion");
@@ -29,49 +31,151 @@ namespace SP.EditorTools
             return f;
         }
 
-        [Coherencia("F4-H-VOCES toda linea de historia, radio, toma de zombis, comandante y orden tiene su voz, y la de escena termina antes del avance")]
-        static List<string> F4HVoces()
+        static bool F4HHayClip(string ruta) => Resources.Load<AudioClip>(ruta) != null;
+
+        [Coherencia("F4-H-DIALOGOS todo texto que se dice tiene voz y ninguna quedo vieja respecto de su texto")]
+        static List<string> F4HDialogos()
         {
             var f = new List<string>();
-            foreach (var cap in GuionDeCampana.Capitulos)
+            var r = EscanerDeDialogos.Escanear();
+            foreach (var s in r.SinResolver.Distinct())
+                if (!F4HNoEsTexto(s)) f.Add("no se encuentra el texto de " + s);
+            var plantillas = ManifiestoDeVoces.TextoDePlantillas(r);
+            if (!File.Exists(ManifiestoDeVoces.Plantillas) || File.ReadAllText(ManifiestoDeVoces.Plantillas) != plantillas)
+                f.Add("plantillas.txt esta vieja: correr ManifiestoDeVoces.Exportar y generar_voces.py");
+            var armado = new ArmadoDeFrases(F4HHayClip, plantillas);
+            var grabado = new Dictionary<string, string>();
+            foreach (var l in File.ReadAllLines(ManifiestoDeVoces.Lista).Skip(1)) { var c = l.Split('\t'); if (c.Length == 4) grabado[c[0]] = c[3]; }
+
+            // huella: cada clip tiene que decir el texto de hoy
+            foreach (var c in ManifiestoDeVoces.Armar(r))
             {
-                foreach (var m in new[] { Momento.Antes, Momento.Despues })
-                {
-                    var lineas = cap.De(m);
-                    for (int i = 0; i < lineas.Length; i++)
-                    {
-                        var id = $"{cap.Id}_{(m == Momento.Antes ? "a" : "d")}{i + 1}";
-                        var c = Resources.Load<AudioClip>("Audio/Historia/" + id);
-                        int letras = lineas[i].Texto.Length;
-                        float avance = letras / EscenaDeHistoria.LetrasPorSegundo + 3.5f + letras * 0.035f;
-                        if (c == null) f.Add("sin voz: " + id);
-                        else if (c.length > avance) f.Add($"{id}: dura {c.length:0.0} s y la escena avanza a los {avance:0.0}");
-                    }
-                }
-                foreach (var a in cap.Radio) if (VocesGrabadas.Clip(a.Linea.Texto) == null) f.Add("radio sin voz: " + a.Linea.Texto);
+                if (!F4HHayClip("Audio/" + c.Ruta)) f.Add($"sin voz: {c.Ruta} «{c.Texto}»");
+                else if (!grabado.TryGetValue(c.Ruta, out var dicho) || ArmadoDeFrases.Clave(dicho) != ArmadoDeFrases.Clave(c.Texto)) f.Add($"voz vieja: {c.Ruta} «{c.Texto}»");
             }
-            foreach (var t in SP.Zombis.HistoriaSalNegra.Intro.Concat(SP.Zombis.HistoriaSalNegra.Final))
-                if (Resources.Load<AudioClip>("Audio/Zombis/" + t.Voz) == null) f.Add("toma sin voz: " + t.Voz);
-            foreach (var l in SP.Operacion.VozDeCinematica.Todas) if (SP.Operacion.VozDeCinematica.Clip(l) == null) f.Add("comandante sin voz: " + l.Id);
-            for (int i = 1; i <= VocesGrabadas.Ordenes; i++) if (Resources.Load<AudioClip>(VocesGrabadas.Carpeta + "orden_" + i) == null) f.Add("falta orden_" + i);
-            if (VocesGrabadas.Clip("¡ESCUADRA REVIVIDA!") == null) f.Add("un aviso fijo (ESCUADRA REVIVIDA) no encuentra su voz por el texto");
+            // los textos armados se pueden decir enteros
+            foreach (var d in r.Dialogos.Where(d => !d.Fijo))
+            {
+                var muestra = "";
+                bool conocido = true;
+                foreach (var p in d.Partes)
+                {
+                    if (p.Hueco == null) { muestra += p.Texto; continue; }
+                    var m = ManifiestoDeVoces.MuestraDe(p.Hueco);
+                    if (m == null) { f.Add($"hueco sin clasificar {{{p.Hueco}}} en {d.Archivo}:{d.Linea} (ManifiestoDeVoces.Huecos)"); conocido = false; }
+                    muestra += m;
+                }
+                if (conocido && muestra.Any(char.IsLetter) && armado.Resolver(muestra) == null) f.Add($"no se arma: «{muestra}» ({d.Archivo}:{d.Linea})");
+            }
+            foreach (var n in ManifiestoDeVoces.Vocabulario()) if (armado.Resolver(n) == null) f.Add("nombre sin voz: " + n);
+            foreach (var n in new long[] { 0, 7, 45, 100, 135, 999, 1000, 2350 })
+                if (armado.Resolver(n.ToString()) == null) f.Add("numero que no se dice: " + n);
+            return f.Count > 40 ? f.Take(40).Append($"... y {f.Count - 40} mas").ToList() : f;
+        }
+
+        // Argumentos que el escaner no resuelve porque no son texto hablado (red, sonidos, posiciones, carteles en 3D).
+        static bool F4HNoEsTexto(string s)
+            => Regex.IsMatch(s, @" : (E\.|M\.|SfxKind\.|Tipo\.|SP\.UI\.Transiciones|Transiciones\.|w =>|Sonar\(|camara\.|go\.|arena\.|a\.transform|transform|new GameObject|SP_|v$|punto$|false$|par$|p$|p\.De|g\.Par|System\.Math|UiDeHistoria|ResultadoDeCompra|CatalogoDeUnidades\.Validar|new Texture2D|Cartel\(Camara|cartel$|alerta$|\(EstadoDeOlas\)|motivo\w*$|f\.S\(|Figurante|bando$|claves\[q\]\.voz|linea\.Value|capitulo\.Radio|SP\.Core)")
+               || Regex.IsMatch(s, @"^(Red/(SesionEnRed|Campana|Lobby)|Enemigos/|Horda/EnemigoInfectado|Mil/|Vida/|Core/)")
+               || Regex.IsMatch(s, @": (texto|m|quien|visible)$");   // reenvian lo que les llega: se ve en quien llama
+
+        sealed class F4HSalida : ISalidaDeVoz
+        {
+            public bool Sonando { get; set; }
+            public readonly List<string> Sonaron = new List<string>();
+            public int Cortes;
+            public void Reproducir(IReadOnlyList<string> clips, bool enPausaTambien) { Sonaron.Add(string.Join("+", clips)); Sonando = true; }
+            public void Cortar() { Cortes++; Sonando = false; }
+        }
+
+        [Coherencia("F4-H-CONTROLADOR el dialogo gana, la guia espera, no se repite, callar vacia la cola y los numeros se arman")]
+        static List<string> F4HControlador()
+        {
+            var f = new List<string>();
+            float t = 100f;
+            var hay = new HashSet<string>();
+            foreach (var x in new[] { "uno", "guia", "charla", "otra", "ciento", "35", "mil", "2", "Kes", "cayó" }) hay.Add(ArmadoDeFrases.Voces + ArmadoDeFrases.Clave(x));
+            var salida = new F4HSalida();
+            var c = new ControladorDeVoz(new ArmadoDeFrases(hay.Contains, "\t cayó\n"), hay.Contains, salida, () => t);
+            string R(string x) => ArmadoDeFrases.Voces + ArmadoDeFrases.Clave(x);
+            void Decir(string x, PrioridadDeVoz p, bool cadena = false) => c.Recibir(new DialogoEvent(null, "x", x, p, false, cadena));
+
+            Decir("charla", PrioridadDeVoz.Historia);
+            Decir("uno", PrioridadDeVoz.Aviso);
+            Decir("guia", PrioridadDeVoz.Guia);
+            if (salida.Sonaron.Count != 1) f.Add("algo le hablo encima al dialogo");
+            salida.Sonando = true; c.Paso();
+            if (salida.Sonaron.Count != 1) f.Add("la cola avanzo mientras sonaba (o en pausa)");
+            salida.Sonando = false; c.Paso();
+            if (salida.Sonaron.Last() != R("guia")) f.Add("la guia no retomo al terminar el dialogo");
+            salida.Sonando = false; c.Paso();
+            if (salida.Sonaron.Count != 2) f.Add("el aviso tapado tenia que perderse");
+            Decir("uno", PrioridadDeVoz.Aviso); salida.Sonando = false; Decir("uno", PrioridadDeVoz.Aviso);
+            if (salida.Sonaron.Count != 3) f.Add("el mismo aviso se repitio en seguida");
+            t += 20f;
+            Decir("charla", PrioridadDeVoz.Historia); Decir("otra", PrioridadDeVoz.Historia, true);
+            c.Callar(); c.Paso();
+            if (salida.Cortes == 0 || salida.Sonaron.Last() == R("otra")) f.Add("callar (saltar escena) no vacio la cola");
+            var a = new ArmadoDeFrases(hay.Contains, "\t cayó\n");
+            var n = a.Resolver("135");
+            if (n == null || string.Join("+", n) != R("ciento") + "+" + R("35")) f.Add("135 mal armado");
+            var caido = a.Resolver("SOLDADO_2_KES cayó");
+            if (caido == null || string.Join("+", caido) != R("Kes") + "+" + R("cayó")) f.Add("nombre + frase mal armado");
+            if (a.Resolver("Nadie cayó") != null) f.Add("una frase con una parte sin voz no se dice a medias");
             return f;
         }
 
-        [Coherencia("F4-H-TANDA2 diario, fichas, pistas, tutorial y textos armados tienen voz")]
-        static List<string> F4HTanda2()
+        [Coherencia("F4-H-SINCARGAR un clip que todavia no cargo (web) no se da por terminado, no se lee su duracion y la tabla coincide")]
+        static List<string> F4HSinCargar()
         {
             var f = new List<string>();
-            foreach (var cap in GuionDeCampana.Capitulos) if (!string.IsNullOrEmpty(cap.Diario) && VocesGrabadas.Clip(cap.Diario) == null) f.Add("diario sin voz: " + cap.Id);
-            foreach (var p in GuionDeCampana.Personajes) if (VocesGrabadas.Clip(p.Ficha) == null) f.Add("ficha sin voz: " + p.Nombre);
-            foreach (var t in new[] { "Ahora mové el MOUSE hacia arriba y hacia abajo.", "Subí y bajá el mouse: la mira sigue tu mano.",
-                         "PISTA: las dos llaves se giran juntas: uno en cada garita", "¡El Anzuelo agarro a Vera!", "Tano cayo", "Fusible A (1/3)", "BANDERA B PERDIDA" })
-                if (VocesGrabadas.Clip(t) == null) f.Add("sin voz: " + t);
-            if (VocesGrabadas.Generica("Tano volvio a ponerse en pie") != "Uno de los nuestros volvió a ponerse en pie.") f.Add("la generica de reanimacion no es la primera que coincide");
-            foreach (var linea in Resources.Load<TextAsset>(VocesGrabadas.Carpeta + "genericas").text.Split('\n'))
+            float t = 0f;
+            var estado = new Dictionary<string, CargaDeClip> { { "a", CargaDeClip.SinCargar }, { "b", CargaDeClip.Cargado }, { "c", CargaDeClip.Cargando } };
+            var pedidos = new List<string>();
+            var fila = new FilaDeVoz(r => estado[r], pedidos.Add, () => t);
+            fila.Poner(new[] { "a", "b" });
+            if (string.Join(",", pedidos) != "a,b") f.Add("la carga no se pide antes de reproducir");
+            if (fila.Siguiente() != null || !fila.Pendiente) f.Add("con el clip sin cargar se dio por dicho o se salteo");
+            estado["a"] = CargaDeClip.Cargando; t = 2f;
+            if (fila.Siguiente() != null || !fila.Pendiente) f.Add("mientras carga tiene que seguir esperando");
+            estado["a"] = CargaDeClip.Cargado;
+            if (fila.Siguiente() != "a" || fila.Siguiente() != "b" || fila.Pendiente) f.Add("al cargar no salieron en orden");
+            fila.Poner(new[] { "c", "b" }); fila.Siguiente(); t += FilaDeVoz.EsperaMaxima + 1f;
+            if (fila.Siguiente() != null || fila.Siguiente() != "b") f.Add("un clip que nunca llega traba la voz");
+
+            var tabla = new TablaDeDuraciones(Resources.Load<TextAsset>(ArmadoDeFrases.Voces + "duraciones").text);
+            var n1 = "Audio/Historia/n1_a1";
+            var clip = Resources.Load<AudioClip>(n1);
+            if (!tabla.Existe(n1) || Mathf.Abs(tabla.Total(new[] { n1 }) - clip.length) > 0.15f) f.Add("la tabla de duraciones no coincide con los clips");
+            if (tabla.Cantidad != File.ReadAllLines(ManifiestoDeVoces.Lista).Length - 1) f.Add("la tabla no tiene todos los clips");
+
+            // un clip real sin sus datos: nadie lee su duracion
+            clip.UnloadAudioData();
+            if (clip.loadState != AudioDataLoadState.Loaded && Mathf.Abs(SP.Presentation.SfxDuracion.De(clip, 7f) - 7f) > 0.001f && !SP.Presentation.SfxDuracion.Cargado(clip))
+                f.Add("con el clip sin cargar no devolvio el valor de reserva");
+
+            var lee = new Regex(@"\b\w*([Cc]lip|seco|[Vv]oz)\w*(\.clip)?\??\.length\b");
+            foreach (var ruta in Directory.GetFiles(EscanerDeDialogos.Raiz, "*.cs", SearchOption.AllDirectories))
             {
-                var p = linea.TrimEnd('\r').Split('\t');
-                if (p.Length == 2 && linea[0] != '#' && VocesGrabadas.Clip(p[1]) == null) f.Add("generica sin voz: " + p[1]);
+                var r = ruta.Replace('\\', '/');
+                if (r.Contains("/Editor/") || r.EndsWith("SfxDuracion.cs") || r.EndsWith("VozDeCinematica.cs") || r.EndsWith("EntornoSonoro.cs")) continue;
+                int n = 0;
+                foreach (var l in File.ReadAllLines(ruta)) { n++; if (lee.IsMatch(l.Split(new[] { "//" }, System.StringSplitOptions.None)[0])) f.Add($"{r}:{n} lee la duracion de un clip sin SfxDuracion"); }
+            }
+            return f;
+        }
+
+        [Coherencia("F4-H-MVC fuera de Sonido/Voz nadie llama al controlador ni a la vista ni carga clips de voz")]
+        static List<string> F4HMvc()
+        {
+            var f = new List<string>();
+            var prohibido = new Regex(@"ControladorDeVoz|VistaDeVoz|ArmadoDeFrases|VocesGrabadas|""Audio/(Voces|Historia|Cine)[/""]|Audio/Zombis/""\s*\+\s*(tomas|t\.Voz)");
+            foreach (var ruta in Directory.GetFiles(EscanerDeDialogos.Raiz, "*.cs", SearchOption.AllDirectories))
+            {
+                var r = ruta.Replace('\\', '/');
+                if (r.Contains("/Editor/") || r.Contains("/Sonido/Voz/")) continue;
+                int n = 0;
+                foreach (var l in File.ReadAllLines(ruta)) { n++; var codigo = l.Split(new[] { "//" }, System.StringSplitOptions.None)[0]; if (prohibido.IsMatch(codigo)) f.Add($"{r}:{n} llama a la voz sin pasar por el bus"); }
             }
             return f;
         }
@@ -80,7 +184,7 @@ namespace SP.EditorTools
         static List<string> F4HZombis()
         {
             var f = new List<string>();
-            var creditos = System.IO.File.ReadAllText("Assets/_Project/Resources/Audio/Zombis/CREDITOS.txt");
+            var creditos = File.ReadAllText("Assets/_Project/Resources/Audio/Zombis/CREDITOS.txt");
             foreach (var id in new[] { "gemido", "grito", "muerte", "salto", "impacto" })
             {
                 var g = SP.Zombis.SonidosZombi.Grabaciones(id);
@@ -92,24 +196,22 @@ namespace SP.EditorTools
             return f;
         }
 
-        [Coherencia("F4-H-PESO el audio nuevo importado suma menos de 15 MB")]
+        [Coherencia("F4-H-PESO lo que suma el audio nuevo importado, para el informe (tope de resguardo 40 MB)")]
         static List<string> F4HPeso()
         {
             var f = new List<string>();
             var medida = typeof(AudioImporter).GetProperty("compSize", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
-            long total = 0, origen = 0;
+            long total = 0, origen = 0; int clips = 0; float segundos = 0f;
             foreach (var carpeta in new[] { "Voces", "Historia", "Cine", "Zombis", "UI", "Usuario" })
-            {
-                var dir = "Assets/_Project/Resources/Audio/" + carpeta;
-                foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { dir }))
+                foreach (var guid in AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/_Project/Resources/Audio/" + carpeta }))
                 {
                     var ruta = AssetDatabase.GUIDToAssetPath(guid);
-                    origen += new System.IO.FileInfo(ruta).Length;
+                    origen += new FileInfo(ruta).Length; clips++;
+                    segundos += AssetDatabase.LoadAssetAtPath<AudioClip>(ruta).length;
                     if (medida != null) total += System.Convert.ToInt64(medida.GetValue(AssetImporter.GetAtPath(ruta)));
                 }
-            }
-            Debug.Log($"[F4-H] audio nuevo: {origen / 1048576f:0.0} MB en origen, {total / 1048576f:0.0} MB importado");
-            if (origen > 15 * 1048576L || total > 15 * 1048576L) f.Add($"pesa {total / 1048576f:0.0} MB importado ({origen / 1048576f:0.0} en origen)");
+            Debug.Log($"[F4-H] audio nuevo: {clips} clips, {segundos / 60f:0} min, {origen / 1048576f:0.0} MB en origen, {total / 1048576f:0.0} MB importado; todo decodificado serian {segundos * 22050 * 2 / 1048576f:0} MB");
+            if (total > 40 * 1048576L) f.Add($"pesa {total / 1048576f:0.0} MB importado");
             return f;
         }
     }

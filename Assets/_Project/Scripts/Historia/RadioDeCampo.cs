@@ -62,7 +62,7 @@ namespace SP.Historia
 
         public void Decir(Linea l) => cola.Enqueue(l);
 
-        public void Callar() { SP.Sonido.VocesGrabadas.Callar(); cola.Clear(); hablando = false; grupo.alpha = 0f; }
+        public void Callar() { SP.Sonido.Voz.Dialogo.Callar(); cola.Clear(); hablando = false; grupo.alpha = 0f; }
 
         public void Tick(float dt)
         {
@@ -77,8 +77,7 @@ namespace SP.Historia
                 if (audioDeRadio != null)
                 {
                     audioDeRadio.PlayOneShot(SonidoDeRadio.Chasquido(), SonidoDeRadio.Volumen);
-                    duracion = Mathf.Max(duracion, SP.Sonido.VocesGrabadas.Decir(actual.Texto, SP.Sonido.VocesGrabadas.Historia) + 0.6f);
-                    SP.Sonido.SonidosDeHistoria.Radio(audioDeRadio, duracion);
+                    SP.Sonido.Voz.Dialogo.Decir(actual.Texto, SP.Sonido.Voz.PrioridadDeVoz.Historia, actual.Quien.ToString());
                     GameLog.Line($"[Historia] radio {p.Nombre}: {actual.Texto}");
                 }
             }

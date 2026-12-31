@@ -88,7 +88,7 @@ namespace SP.Sonido
             if (yo == null || clip == null || volumen <= 0f) return;
             if (yo.despedida == null) yo.despedida = yo.Fuente("Despedida");
             yo.despedida.clip = clip;
-            yo.despedida.time = Mathf.Clamp(segundo, 0f, Mathf.Max(0f, clip.length - 0.1f));
+            yo.despedida.time = Mathf.Clamp(segundo, 0f, Mathf.Max(0f, SfxDuracion.De(clip, 0f) - 0.1f));
             yo.despedida.volume = volumen;
             yo.despedida.Play();
         }
