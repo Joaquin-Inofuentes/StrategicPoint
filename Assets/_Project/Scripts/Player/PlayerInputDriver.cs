@@ -1352,10 +1352,8 @@ namespace SP.Player
             UpdateFootsteps(moving);
             UnityEngine.Profiling.Profiler.EndSample();
 
-            // G2: mismo Ctrl que en RTS usan Ctrl+A y Ctrl+Click (trazar
-            // recorrido) -- no colisiona porque son ramas mutuamente
-            // excluyentes (UpdateFps vs UpdateRts).
-            bool agacharHeld = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed || MandoFps.Agachar;
+            // Fase 4 (A5): [X] y no [Ctrl] (Ctrl+W cierra la pestaña del navegador).
+            bool agacharHeld = KeyBindings.IsPressed(KeyBindings.Agacharse) || MandoFps.Agachar;
             Brain.Current.Motor.SetCrouching(agacharHeld || ReviviendoActivo);   // revivir te arrodilla sobre el caido
             if (agacharHeld != agachadoAntes)
             {
@@ -1469,7 +1467,7 @@ namespace SP.Player
             // metodo -- se agachan Y afinan la punteria a la vez, algo
             // coherente (mismo pedido que ya reduce el spread al agachar).
             // Ronda 11 (punto 14): la habilidad especial pasa a [E] MANTENIDO (>= SostenerParaEspecial); un toque corto de [E] interactua.
-            // [Ctrl] queda solo para agacharse. eToque se calcula UNA vez por cuadro: WasTapped consume la pulsacion.
+            // Agacharse va aparte ([X]). eToque se calcula UNA vez por cuadro: WasTapped consume la pulsacion.
             eToque = KeyBindings.WasTapped(KeyBindings.Interactuar, SostenerParaEspecial);
             bool ctrlSostenido = KeyBindings.IsHeld(KeyBindings.Interactuar, SostenerParaEspecial) || MandoFps.AgacharDelMando;
             EspecialSostenido = ctrlSostenido;
@@ -3261,7 +3259,7 @@ namespace SP.Player
                         Vector3 centro = colObstaculo != null ? colObstaculo.bounds.center : m.transform.position;
                         float tope = colObstaculo != null ? colObstaculo.bounds.max.y : centro.y;
                         ancla = new Vector3(centro.x, tope + AlturaGearObstaculo, centro.z);
-                        // Demoler NO es [E]: el asalto que manejas agachado ([Ctrl]) y quieto 4 s; si lo manda otro, va por el radial [Q].
+                        // Demoler NO es [E]: el asalto que manejas agachado ([X]) y quieto 4 s; si lo manda otro, va por el radial [Q].
                         // "MANTEN [E]" solo cerca del muro (antes salia apuntando a una pared a 100 m, donde demoler es imposible);
                         // la orden por radial al asalto de la escuadra se ofrece hasta 40 m.
                         float dMuro = yo != null ? Demolicion.DistanciaA(yo, m) : 999f;

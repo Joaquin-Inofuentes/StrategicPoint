@@ -20,7 +20,7 @@ namespace SP.Dominio
         // Teclas (remapeables). Las flechas y Enter las usa la tienda del HUD.
         public Key[] TeclasDeBandera = { Key.F5, Key.F6, Key.F7, Key.F8, Key.F11 };
         public Key TeclaConmigo = Key.Insert, TeclaDefender = Key.Home;
-        public Key[] TeclasDeGrupo = { Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4 };   // con Ctrl: guardar seleccion
+        public Key[] TeclasDeGrupo = { Key.Numpad1, Key.Numpad2, Key.Numpad3, Key.Numpad4 };   // con G: guardar seleccion
 
         struct Orden { public bool Seguir; public Vector3 Punto; public Soldier Jefe; }   // Jefe null: el jugador de esta maquina
         struct Pedido { public bool Vehiculo; public int Bandera; public Soldier Jefe; }
@@ -104,11 +104,11 @@ namespace SP.Dominio
                 if (kb[TeclasDeBandera[i]].wasPressedThisFrame) TodosABandera(i);
             if (kb[TeclaConmigo].wasPressedThisFrame) TodosConmigo();
             if (kb[TeclaDefender].wasPressedThisFrame) DefenderAqui();
-            bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
+            bool guardar = SP.Player.KeyBindings.ModificadorTactico;
             for (int i = 0; i < TeclasDeGrupo.Length && i < Grupos; i++)
                 if (kb[TeclasDeGrupo[i]].wasPressedThisFrame)
                 {
-                    if (ctrl) GuardarSeleccion(i + 1);
+                    if (guardar) GuardarSeleccion(i + 1);
                     else SeleccionarGrupo(i + 1);
                 }
         }

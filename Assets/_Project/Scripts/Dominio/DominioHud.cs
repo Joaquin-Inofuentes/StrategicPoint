@@ -296,8 +296,7 @@ namespace SP.Dominio
         void TocarGrupo(int grupo)
         {
             if (mando == null) return;
-            var kb = Keyboard.current;
-            if (kb != null && (kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed)) mando.GuardarSeleccion(grupo);
+            if (SP.Player.KeyBindings.ModificadorTactico) mando.GuardarSeleccion(grupo);
             else mando.SeleccionarGrupo(grupo);
         }
 

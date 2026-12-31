@@ -285,7 +285,7 @@ namespace SP.Moba
             if (t != null)
             {
                 Vector2 punto = (r != null ? PuntoDelSuelo(r.position.ReadValue()) : null) ?? Yo.Pos;
-                bool subir = t.ctrlKey.isPressed;
+                bool subir = t.shiftKey.isPressed;
                 teclas[0] = t.digit1Key; teclas[1] = t.digit2Key; teclas[2] = t.digit3Key; teclas[3] = t.digit4Key;
                 for (int i = 0; i < 4; i++)
                 {

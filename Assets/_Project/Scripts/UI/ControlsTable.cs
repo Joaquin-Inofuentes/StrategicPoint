@@ -126,7 +126,7 @@ namespace SP.UI
             new ControlEntry("R", "recargar el arma", ControlContext.FpsAPie, SP.Player.KeyBindings.Recargar),
             new ControlEntry("R", "alternar munición explosiva / perforante", ControlContext.VehiculoArtillero),
 
-            new ControlEntry("Ctrl", "agacharse (mantener)", ControlContext.FpsAPie),
+            new ControlEntry("X", "agacharse (mantener)", ControlContext.FpsAPie, SP.Player.KeyBindings.Agacharse),
             new ControlEntry("Espacio", "saltar (también trepa obstáculos bajos)", ControlContext.FpsAPie, SP.Player.KeyBindings.Saltar),
             new ControlEntry("Q", "tocar apuntando: terreno = que te sigan, enemigo = atacar, aliado herido = curar, muro destructible = demoler, panel/computadora = enviar al que corresponde (mantener = radial)", ControlContext.FpsAPie, SP.Player.KeyBindings.CiclarPosesion),
             new ControlEntry("E", "mantener 1 s mientras operás la radio: soltarla (el reloj del helicóptero se detiene; un toque NO la suelta)", ControlContext.FpsAPie, SP.Player.KeyBindings.Interactuar),
@@ -154,7 +154,7 @@ namespace SP.UI
             new ControlEntry("Arrastrar", "seleccionar a todos los aliados del recuadro", ControlContext.Rts),
             new ControlEntry("Clic der.", "mover a la selección al punto bajo el cursor (o atacar al enemigo señalado)", ControlContext.Rts),
             new ControlEntry("Shift+Clic", "sumar a la selección sin perder lo ya elegido", ControlContext.Rts),
-            new ControlEntry("Ctrl+A", "seleccionar a toda la escuadra viva", ControlContext.Rts),
+            new ControlEntry("G+A", "seleccionar a toda la escuadra viva", ControlContext.Rts),
             new ControlEntry("X", "cancelar la orden de la selección y volver a patrullar", ControlContext.Rts),
             new ControlEntry("Espacio", "recentrar la cámara en la escuadra", ControlContext.Rts, SP.Player.KeyBindings.Recentrar),
             new ControlEntry("F", "focalizar en el seleccionado o poseído", ControlContext.Rts, SP.Player.KeyBindings.FocalizarRts),
@@ -163,7 +163,7 @@ namespace SP.UI
             new ControlEntry("`", "mantener: orbitar la cámara con el mouse (girar e inclinar)", VistasRts, SP.Player.KeyBindings.RotarCamaraRts),
 
             new ControlEntry("1 / 2 / 3", "seleccionar al soldado 1, 2 o 3 de la escuadra (también F1 / F2 / F3; Shift suma; doble toque lleva la cámara)", ControlContext.Rts),
-            new ControlEntry("Ctrl+4..9", "guardar la selección como grupo de control", ControlContext.Rts),
+            new ControlEntry("G+4..9", "guardar la selección como grupo de control", ControlContext.Rts),
             new ControlEntry("4..9", "recuperar el grupo de control (doble toque: además lleva la cámara ahí)", ControlContext.Rts),
             new ControlEntry("Shift+Clic der.", "encolar el destino detrás de las órdenes ya dadas", ControlContext.Rts),
             new ControlEntry("Clic der.", "mantener: vista previa de la formación antes de soltar la orden", ControlContext.Rts),

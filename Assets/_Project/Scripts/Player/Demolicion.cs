@@ -148,7 +148,7 @@ namespace SP.Player
     }
 
     // Componente del soldado de asalto. Dos modos:
-    //  * jugador: si lo manejas, se agacha (Ctrl), quieto y apuntando a un obstaculo a <= 4,5 m
+    //  * jugador: si lo manejas, se agacha ([X]), quieto y apuntando a un obstaculo a <= 4,5 m
     //    carga durante 4 s (anillo en pantalla) y estalla.
     //  * aliado: la orden "ASALTO DEMUELE" del radial lo manda al muro, se agacha 4 s y lo vuela.
     public class DemoledorAsalto : MonoBehaviour
@@ -304,7 +304,7 @@ namespace SP.Player
             float distancia = m != null ? Demolicion.DistanciaA(yo, m) : 0f;
             bool valido = demolible && distancia <= Demolicion.AlcanceMaximo;
             // Pedido explicito: "cambia CTRL por E". Ahora se mantiene [E] (la habilidad de clase) quieto frente al muro; agacharse
-            // con [Ctrl] sigue valiendo (compatibilidad), pero ya no hace falta.
+            // con [X] sigue valiendo (compatibilidad), pero ya no hace falta.
             bool eSostenida = driver.EspecialSostenido;
             // Bug #306: Q sobre el generador arranca la carga sola (sin mantener [E]); se suelta si te alejas mas de 1 m de donde la pediste.
             if (auto && (yo.transform.position - posAuto).sqrMagnitude > 1f) auto = false;
