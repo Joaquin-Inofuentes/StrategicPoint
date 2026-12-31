@@ -35,6 +35,7 @@ namespace SP.Vida.Fauna
             {
                 case "bovidos-01":   // ubre, manchas y cuernos romos
                     Cuerno(0.1f, V(0.25f, 0f, 0f), V(0.55f, 0.18f, 0f), V(0.6f, 0.34f, 0.08f));
+                    c.Elip(tronco, 0, V(w * 0.5f, ry * 0.95f, l * 0.45f), V(0f, 0f, 0f));   // barril: el tronco era un tubo fino y la mancha del lomo flotaba
                     c.Elip(cadera, 2, V(w * 0.3f, ry * 0.55f, l * 0.18f), V(0f, -ry * 0.95f, l * 0.14f));
                     for (int i = -1; i <= 1; i += 2)
                         for (int k = 0; k <= 1; k++)

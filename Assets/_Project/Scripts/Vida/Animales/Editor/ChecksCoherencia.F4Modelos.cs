@@ -49,6 +49,23 @@ namespace SP.EditorTools
             return f;
         }
 
+        // Ningun animal tiene piezas flotando (manchas, cuernos, colas separadas del cuerpo), posado quieto.
+        [Coherencia("F4-G-ANIMALES-ENTEROS")]
+        static List<string> F4AnimalesEnteros()
+        {
+            var f = new List<string>(); var vista = new VistaAnimales();
+            foreach (var ficha in FabricaAnimales.Cargar().Todos)
+            {
+                var padre = new GameObject("x");
+                var c = (CuerpoAnimal)vista.Armar(ficha, padre.transform);
+                c.Posar(SP.Vida.Clips.Quieto, 0f, 0f);
+                var sueltas = PiezasDespegadas.Revisar(c, PiezasDespegadas.Holgura(c));
+                if (sueltas.Count > 0) f.Add(ficha.Id + " " + ficha.Nombre + ": " + string.Join(" + ", sueltas));
+                Object.DestroyImmediate(padre);
+            }
+            return f;
+        }
+
         // Cada animal del catalogo, con la capsula apagada como la deja la fauna de paisaje: el tiro de un soldado le saca vida y lo mata.
         [Coherencia("F4-G-DANO")]
         static List<string> F4DanoALaFauna()
