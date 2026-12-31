@@ -80,7 +80,7 @@ namespace SP.UI.Inicio
             dispuesto = lienzo;
             bool vertical = PiezasDeMenu.EsVertical(lienzo);
             float k = PiezasDeMenu.EscalaDe(lienzo);
-            float ancho = Mathf.Min(lienzo.x - 40f, 620f * k), altoPregunta = 56f * k, aire = 14f * k, altoAtras = PiezasDeMenu.AltoDeBoton * k;
+            float ancho = Mathf.Min(lienzo.x - 40f, 620f * k), altoPregunta = (vertical ? 68f : 56f) * k, aire = 14f * k, altoAtras = PiezasDeMenu.AltoDeBoton * k;
             var boton = vertical ? new Vector2(ancho - aire * 2f, 190f * k) : new Vector2((ancho - aire * 3f) * 0.5f, 190f);
             float alto = aire + altoPregunta + aire + (vertical ? boton.y * 2f + aire : boton.y) + aire + altoAtras + aire;
             PiezasDeMenu.Poner(Caja, Vector2.zero, new Vector2(ancho, alto));
@@ -113,9 +113,10 @@ namespace SP.UI.Inicio
             marca.gameObject.SetActive(sobra > 44f * k);
             PiezasDeMenu.Poner(marca, new Vector2(0f, alto * 0.5f + sobra * 0.5f), new Vector2(ancho, 40f * k), 30f * k);
             Estilo.Letra(marca, true);
+            var ambar = pregunta.GetComponent<PalabraDeColor>();
+            if (ambar == null) ambar = pregunta.gameObject.AddComponent<PalabraDeColor>();   // antes que Letra, que le pone la sombra
+            ambar.Palabra = "TUTORIAL"; ambar.Color = Estilo.Ambar;
             Estilo.Letra(pregunta, true, Color.white);
-            pregunta.supportRichText = true;
-            pregunta.text = Pregunta.Replace("TUTORIAL", "<color=#FFB000>TUTORIAL</color>");
             Estilo.Placa(Si, "btn_si"); Estilo.Placa(No, "btn_no"); Estilo.Placa(Atras, "btn_secundario");
             Estilo.Icono(Atras, "atras", 24f * k, 34f * k);
             Estilo.Letra(textoSi, true); Estilo.Letra(textoNo, true); Estilo.Letra(detalleSi, false); Estilo.Letra(detalleNo, false);

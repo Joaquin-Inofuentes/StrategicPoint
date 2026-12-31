@@ -158,12 +158,12 @@ def iconos():
             d.ellipse([x - 90, y - 90, x + 90, y + 90], fill=B)
             d.text((x - 4, y), c, font=fuente, fill=N, anchor="mm")
     icono("puestos", puestos)
-    def vias(d):
+    def moba(d):
         d.line([(150, 460), (230, 50)], fill=B, width=34)
         d.line([(362, 460), (282, 50)], fill=B, width=34)
         for i, y in enumerate((110, 200, 300, 410)):
             d.line([(150 - i * 14, y), (362 + i * 14, y)], fill=B, width=28)
-    icono("vias", vias)
+    icono("moba", moba)
     def mapa(d):
         d.polygon([(40, 130), (180, 80), (332, 140), (472, 90), (472, 382), (332, 432), (180, 372), (40, 422)], outline=B, width=30)
         d.line([(180, 80), (180, 372)], fill=B, width=24)
@@ -176,7 +176,7 @@ def iconos():
         d.rectangle([330, 186, 490, 216], fill=B)
         for x in range(110, 450, 70):
             d.ellipse([x - 24, 336, x + 24, 384], fill=N)
-    icono("vehiculo", tanque)
+    icono("vehiculos", tanque)
     def tornado(d):
         for i, (x0, x1) in enumerate(((60, 452), (110, 420), (150, 370), (195, 340), (225, 300), (250, 285))):
             d.rounded_rectangle([x0, 70 + i * 68, x1, 112 + i * 68], 20, fill=B)
@@ -223,6 +223,9 @@ def fondo():
     sol = Image.new("L", (w, h), 0)
     ImageDraw.Draw(sol).ellipse([1020, 560, 1380, 800], fill=255)
     cielo = Image.composite(Image.new("RGBA", (w, h), (255, 214, 130, 255)), cielo, sol.filter(ImageFilter.GaussianBlur(90)))
+    bruma = Image.new("L", (w, h), 0)   # claridad detras de la escuadra, para que se recorte
+    ImageDraw.Draw(bruma).ellipse([1180, 700, 1900, 990], fill=150)
+    cielo = Image.composite(Image.new("RGBA", (w, h), (214, 120, 70, 255)), cielo, bruma.filter(ImageFilter.GaussianBlur(70)))
     escena = Image.open("Logs/fondo_menu.png").convert("RGBA").resize((w, h))
     cielo.alpha_composite(escena)
     d = ImageDraw.Draw(cielo)
@@ -234,7 +237,7 @@ def fondo():
         x, y, r = random.randrange(w), random.randrange(520, h), random.choice((1, 1, 2, 2, 3))
         d.ellipse([x, y, x + r, y + r], fill=(255, random.randrange(130, 200), 60, 255))
     vin = Image.new("L", (w, h), 0)
-    ImageDraw.Draw(vin).ellipse([-300, -200, w + 300, h + 200], fill=255)
+    ImageDraw.Draw(vin).ellipse([-300, -200, w + 300, h + 420], fill=255)
     vin = vin.filter(ImageFilter.GaussianBlur(220))
     final = Image.composite(cielo, Image.new("RGBA", (w, h), (4, 6, 12, 255)), vin).convert("RGB")
     final.save(f"{OUT}/fondo.jpg", quality=90)
@@ -250,8 +253,8 @@ def miniaturas():
         "libreta": ("3_zombis", .25, .45, 1.6, (190, 140, 70)), "zombis": ("3_zombis", .62, .45, 1.5, (170, 40, 30)),
         "olas": ("4_horda", .60, .45, 1.5, (220, 110, 40)), "cooperativo": ("1_campana", .30, .55, 1.6, (90, 100, 130)),
         "bandera": ("7_bandera", .63, .70, 1.8, (70, 100, 170)), "puestos": ("7_bandera", .40, .55, 1.3, (120, 90, 140)),
-        "vias": ("6_moba", .60, .45, 1.6, (200, 130, 60)), "rts": ("5_rts", .40, .55, 1.3, (60, 140, 80)),
-        "vehiculo": ("8_artillero", .72, .72, 1.9, (210, 120, 40)), "catastrofes": ("2_puente", .55, .25, 1.7, (70, 90, 130)),
+        "moba": ("6_moba", .60, .45, 1.6, (200, 130, 60)), "rts": ("5_rts", .40, .55, 1.3, (60, 140, 80)),
+        "vehiculos": ("8_artillero", .72, .72, 1.9, (210, 120, 40)), "catastrofes": ("2_puente", .55, .25, 1.7, (70, 90, 130)),
         "historia": ("3_zombis", .80, .35, 2.0, (150, 110, 60)), "bestiario": ("2_puente", .75, .55, 2.0, (110, 80, 130)),
         "galerias": ("4_horda", .40, .55, 1.3, (180, 130, 60)),
     }
