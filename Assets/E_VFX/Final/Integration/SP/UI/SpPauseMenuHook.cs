@@ -38,6 +38,9 @@ namespace DaVinci.VFXFinal.Integration.SP.UI
         /// <summary>
         /// Agrega el botón si falta. Devuelve true si la pausa de esta escena tiene el botón (nuevo o ya puesto).
         /// </summary>
+        public const string DevArgument = "-efectosvfx";
+        public static bool ButtonInPauseMenu => System.Array.IndexOf(System.Environment.GetCommandLineArgs(), DevArgument) >= 0;
+
         public bool TryInstall()
         {
             global::SP.Presentation.PauseController pause = FindPause();
@@ -50,6 +53,14 @@ namespace DaVinci.VFXFinal.Integration.SP.UI
             Transform panel = pause.transform.Find(PausePanelName);
             if (panel == null)
             {
+                return false;
+            }
+
+            // Fase 3: el boton ya no va en el menu de pausa del jugador (el panel se sigue abriendo con F6). Para verlo en la
+            // pausa, como antes, hay que arrancar con el argumento de desarrollo.
+            if (!ButtonInPauseMenu)
+            {
+                _button = null;
                 return false;
             }
 

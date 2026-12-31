@@ -227,7 +227,7 @@ namespace SP.EditorTools
             }
 
             // 2) Un modo con botones propios (vehiculos) y uno de campana: pausa, configuraciones, controles, confirmar y boton tactil.
-            foreach (var escena in new[] { "Secuencia_Moto", "SC_TestLevel" })
+            foreach (var escena in new[] { "Secuencia_Moto", "SC_TestLevel", "SC_Zombi_N1" })
             {
                 SceneManager.LoadScene(escena);
                 yield return Cuadros(5);
@@ -238,7 +238,7 @@ namespace SP.EditorTools
                     yield return null;
                 }
                 if (pc == null || !pc.PuedeAbrirse) { fallas++; Debug.LogError("[PausaEscenas] sin partida para fotografiar en " + escena); continue; }
-                string id = escena == "SC_TestLevel" ? "campana" : "vehiculos";
+                string id = escena == "SC_TestLevel" ? "campana" : escena == "SC_Zombi_N1" ? "salnegra" : "vehiculos";
                 BotonDePausaTactil.Forzar = true;
                 foreach (var (w, h) in Tamanos) yield return Foto(carpeta, id + "_partida_boton_tactil", w, h);
                 BotonDePausaTactil.Forzar = false;
