@@ -202,7 +202,7 @@ namespace SP.Player
         static readonly Dictionary<string, Virtual> virtuales = new Dictionary<string, Virtual>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ReiniciarVirtuales() => virtuales.Clear();
+        static void ReiniciarVirtuales() { virtuales.Clear(); rotulos.Clear(); }
 
         public static void FijarVirtual(string actionId, bool apretada)
         {
@@ -212,6 +212,18 @@ namespace SP.Player
             v.Solto = !apretada && v.Apretada;
             v.Apretada = apretada;
             virtuales[actionId] = v;
+        }
+
+        // Con la capa tactil en pantalla los carteles no pueden decir "[E]": no hay teclas. Cada accion que tiene boton lleva su rotulo
+        // ("USAR", "GRANADA"...) y Texto()/Etiqueta() lo usan en lugar de la tecla; TeclasEnPantalla reescribe lo que ya esta dibujado.
+        static readonly Dictionary<string, string> rotulos = new Dictionary<string, string>();
+        public static bool HayRotulos => rotulos.Count > 0;
+        public static void FijarRotulos(IEnumerable<KeyValuePair<string, string>> nuevos)
+        {
+            bool habia = rotulos.Count > 0;
+            rotulos.Clear();
+            if (nuevos != null) foreach (var kv in nuevos) rotulos[kv.Key] = kv.Value;
+            if (habia || rotulos.Count > 0) Avisar();
         }
 
         public static bool VirtualApretada(string actionId) => virtuales.TryGetValue(actionId, out var v) && v.Apretada;
@@ -327,6 +339,7 @@ namespace SP.Player
         {
             get
             {
+                if (rotulos.Count > 0) return true;   // con rotulos tactiles hay carteles que reescribir aunque las teclas sean las de fabrica
                 if (versionHay == Version) return hay;
                 EnsureLoaded();
                 hay = false;
@@ -373,7 +386,7 @@ namespace SP.Player
         }
 
         // Etiqueta de la tecla VIGENTE de una accion, p. ej. Etiqueta(Interactuar) = "E" (o "X" si el jugador la reasigno).
-        public static string Etiqueta(string actionId) => NombreDeTecla(Get(actionId));
+        public static string Etiqueta(string actionId) => rotulos.Count > 0 && rotulos.TryGetValue(actionId, out var ro) ? ro : NombreDeTecla(Get(actionId));
 
         // La misma, entre corchetes: "[E]".
         public static string Corchetes(string actionId) => "[" + Etiqueta(actionId) + "]";
@@ -397,6 +410,7 @@ namespace SP.Player
                 texto = reToken.Replace(texto, m =>
                 {
                     if (!tokenAAccion.TryGetValue(m.Groups[1].Value, out var accion)) return m.Value;
+                    if (rotulos.Count > 0 && rotulos.TryGetValue(accion, out var ro)) return "[" + ro + "]";
                     var k = Get(accion);
                     return k == Key.None ? m.Value : "[" + NombreDeTecla(k) + "]";
                 });

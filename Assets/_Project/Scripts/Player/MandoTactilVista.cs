@@ -46,7 +46,6 @@ namespace SP.Player
         readonly List<RaycastResult> golpes = new List<RaycastResult>();
         PointerEventData puntero;
 
-        static readonly string[] Rotulos = { "FUEGO", "MIRA", "RECARGA", "ARMA", "GRANADA", "CUCHILLO", "SOLDADO", "USAR", "SALTO", "AGACHAR", "PAUSA" };
         static readonly Color ColorFondo = new Color(0.06f, 0.08f, 0.10f, 0.42f), ColorApretado = new Color(1f, 0.82f, 0.22f, 0.62f),
             ColorEncendido = new Color(0.30f, 0.62f, 0.95f, 0.62f), ColorIcono = new Color(1f, 1f, 1f, 0.92f);
 
@@ -106,7 +105,7 @@ namespace SP.Player
                 t.transform.SetParent(fondos[i].transform, false);
                 var tx = t.GetComponent<Text>();
                 tx.font = SP.Presentation.FuentesBelicas.Para(12);
-                tx.text = Rotulos[i]; tx.alignment = TextAnchor.MiddleCenter; tx.color = ColorIcono; tx.raycastTarget = false;
+                tx.text = MandoTactil.Rotulos[i]; tx.alignment = TextAnchor.MiddleCenter; tx.color = ColorIcono; tx.raycastTarget = false;
                 tx.horizontalOverflow = HorizontalWrapMode.Overflow; tx.verticalOverflow = VerticalWrapMode.Overflow;
                 rotulos[i] = tx;
             }

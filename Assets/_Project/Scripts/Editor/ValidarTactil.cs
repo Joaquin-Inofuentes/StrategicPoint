@@ -43,7 +43,7 @@ namespace SP.EditorTools
         public static void Correr()
         {
             SessionState.SetBool(Clave, true);
-            EditorSceneManager.OpenScene("Assets/_Project/Scenes/Zombis/" + ModoZombi.Escena(Capitulo()) + ".unity");
+            EditorSceneManager.OpenScene(Operacion ? "Assets/_Project/Scenes/SC_Operacion.unity" : "Assets/_Project/Scenes/Zombis/" + ModoZombi.Escena(Capitulo()) + ".unity");
             EditorApplication.isPlaying = true;
         }
 
@@ -61,6 +61,9 @@ namespace SP.EditorTools
             int i = Array.IndexOf(a, nombre);
             return i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
         }
+        // -operacion: en vez de Sal Negra, la campana (SC_Operacion, objetivo 1): solo fotos y medida de encimes contra su HUD.
+        static bool Operacion => Array.IndexOf(Environment.GetCommandLineArgs(), "-operacion") >= 0;
+        static string prefijo = "";
         static int Capitulo() => int.TryParse(Arg("-capitulo"), out int c) ? c : 1;
 
         static void Paso()
@@ -74,7 +77,7 @@ namespace SP.EditorTools
                 InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
                 InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
                 limite = Time.realtimeSinceStartup + 1200f;
-                rutina = Aplanar(Todo());
+                rutina = Aplanar(Operacion ? EnLaOperacion() : Todo());
             }
             EditorApplication.QueuePlayerLoopUpdate();
             bool sigue;
@@ -85,7 +88,7 @@ namespace SP.EditorTools
             informe.Insert(0, (fallas == 0 ? "OK" : "FALLO") + $" {fallas} fallas");
             Directory.CreateDirectory("Temp");
             File.WriteAllLines(Resultado, informe);
-            File.WriteAllLines(Path.Combine(salida, "validacion.txt"), informe);
+            File.WriteAllLines(Path.Combine(salida, Operacion ? "validacion_operacion.txt" : "validacion.txt"), informe);
             SessionState.SetBool(Clave, false);
             EditorApplication.update -= Paso;
             EditorApplication.Exit(fallas == 0 ? 0 : 1);
@@ -159,6 +162,40 @@ namespace SP.EditorTools
                     if (libre) return p;
                 }
             return new Vector2(d.Ancho * 0.5f, d.Alto * 0.5f);
+        }
+
+        // ------------------------------------------------------------ la campana (HUD de la Operacion)
+        static IEnumerator EnLaOperacion()
+        {
+            prefijo = "operacion_";
+            Time.captureDeltaTime = 1f / 30f;
+            yield return Esperar(() => SP.Operacion.OperacionDirector.Instancia != null, 120f);
+            yield return Cuadros(10);
+            Dato(OperacionPrueba.Arrancar(1));
+            yield return Esperar(() => PlayerInputDriver.Activo != null && PlayerInputDriver.Activo.enabled && PlayerInputDriver.Activo.Brain != null && PlayerInputDriver.Activo.Brain.Current != null
+                && PlayerInputDriver.Activo.Rig != null && PlayerInputDriver.Activo.Rig.Mode == SP.CameraSystem.ControlMode.Fps, 120f);
+            var drv = PlayerInputDriver.Activo;
+            if (drv == null || drv.Brain == null || drv.Brain.Current == null) { Anotar(false, "la Operacion no arranco con un soldado a pie"); yield break; }
+            yield return Segundos(3f);
+            ModoDios.Poner(true);
+            yield return Foto("antes");
+            PrepararPantalla();
+            yield return Cuadros(3);
+            MandoTactilVista.Forzar = true;
+            yield return Cuadros(4);
+            var vista = MandoTactilVista.Instancia;
+            Anotar(vista != null && MandoTactil.Activo && vista.Visible, "en la Operacion la capa aparece con un soldado a pie");
+            if (vista == null) yield break;
+            var d = vista.Disposicion; var s = drv.Brain.Current;
+            Vector3 p0 = s.transform.position;
+            Dedo(1, d.StickCentro, UnityEngine.InputSystem.TouchPhase.Began); yield return Cuadros(2);
+            Dedo(1, d.StickCentro + Vector2.up * d.StickRadio * 0.7f, UnityEngine.InputSystem.TouchPhase.Moved);
+            yield return Segundos(1f);
+            Dedo(1, d.StickCentro, UnityEngine.InputSystem.TouchPhase.Ended); yield return Cuadros(3);
+            Anotar((s.transform.position - p0).magnitude > 1f, $"en la Operacion el stick mueve al soldado {(s.transform.position - p0).magnitude:0.00} m");
+            yield return Foto("despues");
+            MandoTactilVista.ToquesDePrueba.Clear();
+            ModoDios.Poner(false);
         }
 
         // ------------------------------------------------------------ el guion
@@ -388,7 +425,7 @@ namespace SP.EditorTools
                 var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
                 tex.ReadPixels(new Rect(0, 0, w, h), 0, 0); tex.Apply();
                 RenderTexture.active = previo;
-                File.WriteAllBytes($"{salida}/{nombre}_{w}x{h}.jpg", tex.EncodeToJPG(85));
+                File.WriteAllBytes($"{salida}/{prefijo}{nombre}_{w}x{h}.jpg", tex.EncodeToJPG(85));
                 UnityEngine.Object.DestroyImmediate(tex);
                 if (medir && nombre == "despues" && vista != null) Medir(vista, w, h);
                 MandoTactilVista.ToquesDePrueba.Clear();
@@ -427,6 +464,9 @@ namespace SP.EditorTools
                 float x0 = float.MaxValue, y0 = float.MaxValue, x1 = float.MinValue, y1 = float.MinValue;
                 float k = 1f / t.pixelsPerUnit;
                 for (int i = 0; i < verts.Count; i++) { var p = verts[i].position * k; x0 = Mathf.Min(x0, p.x); y0 = Mathf.Min(y0, p.y); x1 = Mathf.Max(x1, p.x); y1 = Mathf.Max(y1, p.y); }
+                // Un texto que ajusta a su caja no dibuja fuera de ella a lo ancho (y el generador puede venir de otro tamano de pantalla).
+                if (t.horizontalOverflow == HorizontalWrapMode.Wrap) { x0 = Mathf.Max(x0, rt.rect.xMin); x1 = Mathf.Min(x1, rt.rect.xMax); }
+                if (t.verticalOverflow == VerticalWrapMode.Truncate) { y0 = Mathf.Max(y0, rt.rect.yMin); y1 = Mathf.Min(y1, rt.rect.yMax); }
                 a = rt.TransformPoint(new Vector3(x0, y0)); b = rt.TransformPoint(new Vector3(x1, y1));
             }
             else
@@ -448,6 +488,9 @@ namespace SP.EditorTools
         // Los controles tactiles contra todo lo visible del HUD de la partida en ese tamano.
         static void Medir(MandoTactilVista vista, int w, int h)
         {
+            // Los textos se regeneran a este tamano antes de medirlos (si no, sus letras vienen del tamano anterior).
+            foreach (var t in UnityEngine.Object.FindObjectsByType<Text>(FindObjectsInactive.Exclude)) t.SetAllDirty();
+            Canvas.ForceUpdateCanvases();
             var d = vista.Disposicion;
             var controles = new List<(string, Rect)> { ("stick", d.RectDelStick) };
             for (int i = 0; i < DisposicionTactil.Botones; i++) controles.Add((((BotonTactil)i).ToString(), d.RectDe((BotonTactil)i)));
@@ -459,6 +502,9 @@ namespace SP.EditorTools
             {
                 if (!g.enabled || g.canvas == null || g.canvas.rootCanvas == vista.GetComponent<Canvas>() || g == fondoMundo) continue;
                 if (!g.canvas.rootCanvas.enabled || g.canvas.rootCanvas.renderMode == RenderMode.WorldSpace) continue;
+                // Fuera de la medida: lo que es de depuracion (modo dios, reporte de bug), las manchas del lente y las flechas que siguen a los aliados.
+                string ruta = Ruta(g.transform);
+                if (ruta.Contains("ModoDiosView") || ruta.Contains("SesionLog") || ruta.Contains("LenteSucia") || ruta.Contains("OffscreenAllies")) continue;
                 if (Opacidad(g) < 0.08f || !RectDe(g, out var r)) continue;
                 if (g is Image im && im.sprite == null && im.color.a < 0.2f) continue;
                 if (r.width * r.height > 0.35f * w * h) continue;   // velos y vinetas de pantalla entera

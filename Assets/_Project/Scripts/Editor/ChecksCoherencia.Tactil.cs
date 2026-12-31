@@ -246,6 +246,15 @@ namespace SP.EditorTools
                     if (KeyBindings.HeldSeconds(KeyBindings.Interactuar) < 0.9f) f.Add($"{donde}: USAR mantenido no informa los segundos");
                     Levantar(); KeyBindings.WasTapped(KeyBindings.Interactuar, 0.3f);
 
+                    // Los carteles nombran el boton, no la tecla, mientras la capa esta; al apagarla vuelven a la tecla.
+                    string cartel = "[E] ABRIR · SOLTA [G] PARA LANZAR · [F] CUCHILLO · [R] · [C] · [TAB] VISTA";
+                    string tactil = KeyBindings.Texto(cartel);
+                    if (tactil != "[USAR] ABRIR · SOLTA [GRANADA] PARA LANZAR · [CUCHILLO] CUCHILLO · [RECARGA] · [SOLDADO] · [TAB] VISTA") f.Add($"{donde}: con la capa los carteles dicen '{tactil}'");
+                    if (!KeyBindings.HayReasignadas) f.Add($"{donde}: con la capa nadie reescribe los carteles ya dibujados");
+                    MandoTactil.Activo = false;
+                    if (KeyBindings.Texto(cartel) != cartel || KeyBindings.HayRotulos) f.Add($"{donde}: al apagar la capa los carteles no vuelven a las teclas");
+                    MandoTactil.Activo = true;
+
                     // En un vehiculo solo existen USAR y PAUSA: FUEGO no se puede apretar y el dedo gira.
                     dedos.Clear(); dedos.Add(new ToqueTactil(77, d.Centro[(int)BotonTactil.Disparar]));
                     MandoTactil.Procesar(dedos, d, null, (1 << (int)BotonTactil.Interactuar) | (1 << (int)BotonTactil.Pausa));

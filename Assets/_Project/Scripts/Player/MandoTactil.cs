@@ -200,7 +200,26 @@ namespace SP.Player
         static readonly bool[] sostenidoAntes = new bool[DisposicionTactil.Botones];
 
         // true mientras la capa esta en pantalla y manda (la vista lo pone). Con false nada de aca llega al juego.
-        public static bool Activo { get; set; }
+        public static bool Activo
+        {
+            get => activo;
+            set
+            {
+                if (activo == value) return;
+                activo = value;
+                // Los carteles dejan de nombrar teclas ("[E] ABRIR") y nombran el boton ("[USAR] ABRIR"); al apagarse, vuelven.
+                if (!value) KeyBindings.FijarRotulos(null);
+                else
+                {
+                    var r = new List<KeyValuePair<string, string>>();
+                    foreach (var t in teclas) r.Add(new KeyValuePair<string, string>(t.accion, Rotulos[(int)t.boton]));
+                    KeyBindings.FijarRotulos(r);
+                }
+            }
+        }
+        static bool activo;
+        // El nombre de cada boton, como se lee en pantalla (mismo orden que BotonTactil).
+        public static readonly string[] Rotulos = { "FUEGO", "MIRA", "RECARGA", "ARMA", "GRANADA", "CUCHILLO", "SOLDADO", "USAR", "SALTO", "AGACHAR", "PAUSA" };
         // true si hubo un dedo apoyado hace muy poco: el clic de mouse que algunos navegadores inventan tras un toque no dispara.
         public static bool IgnorarMouse => Activo && Time.unscaledTime - ultimoToque < 0.6f && ultimoToque > 0f;
         static float ultimoToque;
@@ -230,7 +249,7 @@ namespace SP.Player
         public static void Reiniciar()
         {
             Soltar();
-            Activo = false; Apuntando = false; Agachado = false; ultimoToque = 0f;
+            activo = false; KeyBindings.FijarRotulos(null); Apuntando = false; Agachado = false; ultimoToque = 0f;
         }
 
         // Suelta todo (pausa, cambio de escena, capa apagada): ningun boton queda apretado ni ningun dedo con dueno.
