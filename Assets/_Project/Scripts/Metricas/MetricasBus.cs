@@ -32,5 +32,15 @@ namespace SP.Metricas
         public const string CargaTiempo = "carga_tiempo";            // escena, segundos, golpes (punios + patadas del minijuego)
         public const string Pausa = "pausa";                         // motivo: tecla | puntero | boton | foco ; abierta: true/false
         public const string PantallaVista = "pantalla_vista";        // pantalla (para saber donde abandonan)
+
+        // Los que arma el propio sistema de metricas (SP.Metricas.Partida y ControladorDeMetricas).
+        public const string SesionInicio = "sesion_inicio";
+        public const string SesionFin = "sesion_fin";
+        public const string PartidaInicio = "partida_inicio";
+        public const string PartidaFin = "partida_fin";
+        public const string PartidaAbandono = "partida_abandono";
+        public const string JugadorMuerte = "jugador_muerte";
+        public const string TutorialPaso = "tutorial_paso";          // tutorial, paso, pasos_total, tiempo_s
+        public const string TutorialFin = "tutorial_fin";            // tutorial, completado, paso, pasos_total, duracion_s
     }
 }

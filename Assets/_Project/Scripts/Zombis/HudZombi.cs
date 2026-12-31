@@ -188,6 +188,7 @@ namespace SP.Zombis
             final = siguiente != null ? Ventana(encabezado, out textoFinal, ("SIGUIENTE CAPITULO", siguiente), ("JUGAR DE NUEVO", repetir), ("MENU PRINCIPAL", menu))
                 : Ventana(encabezado, out textoFinal, ("JUGAR DE NUEVO", repetir), ("MENU PRINCIPAL", menu));
             textoFinal.text = resumen;
+            SP.UI.Transiciones.Resultado(final, true);   // fase 3: entra con fundido y sonido
         }
 
         GameObject Ventana(string encabezado, out Text detalle, params (string, Action)[] botones)

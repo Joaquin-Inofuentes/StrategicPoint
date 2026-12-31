@@ -117,7 +117,7 @@ namespace SP.Rts
 
         void OnDestroy() { if (d != null) d.AvisoDeTexto -= Mostrar; }
 
-        void Recargar(string escena)
+        public void Recargar(string escena)
         {
             c.Pausar(false);
             if (SP.Red.CampanaEnRed.SoyInvitado && escena == RtsDirector.Escena) { d.Avisar(d.Vista, "La revancha la pide el anfitrion"); return; }
@@ -227,9 +227,11 @@ namespace SP.Rts
             if (todo || relojDeMapa <= 0f) { relojDeMapa = 0.3f; Minimapa(); PintarNiebla(); }
             panelArbol.SetActive(c.Arbol);
             if (c.Arbol) textoArbol.text = TextoDelArbol(b);
-            panelPausa.SetActive(c.Pausado);
+            if (panelPausa.activeSelf) panelPausa.SetActive(false);   // fase 3: la pausa es la comun (PauseController); esta ventana ya no se muestra
+            bool finalYaEstaba = panelFinal.activeSelf;
             panelFinal.SetActive(d.Terminada);
-            if (d.Terminada) textoFinal.text = TextoFinal();
+            if (d.Terminada && !finalYaEstaba) SP.UI.Transiciones.Entrar(panelFinal);   // fase 3: fundido (el sonido lo pone SonidosDeRts.Fin)
+            if (d.Terminada) { d.MedirFin(); textoFinal.text = TextoFinal(); }   // fase 3: el fin de partida se mide antes de armar el texto (dice si fue record)
             if (d.Terminada && d.Ganador == d.Vista && !SP.UI.Modos.CatalogoDeModos.Completado("rts")) SP.UI.Modos.CatalogoDeModos.MarcarGanado("rts");
         }
 
@@ -406,6 +408,7 @@ namespace SP.Rts
         string TextoFinal()
         {
             var sb = new StringBuilder(d.Ganador == d.Vista ? "VICTORIA" : "DERROTA");
+            if (SP.Metricas.Partida.UltimaFueRecord) sb.Append("  ·  ").Append(SP.Metricas.Partida.TextoDeRecord);
             int s = (int)d.Tiempo;
             sb.Append("\n").Append(d.MotivoDeFin).Append($"\nDuracion {s / 60:00}:{s % 60:00}\n\n");
             foreach (var t in new[] { TeamId.Player, TeamId.Enemy })

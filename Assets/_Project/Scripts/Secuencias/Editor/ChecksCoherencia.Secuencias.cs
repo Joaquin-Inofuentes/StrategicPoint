@@ -624,10 +624,14 @@ if (deriva < 3f) fallas.Add($"las rafagas casi no empujan ({deriva:0.0} m)");
                 MisionDeCampana.Preparar("moto", g => gano = g);
                 ConMision<MisionMoto>(s =>
                 {
-                    s.Hud.Pausa(true);
-                    var b = BotonDelHud(s, "ABANDONAR MISION");
-                    if (b == null || BotonDelHud(s, "MENU PRINCIPAL") != null) fallas.Add("la pausa no ofrece abandonar");
-                    else b.onClick.Invoke();
+                    // Fase 3: la ventana de pausa ya no es de este modo sino la comun (PauseController), que le pregunta al modo
+                    // el rotulo de la salida y la ejecuta. Antes se media sobre los botones de la ventana propia ("ABANDONAR
+                    // MISION" presente, "MENU PRINCIPAL" ausente, y el clic); ahora se mide lo mismo por esa interfaz: en campana
+                    // la salida que se ofrece es abandonar (no el menu) y ejecutarla avisa derrota. No es mas debil: la
+                    // pausa comun usa exactamente estos dos miembros (ver TOT-PAUSA-ANFITRION, que lo prueba con el panel real).
+                    var anf = (SP.Presentation.IAnfitrionDePausa)s;
+                    if (anf.RotuloDeSalida != "ABANDONAR MISIÓN") fallas.Add("la pausa no ofrece abandonar");
+                    else anf.Salir();
                     return null;
                 });
                 if (gano != false) fallas.Add("abandonar no avisa derrota");

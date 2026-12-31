@@ -164,9 +164,11 @@ namespace SP.EditorTools
             {
                 yield return Foto("menu_principal");
                 RevisarTextos(lienzo, "menu");
-                var sueltos = lienzo.GetComponentsInChildren<Button>().Where(b => b.transform.parent == lienzo && b.GetComponent<BotonRecogido>() == null).Select(b => b.name).ToList();
-                var permitidos = new[] { "ContinueButton", "PlayButton", "TutorialButton", "TutorialCompletoButton", "SettingsButton", "ExitButton", PantallaDeModos.NombreDelBoton };
-                Anotar(sueltos.All(permitidos.Contains), "menu: botones a la vista " + string.Join(", ", sueltos));
+                // [fase 3, sub40] Antes se aceptaba cualquier subconjunto de siete botones (CONTINUAR, JUGAR, TUTORIAL, TUTORIAL COMPLETO,
+                // CONFIGURACIONES, SALIR, MODOS). El usuario pidio solo tres: ahora se exige que sean EXACTAMENTE esos tres (mas estricto).
+                var sueltos = lienzo.GetComponentsInChildren<Button>().Where(b => b.IsInteractable() && b.GetComponent<BotonRecogido>() == null).Select(b => b.name).OrderBy(n => n).ToList();
+                Anotar(sueltos.SequenceEqual(new[] { "CreditosButton", "PlayButton", "SettingsButton" }), "menu: botones a la vista " + string.Join(", ", sueltos));
+                yield return Pregunta();
                 var menu = UnityEngine.Object.FindFirstObjectByType<MainMenuController>();
                 menu.OnConfiguracionesClicked();
                 yield return Segundos(1f);
@@ -199,11 +201,56 @@ namespace SP.EditorTools
             }
         }
 
+        // [fase 3, sub40] Los modos se abren como los abre el jugador: ENTER en JUGAR (la pregunta del tutorial ya esta contestada).
+        // Antes se apretaba el boton MODOS, que ya no esta a la vista.
         static IEnumerator AbrirPantalla()
         {
-            var boton = Lienzo().Find(PantallaDeModos.NombreDelBoton).gameObject;
+            if (!SP.UI.Inicio.PreguntaDeTutorial.Respondida) { PlayerPrefs.SetString(SP.UI.Inicio.PreguntaDeTutorial.Clave, SP.UI.Inicio.PreguntaDeTutorial.RespuestaNo); }
+            var boton = Lienzo().Find("PlayButton").gameObject;
+            EventSystem.current.SetSelectedGameObject(boton);
             ExecuteEvents.Execute(boton, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
             yield return Cuadros(3);
+            yield return Segundos(0.4f);   // fundido de entrada
+        }
+
+        // La pregunta "¿Querés jugar el tutorial?" jugada de verdad: aparece una sola vez, ESC = ATRÁS, y queda recordada.
+        static IEnumerator Pregunta()
+        {
+            string previa = PlayerPrefs.GetString(SP.UI.Inicio.PreguntaDeTutorial.Clave, "");
+            SP.UI.Inicio.PreguntaDeTutorial.Olvidar();
+            var jugar = Lienzo().Find("PlayButton").gameObject;
+            EventSystem.current.SetSelectedGameObject(jugar);
+            ExecuteEvents.Execute(jugar, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
+            yield return Segundos(0.5f);
+            var p = UnityEngine.Object.FindFirstObjectByType<SP.UI.Inicio.PreguntaDeTutorial>();
+            Anotar(p != null, "pregunta: JUGAR pregunta por el tutorial la primera vez");
+            if (p != null)
+            {
+                yield return Foto("pregunta");
+                RevisarTextos(p.transform, "pregunta");
+                Anotar(Elegido == p.Si.gameObject, "pregunta: SÍ queda elegido para teclado y mando");
+                Mover(MoveDirection.Right); yield return null;
+                Anotar(Elegido == p.No.gameObject, "pregunta: la flecha pasa de SÍ a NO");
+                Mover(MoveDirection.Down); yield return null;
+                Anotar(Elegido == p.Atras.gameObject, "pregunta: la flecha baja a ATRÁS");
+                yield return Tecla(Key.Escape);
+                yield return Segundos(0.5f);
+                Anotar(UnityEngine.Object.FindFirstObjectByType<SP.UI.Inicio.PreguntaDeTutorial>() == null, "pregunta: ESC la cierra");
+                Anotar(SP.UI.Inicio.PreguntaDeTutorial.Respuesta == SP.UI.Inicio.PreguntaDeTutorial.RespuestaAtras, "pregunta: ESC queda recordado como ATRÁS");
+                var panel = Lienzo().Find(PantallaDeModos.NombreDelPanel);
+                Anotar(panel == null || !panel.gameObject.activeSelf, "pregunta: ESC vuelve a la pantalla inicial, sin abrir los modos");
+            }
+            if (previa.Length > 0) PlayerPrefs.SetString(SP.UI.Inicio.PreguntaDeTutorial.Clave, previa);
+            // CRÉDITOS: abre y cierra con ESC.
+            var creditos = Lienzo().Find("CreditosButton").gameObject;
+            EventSystem.current.SetSelectedGameObject(creditos);
+            ExecuteEvents.Execute(creditos, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
+            yield return Segundos(0.5f);
+            Anotar(SP.UI.PanelDeCreditos.Abierto != null, "creditos: el boton abre el panel");
+            yield return Foto("creditos");
+            yield return Tecla(Key.Escape);
+            yield return Segundos(0.5f);
+            Anotar(SP.UI.PanelDeCreditos.Abierto == null && Lienzo().Find(SP.UI.CreditosDeMenu.NombreDelPanel) == null, "creditos: ESC cierra el panel");
         }
 
         static GameObject Elegido => EventSystem.current != null ? EventSystem.current.currentSelectedGameObject : null;
@@ -228,12 +275,14 @@ namespace SP.EditorTools
             }
             Anotar(panel.Tarjetas.All(t => vistos.Contains(t.gameObject)), $"teclado: las flechas llegan a {panel.Tarjetas.Count(t => vistos.Contains(t.gameObject))} de {panel.Tarjetas.Count} tarjetas");
             yield return Tecla(Key.Escape);
+            yield return Segundos(0.4f);   // fundido de salida
             Anotar(!panel.gameObject.activeSelf, "teclado: ESC cierra la pantalla de modos");
             yield return AbrirPantalla();
             var volver = panel.transform.Find("Contenido/" + PantallaDeModos.NombreDeVolver).gameObject;
             EventSystem.current.SetSelectedGameObject(volver);
             ExecuteEvents.Execute(volver, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
             yield return Cuadros(2);
+            yield return Segundos(0.4f);
             Anotar(!panel.gameObject.activeSelf, "teclado: ENTER en VOLVER cierra la pantalla de modos");
         }
 
@@ -277,29 +326,56 @@ namespace SP.EditorTools
             EventSystem.current.SetSelectedGameObject(tarjeta);
             ExecuteEvents.Execute(tarjeta, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
             yield return Cuadros(5);
-            yield return Segundos(0.5f);
+            // [fase 3, sub40] Al elegir el modo corre la animacion de logro (se le saca una foto a mitad) y despues aparecen sus mapas.
+            yield return Segundos(0.35f);
+            Anotar(SP.UI.Inicio.AnimacionDeLogro.Activa != null && SP.UI.Inicio.AnimacionDeLogro.UltimoModo == modo.Id, modo.Id + ": elegirlo muestra la animacion de logro");
+            yield return Foto("logro_" + modo.Id);
+            yield return Segundos(SP.UI.Inicio.AnimacionDeLogro.Duracion + 0.4f);
+            Anotar(SP.UI.Inicio.AnimacionDeLogro.Activa == null, modo.Id + ": la animacion de logro termina sola");
 
-            // El paso siguiente dentro de la ventana del modo, hasta entrar a una escena.
+            // El paso siguiente: un mapa (entra directo) o, en los modos de consulta, un boton de su ventana.
             Button paso = null;
             string esperada = null;
-            if (Escena == "SC_MainMenu")
+            if (!modo.EsDeConsulta)
+            {
+                var mapas = panel.Mapas;
+                if (mapas == null) { Anotar(false, modo.Id + ": despues de la animacion no aparecieron sus mapas"); yield break; }
+                yield return Foto("modo_" + modo.Id);
+                RevisarTextos(mapas.transform, "mapas de " + modo.Id);
+                Anotar(Elegido != null && Elegido.transform.IsChildOf(mapas.transform), modo.Id + ": queda un mapa elegido para teclado y mando");
+                // ESC vuelve UN paso (a los modos) y no mas.
+                yield return Tecla(Key.Escape);
+                yield return Segundos(0.6f);
+                Anotar(panel.Mapas == null && panel.gameObject.activeSelf && panel.GetComponent<CanvasGroup>().interactable, modo.Id + ": ESC en los mapas vuelve a los modos (un paso)");
+                EventSystem.current.SetSelectedGameObject(tarjeta);
+                ExecuteEvents.Execute(tarjeta, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
+                yield return Segundos(SP.UI.Inicio.AnimacionDeLogro.Duracion + 0.8f);
+                mapas = panel.Mapas;
+                if (mapas == null) { Anotar(false, modo.Id + ": al volver a elegirlo no aparecieron sus mapas"); yield break; }
+                var ficha = mapas.Fichas.FirstOrDefault(x => x.Mapa.Abierto && x.Mapa.Id != "continuar");
+                if (ficha == null) { Anotar(false, modo.Id + ": no tiene ningun mapa abierto"); yield break; }
+                esperada = ficha.Mapa.Escena;
+                EventSystem.current.SetSelectedGameObject(ficha.Boton.gameObject);
+                ExecuteEvents.Execute(ficha.Boton.gameObject, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler);
+                yield return Cuadros(2);
+                Anotar(SP.Core.PartidaActual.Modo == modo.Id && SP.Core.PartidaActual.Mapa == ficha.Mapa.Record, $"{modo.Id}: elegir {ficha.Mapa.Id} deja dicha la partida ({SP.Core.PartidaActual.Modo}/{SP.Core.PartidaActual.Mapa})");
+            }
+            else
             {
                 yield return Foto("modo_" + modo.Id);
                 RevisarTextos(Lienzo(), "ventana de " + modo.Id);
                 switch (modo.Id)
                 {
-                    case "campana": paso = BotonLlamado("Nivel1"); esperada = "SC_Tutorial"; break;
-                    case "zombis": paso = BotonLlamado("Capitulo1"); esperada = modo.Escenas[0]; break;
-                    case "bandera": paso = BotonCon("EMPEZAR"); esperada = modo.Escenas[0]; break;
-                    case "puestos": paso = BotonLlamado("Empezar"); esperada = "SC_Dominio"; break;
-                    case "rts": paso = BotonLlamado("Comenzar"); esperada = SP.Rts.RtsDirector.Escena; break;
-                    case "vehiculos": paso = BotonLlamado(SP.Secuencias.Catalogo.Escenas[0]); esperada = SP.Secuencias.Catalogo.Escenas[0]; break;
-                    case "catastrofes": paso = BotonLlamado(SP.Ambiente.NivelAmbiente.EscenaDeVias); esperada = SP.Ambiente.NivelAmbiente.EscenaDeVias; break;
-                    case "cooperativo": paso = BotonLlamado("Salir"); break;
+                    case "cooperativo":
+                        // [fase 3, sub40] Esta ventana no atendia ESC: ahora ESC (via la pantalla de modos) hace lo mismo que su VOLVER.
+                        yield return Tecla(Key.Escape);
+                        yield return Segundos(1f);
+                        var pm = Lienzo().Find(PantallaDeModos.NombreDelPanel);
+                        Anotar(BotonLlamado("Salir") == null && pm != null && pm.gameObject.activeSelf && pm.GetComponent<CanvasGroup>().interactable, "cooperativo: ESC cierra su ventana y quedan los modos (un paso)");
+                        yield break;
                     case "historia": paso = BotonLlamado("Volver"); break;
-                    // [sub39] LA LIBRETA y GALERIAS se sumaron al catalogo despues de este recorrido y no tenian su caso: fallaban siempre con
-                    // "no aparecio el boton esperado". Ahora se prueban como los demas (no se quita nada de lo que ya se media).
-                    case "libreta": paso = BotonLlamado("Volver"); break;
+                    // [sub39] GALERIAS se sumo al catalogo despues de este recorrido y no tenia su caso. [sub40] La libreta ahora lista sus misiones
+                    // como mapas y se prueba arriba, entrando a la primera.
                     case "galerias":
                         if (!SP.Galerias.ListaDeGalerias.Activas) { Anotar(true, "galerias: apagadas en CONTENIDO, la tarjeta no abre nada"); yield break; }
                         paso = UnityEngine.Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude).FirstOrDefault(b => b.name.StartsWith("Galeria_") && b.IsInteractable());
@@ -316,7 +392,6 @@ namespace SP.EditorTools
                     yield break;
                 }
             }
-            else esperada = modo.Escenas[0];
 
             yield return Esperar(() => Escena == esperada, 60f);
             yield return Segundos(3f);

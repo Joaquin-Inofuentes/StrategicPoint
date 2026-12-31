@@ -13,7 +13,7 @@ namespace SP.Rts
 
     // Camara, seleccion (clic, recuadro, grupos), ordenes y construccion del jugador. El raton y el teclado llaman a los mismos
     // metodos publicos que usa la prueba automatica.
-    public class RtsControles : MonoBehaviour
+    public class RtsControles : MonoBehaviour, SP.Presentation.IAnfitrionDePausa
     {
         public RtsDirector Director { get; private set; }
         public Camera Camara { get; private set; }
@@ -62,6 +62,7 @@ namespace SP.Rts
             Hud = gameObject.AddComponent<RtsHud>();
             Hud.Iniciar(this);
             if (LeerEntrada) SP.Tutorial.Modos.ModoRts.Iniciar(this);
+            SP.Presentation.Pausa.Registrar(this);
         }
 
         public void Encuadrar()
@@ -75,6 +76,7 @@ namespace SP.Rts
         {
             SP.Presentation.RomboVisibilidad.Suprimidos = false;
             if (SP.Presentation.IndicadorDeCaidos.Instancia != null) SP.Presentation.IndicadorDeCaidos.Instancia.gameObject.SetActive(true);
+            SP.Presentation.Pausa.Quitar(this);
             if (Pausado) SP.Core.RelojDeJuego.PedirEscala(1f);
         }
 
@@ -375,23 +377,33 @@ namespace SP.Rts
             return l;
         }
 
-        public void Pausar(bool si)
+        // Fase 3: la pausa es la comun (PauseController). Antes este modo leia Esc y RtsHud mostraba su propia ventana
+        // (CONTINUAR, REINICIAR, MENU PRINCIPAL); ahora solo le cuenta a la pausa lo suyo. Esc sigue yendo un paso atras
+        // primero: cancela la orden en curso, despues cierra el arbol y recien entonces pausa.
+        public void Pausar(bool si) => SP.Presentation.Pausa.Poner(si);
+        bool SP.Presentation.IAnfitrionDePausa.PuedePausar => Director != null && !Director.Terminada && LeerEntrada;
+        bool SP.Presentation.IAnfitrionDePausa.QuiereElPuntero => false;   // se juega con el cursor libre
+        bool SP.Presentation.IAnfitrionDePausa.EnRed => SP.Red.Sesion.EnRed;
+        bool SP.Presentation.IAnfitrionDePausa.AtrasAntesDePausar()
         {
-            Pausado = si;
-            SP.Core.RelojDeJuego.PedirEscala(si ? 0f : 1f);
+            if (Modo != ModoDeClic.Normal) { Cancelar(); return true; }
+            if (Arbol) { Arbol = false; return true; }
+            return false;
         }
+        void SP.Presentation.IAnfitrionDePausa.AlCambiarLaPausa(bool abierta) => Pausado = abierta;
+        void SP.Presentation.IAnfitrionDePausa.AccionesDePausa(List<SP.Presentation.AccionDePausa> lista)
+        {
+            lista.Add(new SP.Presentation.AccionDePausa("REINICIAR", () => Hud.Recargar(RtsDirector.Escena)));
+        }
+        string SP.Presentation.IAnfitrionDePausa.RotuloDeSalida => "VOLVER AL MENÚ";
+        void SP.Presentation.IAnfitrionDePausa.Salir() => Hud.Recargar("SC_MainMenu");
 
         public void AlternarArbol() => Arbol = !Arbol;
 
         // ------------------------------------------------------------ entrada
         void Teclado(Keyboard kb)
         {
-            if (kb.escapeKey.wasPressedThisFrame)
-            {
-                if (Modo != ModoDeClic.Normal) Cancelar();
-                else if (Arbol) Arbol = false;
-                else if (!Director.Terminada) Pausar(!Pausado);
-            }
+            // Esc lo lee la pausa comun, que antes de pausar le pregunta a AtrasAntesDePausar (orden en curso, arbol).
             if (Pausado || Director.Terminada) return;
             float v = Distancia * 1.1f * Time.unscaledDeltaTime;
             if (kb.leftArrowKey.isPressed) Foco.x -= v;

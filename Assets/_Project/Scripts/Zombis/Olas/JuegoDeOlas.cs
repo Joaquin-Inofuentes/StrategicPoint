@@ -11,7 +11,7 @@ using SP.Red;
 namespace SP.Zombis.Olas
 {
     // Driver de la supervivencia (primera persona): entrada -> ComandoDeJugador, avance de la arena, camara, arma, sonido, pausa y final.
-    public sealed class JuegoDeOlas : MonoBehaviour
+    public sealed class JuegoDeOlas : MonoBehaviour, SP.Presentation.IAnfitrionDePausa
     {
         public ArenaDeOlas Arena;
         public Camera Camara;
@@ -47,7 +47,7 @@ namespace SP.Zombis.Olas
             bool automatico = System.Array.IndexOf(args, AutoPartidaOlas.Argumento) >= 0;
             Armar(automatico ? 7 : Sesion.Red != null ? Sesion.Red.Semilla : System.Environment.TickCount & 0x7fffffff);
             if (automatico) gameObject.AddComponent<AutoPartidaOlas>().Iniciar(this, args);
-            else Cursor.lockState = CursorLockMode.Locked;
+            else { Cursor.lockState = CursorLockMode.Locked; SP.Presentation.Pausa.Registrar(this); }
         }
 
         public void Armar(int semilla)
@@ -83,6 +83,7 @@ namespace SP.Zombis.Olas
             }
             foreach (var s in Arena.Supervivientes)
             {
+                s.AlCaer += q => { if (q == Yo && Director == null) SP.Metricas.Partida.Muerte("infectado", q.transform.position); };
                 s.AlDisparar += Disparo; s.AlDisparar += SP.Vida.Fauna.FaunaDeNivel.TiroDeZombis;
                 s.AlRecargar += q => Sonar(GenericSfx.GetWeaponReload(WeaponKind.Rifle), q == Yo ? 0.8f : 0.25f);
                 s.AlEmpujar += q => Sonar(GenericSfx.Get(SfxKind.KnifeSwing), 0.7f);
@@ -153,22 +154,25 @@ namespace SP.Zombis.Olas
         public void Reiniciar() { if (Sesion.EnRed) return; RelojDeJuego.PedirEscala(1f); SceneLoader.Cargar(gameObject.scene.name); }
         public void AlMenu() { if (Sesion.EnRed) { Sesion.Cerrar(); corte = float.MinValue; } RelojDeJuego.PedirEscala(1f); Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); }
 
-        public void Pausar(bool si)
+        // Fase 3: la pausa es la comun (PauseController). Antes este modo leia Esc / Start y armaba su propia ventana.
+        public void Pausar(bool si) => SP.Presentation.Pausa.Poner(si);
+        bool SP.Presentation.IAnfitrionDePausa.PuedePausar => Arena != null && Arena.Preparado && !Terminado && corte == 0f;
+        bool SP.Presentation.IAnfitrionDePausa.QuiereElPuntero => Arena != null && Arena.Preparado && !Terminado && corte == 0f && !Pausado;
+        bool SP.Presentation.IAnfitrionDePausa.EnRed => Sesion.EnRed;
+        bool SP.Presentation.IAnfitrionDePausa.AtrasAntesDePausar() => false;
+        void SP.Presentation.IAnfitrionDePausa.AlCambiarLaPausa(bool abierta) => Pausado = abierta;
+        void SP.Presentation.IAnfitrionDePausa.AccionesDePausa(System.Collections.Generic.List<SP.Presentation.AccionDePausa> lista)
         {
-            Pausado = si;
-            RelojDeJuego.PedirEscala(si ? 0f : 1f);
-            AudioListener.pause = si && !Sesion.EnRed;
-            Cursor.lockState = si ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = si;
-            Hud.Pausa(si, () => Pausar(false), () => { Pausar(false); Reiniciar(); }, () => { Pausar(false); AlMenu(); });
+            if (!Sesion.EnRed) lista.Add(new SP.Presentation.AccionDePausa("REINICIAR", Reiniciar));
         }
+        string SP.Presentation.IAnfitrionDePausa.RotuloDeSalida => "VOLVER AL MENÚ";
+        void SP.Presentation.IAnfitrionDePausa.Salir() => AlMenu();
 
         void Update()
         {
             if (Arena == null || !Arena.Preparado || GetComponent<AutoPartidaOlas>() != null) return;
             var t = Keyboard.current;
             var pad = Gamepad.current;
-            if (!Terminado && ((t != null && t.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame))) Pausar(!Pausado);
             if (Red != null && !PasoDeRed(Time.unscaledDeltaTime)) return;
             // En red el juego no se detiene por la pausa de uno.
             if (Terminado || (Pausado && Red == null)) { Red?.Paso(Time.deltaTime); return; }
@@ -202,11 +206,16 @@ namespace SP.Zombis.Olas
             return false;
         }
 
+        public static int PuntajeDeOlas(ArenaDeOlas a) => a.Superadas * 100 + a.Bajas;
+
         public void Terminar()
         {
             Terminado = true;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             arma.gameObject.SetActive(false);
+            // Fase 3: fin de partida de las olas (siempre termina con el grupo caido). Puntaje: 100 por ola superada + 1 por infectado.
+            bool record = SP.Metricas.Partida.Terminar(false, PuntajeDeOlas(Arena), "grupo_caido", Arena.Bajas, Yo.Caidas, Yo.Tiros, Yo.Impactos, Arena.Tiempo);
+            if (record && !Arena.RecordNuevo) Hud.Cartel(SP.Metricas.Partida.TextoDeRecord);
             Hud.Final($"Olas superadas {Arena.Superadas}  ·  Tiempo {ProgresoDeNiveles.Formato(Arena.Tiempo)}\nInfectados abatidos {Arena.Bajas}  ·  Reanimaciones {Arena.Reanimados}\n"
                 + (Arena.RecordNuevo ? "¡NUEVO RECORD!" : RecordDeOlas.Texto(Arena.Id, Arena.ClaveDeRecord)), Reiniciar, AlMenu);
         }
@@ -291,6 +300,7 @@ namespace SP.Zombis.Olas
 
         void OnDestroy()
         {
+            SP.Presentation.Pausa.Quitar(this);
             AudioListener.pause = false;
             if (Pausado) RelojDeJuego.PedirEscala(1f);
         }

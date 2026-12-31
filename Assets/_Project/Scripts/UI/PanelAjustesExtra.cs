@@ -34,6 +34,7 @@ namespace SP.UI
             PrepararAdaptativa(rt);
             PrepararTutorialesDeModos(rt);
             PrepararContenido(rt);   // sub04: vista CONTENIDO (interruptores de clima, bestiario, IA...)
+            PrepararEstadisticas(rt);   // fase 3: aviso e interruptor de estadisticas anonimas
             EstiloDeAjustes.Vestir(rt);
             Refrescar(rt);
             var layout = LayoutDeAjustes.Asegurar(settingsPanel);
@@ -218,6 +219,8 @@ namespace SP.UI
             RefrescarAdaptativa(panel);
             RefrescarTutorialesDeModos(panel);
             RefrescarContenido(panel);
+            RefrescarEstadisticas(panel);
+            TildesDeInterfaz.Poner(panel);   // al final: los rotulos de arriba se escriben sin tildes (claves de idioma)
             Poner(panel, BotonCalidad, SP.Core.Loc.T(AjustesDeJuego.TextoCalidad()));
             Poner(panel, BotonIluminacion, SP.Core.Loc.T(AjustesDeJuego.TextoIluminacion()));
             Poner(panel, BotonBrillo, AjustesDeJuego.TextoBrillo());

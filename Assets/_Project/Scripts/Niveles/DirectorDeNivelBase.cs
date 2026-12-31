@@ -286,11 +286,16 @@ namespace SP.Niveles
             if (GameOutcomeController.Activo != null) GameOutcomeController.Activo.ShowDefeat(motivo);
         }
 
+        // Fase 3: el nivel que lleva su propia cuenta (infectados, olas) fija aca el puntaje y las bajas del fin de partida
+        // (SP.Metricas.Partida.FijarPuntaje) antes de que aparezca la pantalla de resultado.
+        protected virtual void AntesDelResultado(bool victoria) { }
+
         void Cerrar(bool victoria, string motivo)
         {
             Terminado = true;
             Victoria = victoria;
             MotivoDeDerrota = motivo;
+            AntesDelResultado(victoria);
             AvisoUnico.Fijo("nivel_reloj", null);
             GameLog.Line(victoria ? $"[Nivel] {ClaveDeNivel}: victoria" : $"[Nivel] {ClaveDeNivel}: derrota ({motivo})");
         }

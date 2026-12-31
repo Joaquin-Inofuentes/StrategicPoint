@@ -11,7 +11,9 @@ public partial class Grabador
     {
         if (UnityEngine.SceneManagement.SceneManager.GetActiveScene().name != "SC_MainMenu") UnityEngine.SceneManagement.SceneManager.LoadScene("SC_MainMenu");
         yield return Espera(3f);
-        yield return Tocar(ConNombre(PantallaDeModos.NombreDelBoton), "MODOS", 1f, 2f);
+        // [fase 3, sub40] Los modos se abren con JUGAR (el boton MODOS ya no esta a la vista); la pregunta del tutorial se da por contestada.
+        if (!SP.UI.Inicio.PreguntaDeTutorial.Respondida) PlayerPrefs.SetString(SP.UI.Inicio.PreguntaDeTutorial.Clave, SP.UI.Inicio.PreguntaDeTutorial.RespuestaNo);
+        yield return Tocar(ConNombre("PlayButton"), "JUGAR", 1f, 2f);
         yield return Tocar(ConNombre("Modo_galerias"), "GALERIAS", 1.5f, 3f);
         var lista = ListaDeGalerias.Todas;
         for (int g = 0; g < lista.Count; g++)

@@ -116,20 +116,18 @@ namespace SP.Secuencias
             calorTexto.text = s.Recalentado ? "RECALENTADA" : "ARMA";
         }
 
+        // Fase 3: la ventana de pausa es la comun (PauseController); aca solo se apaga el cartel, que quedaria debajo del titulo.
+        // Volver al menu sigue siendo s.Salir("SC_MainMenu") (ver Secuencia, anfitrion de la pausa).
         public void Pausa(bool si)
         {
-            if (pausa != null) { pausa.SetActive(false); Destroy(pausa); }   // inactiva ya: el boton viejo no recibe el proximo clic
-            cartel.enabled = !si;   // el cartel quedaria debajo del titulo de la pausa
-            if (!si) return;
-            pausa = Ventana("Pausa", "PAUSA", ("CONTINUAR", () => s.Pausar(false)),
-                (s.Comodidad ? "HORIZONTE ESTABLE: SI" : "HORIZONTE ESTABLE: NO", () => { s.PonerComodidad(!s.Comodidad); Pausa(true); }), ("REINICIAR", () => { s.Pausar(false); s.Salir(s.gameObject.scene.name); }),
-                MisionDeCampana.Es(s.Id) ? ("ABANDONAR MISION", (Action)(() => s.VolverALaHistoria(false))) : ("MENU PRINCIPAL", (Action)(() => { s.Pausar(false); s.Salir("SC_MainMenu"); })));
+            if (cartel != null) cartel.enabled = !si;
         }
 
         public void Final()
         {
             juego.gameObject.SetActive(false);
-            string texto = $"MISION CUMPLIDA\n<size=22>{s.Titulo}\nTiempo {Mathf.FloorToInt(s.Tiempo / 60f)}:{Mathf.FloorToInt(s.Tiempo % 60f):00}  ·  Blancos destruidos {s.Bajas}  ·  Reintentos {s.Caidas}</size>";
+            string texto = $"MISION CUMPLIDA\n<size=22>{s.Titulo}\nTiempo {Mathf.FloorToInt(s.Tiempo / 60f)}:{Mathf.FloorToInt(s.Tiempo % 60f):00}  ·  Blancos destruidos {s.Bajas}  ·  Reintentos {s.Caidas}</size>"
+                + (SP.Metricas.Partida.UltimaFueRecord ? "\n<size=22>" + SP.Metricas.Partida.TextoDeRecord + "</size>" : "");
             int i = Array.IndexOf(Catalogo.Escenas, s.gameObject.scene.name);
             var repetir = ("REPETIR", (Action)(() => s.Salir(s.gameObject.scene.name)));
             var menu = ("MENU PRINCIPAL", (Action)(() => s.Salir("SC_MainMenu")));
@@ -137,6 +135,7 @@ namespace SP.Secuencias
             else if (i >= 0 && i + 1 < Catalogo.Escenas.Length)
                 final = Ventana("PanelFinal", texto, ("SIGUIENTE MISION", () => s.Salir(Catalogo.Escenas[i + 1])), repetir, menu);
             else final = Ventana("PanelFinal", texto, repetir, menu);
+            SP.UI.Transiciones.Entrar(final);   // fase 3: fundido (la victoria ya sono al empezar la cinematica final)
         }
 
         GameObject Ventana(string nombre, string encabezado, params (string, Action)[] botones)

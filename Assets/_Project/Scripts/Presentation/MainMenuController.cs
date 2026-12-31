@@ -34,22 +34,23 @@ namespace SP.Presentation
             if (playBtn != null) { playBtn.onClick.AddListener(OnPlayClicked); SP.UI.ButtonSfx.Attach(playBtn); }
             if (exitBtn != null) { exitBtn.onClick.AddListener(OnExitClicked); SP.UI.ButtonSfx.Attach(exitBtn); }
             botonJugar = playBtn;
-            PrepararContinuar(canvasRoot, playBtn, tutorialBtn, exitBtn);
+            PartidaActual.Olvidar();   // la partida anterior ya termino: la proxima la elige este menu
+            // [fase 3] La pantalla inicial tiene SOLO tres botones: JUGAR, CONFIGURACIONES y CRÉDITOS. CONTINUAR vive en JUGAR > CAMPAÑA,
+            // el tutorial (simple y completo) es un modo mas y no hay SALIR: los botones TUTORIAL y SALIR de la escena se apagan.
             PrepararConfiguraciones(canvasRoot, exitBtn);
-            OrdenarColumna(canvasRoot, botonContinuar, playBtn, tutorialBtn, botonConfiguraciones, exitBtn);
-            PrepararTutorialCompleto(canvasRoot, tutorialBtn);
+            if (tutorialBtn != null) tutorialBtn.gameObject.SetActive(false);
+            if (exitBtn != null) exitBtn.gameObject.SetActive(false);
             PrepararModoZombi(canvasRoot, playBtn);
             var mobaBtn = SP.Moba.MenuMoba.Agregar(canvasRoot, playBtn);
             var ambienteBtn = SP.Ambiente.MenuDeTemporal.Colocar(canvasRoot, playBtn);
             var rtsBtn = SP.Rts.MenuRts.Agregar(canvasRoot, playBtn);
             botonModos = SP.UI.Modos.PantallaDeModos.Instalar(this, canvasRoot, playBtn, mobaBtn, ambienteBtn, rtsBtn);   // MODOS junta las entradas de cada modo
-            SP.UI.CreditosDeMenu.Agregar(canvasRoot, playBtn);
+            botonCreditos = SP.UI.CreditosDeMenu.Agregar(canvasRoot, playBtn);
             foreach (Transform hijo in canvasRoot)
                 if (hijo.name == "Consejo") Legible(hijo, 17, new Color(0.82f, 0.86f, 0.93f));
                 else if (hijo.name == "Subtitulo") Legible(hijo, 19, new Color(0.80f, 0.87f, 0.98f));
                 else if (hijo.name == "Version") Legible(hijo, 14, new Color(0.65f, 0.70f, 0.80f));
-            // [sub39] Pantalla inicial con todo: reparte los botones y agrega un acceso con miniatura a cada modo (apaisado y vertical).
-            Inicio = SP.UI.Inicio.PantallaInicial.Instalar(this, canvasRoot, botonContinuar, playBtn, tutorialBtn, botonTutorialCompleto, botonConfiguraciones, exitBtn, botonModos);
+            Inicio = SP.UI.Inicio.PantallaInicial.Instalar(canvasRoot, playBtn, botonConfiguraciones, botonCreditos);
 
             confirmExitPanel = canvasRoot.Find("ConfirmExitPanel")?.gameObject;
             if (confirmExitPanel != null)
@@ -62,7 +63,8 @@ namespace SP.Presentation
         }
 
         GameObject confirmExitPanel;
-        Button botonModos;
+        Button botonModos, botonCreditos;
+        public Button BotonCreditos => botonCreditos;
         public Button BotonModos => botonModos;
         public SP.UI.Inicio.PantallaInicial Inicio { get; private set; }
         public SP.UI.Inicio.PreguntaDeTutorial Pregunta { get; private set; }
@@ -83,8 +85,8 @@ namespace SP.Presentation
         // P10 (#120): CONTINUAR. Aparece solo si hay una partida guardada valida de la Operacion (si el archivo esta roto o es de otra version
         // no aparece y el aviso queda en el log). Se crea en runtime clonando JUGAR y se reacomoda la columna de botones.
         // ------------------------------------------------------------------
+        // [fase 3] Ya no hay boton CONTINUAR en la pantalla inicial: es la primera entrada de JUGAR > CAMPAÑA (CatalogoDeModos, mapa "continuar").
         Button botonContinuar;
-        public Button BotonContinuar => botonContinuar;
 
         void PrepararContinuar(Transform raiz, Button jugar, Button tutorial, Button salir)
         {
@@ -125,6 +127,7 @@ namespace SP.Presentation
             if (salir == null) return;
             var go = Instantiate(salir.gameObject, raiz);
             go.name = "SettingsButton";
+            go.SetActive(true);
             go.GetComponent<Image>().color = new Color(0.3f, 0.45f, 0.7f);
             var t = go.GetComponentInChildren<Text>(true);
             if (t != null) { t.text = "CONFIGURACIONES"; t.resizeTextForBestFit = true; t.resizeTextMinSize = 12; t.resizeTextMaxSize = 21; }
@@ -138,7 +141,11 @@ namespace SP.Presentation
         {
             if (controladorDeAjustes == null) controladorDeAjustes = PauseController.Activo;
             if (controladorDeAjustes == null && transform.parent != null) controladorDeAjustes = transform.parent.GetComponentInChildren<PauseController>(true);
-            if (controladorDeAjustes != null) controladorDeAjustes.OnSettingsClicked();
+            if (controladorDeAjustes != null)
+            {
+                controladorDeAjustes.OnSettingsClicked();
+                SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.PantallaVista, ("pantalla", "configuraciones"));
+            }
         }
 
         // Jerarquia: la accion principal (CONTINUAR si hay partida, si no JUGAR) es la mas alta y la unica verde; el resto son
@@ -179,30 +186,6 @@ namespace SP.Presentation
                 img.color = SP.UI.UiKit.PlacaSuave; SP.UI.UiKit.Redondear(img);
             }
             SP.UI.UiKit.Elegir(principal);
-        }
-
-        // R17 2.13: TUTORIAL abre el simple (11 pasos); este boton chico, pegado a la derecha de TUTORIAL, abre el completo.
-        Button botonTutorialCompleto;
-        public Button BotonTutorialCompleto => botonTutorialCompleto;
-
-        void PrepararTutorialCompleto(Transform raiz, Button tutorial)
-        {
-            if (tutorial == null) return;
-            var go = Instantiate(tutorial.gameObject, raiz);
-            go.name = "TutorialCompletoButton";
-            var rt = (RectTransform)go.transform;
-            var rtT = (RectTransform)tutorial.transform;
-            float ancho = 132f, alto = rtT.sizeDelta.y;
-            rt.sizeDelta = new Vector2(ancho, alto);
-            rt.anchoredPosition = rtT.anchoredPosition + new Vector2(rtT.sizeDelta.x * 0.5f + ancho * 0.5f + 12f, 0f);
-            var t = go.GetComponentInChildren<Text>(true);
-            if (t != null) { t.text = "TUTORIAL COMPLETO"; t.resizeTextForBestFit = true; t.resizeTextMinSize = 10; t.fontSize = t.resizeTextMaxSize = 16; }
-            var img = go.GetComponent<Image>();
-            if (img != null) img.color = new Color(0.17f, 0.21f, 0.29f, 0.95f);
-            botonTutorialCompleto = go.GetComponent<Button>();
-            botonTutorialCompleto.onClick.RemoveAllListeners();
-            botonTutorialCompleto.onClick.AddListener(OnTutorialCompletoClicked);
-            SP.UI.ButtonSfx.Attach(botonTutorialCompleto);
         }
 
         // Fase zombis: boton aparte a la derecha de JUGAR. No toca el selector de niveles ni el progreso de la campana.
@@ -260,7 +243,11 @@ namespace SP.Presentation
             if (!PartidaGuardada.Continuar()) actionTaken = false;
         }
 
-        void Start() => GameLog.Line("Pantalla de menu cargada");
+        void Start()
+        {
+            GameLog.Line("Pantalla de menu cargada");
+            SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.PantallaVista, ("pantalla", "inicio"));
+        }
 
 
         // Un doble click en Jugar (pasa seguido: el segundo click del
@@ -272,13 +259,24 @@ namespace SP.Presentation
         public void OnPlayClicked()
         {
             if (actionTaken) return;
-            // [sub39] JUGAR pregunta primero "¿Querés jugar el tutorial?": SÍ carga el tutorial y NO abre los modos con sus miniaturas
-            // (la campaña y su "ELEGÍ EL NIVEL" quedan dentro de MODOS > CAMPAÑA). Sin lienzo (pruebas sueltas) va directo a los niveles.
+            // [fase 3] JUGAR pregunta "¿Querés jugar el tutorial?" UNA sola vez: SÍ carga el tutorial, NO abre los modos y ATRÁS vuelve.
+            // Cualquiera de las tres respuestas queda recordada y desde entonces JUGAR va directo a los modos (el tutorial es un modo mas).
+            // Sin lienzo (pruebas sueltas) va directo a los niveles.
             var raiz = transform.parent;
             if (raiz == null) { MostrarNiveles(); return; }
             if (Pregunta != null) return;
-            Pregunta = SP.UI.Inicio.PreguntaDeTutorial.Abrir(raiz, OnTutorialClicked, () => AbrirModos(),
-                () => SP.UI.UiKit.Elegir(botonContinuar != null ? botonContinuar : botonJugar), ProgresoDeNiveles.EstaCompleto(ProgresoDeNiveles.IdTutorial));
+            if (SP.UI.Inicio.PreguntaDeTutorial.Respondida) { AbrirModos(); return; }
+            Pregunta = SP.UI.Inicio.PreguntaDeTutorial.Abrir(raiz, JugarElTutorial, () => AbrirModos(), () => SP.UI.UiKit.Elegir(botonJugar));
+        }
+
+        // SÍ de la pregunta: entra directo al tutorial simple, igual que elegirlo en la lista de modos.
+        void JugarElTutorial()
+        {
+            if (actionTaken) return;
+            var modo = SP.UI.Modos.CatalogoDeModos.PorId(SP.UI.Modos.CatalogoDeModos.IdTutorial);
+            SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.ModoElegido, ("modo", modo.Id));
+            SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.MapaElegido, ("modo", modo.Id), ("mapa", SP.UI.Modos.CatalogoDeModos.MapaTutorialSimple));
+            actionTaken = SP.UI.Modos.CatalogoDeModos.Entrar(modo, modo.MapaPorId(SP.UI.Modos.CatalogoDeModos.MapaTutorialSimple));
         }
 
         public SP.UI.Modos.PantallaDeModos AbrirModos()
@@ -799,7 +797,7 @@ namespace SP.Presentation
             if (confirmExitPanel == null || !confirmExitPanel.activeSelf) return;
             confirmExitPanel.SetActive(false);
             if (velo != null) velo.SetActive(false);
-            SP.UI.UiKit.Elegir(botonContinuar != null ? botonContinuar : botonJugar);
+            SP.UI.UiKit.Elegir(botonJugar);
         }
 
         public void OnConfirmExitYes()

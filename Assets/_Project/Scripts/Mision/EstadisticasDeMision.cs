@@ -153,7 +153,13 @@ namespace SP.Mision
             else if (EsEscuadra(victima))
             {
                 CaidosDeLaEscuadra++;
-                if (victima == yo) MisMuertes++;
+                if (victima == yo)
+                {
+                    MisMuertes++;
+                    // Fase 3 (metricas): donde y por que cayo el soldado que manejabas. Un evento por caida.
+                    var autor = victima.Health != null ? ActorRegistry.FindById(victima.Health.LastAttackerId) : null;
+                    SP.Metricas.Partida.Muerte(autor == null ? "sin_autor" : autor.Team == TeamId.Enemy ? "enemigo_" + autor.Role : "fuego_amigo", victima.transform.position);
+                }
             }
         }
 
@@ -210,6 +216,10 @@ namespace SP.Mision
             // R19 (punto 1, H16): la victoria de la Operacion cierra el NIVEL 1 (renumeracion: el tutorial no es nivel); va como fila (el panel de prefab no se toca ni se busca por nombre).
             if (victoria && SP.Operacion.OperacionDirector.Activo)
                 r.Add(new Fila { Etiqueta = EtiquetaNivel1Completado, Valor = "COMPLETADO", Numero = -1, Destacada = true });
+            // Fase 3: si la partida que acaba de terminar supero el record de su modo y mapa, la pantalla lo dice arriba de todo
+            // (debajo del renglon de la Operacion, que tiene que seguir siendo el primero: de el sale el titulo).
+            if (SP.Metricas.Partida.UltimaFueRecord)
+                r.Add(new Fila { Etiqueta = SP.Metricas.Partida.TextoDeRecord, Valor = SP.Metricas.Partida.UltimoPuntaje + " PUNTOS", Numero = -1, Destacada = true });
             int total = 0, vivos = 0;
             foreach (var s in ActorRegistry.All)
             {
@@ -240,6 +250,15 @@ namespace SP.Mision
             float t = Mathf.Max(0f, Time.time - e.Inicio);
             r.Add(new Fila { Etiqueta = "TIEMPO", Valor = $"{Mathf.FloorToInt(t / 60f):00}:{Mathf.FloorToInt(t % 60f):00}", Numero = -1 });
             return r;
+        }
+
+        // Fase 3: fin de partida de los modos con soldados que NO usan la pantalla comun (bandera, dominio, RTS): publica
+        // partida_fin con tus disparos, aciertos y muertes de esta cuenta, y anota el record. true si lo supero.
+        public static bool TerminarPartida(bool victoria, int puntaje, string motivo, int bajas = -1, float segundos = -1f)
+        {
+            var e = Instancia;
+            return SP.Metricas.Partida.Terminar(victoria, puntaje, motivo, bajas >= 0 ? bajas : e != null ? e.BajasPorMi : -1,
+                e != null ? e.MisMuertes : -1, e != null ? e.Disparos : -1, e != null ? e.Impactos : -1, segundos);
         }
 
         // "Soldado_2_Kes" -> "Kes"

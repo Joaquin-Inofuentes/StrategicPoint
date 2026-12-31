@@ -212,7 +212,11 @@ namespace SP.Zombis.Olas
         // Una sola fase que no se cumple: se aguanta hasta que cae todo el grupo. El resultado dice cuantas olas y el record.
         protected override void DefinirFases() => fase = AgregarFase("olas", "PREPARATE", Guia, dt =>
         {
-            if (Arena.Estado == EstadoDeOlas.Terminada) Perder(Balance, CausaDeDerrota.ObjetivoFallido);
+            if (Arena.Estado == EstadoDeOlas.Terminada)
+            {
+                SP.Metricas.Partida.FijarPuntaje(JuegoDeOlas.PuntajeDeOlas(Arena), Arena.Bajas);   // fase 3: el puntaje de las olas, no el comun
+                Perder(Balance, CausaDeDerrota.ObjetivoFallido);
+            }
             return false;
         });
 

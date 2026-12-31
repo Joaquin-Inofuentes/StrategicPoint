@@ -63,27 +63,9 @@ namespace SP.Presentation
         // cuadros y despues salta de golpe a 100 al activarse.
         const float TopeProgresoReal = 0.9f;
 
-        // Pedido explicito: "que inicie la pantalla, espere medio segundo y
-        // inicie a cargar" -- la pantalla de CARGANDO aparece de inmediato
-        // (Start ya puso 0%), pero SceneManager.LoadSceneAsync recien arranca
-        // despues de esta espera, para que el jugador alcance a leer "CARGANDO"
-        // antes de que el numero empiece a moverse.
-        const float EsperaInicial = 0.1f;   // MDA 2026-12-26: antes 0,5 ("fluido y rapido")
-
-        // Pedido explicito: "que termine de cargar lentamente, quiero que se
-        // vea el porcentaje de carga lentamente" -- una escena chica carga de
-        // verdad en 1-2 cuadros (SceneManager.LoadSceneAsync.progress salta
-        // de 0 a 0.9 casi instantaneo), asi que el numero mostrado NO sigue el
-        // progreso real: sube a este ritmo fijo, mas lento que cualquier carga
-        // real, y se queda esperando al progreso real solo si este fuera mas
-        // lento todavia (nunca se adelanta a la carga de verdad).
-        const float DuracionMinimaCarga = 0.9f;   // MDA 2026-12-26: antes 2,6; el porcentaje se sigue viendo subir
-
-        // Minimo de tiempo que se ve esta pantalla. Si la escena destino ya esta
-        // en cache (recargar SC_Gameplay al Reintentar, por ejemplo) la carga
-        // tarda menos de un cuadro y la pantalla de carga parpadearia sin que se
-        // le pueda leer nada.
-        const float MinimoVisibleSegundos = 0.35f;
+        // Los tiempos de la carga (espera inicial de 0,1 s, rampa de la barra y minimo a la vista) viven en
+        // SP.UI.Carga.ReglaDeCarga desde la fase 3: con jugador la pantalla dura al menos 2,5 s; en los recorridos
+        // automaticos la barra sube en 0,9 s y el minimo es 0,45 s (antes 0,1 + 0,35).
 
         void Start()
         {
@@ -104,6 +86,20 @@ namespace SP.Presentation
             return cuadrado;
         }
 
+        // Fase 3: la pantalla de carga se ve al menos este tiempo (para que se llegue a jugar con el boxeador) y al terminar
+        // ENTRA SOLA: ya no espera tecla ni clic (las teclas ahora patean). Los recorridos automaticos no esperan el minimo.
+        public const float MinimoDeCarga = SP.UI.Carga.ReglaDeCarga.MinimoConJugador;
+        public static bool SinMinimo => SP.UI.Transiciones.Automatico;
+
+        public float Progreso { get; private set; }
+        public bool Terminada { get; private set; }             // ya pidio activar la escena destino
+        public float SegundosDeCarga { get; private set; }      // de esta carga, al terminar
+        public float CuadroMasLargo { get; private set; }       // el peor cuadro mientras cargaba (para medir si la animacion se traba)
+        public static float UltimaDuracion { get; private set; }
+        public static int UltimosGolpes { get; private set; }
+        public static string UltimaEscena { get; private set; } = "";
+        public static int CargasCompletadas { get; private set; }
+
         IEnumerator CargarEscenaDestino()
         {
             string destino = SP.Core.SceneLoader.Destino;
@@ -113,66 +109,72 @@ namespace SP.Presentation
             // nunca arranca.
             if (string.IsNullOrEmpty(destino)) destino = "SC_MainMenu";
 
+            // La carga no captura el puntero: el primer clic es un puñetazo y nada mas (en navegador la captura la pide el
+            // juego recien cuando la escena destino la necesita).
+            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+
             PrepararMapa(destino);
             Vestir(destino);
             ArmarFicha(destino);
+            ArmarBoxeo();
             Componer(LienzoActual());
             SetProgreso(0f);
-            yield return new WaitForSecondsRealtime(EsperaInicial);
+            float inicio = Time.realtimeSinceStartup;
+            var regla = new SP.UI.Carga.ReglaDeCarga(SinMinimo);
 
-            float inicio = Time.unscaledTime;
-            var op = SceneManager.LoadSceneAsync(destino);
-            op.allowSceneActivation = false;
-
-            float t = 0f;
-            while (t < 1f || op.progress < TopeProgresoReal)
+            // En navegador no hay hilos: la escena se integra de a tramos en el hilo principal. Con prioridad baja cada tramo
+            // es corto y el boxeador sigue respondiendo (la carga tarda un poco mas, dentro del minimo igual).
+            var prioridad = Application.backgroundLoadingPriority;
+            if (!regla.SinMinimo) Application.backgroundLoadingPriority = ThreadPriority.Low;
+            AsyncOperation op = null;
+            int cuadros = 0;
+            float previo = inicio;
+            while (true)
             {
-                t = Mathf.Min(1f, t + Mathf.Min(Time.unscaledDeltaTime, 0.1f) / DuracionMinimaCarga);   // P11: un tiron de carga no salta el trazo del mapa
-                SetProgreso(Mathf.Min(t, op.progress / TopeProgresoReal));
                 yield return null;
+                // Reloj real medido aca (el primer unscaledDeltaTime trae el tiempo de abrir SC_Loading y acortaba el minimo).
+                float ahora = Time.realtimeSinceStartup, dt = ahora - previo;
+                previo = ahora;
+                if (++cuadros > 2) CuadroMasLargo = Mathf.Max(CuadroMasLargo, dt);   // los dos primeros cuadros son la propia SC_Loading
+                if (op == null && regla.TocaEmpezar)
+                {
+                    op = SceneManager.LoadSceneAsync(destino);
+                    op.allowSceneActivation = false;
+                }
+                // SceneManager tapa el avance en 0,9 hasta que se activa la escena: ese es el "cargado".
+                bool lista = regla.Avanzar(dt, op == null ? 0f : op.progress / TopeProgresoReal);
+                SetProgreso(regla.Progreso);
+                if (lista) break;
             }
-            SetProgreso(1f);
+            Application.backgroundLoadingPriority = prioridad;
 
-            float faltante = MinimoVisibleSegundos - (Time.unscaledTime - inicio);
-            if (faltante > 0f) yield return new WaitForSecondsRealtime(faltante);
+            SegundosDeCarga = Time.realtimeSinceStartup - inicio;
+            int golpes = Boxeo != null ? Boxeo.Modelo.Golpes : 0;
+            UltimaDuracion = SegundosDeCarga; UltimosGolpes = golpes; UltimaEscena = destino; CargasCompletadas++;
+            SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.CargaTiempo,
+                ("escena", destino), ("segundos", Mathf.Round(SegundosDeCarga * 100f) / 100f), ("golpes", golpes));
 
-            // [sub39] Con ficha de "como se juega" la pantalla queda un par de segundos para que se lleguen a ver los dibujos;
-            // cualquier tecla, clic, toque o boton del mando la saltea. Sin hilos ni esperas bloqueantes: sirve igual en navegador.
-            if (FichaActual != null)
-            {
-                Lista = true;
-                if (avisoDeSeguir != null) avisoDeSeguir.gameObject.SetActive(true);
-                yield return null;   // la tecla que se venia apretando no cuenta
-                while (Time.unscaledTime - inicio < MinimoConFicha && !PidioSeguir()) yield return null;
-            }
-
-            op.allowSceneActivation = true;
+            // Entra sola, fundiendo a negro; la escena nueva aparece desde negro.
+            Terminada = true;
+            SP.UI.Transiciones.CambiarDeEscena(() => op.allowSceneActivation = true);
         }
 
-        // ---------------------------------------------------------------- ficha de "como se juega" (sub39)
-        public const float MinimoConFicha = 2.2f;
-        public const string TextoDeSeguirTeclado = "APRETÁ UNA TECLA PARA SEGUIR", TextoDeSeguirTactil = "TOCÁ PARA SEGUIR";
-
+        // ---------------------------------------------------------------- ficha de "como se juega" (sub39) y boxeador (fase 3)
         public SP.UI.Inicio.Ficha FichaActual { get; private set; }
-        public bool Lista { get; private set; }
+        public SP.UI.Carga.MinijuegoDeBoxeo Boxeo { get; private set; }
         public IReadOnlyList<RectTransform> Vinetas => vinetas;
         public Text Encabezado => encabezado;
         readonly List<RectTransform> vinetas = new List<RectTransform>();
         readonly List<SP.UI.Inicio.Dibujo> dibujosDeVineta = new List<SP.UI.Inicio.Dibujo>();
         readonly List<Text> rotulosDeVineta = new List<Text>();
-        Text encabezado, avisoDeSeguir, tituloDeNivel;
+        Text encabezado, tituloDeNivel;
         Vector2 compuesto, mapaBase;
 
-        static bool PidioSeguir()
+        void ArmarBoxeo()
         {
-            var k = UnityEngine.InputSystem.Keyboard.current;
-            if (k != null && k.anyKey.wasPressedThisFrame) return true;
-            var m = UnityEngine.InputSystem.Mouse.current;
-            if (m != null && (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame)) return true;
-            var t = UnityEngine.InputSystem.Touchscreen.current;
-            if (t != null && t.primaryTouch.press.wasPressedThisFrame) return true;
-            var g = UnityEngine.InputSystem.Gamepad.current;
-            return g != null && (g.buttonSouth.wasPressedThisFrame || g.startButton.wasPressedThisFrame || g.buttonEast.wasPressedThisFrame);
+            var lienzo = Lienzo;
+            if (Boxeo != null || lienzo == null) return;
+            Boxeo = SP.UI.Carga.MinijuegoDeBoxeo.Crear(lienzo, SP.UI.Inicio.FichasDeCarga.Tactil);
         }
 
         RectTransform Lienzo => info != null ? info.parent as RectTransform : null;
@@ -197,6 +199,7 @@ namespace SP.Presentation
         {
             PrepararMapa(destino);
             ArmarFicha(destino);
+            ArmarBoxeo();
             Componer(lienzo);
         }
 
@@ -212,9 +215,6 @@ namespace SP.Presentation
             if (encabezado == null) encabezado = TextoSuelto(lienzo, "ComoSeJuega", SP.UI.UiKit.Dorado);
             encabezado.gameObject.SetActive(true);
             encabezado.text = "CÓMO SE JUEGA · " + FichaActual.Titulo;
-            if (avisoDeSeguir == null) avisoDeSeguir = TextoSuelto(lienzo, "AvisoDeSeguir", SP.UI.UiKit.TextoSuave);
-            avisoDeSeguir.text = tactil ? TextoDeSeguirTactil : TextoDeSeguirTeclado;
-            avisoDeSeguir.gameObject.SetActive(false);
             foreach (var v in FichaActual.Vinetas)
             {
                 var go = new GameObject("Vineta_" + v.Dibujo, typeof(RectTransform), typeof(Image));
@@ -245,68 +245,94 @@ namespace SP.Presentation
             t.font = FuentesBelicas.Para(cuerpo); t.fontSize = t.resizeTextMaxSize = cuerpo;
         }
 
-        // Reparte la pantalla para un lienzo de ese tamaño. Sin ficha queda como siempre. Con ficha: encabezado arriba, mapa (si hay) e
-        // info, y las viñetas en la zona que sobra; en vertical todo apilado y mas grande.
+        // Reparte la pantalla para un lienzo de ese tamaño. Siempre esta el boxeador; segun el destino hay ademas mapa y ficha de
+        // "como se juega" (mas chica que en la fase 2: ahora comparte la pantalla).
+        //   apaisado: boxeador a la izquierda, mapa (si hay) al medio, barra a la derecha y las viñetas en una fila abajo;
+        //             sin mapa ni ficha (volver al menu): boxeador arriba y barra abajo, centrados.
+        //   vertical: encabezado, mapa, boxeador, viñetas y barra, apilados y mas grandes.
         public void Componer(Vector2 lienzo)
         {
             compuesto = lienzo;
-            if (FichaActual == null || info == null) return;
+            if (info == null) return;
             float W = lienzo.x, H = lienzo.y;
-            bool vertical = H >= W * 1.25f, conMapa = MapaVisible && mapaContenedor != null;
+            bool vertical = H >= W * 1.25f, conMapa = MapaVisible && mapaContenedor != null, conFicha = FichaActual != null && vinetas.Count > 0;
             float k = vertical ? 1.6f : 1f, margen = 16f * k;
             float arriba = H * 0.5f - margen, abajo = -H * 0.5f + margen;
 
-            float altoEncabezado = 34f * k;
-            PonerTexto(encabezado, new Vector2(0f, arriba - altoEncabezado * 0.5f), new Vector2(W - 40f, altoEncabezado), Mathf.RoundToInt(24f * k));
-            arriba -= altoEncabezado + 8f * k;
-
-            float altoAviso = 24f * k;
-            PonerTexto(avisoDeSeguir, new Vector2(0f, abajo + altoAviso * 0.5f), new Vector2(W - 40f, altoAviso), Mathf.RoundToInt(16f * k));
-            abajo += altoAviso + 6f * k;
+            if (conFicha)
+            {
+                float altoEncabezado = 34f * k;
+                PonerTexto(encabezado, new Vector2(0f, arriba - altoEncabezado * 0.5f), new Vector2(W - 40f, altoEncabezado), Mathf.RoundToInt(24f * k));
+                arriba -= altoEncabezado + 8f * k;
+            }
 
             // La leyenda del mapa (el objetivo del nivel) se conserva debajo de la barra cuando hay mapa.
             bool conLeyenda = conMapa && leyenda != null && !string.IsNullOrEmpty(leyenda.text);
             if (leyenda != null) leyenda.gameObject.SetActive(conLeyenda);
-            info.localScale = new Vector3(k, k, 1f);
             bool conTitulo = tituloDeNivel != null;
+            // Dentro de info: el titulo del nivel llega 143 por encima del centro y la leyenda 135 por debajo (sin ellos, 60 y 53); 430 de ancho.
+            float sube = conTitulo ? 143f : 60f, baja = conLeyenda ? 135f : 53f;
+            Vector2 centroBoxeo, zonaBoxeo;
             if (vertical)
             {
-                // info abajo; mapa arriba (si hay); viñetas en el medio
-                // Dentro de info: el % llega 53 por debajo del centro y el titulo del nivel (si hay) 143 por encima.
-                float bajo = conLeyenda ? 138f : 56f;   // la leyenda llega 135 por debajo del centro
+                info.localScale = new Vector3(k, k, 1f);
+                float bajo = conLeyenda ? 138f : 56f;
                 info.anchoredPosition = new Vector2(0f, abajo + bajo * k);
                 abajo += (bajo + (conTitulo ? 150f : 70f)) * k;
+                float resto = arriba - abajo, aire = 12f * k;
+                float parteMapa = conMapa ? 0.28f : 0f, parteFicha = conFicha ? (conMapa ? 0.32f : 0.42f) : 0f;
                 if (conMapa)
                 {
-                    float f = Mathf.Min((W - 80f) / mapaBase.x, H * 0.26f / mapaBase.y);
+                    float altoMapa = resto * parteMapa - aire;
+                    float f = Mathf.Min((W - 80f) / mapaBase.x, altoMapa / mapaBase.y);
                     mapaContenedor.localScale = new Vector3(f, f, 1f);
-                    float altoMapa = mapaBase.y * f;
                     mapaContenedor.anchoredPosition = new Vector2(0f, arriba - altoMapa * 0.5f);
-                    arriba -= altoMapa + 12f * k;
+                    arriba -= altoMapa + aire;
                 }
+                float altoBoxeo = resto * (1f - parteMapa - parteFicha) - (conFicha ? aire : 0f);
+                zonaBoxeo = new Vector2(W - 48f, altoBoxeo);
+                centroBoxeo = new Vector2(0f, arriba - altoBoxeo * 0.5f);
+                arriba -= altoBoxeo + aire;
             }
-            else if (conMapa)
+            else if (conMapa || conFicha)
             {
-                // mapa arriba a la izquierda, info arriba a la derecha, viñetas en una fila abajo
-                float altoZona = Mathf.Min(250f, (arriba - abajo) * 0.56f);
-                float f = Mathf.Min(1f, Mathf.Min((W * 0.5f - 40f) / mapaBase.x, altoZona / mapaBase.y));
-                mapaContenedor.localScale = new Vector3(f, f, 1f);
-                mapaContenedor.anchoredPosition = new Vector2(-W * 0.25f, arriba - altoZona * 0.5f);
-                // Dentro de info: titulo hasta +143, leyenda hasta -135 (sin leyenda, el % hasta -53).
-                float sube = conTitulo ? 143f : 60f, baja = conLeyenda ? 135f : 53f;
-                float ki = Mathf.Min(1f, altoZona / (sube + baja));
+                float altoFicha = conFicha ? Mathf.Min(150f, (arriba - abajo) * 0.32f) : 0f;
+                float altoZona = arriba - abajo - altoFicha - (conFicha ? 10f : 0f);
+                float x0 = -W * 0.5f + 24f, ancho = W - 48f;
+                float anchoBoxeo = ancho * (conMapa ? 0.36f : 0.5f), anchoMapa = conMapa ? ancho * 0.30f : 0f, anchoInfo = ancho - anchoBoxeo - anchoMapa;
+                float medio = arriba - altoZona * 0.5f;
+                zonaBoxeo = new Vector2(anchoBoxeo - 12f, altoZona);
+                centroBoxeo = new Vector2(x0 + anchoBoxeo * 0.5f - 6f, medio);
+                if (conMapa)
+                {
+                    float f = Mathf.Min(1f, Mathf.Min((anchoMapa - 12f) / mapaBase.x, altoZona / mapaBase.y));
+                    mapaContenedor.localScale = new Vector3(f, f, 1f);
+                    mapaContenedor.anchoredPosition = new Vector2(x0 + anchoBoxeo + anchoMapa * 0.5f, medio);
+                }
+                float ki = Mathf.Min(1f, Mathf.Min(altoZona / (sube + baja), (anchoInfo - 12f) / 430f));
                 info.localScale = new Vector3(ki, ki, 1f);
-                info.anchoredPosition = new Vector2(W * 0.25f, arriba - altoZona * 0.5f + (baja - sube) * 0.5f * ki);
+                info.anchoredPosition = new Vector2(x0 + anchoBoxeo + anchoMapa + anchoInfo * 0.5f, medio + (baja - sube) * 0.5f * ki);
                 arriba -= altoZona + 10f;
             }
             else
             {
-                // sin mapa: viñetas arriba, info abajo. El titulo del nivel (si hay) queda 108 por encima del centro de info.
-                float ki = 0.8f;
+                // Sin mapa ni ficha: la barra abajo y centrada (el titulo del nivel, si hay, queda 108 por encima del centro de info).
+                const float ki = 0.8f;
                 info.localScale = new Vector3(ki, ki, 1f);
                 info.anchoredPosition = new Vector2(0f, abajo + 50f);
                 abajo += conTitulo ? 172f : 110f;
+                zonaBoxeo = new Vector2(W - 48f, arriba - abajo);
+                centroBoxeo = new Vector2(0f, (arriba + abajo) * 0.5f);
             }
+
+            if (Boxeo != null)
+            {
+                // El ring guarda una proporcion comoda (entre 1,2 y 1,75 de ancho por alto) dentro de su zona.
+                float alto = zonaBoxeo.y, anchoRing = Mathf.Min(zonaBoxeo.x, alto * 1.75f);
+                alto = Mathf.Min(alto, anchoRing / (vertical ? 1.2f : 1.45f));   // en vertical sobra alto: el ring lo aprovecha
+                Boxeo.Colocar(centroBoxeo, new Vector2(anchoRing, alto));
+            }
+            if (!conFicha) return;
 
             const float Aire = 12f;
             var zona = new Vector2(W - 48f, Mathf.Max(60f, arriba - abajo));
@@ -364,6 +390,7 @@ namespace SP.Presentation
         void SetProgreso(float t)
         {
             t = Mathf.Clamp01(t);
+            Progreso = t;
             if (barra != null) barra.fillAmount = t;
             if (textoPorcentaje != null) textoPorcentaje.text = Mathf.RoundToInt(t * 100f) + "%";
             ActualizarRecorrido(t);

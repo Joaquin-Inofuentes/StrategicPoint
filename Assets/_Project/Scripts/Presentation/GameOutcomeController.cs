@@ -226,6 +226,7 @@ namespace SP.Presentation
             if (victoryPanel == null || shown) return;
             shown = true;
             GameLog.Line("Ganaste");
+            Medir(true, null);
             VictoriaCongelada = congelar;
             AlfaFondoDeVictoria = Mathf.Clamp01(alfaFondo);
             SP.Core.RelojDeJuego.PedirEscala(congelar ? 0f : TimeScaleLento);
@@ -234,9 +235,24 @@ namespace SP.Presentation
             if (victoryStats != null) victoryStats.text = BuildStatsText();
             PrepararBotonSiguiente();
             victoryPanel.SetActive(true);
+            SP.UI.Transiciones.Avisar(SP.UI.Transiciones.Tipo.Victoria);   // fase 3: la pantalla ya entra con fundido (PantallaDeResultado); faltaba el sonido
             Animar(victoryPanel, victoryStats, true, AlfaFondoDeVictoria);
             GameLog.Line("Pantalla de ganar activa");
         }
+
+        // Fase 3: fin de partida comun a todos los modos que usan esta pantalla (campaña, operacion, niveles, Sal Negra y olas
+        // con escuadra...). Publica partida_fin con los contadores de EstadisticasDeMision y anota el record. Puntaje: lo que
+        // fije el modo (Partida.FijarPuntaje) o, si no, bajas enemigas x10 + 500 por ganar - 25 por cada caido de la escuadra.
+        void Medir(bool victoria, string motivo)
+        {
+            var e = SP.Mision.EstadisticasDeMision.Instancia;
+            int bajas = SP.Metricas.Partida.BajasFijadas >= 0 ? SP.Metricas.Partida.BajasFijadas : e != null ? e.BajasEnemigas : SP.Core.ActorRegistry.CountDead(TeamId.Enemy);
+            int caidos = e != null ? e.CaidosDeLaEscuadra : SP.Core.ActorRegistry.CountDead(TeamId.Player);
+            int puntaje = SP.Metricas.Partida.PuntajeFijado >= 0 ? SP.Metricas.Partida.PuntajeFijado : PuntajeComun(victoria, bajas, caidos);
+            SP.Metricas.Partida.Terminar(victoria, puntaje, motivo, bajas, e != null ? e.MisMuertes : -1, e != null ? e.Disparos : -1, e != null ? e.Impactos : -1, Mathf.Max(0f, Time.time - startTime));
+        }
+
+        public static int PuntajeComun(bool victoria, int bajas, int caidos) => Mathf.Max(0, bajas * 10 + (victoria ? 500 : 0) - caidos * 25);
 
         // Bug #064: entra con fundido, titulo animado y las estadisticas fila por fila (ver PantallaDeResultado). El foco del
         // teclado va a Reintentar recien cuando los botones terminan de aparecer.
@@ -264,6 +280,7 @@ namespace SP.Presentation
             if (defeatPanel == null || shown) return;
             shown = true;
             MotivoMostrado = motivo;
+            Medir(false, motivo);
             SP.Core.RelojDeJuego.PedirEscala(0f);
             ReleaseCursor();
             if (defeatReason != null) defeatReason.text = string.IsNullOrEmpty(motivo) ? "" : SP.Core.Loc.T(motivo);
@@ -278,6 +295,7 @@ namespace SP.Presentation
                         if (t != null) t.text = "REINTENTAR DESDE AQUÍ";
                     }
             defeatPanel.SetActive(true);
+            SP.UI.Transiciones.Avisar(SP.UI.Transiciones.Tipo.Derrota);
             Animar(defeatPanel, defeatStats, false);
             GameLog.Line("Pantalla de perder activa");
         }

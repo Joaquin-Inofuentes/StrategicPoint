@@ -79,11 +79,14 @@ namespace SP.Estandarte
             Estado(estadoPropio, "TUYA", p.De(TeamId.Player), director.Portador(TeamId.Player));
             Estado(estadoRival, "SUYA", p.De(TeamId.Enemy), director.Portador(TeamId.Enemy));
             bool fin = p.Fase == FaseDeBandera.Terminada;
+            bool yaEstaba = panelResultado.activeSelf;
             panelResultado.SetActive(fin);
             if (!fin) return;
+            if (!yaEstaba) SP.UI.Transiciones.Entrar(panelResultado);   // fase 3: fundido (el sonido de la ronda ya lo pone SonidosDeBandera)
             bool gane = p.Ganador == TeamId.Player;
             resultado.text = "<size=46>" + (gane ? "VICTORIA" : "DERROTA") + "</size>\nRONDAS " + p.Rondas(TeamId.Player) + " - " + p.Rondas(TeamId.Enemy)
-                + "\n<size=18>CAPTURAS " + p.CapturasTotales(TeamId.Player) + " - " + p.CapturasTotales(TeamId.Enemy) + "</size>";
+                + "\n<size=18>CAPTURAS " + p.CapturasTotales(TeamId.Player) + " - " + p.CapturasTotales(TeamId.Enemy) + "</size>"
+                + (SP.Metricas.Partida.UltimaFueRecord ? "\n<size=18>" + SP.Metricas.Partida.TextoDeRecord + "</size>" : "");
             resultado.color = gane ? PaletaDeCampo.Aliado : PaletaDeCampo.Enemigo;
         }
 

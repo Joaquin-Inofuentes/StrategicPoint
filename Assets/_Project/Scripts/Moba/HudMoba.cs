@@ -495,7 +495,7 @@ namespace SP.Moba
             UiKit.Velo(t, "velo", 0.82f).raycastTarget = true;
             bool gane = sim.Ganador == yo.Bando;
             Texto(t, gane ? "VICTORIA" : "DERROTA", 56, gane ? UiKit.Exito : UiKit.Falta, Arriba, new Vector2(0f, -66f), new Vector2(800f, 70f));
-            Texto(t, $"Gana {DatosMoba.NombresDeBando[(int)sim.Ganador.Value]} en {(int)sim.Tiempo / 60}:{(int)sim.Tiempo % 60:00}  ·  bajas {sim.Bajas[0]} - {sim.Bajas[1]}  ·  torres {sim.TorresDerribadas[0]} - {sim.TorresDerribadas[1]}",
+            Texto(t, $"Gana {DatosMoba.NombresDeBando[(int)sim.Ganador.Value]} en {(int)sim.Tiempo / 60}:{(int)sim.Tiempo % 60:00}  ·  bajas {sim.Bajas[0]} - {sim.Bajas[1]}  ·  torres {sim.TorresDerribadas[0]} - {sim.TorresDerribadas[1]}" + (SP.Metricas.Partida.UltimaFueRecord ? "  ·  " + SP.Metricas.Partida.TextoDeRecord : ""),
                 22, Color.white, Arriba, new Vector2(0f, -118f), new Vector2(900f, 30f));
             string[] columnas = { "HEROE", "NIVEL", "B / M / A", "ULTIMOS", "ORO", "DANO A HEROES", "A TORRES", "CURADO" };
             float[] x = { -400f, -255f, -165f, -50f, 45f, 165f, 300f, 400f };
@@ -518,6 +518,7 @@ namespace SP.Moba
             SP.UI.Modos.EstiloDeModo.Vestir(final, false);
             if (gane) SP.UI.Modos.CatalogoDeModos.MarcarGanado("moba");
             UiKit.Elegir(bt);
+            SP.UI.Transiciones.Entrar(final);   // fase 3: fundido (el sonido lo pone SonidosDeMoba.Fin)
         }
 
         public static bool SobreLaInterfaz() => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();

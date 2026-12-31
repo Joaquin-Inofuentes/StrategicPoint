@@ -42,6 +42,8 @@ namespace SP.Zombis
         public bool Vivo => Estado != EstadoDeSuperviviente.Muerto;
 
         public Action<SupervivienteZombi, Vector3, Vector3> AlDisparar;   // origen, punto de llegada
+        public Action<SupervivienteZombi> AlCaer;
+        public int Impactos { get; private set; }   // tiros que dieron en un infectado (para la punteria del fin de partida)
         public Action<SupervivienteZombi> AlEmpujar, AlRecargar;
 
         CharacterController control;
@@ -229,6 +231,7 @@ namespace SP.Zombis
         {
             AgarradoPor = null; Curando = 0f; Recargando = 0f;
             Caidas++;
+            AlCaer?.Invoke(this);
             Estado = EstadoDeSuperviviente.Caido;
             Desangre = SegundosDeDesangre;   // cada caida cuenta entera, como en los demas modos
             Reanimacion = 0f;
@@ -270,6 +273,7 @@ namespace SP.Zombis
             if (h.collider.TryGetComponent<Infectado>(out var inf))
             {
                 bool cabeza = h.point.y - inf.transform.position.y > 1.45f;
+                Impactos++;
                 inf.Alerta = true;
                 inf.Salud.TakeDamage(inf.Mitigar(cabeza ? DanoPorTiro * 2 : DanoPorTiro, ojos), PrimerId + Jugador);
             }

@@ -8,7 +8,7 @@ using SP.Presentation;
 using SP.UI;
 using SP.UI.Modos;
 
-// -bot menu (sub04): menu principal -> MODOS -> cada tarjeta y su ventana -> CONFIGURACIONES -> CONTENIDO -> volver.
+// -bot menu (sub04, rehecho en la fase 3): menu principal -> CRÉDITOS -> JUGAR -> pregunta -> modos -> cada tarjeta, su animacion y sus mapas -> CONFIGURACIONES -> CONTENIDO -> volver.
 public partial class Grabador
 {
     static Button BotonVisible(System.Func<Button, bool> cumple) => FindObjectsByType<Button>(FindObjectsInactive.Exclude, FindObjectsSortMode.None)
@@ -41,8 +41,13 @@ public partial class Grabador
         if (menu == null) { Debug.LogError("[BOT] menu: no hay menu principal"); yield break; }
         Log("Menu principal");
         yield return Espera(3f);
-        // [sub39] El camino del jugador: JUGAR -> "¿Querés jugar el tutorial?" -> NO -> modos con miniatura. Antes se entraba por el boton MODOS
-        // (que sigue estando, como cabecera de los accesos de la pantalla inicial).
+        // [fase 3, sub40] El camino del jugador: JUGAR -> "¿Querés jugar el tutorial?" (una sola vez) -> NO -> modos -> animacion de logro
+        // -> mapas con su record -> ESC vuelve un paso. Antes (sub39) habia accesos con miniatura en la pantalla inicial y ventanas por modo.
+        SP.UI.Inicio.PreguntaDeTutorial.Olvidar();
+        yield return Tocar(ConNombre("CreditosButton"), "CRÉDITOS", 1f, 2.5f);
+        SP.UI.Inicio.Atras.Simulado = true;   // ESC
+        Log("ESC cierra los creditos");
+        yield return Espera(1.5f);
         yield return Tocar(ConNombre("PlayButton"), "JUGAR", 1f, 2f);
         var pregunta = FindFirstObjectByType<SP.UI.Inicio.PreguntaDeTutorial>();
         if (pregunta == null) { Debug.LogError("[BOT] menu: JUGAR no abrio la pregunta del tutorial"); yield break; }
@@ -60,23 +65,32 @@ public partial class Grabador
             var tarjeta = pantalla.Tarjetas[i];
             Elegir(tarjeta);
             yield return Espera(1f);
-            // Tres Sendas entra directo a la partida: se muestra la tarjeta y se sigue (su clip lo graba la duena del modo).
-            if (modos[i].Id == "moba") { Log("Tarjeta " + modos[i].Nombre + " (entra directo al modo, no se aprieta)"); continue; }
+            if (modos[i].Id == "galerias" && !SP.Galerias.ListaDeGalerias.Activas) { Log("Tarjeta " + modos[i].Nombre + " (apagada en CONTENIDO)"); continue; }
             Log("Tarjeta " + modos[i].Nombre);
             Enter(tarjeta);
-            yield return Espera(3f);
+            yield return Espera(0.4f);
+            Log("Animacion de logro: " + (SP.UI.Inicio.AnimacionDeLogro.Activa != null ? "en pantalla" : "NO se ve"));
+            yield return Espera(2.6f);
+            if (pantalla.Mapas != null)
+            {
+                Log("Mapas de " + modos[i].Id + ": " + string.Join(" | ", pantalla.Mapas.Fichas.Select(x => x.Nombre.text + " [" + x.Record.text + "]")));
+                if (pantalla.Mapas.Paginas > 1) { pantalla.Mapas.IrAPagina(1, true); yield return Espera(1.2f); }
+                SP.UI.Inicio.Atras.Simulado = true;   // ESC: un paso atras, a los modos
+                yield return Espera(1f);
+                if (pantalla.Mapas != null) { Debug.LogError("[BOT] menu: ESC no cerro los mapas de " + modos[i].Id); yield break; }
+                continue;
+            }
             var volver = ConTexto("VOLVER") ?? ConNombre("Salir");
             if (volver == null) { Debug.LogError("[BOT] menu: sin VOLVER en " + modos[i].Id); yield break; }
             volver.onClick.Invoke();
             yield return Espera(0.6f);
         }
         yield return Tocar(ConNombre(PantallaDeModos.NombreDeVolver), "VOLVER de modos", 1f, 2f);
-        // [sub39] Un acceso directo de la pantalla inicial (miniatura de ZOMBIS) y vuelta.
-        var acceso = ConNombre("Acceso_zombis");
-        yield return Tocar(acceso, "acceso ZOMBIS de la pantalla inicial", 1f, 3f);
-        var volverDeAcceso = ConTexto("VOLVER") ?? ConNombre("Salir");
-        if (volverDeAcceso != null) { volverDeAcceso.onClick.Invoke(); yield return Espera(1f); }
-        yield return Tocar(ConNombre(PantallaDeModos.NombreDeVolver), "VOLVER de modos", 1f, 2f);
+        // La pregunta quedo recordada: JUGAR va directo a los modos.
+        yield return Tocar(ConNombre("PlayButton"), "JUGAR (ya no pregunta)", 1f, 2f);
+        Log("Segunda vez: pregunta " + (FindFirstObjectByType<SP.UI.Inicio.PreguntaDeTutorial>() != null ? "REPETIDA" : "no aparece") + ", modos " + (pantalla.gameObject.activeSelf ? "abiertos" : "cerrados"));
+        SP.UI.Inicio.Atras.Simulado = true;
+        yield return Espera(1.5f);
         menu.OnConfiguracionesClicked();
         Log("CONFIGURACIONES");
         yield return Espera(4f);

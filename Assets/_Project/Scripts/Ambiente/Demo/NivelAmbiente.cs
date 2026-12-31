@@ -22,7 +22,7 @@ namespace SP.Ambiente
 
     // Base de los niveles de demostracion: arma todo por codigo (la escena solo tiene este componente), mueve jugador, enemigos,
     // balas y peligros, y decide la victoria. Avanza con Paso(mando, dt): lo usan la persona, el bot y las pruebas.
-    public abstract class NivelAmbiente : MonoBehaviour
+    public abstract class NivelAmbiente : MonoBehaviour, SP.Presentation.IAnfitrionDePausa
     {
         public const string EscenaDeVias = "Amb_Vias", EscenaDeTemporal = "Amb_Temporal";
         public bool Automatico;
@@ -62,7 +62,7 @@ namespace SP.Ambiente
             Armar();
             var args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, AutoPartidaAmbiente.Argumento) >= 0) gameObject.AddComponent<AutoPartidaAmbiente>().Iniciar(this, args);
-            else { Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); }
+            else { Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); SP.Presentation.Pausa.Registrar(this); }
         }
 
         protected virtual void MostrarPrimerosPasos() { }
@@ -219,7 +219,13 @@ namespace SP.Ambiente
             }
             foreach (var p in Peligros) if (p != null && p.Manual) p.Paso(dt);
             MoverBalas(dt);
-            if (Estado == EstadoAmbiente.Jugando && (!Jugador.Salud.IsAlive || Jugador.transform.position.y < -8f)) { Estado = EstadoAmbiente.Perdido; SP.Sonido.SonidosDeAmbiente.Fin(false); }
+            if (Estado == EstadoAmbiente.Jugando && (!Jugador.Salud.IsAlive || Jugador.transform.position.y < -8f)) 
+            {
+                Estado = EstadoAmbiente.Perdido; SP.Sonido.SonidosDeAmbiente.Fin(false);
+                // Fase 3: donde y por que cayo, y fin de partida. Puntaje de una derrota: 10 por baja.
+                SP.Metricas.Partida.Muerte(Jugador.Salud.IsAlive ? "caida_al_vacio" : "ambiente", Jugador.transform.position);
+                SP.Metricas.Partida.Terminar(false, Bajas * 10, Jugador.Salud.IsAlive ? "caida_al_vacio" : "sin_vida", Bajas, -1, -1, -1, Tiempo);
+            }
             if (Jugador.Salud.Current < vidaPrevia) Hud.Golpe((vidaPrevia - Jugador.Salud.Current) / 60f);
             vidaPrevia = Jugador.Salud.Current;
             PonerCamara(dt);
@@ -230,6 +236,8 @@ namespace SP.Ambiente
         {
             if (Estado != EstadoAmbiente.Jugando) return;
             Estado = EstadoAmbiente.Ganado;
+            // Fase 3: fin de partida (metricas y record). Puntaje: 500 por llegar + 10 por baja + 1 por segundo que sobro de 5 minutos.
+            SP.Metricas.Partida.Terminar(true, 500 + Bajas * 10 + Mathf.Max(0, 300 - Mathf.RoundToInt(Tiempo)), "llegada", Bajas, -1, -1, -1, Tiempo);
             foreach (var marca in MarcasDeLlegada) marca.SetActive(false);
             SP.Sonido.SonidosDeAmbiente.Fin(true);
             SP.UI.Modos.CatalogoDeModos.MarcarGanado("catastrofes");
@@ -262,6 +270,7 @@ namespace SP.Ambiente
             var b = balas[bala]; bala = (bala + 1) % balas.Length;
             b.pos = b.origen = Jugador.Ojos + Jugador.Mirada * 0.5f;
             b.vel = Jugador.Mirada * 130f; b.edad = 0f; b.viva = true;
+            SP.Metricas.Partida.ContarDisparo();
             retroceso = 1f;
             if (Application.isPlaying) voz.PlayOneShot(KitDeAmbiente.Sonido("disparo"), 0.5f * KitDeAmbiente.Volumen);
         }
@@ -281,7 +290,7 @@ namespace SP.Ambiente
                 {
                     b.pos = g.point; b.viva = false;
                     var h = g.collider.GetComponentInParent<Health>();
-                    if (h != null) h.TakeDamage(JugadorAmbiente.DanoPorTiro, JugadorAmbiente.Id);
+                    if (h != null) { h.TakeDamage(JugadorAmbiente.DanoPorTiro, JugadorAmbiente.Id); SP.Metricas.Partida.ContarAcierto(); }
                     KitDeAmbiente.Estallido(g.point, h != null ? new Color(1f, 0.5f, 0.2f, 1f) : new Color(0.8f, 0.8f, 0.7f, 0.8f), 7, 3f, 0.12f, 0.3f);
                 }
                 else b.pos += tramo;
@@ -307,11 +316,13 @@ namespace SP.Ambiente
         void Update()
         {
             if (Automatico || SP.Historia.EscenaDeHistoria.CapturaEsc) return;
+            // Fase 3: Esc ya no saca al menu de un golpe: abre la pausa comun (PauseController), y con la pausa abierta
+            // este modo no lee nada (antes la camara seguia girando con el mouse).
+            if (SP.Presentation.Pausa.Abierta) return;
             var t = Keyboard.current; var r = Mouse.current; var g = Gamepad.current;
             if (t != null)
             {
-                if (t.escapeKey.wasPressedThisFrame) { Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); return; }
-                if (Estado != EstadoAmbiente.Jugando && t.rKey.wasPressedThisFrame) { SceneManager.LoadScene(SceneManager.GetActiveScene().name); return; }
+                if (Estado != EstadoAmbiente.Jugando && t.rKey.wasPressedThisFrame) { SceneLoader.Cargar(SceneManager.GetActiveScene().name); return; }   // fase 3: reintentar tambien pasa por la carga
                 if (Estado == EstadoAmbiente.Ganado && t.enterKey.wasPressedThisFrame) { Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); return; }
             }
             var m = new MandoAmbiente();
@@ -331,5 +342,21 @@ namespace SP.Ambiente
             m.rumbo = rumbo; m.elevacion = elevacion;
             Paso(m, Mathf.Min(Time.deltaTime, 0.05f));
         }
+
+        // ------------------------------------------------------------ fase 3: pausa comun (PauseController)
+        // Antes Esc sacaba al menu sin preguntar y no habia pausa. Ahora abre la pausa de todo el juego; R (reintentar) y
+        // Enter (seguir tras ganar) quedan como estaban.
+        bool SP.Presentation.IAnfitrionDePausa.PuedePausar => !Automatico && Estado == EstadoAmbiente.Jugando;
+        bool SP.Presentation.IAnfitrionDePausa.QuiereElPuntero => !Automatico && Estado == EstadoAmbiente.Jugando && !SP.Presentation.Pausa.Abierta;
+        bool SP.Presentation.IAnfitrionDePausa.EnRed => false;
+        bool SP.Presentation.IAnfitrionDePausa.AtrasAntesDePausar() => false;
+        void SP.Presentation.IAnfitrionDePausa.AlCambiarLaPausa(bool abierta) { }
+        void SP.Presentation.IAnfitrionDePausa.AccionesDePausa(System.Collections.Generic.List<SP.Presentation.AccionDePausa> lista)
+        {
+            lista.Add(new SP.Presentation.AccionDePausa("REINICIAR", () => { RelojDeJuego.PedirEscala(1f); SceneLoader.Cargar(SceneManager.GetActiveScene().name); }));   // por SceneLoader: se ve la pantalla de carga
+        }
+        string SP.Presentation.IAnfitrionDePausa.RotuloDeSalida => "VOLVER AL MENÚ";
+        void SP.Presentation.IAnfitrionDePausa.Salir() { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; SceneLoader.Cargar("SC_MainMenu"); }
+        protected virtual void OnDestroy() => SP.Presentation.Pausa.Quitar(this);
     }
 }
