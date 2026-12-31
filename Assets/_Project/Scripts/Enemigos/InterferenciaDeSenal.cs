@@ -83,7 +83,7 @@ namespace SP.Enemigos
         void OnGUI()
         {
             var rig = CameraRig.Instance;
-            if (fuerza <= 0f || Event.current.type != EventType.Repaint || rig == null || rig.Mode != ControlMode.Rts) return;
+            if (SP.Presentation.Pausa.Abierta || fuerza <= 0f || Event.current.type != EventType.Repaint || rig == null || rig.Mode != ControlMode.Rts) return;
             var previo = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, 0.22f * fuerza);
             GUI.DrawTextureWithTexCoords(new Rect(0f, 0f, Screen.width, Screen.height), ruido, Corrimiento(6f));

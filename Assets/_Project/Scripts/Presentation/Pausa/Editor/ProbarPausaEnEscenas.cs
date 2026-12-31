@@ -109,6 +109,19 @@ namespace SP.EditorTools
                 Terminar();
                 yield break;
             }
+            foreach (var extra in new[] { Historia(), CinematicaDeZombis() })
+            {
+                while (true)
+                {
+                    bool sigue;
+                    try { sigue = extra.MoveNext(); }
+                    catch (Exception e) { Debug.LogError("[PausaEscenas] " + e); fallas++; break; }
+                    if (!sigue) break;
+                    yield return extra.Current;
+                }
+                if (PauseController.Activo != null && PauseController.Activo.IsPaused) PauseController.Activo.CerrarSinAvisar();
+                Time.timeScale = 1f; AudioListener.pause = false;
+            }
             foreach (var escena in Elegidas())
             {
                 IEnumerator una = Una(escena);
@@ -258,6 +271,65 @@ namespace SP.EditorTools
             }
         }
 
+        // Fase 4: la escena de historia sobre el menu (sin partida debajo) se pausa igual, no avanza, y al irse le devuelve el
+        // controlador al menu.
+        static IEnumerator Historia()
+        {
+            SceneManager.LoadScene("SC_MainMenu");
+            yield return Cuadros(60);
+            var delMenu = PauseController.Activo;
+            var e = SP.Historia.EscenaDeHistoria.Abrir(SP.Historia.GuionDeCampana.Capitulos[0], SP.Historia.Momento.Antes);
+            yield return Cuadros(20);
+            yield return Esc();
+            var pc = PauseController.Activo;
+            bool abre = pc != null && pc.IsPaused;
+            var mal = new List<string>();
+            int linea = e.Indice;
+            yield return Cuadros(200);
+            if (abre) { mal = ChecksCoherencia.RevisarPausaF4(pc); ScreenCapture.CaptureScreenshot(Capturas + "/historia.png"); }
+            if (e.Indice != linea || e.Cerrada) mal.Add("la escena sigue con la pausa abierta");
+            yield return Cuadros(2);
+            yield return Esc();
+            yield return Cuadros(20);
+            if (pc != null && pc.IsPaused) mal.Add("Esc no la cierra");
+            if (Time.timeScale != 0f) mal.Add("al continuar la historia deja de congelar el juego");
+            e.Cerrar(false);
+            yield return Cuadros(20);
+            if (PauseController.Activo != delMenu) mal.Add("al cerrar la historia el menu no recupera su controlador");
+            if (Time.timeScale != 1f) mal.Add("al cerrar queda timeScale " + Time.timeScale);
+            foreach (var x in mal) Debug.LogError("[PausaEscenas] historia: " + x);
+            bool bien = abre && mal.Count == 0;
+            if (!bien) fallas++;
+            Fila("historia (sobre SC_MainMenu)", "superpuesto", 20, abre ? "si" : "NO", "", "", "", "", "", "", bien ? "bien" : "FALLA " + string.Join("; ", mal));
+        }
+
+        // Fase 4: en medio de una cinematica de zombis Esc pausa y la toma no avanza.
+        static IEnumerator CinematicaDeZombis()
+        {
+            SceneManager.LoadScene("SC_Zombi_N1");
+            SP.Zombis.JuegoZombi zombi = null;
+            for (int i = 0; i < 1500 && (zombi == null || !zombi.EnCinematica); i++) { yield return null; zombi = UnityEngine.Object.FindAnyObjectByType<SP.Zombis.JuegoZombi>(); }
+            var mal = new List<string>();
+            bool abre = false;
+            if (zombi == null || !zombi.EnCinematica) mal.Add("no hubo cinematica");
+            else
+            {
+                yield return Cuadros(20);
+                yield return Esc();
+                var pc = PauseController.Activo;
+                abre = pc != null && pc.IsPaused;
+                if (abre) { mal = ChecksCoherencia.RevisarPausaF4(pc); ScreenCapture.CaptureScreenshot(Capturas + "/cinematica_zombis.png"); }
+                yield return Cuadros(200);
+                if (!zombi.EnCinematica) mal.Add("la cinematica termino con la pausa abierta");
+                yield return Esc();
+                if (pc != null && pc.IsPaused) mal.Add("Esc no la cierra");
+            }
+            foreach (var x in mal) Debug.LogError("[PausaEscenas] cinematica: " + x);
+            bool bien = abre && mal.Count == 0;
+            if (!bien) fallas++;
+            Fila("cinematica (SC_Zombi_N1)", "anfitrion JuegoZombi", 20, abre ? "si" : "NO", "", "", "", "", "", "", bien ? "bien" : "FALLA " + string.Join("; ", mal));
+        }
+
         static IEnumerator Una(string escena)
         {
             if (Aditivas.Contains(escena)) { Fila(escena, "pieza aditiva", 0, "", "", "", "", "", "", "", "no corresponde (entorno que carga SC_Operacion; la partida es SC_Operacion)"); yield break; }
@@ -297,6 +369,7 @@ namespace SP.EditorTools
             }
             string mecanismo = Pausa.Anfitrion != null ? "anfitrion " + Pausa.Anfitrion.GetType().Name : "jugador de campana";
             bool enRed = Pausa.Anfitrion != null && Pausa.Anfitrion.EnRed;
+
             yield return Cuadros(10);
             if (!pc.PuedeAbrirse) { for (int i = 0; i < 600 && !pc.PuedeAbrirse; i++) yield return null; }
 
@@ -309,6 +382,10 @@ namespace SP.EditorTools
             bool detenido = Time.timeScale == 0f && Time.time == t0;
             bool sonido = AudioListener.pause || enRed;
             yield return Cuadros(12);   // el fundido del panel
+            // Fase 4: misma columna, mismos textos, nada dibujado encima.
+            var mal = abre ? ChecksCoherencia.RevisarPausaF4(pc) : new List<string>();
+            foreach (var x in mal) Debug.LogError("[PausaEscenas] " + escena + ": " + x);
+            if (pc.BotonReiniciar == null || !pc.BotonReiniciar.interactable) mal.Add("REINICIAR apagado");
             if (abre) ScreenCapture.CaptureScreenshot(Capturas + "/" + escena + ".png");
             yield return Cuadros(2);
 
@@ -357,10 +434,10 @@ namespace SP.EditorTools
                 if (pc.IsPaused) { pc.OnContinueClicked(); yield return Cuadros(15); }
             }
 
-            bool bien = abre && detenido && sonido && cierra && escalaBien && punteroBien && tactilBien;
+            bool bien = abre && detenido && sonido && cierra && escalaBien && punteroBien && tactilBien && mal.Count == 0;
             if (!bien) fallas++;
             Fila(escena, mecanismo, cuadros, abre ? "si" : "NO", detenido ? "si" : "NO", sonido ? "si" : "NO", cierra ? "si" : "NO",
-                escalaAntes.ToString("0.##") + " -> " + escalaDespues.ToString("0.##"), puntero, tactil, bien ? "bien" : "FALLA");
+                escalaAntes.ToString("0.##") + " -> " + escalaDespues.ToString("0.##"), puntero, tactil, bien ? "bien" : "FALLA " + string.Join("; ", mal));
         }
     }
 }

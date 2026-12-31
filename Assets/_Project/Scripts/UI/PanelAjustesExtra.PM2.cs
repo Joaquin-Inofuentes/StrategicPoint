@@ -13,6 +13,8 @@ namespace SP.UI
     public static partial class PanelAjustesExtra
     {
         public const string FilaMusica = "Musica", BotonSubtitulos = "Subtitulos", BotonTamanoSubtitulos = "TamanoSubtitulos", BotonControles = "Controles", BotonAyudas = "Ayudas";
+        public const string BotonHorizonte = "HorizonteEstable", BotonVerControles = "VerControles";
+        public static bool HorizonteEstable => PlayerPrefs.GetInt(SP.Secuencias.Secuencia.ClaveDeComodidad, 0) == 1;
 
         // Nombres de los controles de volumen por canal (el nombre es el del Text/Slider de la escena; la etiqueta que se ve es otra).
         public static readonly string[] NombresDeCanales = { "General", "VFX", "Musica", "Voces" };
@@ -20,6 +22,8 @@ namespace SP.UI
         static void PrepararPM2(RectTransform panel)
         {
             var font = SP.Presentation.FuentesBelicas.Para(0);
+
+            PrepararFase4(panel, font);
 
             // Los cuatro canales (Ambiente, Efectos, Musica, Voces). En las escenas de juego General / VFX / Voces ya estaban y las conecta
             // PauseController al abrir; las que falten (menu principal, escenas nuevas) se crean y se conectan aca.
@@ -71,6 +75,28 @@ namespace SP.UI
             }
         }
 
+        // Fase 4: lo que antes estaba suelto en la pausa (horizonte estable, ver los controles) vive en Configuraciones.
+        static void PrepararFase4(RectTransform panel, Font font)
+        {
+            if (SP.Core.BuscarHijo.Ruta(panel, BotonHorizonte) == null)
+                Boton(panel, font, BotonHorizonte, SP.Core.Loc.T("HORIZONTE ESTABLE"), () =>
+                {
+                    bool si = !HorizonteEstable;
+                    PlayerPrefs.SetInt(SP.Secuencias.Secuencia.ClaveDeComodidad, si ? 1 : 0); PlayerPrefs.Save();
+                    var mision = Object.FindAnyObjectByType<SP.Secuencias.Secuencia>();
+                    if (mision != null) mision.PonerComodidad(si);
+                    SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
+                    Refrescar(panel);
+                });
+            if (SP.Core.BuscarHijo.Ruta(panel, BotonVerControles) == null)
+                Boton(panel, font, BotonVerControles, SP.Core.Loc.T("VER CONTROLES"), () =>
+                {
+                    SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
+                    var pc = panel.GetComponentInParent<SP.Presentation.PauseController>();
+                    if (pc != null) pc.OnControlsClicked();
+                });
+        }
+
         static void Rotular(RectTransform panel, string nombre, string titulo)
         {
             var t = SP.Core.BuscarHijo.Ruta(panel, nombre + "_Label");
@@ -109,6 +135,8 @@ namespace SP.UI
             Poner(panel, BotonTamanoSubtitulos, SP.Core.Loc.T(Subtitulos.TextoDeTamano()));
             Poner(panel, BotonControles, SP.Core.Loc.T("REASIGNAR") + "  >");
             Poner(panel, BotonAyudas, SP.Core.Loc.T(AyudasContextuales.Activas ? "SI" : "NO"));
+            Poner(panel, BotonHorizonte, SP.Core.Loc.T(HorizonteEstable ? "SI" : "NO"));
+            Poner(panel, BotonVerControles, ">");
             Rotular((RectTransform)panel, "General", "Ambiente");
             Rotular((RectTransform)panel, "VFX", "Efectos");
             Rotular((RectTransform)panel, FilaMusica, "Musica");

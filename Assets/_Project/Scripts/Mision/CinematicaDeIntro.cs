@@ -98,6 +98,7 @@ namespace SP.Mision
         void Update()
         {
             if (!EnCurso || !MisionDirector.Activo) { tiempoEnCurso = 0f; return; }
+            if (SP.Presentation.Pausa.Abierta) return;
             tiempoEnCurso += Time.unscaledDeltaTime;
             var kb = Keyboard.current;
             if (tiempoEnCurso > 1f && kb != null && kb.anyKey.wasPressedThisFrame && !kb.spaceKey.wasPressedThisFrame && !kb.escapeKey.wasPressedThisFrame) Saltar();
@@ -362,7 +363,7 @@ namespace SP.Mision
                 var kb = Keyboard.current;
                 var ms = Mouse.current;
                 bool escPressed = kb != null && kb.escapeKey.wasPressedThisFrame;
-                if ((kb != null && kb.anyKey.wasPressedThisFrame && !escPressed) || (ms != null && ms.leftButton.wasPressedThisFrame)) break;
+                if (!SP.Presentation.Pausa.Abierta && ((kb != null && kb.anyKey.wasPressedThisFrame && !escPressed) || (ms != null && ms.leftButton.wasPressedThisFrame))) break;
                 float parpadeo = 0.65f + 0.35f * Mathf.Sin(Time.time * 4f);
                 cartelFinal.color = new Color(1f, 1f, 1f, parpadeo);
                 yield return null;

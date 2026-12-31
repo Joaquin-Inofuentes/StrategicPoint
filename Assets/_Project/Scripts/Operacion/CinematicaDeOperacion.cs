@@ -439,6 +439,7 @@ namespace SP.Operacion
         bool RevisarSalto()
         {
             bool espacio = PruebaMantenerEspacio || PruebaTecla || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed);
+            if (SP.Presentation.Pausa.Abierta) return false;
             if (espacio) ProgresoDeSalto = Mathf.Min(1f, ProgresoDeSalto + Time.unscaledDeltaTime / SegundosParaSaltar);
             else ProgresoDeSalto = Mathf.Max(0f, ProgresoDeSalto - Time.unscaledDeltaTime * 2f);
             if (anillo != null) anillo.fillAmount = ProgresoDeSalto;
