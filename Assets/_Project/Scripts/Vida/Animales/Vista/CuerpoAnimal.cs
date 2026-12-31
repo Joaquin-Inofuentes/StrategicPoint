@@ -111,7 +111,7 @@ namespace SP.Vida.Fauna
         public int Triangulos { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() => combinadas.Clear();
+        static void Reiniciar() { combinadas.Clear(); ajustes = null; }
         public static void VaciarCache() => combinadas.Clear();
 
         public CuerpoAnimal(FichaAnimal ficha, Transform padre, EsqueletoAnimal armazon, FamiliaAnimal familia)
@@ -142,6 +142,7 @@ namespace SP.Vida.Fauna
         {
             if (hueso == null || malla == null) return;
             if (!pendientes.TryGetValue(hueso, out var l)) pendientes[hueso] = l = new List<KeyValuePair<int, CombineInstance>>();
+            if (Ajustes.TryGetValue(ClaveDePieza(Ficha.Id, hueso.name, l.Count), out var corre)) pos += corre;
             l.Add(new KeyValuePair<int, CombineInstance>(Mathf.Clamp(color, 0, 2),
                 new CombineInstance { mesh = malla, transform = Matrix4x4.TRS(pos, euler.HasValue ? Quaternion.Euler(euler.Value) : Quaternion.identity, Vector3.one) }));
         }
@@ -150,6 +151,32 @@ namespace SP.Vida.Fauna
         public void Tubo(Transform h, int color, Vector3 desde, Vector3 hasta, float r0, float r1) => Pieza(h, color, Formas.Tubo(desde, hasta, r0, r1, Lados));
         public void Lamina(Transform h, int color, float grosor, params Vector3[] puntos) => Pieza(h, color, Formas.Lamina(grosor, puntos));
         public void Caja(Transform h, int color, Vector3 tam, Vector3 pos, Vector3? euler = null) => Pieza(h, color, Formas.Caja(tam), pos, euler);
+
+        // Corrimientos que apoyan en el cuerpo las piezas que quedaban flotando (manchas, orejas, colas, patas). Se calculan una vez con
+        // PiezasDespegadas.Ajustar y se guardan como dato: "id|hueso|numero de pieza|x|y|z" en el espacio del hueso.
+        public const string ArchivoDeAjustes = "Vida/Animales/ajustes";
+        static Dictionary<string, Vector3> ajustes;
+        public static string ClaveDePieza(string id, string hueso, int n) => id + "|" + hueso + "|" + n;
+        public static Dictionary<string, Vector3> Ajustes
+        {
+            get
+            {
+                if (ajustes != null) return ajustes;
+                ajustes = new Dictionary<string, Vector3>();
+                var t = SP.Core.RecursosCache.Cargar<TextAsset>(ArchivoDeAjustes);
+                if (t != null)
+                    foreach (var linea in t.text.Split('\n'))
+                    {
+                        var c = linea.Trim().Split('|');
+                        if (c.Length != 6 || linea.StartsWith("#")) continue;
+                        var inv = System.Globalization.CultureInfo.InvariantCulture;
+                        ajustes[c[0] + "|" + c[1] + "|" + c[2]] = new Vector3(float.Parse(c[3], inv), float.Parse(c[4], inv), float.Parse(c[5], inv));
+                    }
+                return ajustes;
+            }
+        }
+        // Solo para calcular los ajustes: guarda cada pieza suelta antes de combinar.
+        public static List<(Transform hueso, int n, Mesh malla, Matrix4x4 local)> Registro;
 
         public Transform Apoyo(Transform hueso, Vector3 pos)
         {
@@ -164,6 +191,9 @@ namespace SP.Vida.Fauna
 
         void Cerrar()
         {
+            if (Registro != null)
+                foreach (var par in pendientes)
+                    for (int i = 0; i < par.Value.Count; i++) Registro.Add((par.Key, i, par.Value[i].Value.mesh, par.Value[i].Value.transform));
             foreach (var par in pendientes)
             {
                 string clave = Ficha.Id + ":" + Ficha.Alto + ":" + par.Key.name;

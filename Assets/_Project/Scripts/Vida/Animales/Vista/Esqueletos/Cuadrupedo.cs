@@ -80,7 +80,7 @@ namespace SP.Vida.Fauna
             for (int i = 0; i < 4; i++)
             {
                 bool del = i < 2; float lado = i % 2 == 0 ? -1f : 1f;
-                float h = del ? hf : hr, total = h * 1.18f;
+                float h = del ? hf : hr, total = h * f.Buscar("patas").NSeguro(1, 1.18f);   // 2.o dato de "patas": largo de la pata sobre su altura (menos = mas derecha)
                 l3[i] = total * 0.17f; l1[i] = (total - l3[i]) * 0.5f; l2[i] = (total - l3[i]) * 0.5f;
                 var tronc = del ? pecho : cadera;
                 var junta = new Vector3(lado * W * 0.36f, -ry * 0.35f, 0f);
@@ -179,7 +179,7 @@ namespace SP.Vida.Fauna
             switch (clip)
             {
                 case Clips.Quieto:
-                    p.Dy = 0.008f * Marchas.Seno(t / 2.8f);
+                    p.Dy = f.Buscar("erguido").NSeguro(0, 0f) + 0.008f * Marchas.Seno(t / 2.8f);   // parado, los pesados estiran las patas
                     p.Cuello = 6f * Marchas.Seno(t / 4f); p.Cabeza = 5f * Marchas.Seno(t / 2.6f); p.CabezaGiro = 14f * Marchas.Seno(t / 5.2f);
                     p.Cola = 6f * Marchas.Seno(t / 3f); p.ColaOnda = 9f; p.ColaFase = t / 2.4f; p.Orejas = 10f * Marchas.Seno(t / 1.7f);
                     break;
