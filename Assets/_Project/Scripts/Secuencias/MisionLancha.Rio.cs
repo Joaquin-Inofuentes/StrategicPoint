@@ -117,7 +117,7 @@ namespace SP.Secuencias
             string id = restos[restoSiguiente++ % restos.Length];
             bool pila = id.StartsWith("pila");
             PiezasReusadas.Geo(t, id, pila ? 0.72f : 1.05f, new Vector3(0f, pila ? -0.35f : -0.15f, 0f));
-            return new Blanco { Tipo = "escombro", T = t, Centro = new Vector3(0f, 0.5f, 0f), Radio = 1.6f, Vida = 5f, Mover = MoverEscombro };
+            return new Blanco { Tipo = "escombro", SinDesgaste = true, T = t, Centro = new Vector3(0f, 0.5f, 0f), Radio = 1.6f, Vida = 5f, Mover = MoverEscombro };
         }
 
         // X: carril; P: deriva lateral; Z: fase.

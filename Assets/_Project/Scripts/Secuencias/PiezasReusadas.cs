@@ -38,6 +38,20 @@ namespace SP.Secuencias
             return f != null ? animales.Armar(f, padre) as CuerpoAnimal : null;
         }
 
+        // Las piezas del desgaste se crean con el primer dano: aca se las hace armar al cargar, y en la partida solo se prenden.
+        public static Blanco ConDesgaste(Blanco b)
+        {
+            b.Desgaste = Desgastable(b.T, false);
+            return b;
+        }
+
+        public static SP.Vehicles.DesgasteVisual Desgastable(Transform t, bool propio)
+        {
+            var d = SP.Vehicles.DesgasteVisual.De(t, propio);
+            d.Poner(0f); d.Poner(1f);
+            return d;
+        }
+
         static void Acomodar(Transform t, float escala, Vector3 pos)
         {
             t.localPosition = pos;
@@ -50,7 +64,7 @@ namespace SP.Secuencias
     // encadenan solas (Destruir las apaga antes de llamar a su propia onda, asi que la cadena siempre termina).
     public static class OndaExpansiva
     {
-        public static int Golpear(List<Blanco> blancos, Vector3 centro, float radio, float dano, Blanco origen, Action<Blanco> destruir)
+        public static int Golpear(List<Blanco> blancos, Vector3 centro, float radio, float dano, Blanco origen, Action<Blanco> destruir, Action<bool> marcar = null)
         {
             int golpeados = 0;
             for (int i = 0; i < blancos.Count; i++)
@@ -59,6 +73,7 @@ namespace SP.Secuencias
                 if (b == origen || !b.Vivo) continue;
                 if ((b.Posicion - centro).sqrMagnitude > (radio + b.Radio) * (radio + b.Radio)) continue;
                 b.Vida -= dano; golpeados++;
+                marcar?.Invoke(b.Vida <= 0f);   // la misma marca de impacto que un tiro
                 if (b.Vida <= 0f) destruir(b);
             }
             return golpeados;

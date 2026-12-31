@@ -73,7 +73,7 @@ namespace SP.Secuencias
         {
             var t = Piezas.Persona(raiz, Piezas.Rojo, false, Vector3.zero);
             t.name = "Carguero";
-            return new Blanco { Tipo = "carguero", T = t, Centro = new Vector3(0f, 1.1f, 0f), Radio = 1.15f, Vida = 4f, Cadencia = 4.6f, Dano = 6f, Alcance = 125f, Persistente = true };
+            return new Blanco { Tipo = "carguero", SinDesgaste = true, T = t, Centro = new Vector3(0f, 1.1f, 0f), Radio = 1.15f, Vida = 4f, Cadencia = 4.6f, Dano = 6f, Alcance = 125f, Persistente = true };
         }
 
         void SacarTrenDeCarga()

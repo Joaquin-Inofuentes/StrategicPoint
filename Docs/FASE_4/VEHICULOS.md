@@ -52,4 +52,8 @@ Después del portón solo cambió el tamaño del tiburón; se repitieron `F4-VEH
 ## Sin probar
 - Build WebGL (rendimiento y carga en el navegador).
 - `-secuenciarecorrido` (menú, pausa y resultado con mouse virtual): el archivo no hizo falta tocarlo.
-- La unión con `claude/f4-disparo`.
+
+## Unión con disparo (`892c2664`)
+- El zoom, el cursor y el desgaste funcionan en las dos misiones. El último camión del convoy también se desgasta, y la onda de una bomba marca impacto en el cursor.
+- Las piezas del desgaste se arman al cargar (`PiezasReusadas.ConDesgaste`), no con el primer daño. La gente, los tiburones y los escombros no largan humo.
+- Después de unir: `F4-VEH-*`, `TOT-SEC-*` y `COH-SEC-*` en verde. `F4-DIS-01` queda roja por el zoom por velocidad de la moto; está corregida en `a9422894` de `claude/f4-disparo`, que esta rama no trae. El portón no se repitió.

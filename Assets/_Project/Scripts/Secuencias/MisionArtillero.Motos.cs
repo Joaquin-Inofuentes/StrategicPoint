@@ -91,8 +91,9 @@ namespace SP.Secuencias
         void ReventarCamion(Blanco yo)
         {
             Explosion(yo.Posicion, 5f);
-            OndaExpansiva.Golpear(Blancos, yo.Posicion, OndaDeCamionBomba, 14f, yo, destruirPorOnda ??= Destruir);
+            OndaExpansiva.Golpear(Blancos, yo.Posicion, OndaDeCamionBomba, 14f, yo, destruirPorOnda ??= Destruir, marcarPorOnda ??= x => Hud.Cursor.Impacto(x));
         }
         System.Action<Blanco> destruirPorOnda;
+        System.Action<bool> marcarPorOnda;
     }
 }
