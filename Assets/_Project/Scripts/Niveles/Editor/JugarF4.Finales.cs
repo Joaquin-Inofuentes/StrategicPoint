@@ -73,11 +73,15 @@ namespace SP.EditorTools
             catch (Exception e) { errores.Add(fase + ": no se pudo forzar: " + (e.InnerException ?? e)); como = "excepcion"; llego = null; }
             if (como == null) { tablaDeFinales.Add(string.Join("\t", modo.Id, mapa.Id, victoria ? "victoria" : "derrota", "el modo no tiene este final", "-", "-", "-", 0)); yield return VolverYa(); yield break; }
             bool alcanza = false;
-            if (llego != null) { yield return Hasta(llego, 40f); alcanza = llego(); }
+            if (llego != null)
+            {
+                for (int i = 0; i < 20 && !llego(); i++) { yield return Hasta(llego, 2f); if (!victoria && como != null && como.StartsWith("dano a toda") && !llego()) Matar(); }
+                alcanza = llego();
+            }
             // La pantalla de resultado entra con su animacion (o despues de una cinematica): se espera algo que tocar.
-            bool HaySalida() => UnityObject.FindObjectsByType<Button>(FindObjectsInactive.Exclude).Any(b => b.IsInteractable() && b.GetComponentInChildren<Text>()?.text.ToUpperInvariant().Contains("MEN") == true);
+            bool HaySalida() => UnityObject.FindObjectsByType<Button>(FindObjectsInactive.Exclude).Any(b => b.IsInteractable() && b.GetComponentInChildren<Text>()?.text.ToUpperInvariant() is string tx && (tx.Contains("MEN") || tx == "SALIR"));
             bool clima = modo.Id == "catastrofes";
-            if (clima) yield return Segundos(1.5f); else yield return Hasta(HaySalida, 75f);
+            if (clima) yield return Segundos(1.5f); else yield return Hasta(HaySalida, 60f);
             bool pantalla = clima || HaySalida();
             Foto("final_" + id.Replace('/', '_').Replace(' ', '_'));
             string vuelve = "NO";
@@ -87,7 +91,7 @@ namespace SP.EditorTools
                 if (victoria) yield return Toque(new Vector2(Screen.width * 0.5f, Screen.height * 0.5f)); else yield return Tecla(Key.Escape);
                 yield return Hasta(EnElMenu, 40f); if (EnElMenu()) vuelve = victoria ? "toque" : "Esc";
             }
-            else if (pantalla && Tocar("MENÚ", "MENU"))
+            else if (pantalla && Tocar("MENÚ", "MENU", "SALIR"))
             {
                 yield return Segundos(0.6f);
                 if (!EnElMenu() && SceneManager.GetActiveScene().name != SceneLoader.EscenaDeCarga) Tocar("SALIR", "VOLVER AL MEN");
@@ -108,9 +112,12 @@ namespace SP.EditorTools
             yield return Segundos(0.5f);
         }
 
+        // Cae toda la escuadra en plena pelea: lejos de los enemigos el juego la levanta a los 4 s, a proposito.
         static void Matar()
         {
             ModoDios.Poner(false);
+            var enemigo = ActorRegistry.All.FirstOrDefault(s => s != null && s.Team == TeamId.Enemy && s.Health.IsAlive && s.gameObject.activeInHierarchy);
+            if (enemigo != null) foreach (var s in ActorRegistry.All) if (s != null && s.Team == TeamId.Player && (s.transform.position - enemigo.transform.position).magnitude > 20f) s.transform.position = enemigo.transform.position + new Vector3(4f, 0f, 4f);
             foreach (var s in ActorRegistry.All.ToArray()) if (s != null && s.Team == TeamId.Player && s.Health.IsAlive) s.Health.TakeDamage(1000000, -1);
         }
 
@@ -123,7 +130,9 @@ namespace SP.EditorTools
             if (modo.Id == "tutorial")
             {
                 if (!victoria) return null;
-                var t = SP.Tutorial.TutorialManager.Instance; llego = () => t != null && t.Terminado; t.Finalizar(); return "Finalizar, como tras el ultimo paso";
+                var t = SP.Tutorial.TutorialManager.Instance; RelojDeJuego.PedirEscala(4f);
+                llego = () => { if (t == null) return false; if (!t.Terminado) t.SaltarPaso(); else RelojDeJuego.PedirEscala(1f); return t.Terminado; };
+                return "cada paso dado por hecho (F8) hasta el ultimo";
             }
             var secuencia = UnityObject.FindAnyObjectByType<SP.Secuencias.Secuencia>();
             if (secuencia != null)

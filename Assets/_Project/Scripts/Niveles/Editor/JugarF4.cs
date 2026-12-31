@@ -117,6 +117,7 @@ namespace SP.EditorTools
         {
             if (t != LogType.Error && t != LogType.Exception && t != LogType.Assert) return;
             if ((m + pila).Contains("UnityEditor.Search")) return;   // el buscador del Editor falla solo al arrancar en batch: no es del juego
+            File.AppendAllText(Path.Combine(salida, "errores.txt"), fase + ": " + m + "\n" + pila + "\n");
             errores.Add(fase + ": " + m.Split('\n')[0] + " | " + string.Join(" < ", pila.Split('\n').Where(l => l.Contains("SP.") || l.Contains("Assets/")).Take(3)));
         }
 
