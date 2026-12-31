@@ -143,7 +143,7 @@ namespace SP.Campana
         void Update()
         {
             var k = Keyboard.current; var pad = Gamepad.current;
-            if ((k != null && k.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame)) Cerrar();
+            if (SP.UI.Inicio.Atras.Primero == null && ((k != null && k.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame))) Cerrar();   // con el lobby encima, ESC es del lobby
         }
 
         public void Cerrar() { Activa = null; UiDeHistoria.Quitar(gameObject); }

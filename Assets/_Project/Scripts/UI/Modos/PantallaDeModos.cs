@@ -275,7 +275,7 @@ namespace SP.UI.Modos
             var modelo = menu != null ? menu.BotonZombi : null;
             switch (modo.Id)
             {
-                case "cooperativo": Vestir(SP.Zombis.MenuSalaZombi.Abrir(raiz, modelo).gameObject); break;
+                case "cooperativo": return SP.UI.Lobby.PantallaDeLobby.Abrir(raiz).gameObject;
                 case "historia": return SP.Historia.DiarioDeHistoria.Abrir().gameObject;
                 case "galerias": return SP.Galerias.PantallaDeGalerias.Abrir(raiz).gameObject;
                 case "bestiario": SP.Bestiario.PantallaDeBestiario.Abrir(raiz, modelo, null); break;
@@ -289,31 +289,10 @@ namespace SP.UI.Modos
         }
 
 #if SP_FUSION
-        public const string NotaDeCooperativo = "Armá una sala y pasales el código a tus compañeros para jugar por internet.";
+        public const string NotaDeCooperativo = "Armá una sala e invitá a quien esté conectado, o pasale el código.";
 #else
         public const string NotaDeCooperativo = "Armá una sala y practicá con compañeros en esta compu. El juego por internet todavía no está disponible.";
 #endif
-
-        // La sala cooperativa es de otro modulo: aca se la viste como las pantallas nuevas (fondo, titulo dorado, botones con reaccion) y
-        // se cambia lo que el jugador no tiene por que leer (avisos de desarrollo, rutas de archivos, textos sin tilde).
-        public static void Vestir(GameObject sala)
-        {
-            var fondo = sala.GetComponent<Image>();
-            if (fondo != null) fondo.color = PiezasDeMenu.Fondo;
-            foreach (var t in sala.GetComponentsInChildren<Text>(true))
-            {
-                if (t.name == "Nota" && (t.text.Contains("Docs/") || t.text.Contains("Photon") || t.text.Contains("simulada"))) { t.text = NotaDeCooperativo; t.color = UiKit.TextoSuave; t.fontSize = 17; }
-                else if (t.name == "Titulo") { t.color = UiKit.Dorado; t.font = FuentesBelicas.Para(32); t.fontStyle = FontStyle.Bold; t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Truncate; t.resizeTextForBestFit = true; t.resizeTextMinSize = 16; t.resizeTextMaxSize = 32; }   // el titulo cambia con la partida elegida: se achica solo para entrar en un renglon
-                else if (t.text == "SUMAR JUGADOR DE PRUEBA") t.text = "SUMAR UN COMPAÑERO";
-                else t.text = CatalogoDeModos.Tildes(t.text);
-            }
-            foreach (var b in sala.GetComponentsInChildren<Button>(true))
-            {
-                var img = b.GetComponent<Image>();
-                if (img != null) img.color = b.name == "Salir" ? PiezasDeMenu.Volver : b.name == "Empezar" ? UiKit.Primario : UiKit.Neutro;
-                PiezasDeMenu.Reaccion(b);
-            }
-        }
 
         // ESC en una ventana que no lo atiende sola: lo mismo que su boton VOLVER.
         void CerrarVentana()

@@ -49,9 +49,9 @@ namespace SP.Operacion
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() { vista = null; Reproducidas.Clear(); Faltantes.Clear(); Actual = ""; }
 
-        // Ya no hay voz grabada ni sintetizada: cada linea se muestra como DIALOGO escrito abajo (caja con el nombre de quien habla),
-        // el tiempo que dura su ventana. Se mantiene el nombre de la clase y de Decir para no tocar las cinematicas que la llaman.
-        public static AudioClip Clip(Linea l) => null;
+        // Cada linea se muestra como DIALOGO escrito abajo el tiempo que dura su ventana y, desde la fase 4, se oye la voz generada
+        // (Resources/Audio/Cine/<id>).
+        public static AudioClip Clip(Linea l) => SP.Core.RecursosCache.Cargar<AudioClip>("Audio/Cine/" + l.Id);
 
         static DialogoView vista;
 
@@ -60,12 +60,13 @@ namespace SP.Operacion
         {
             if (vista == null) vista = DialogoView.Crear();
             vista.Mostrar("COMANDANTE", l.Texto, l.Ventana);
+            SP.Sonido.VocesGrabadas.Sonar(Clip(l), SP.Sonido.VocesGrabadas.Historia);
             Actual = l.Id;
             Reproducidas.Add(l.Id);
             return true;
         }
 
-        public static void Callar() { if (vista != null) vista.Ocultar(); Actual = ""; }
+        public static void Callar() { SP.Sonido.VocesGrabadas.Callar(); if (vista != null) vista.Ocultar(); Actual = ""; }
         public static bool Hablando => vista != null && vista.Visible;
         public static string TextoVisible => vista != null ? vista.TextoActual : "";
 

@@ -84,6 +84,7 @@ namespace SP.Historia
         public void Ver(int capitulo)
         {
             Capitulo = capitulo;
+            SP.Sonido.VocesGrabadas.Callar();
             for (int i = hoja.childCount - 1; i >= 0; i--)
             {
                 var hijo = hoja.GetChild(i).gameObject;
@@ -116,6 +117,7 @@ namespace SP.Historia
             string pagina = !abierto ? "Jugá la misión para escribir esta página."
                 : ProgresoDeHistoria.Disponible(c, Momento.Despues) ? c.Diario : "La página se escribe cuando termines la misión.";
             Parrafo(pagina, 21, Color.white, 0.04f, 0.22f, 0.96f, 0.36f, FontStyle.Italic);
+            SP.Sonido.VocesGrabadas.Leer(pagina);
             Escena(c, Momento.Antes, "VER ESCENA: ANTES", 0.04f, 0.34f);
             Escena(c, Momento.Despues, "VER ESCENA: DESPUES", 0.36f, 0.66f);
             if (ProgresoDeHistoria.Jugable(c))
@@ -151,6 +153,7 @@ namespace SP.Historia
         void VerPersonajes()
         {
             var gente = GuionDeCampana.Personajes;
+            var fichas = new System.Collections.Generic.List<string>();
             for (int i = 0; i < gente.Length; i++)
             {
                 var p = gente[i];
@@ -161,15 +164,18 @@ namespace SP.Historia
                 if (!conocido) cara.color = new Color(0.08f, 0.08f, 0.1f, 1f);
                 Parrafo(conocido ? p.Nombre : "???", 19, Retratos.Acento(p.Id), x0 + 0.115f, y1 - 0.048f, x0 + 0.465f, y1, FontStyle.Bold);
                 if (!conocido) continue;
+                fichas.Add(p.Ficha);
                 Parrafo(p.Rol, 16, UiKit.TextoSuave, x0 + 0.115f, y1 - 0.090f, x0 + 0.465f, y1 - 0.048f);
                 Parrafo(p.Personalidad, 16, Color.white, x0 + 0.115f, y1 - 0.172f, x0 + 0.465f, y1 - 0.092f, FontStyle.Italic);
                 // La ficha va debajo del retrato, a todo el ancho: a 960x540 se sigue leyendo (16 de referencia = 12 px).
                 Parrafo(p.Ficha, 16, new Color(0.86f, 0.88f, 0.93f), x0, y1 - 0.315f, x0 + 0.465f, y1 - 0.182f);
             }
+            SP.Sonido.VocesGrabadas.Leer(fichas.ToArray());
         }
 
         public void Cerrar()
         {
+            SP.Sonido.VocesGrabadas.Callar();
             if (Activo == this) Activo = null;
             UiDeHistoria.Quitar(gameObject);
             if (Application.isPlaying && botonDeOrigen != null) UiKit.Elegir(botonDeOrigen);

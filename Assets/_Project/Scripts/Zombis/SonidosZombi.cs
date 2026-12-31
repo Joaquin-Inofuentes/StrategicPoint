@@ -12,14 +12,79 @@ namespace SP.Zombis
         const int Hz = 22050;
         static readonly Dictionary<string, AudioClip> cache = new Dictionary<string, AudioClip>();
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { cache.Clear(); grabadas.Clear(); ultima.Clear(); proximoImpacto = proximaQueja = 0f; }
+
         public static float Volumen => AudioDirector.GainFor(SfxChannel.Sfx);
 
         static readonly Dictionary<string, string> claves = new Dictionary<string, string>();
+
+        // Fase 4 (H): grabaciones CC0 en Resources/Audio/Zombis/<id>/ (ver CREDITOS.txt). Varias por sonido, sin repetir la anterior.
+        static readonly Dictionary<string, AudioClip[]> grabadas = new Dictionary<string, AudioClip[]>();
+        static readonly Dictionary<string, int> ultima = new Dictionary<string, int>();
+        static float proximoImpacto, proximaQueja;
+
+        public static AudioClip[] Grabaciones(string id)
+        {
+            if (!grabadas.TryGetValue(id, out var g)) grabadas[id] = g = Resources.LoadAll<AudioClip>("Audio/Zombis/" + id);
+            return g;
+        }
+
+        static AudioClip Grabada(string id)
+        {
+            var g = Grabaciones(id);
+            if (g.Length == 0) return null;
+            int i = UnityEngine.Random.Range(0, g.Length);
+            if (ultima.TryGetValue(id, out var antes) && i == antes && g.Length > 1) i = (i + 1) % g.Length;
+            ultima[id] = i;
+            return g[i];
+        }
+
+        // Gemido de UN infectado alerta, desde donde esta: se oye mas cuanto mas cerca, con tono algo distinto cada vez.
+        public static void Gemir(Camera oyente)
+        {
+            Infectado elegido = null;
+            float mejor = float.MaxValue;
+            foreach (var i in Infectado.Vivos)
+            {
+                if (!i.Alerta || !i.Salud.IsAlive || oyente == null) continue;
+                // los cercanos gemen mas seguido, sin que sea siempre el mismo
+                float d = Vector3.Distance(i.transform.position, oyente.transform.position) * UnityEngine.Random.Range(0.5f, 1.5f);
+                if (d < mejor) { mejor = d; elegido = i; }
+            }
+            var c = Clip("gemido");
+            if (elegido == null || c == null) return;
+            AudioDirector.PlayClipAt(c, elegido.transform.position + Vector3.up * 1.5f, 0.55f, 0.5f, PerfilEspacial.Voz, UnityEngine.Random.Range(0.9f, 1.1f));
+        }
+
+        // Balazo o muerte de un soldado que es un infectado: true = ya sono como zombi (no va el quejido humano).
+        public static bool Dano(SP.Actors.Soldier s, bool muerte)
+        {
+            if (Infectado.De(s) == null) return false;
+            var donde = s.transform.position + Vector3.up;
+            float ahora = Time.unscaledTime;
+            if (ahora >= proximoImpacto || muerte)
+            {
+                proximoImpacto = ahora + 0.08f;
+                AudioDirector.PlayClipAt(Grabada("impacto"), donde, 0.6f, 0.65f, PerfilEspacial.Voz, UnityEngine.Random.Range(0.9f, 1.1f));
+            }
+            if (muerte) AudioDirector.PlayClipAt(Grabada("muerte"), donde, 0.6f, 0.8f, PerfilEspacial.Voz, UnityEngine.Random.Range(0.9f, 1.1f));
+            else if (ahora >= proximaQueja)
+            {
+                proximaQueja = ahora + 0.9f;
+                AudioDirector.PlayClipAt(Grabada("gemido"), donde, 0.45f, 0.6f, PerfilEspacial.Voz, UnityEngine.Random.Range(1.1f, 1.3f));
+            }
+            return true;
+        }
 
         public static AudioClip Clip(string id)
         {
             // sub37: primero el banco propio ("Zombi_<id>", 10 variantes, eleccion por dato); lo de abajo queda como "el anterior".
             if (!claves.TryGetValue(id, out var clave)) claves[id] = clave = "Zombi_" + id;
+            // La grabacion manda mientras el jugador no elija otra cosa en GALERIAS > SONIDOS.
+            var ficha = SP.Sonido.SonidosPropios.De(clave);
+            bool deFabrica = !SP.Sonido.SonidosPropios.SoloAnteriores && (ficha == null || ficha.Elegidas == ficha.DeFabrica);
+            if (deFabrica) { var g = Grabada(id); if (g != null) return g; }
             var propio = SP.Sonido.SonidosPropios.Clip(clave);
             if (propio != null) return propio;
             if (cache.TryGetValue(id, out var c) && c != null) return c;

@@ -93,13 +93,13 @@ namespace SP.Mil.Piezas.Vista
                 {
                     for (int s = -1; s <= 1; s += 2)
                     {
-                        c.Caja(Mat.Acento, new Vector3(s * (wt * 0.55f + 0.15f), yDeck + ht * 0.8f, zt), new Vector3(0.3f, 0.45f, 0.7f), 0.08f);
-                        for (int i = 0; i < 4; i++) c.Cilindro(Mat.MetalOscuro, new Vector3(s * (wt * 0.55f + 0.08f + (i % 2) * 0.16f), yDeck + ht * 0.7f + (i / 2) * 0.2f, zt + 0.38f), 0.07f, 0.12f, Eje.Z, 8);
+                        c.Caja(Mat.Acento, new Vector3(s * (wt * 0.45f + 0.12f), yDeck + ht * 0.8f, zt), new Vector3(0.3f, 0.45f, 0.7f), 0.08f);
+                        for (int i = 0; i < 4; i++) c.Cilindro(Mat.MetalOscuro, new Vector3(s * (wt * 0.45f + 0.05f + (i % 2) * 0.16f), yDeck + ht * 0.7f + (i / 2) * 0.2f, zt + 0.38f), 0.07f, 0.12f, Eje.Z, 8);
                     }
                     var p = new Vector3(0f, ytecho + 0.55f, zt - lt * 0.45f);
-                    c.Barra(Mat.MetalOscuro, new Vector3(0f, yDeck + ht * 0.7f, p.z), p, 0.06f, 8);
+                    c.Barra(Mat.MetalOscuro, new Vector3(0f, yDeck + ht * 0.7f, p.z), p + new Vector3(0f, 0.1f, 0f), 0.06f, 8);
                     c.Cilindro(Mat.Gris, p + new Vector3(0f, 0.12f, 0f), 0.38f, 0.14f, Eje.Y, 14);
-                    Antena(c, new Vector3(-wt * 0.35f, yDeck + ht, zt - lt * 0.45f), 1.6f);
+                    Antena(c, new Vector3(-wt * 0.3f, yDeck + ht * 0.7f, zt - lt * 0.35f), 1.8f);
                 });
             c.Colision(new Vector3(0f, yDeck * 0.5f, 0f), new Vector3(ancho, yDeck, largo));
             c.Colision(new Vector3(0f, yDeck + ht * 0.5f, zt), new Vector3(wt, ht, lt));
@@ -187,7 +187,7 @@ namespace SP.Mil.Piezas.Vista
                 {
                     for (int i = 0; i < 3; i++) c.Caja(Mat.MetalOscuro, new Vector3(x + lado * 0.18f, yTop - r * 0.75f + i * r * 0.5f, -largo * 0.08f), new Vector3(0.05f, 0.05f, largo * 0.8f));
                     for (int i = 0; i < 9; i++) c.Caja(Mat.MetalOscuro, new Vector3(x + lado * 0.18f, yTop - r * 0.25f, -largo * 0.47f + i * largo * 0.0975f), new Vector3(0.05f, r * 1.15f, 0.05f));
-                    for (int i = 0; i < 3; i++) c.Barra(Mat.MetalOscuro, new Vector3(lado * (xOut - 0.05f), yTop, (i - 1) * largo * 0.3f), new Vector3(x + lado * 0.18f, yTop, (i - 1) * largo * 0.3f), 0.035f, 6);
+                    for (int i = 0; i < 3; i++) c.Barra(Mat.MetalOscuro, new Vector3(lado * (xOut - 0.2f), yTop + r * 0.25f, (i - 1) * largo * 0.3f), new Vector3(x + lado * 0.18f, yTop + r * 0.25f, (i - 1) * largo * 0.3f), 0.035f, 6);
                 }
             }
         }
@@ -203,7 +203,7 @@ namespace SP.Mil.Piezas.Vista
             else if (tipo == "recto")
             {
                 c.Perfil(Mat.Acento, new[] { new Vector2(-h, y0), new Vector2(h * 0.96f, y0), new Vector2(h * 0.96f, yDeck - 0.08f), new Vector2(h * 0.88f, yDeck), new Vector2(-h, yDeck) }, ancho * 0.96f, 0f, 0.97f);
-                for (int i = -2; i <= 2; i++) c.Caja(Mat.Metal, new Vector3(i * ancho * 0.18f, ym, h * 0.97f), new Vector3(0.09f, (yDeck - yTop) * 0.7f, 0.05f), 0.015f);
+                for (int i = -2; i <= 2; i++) c.Caja(Mat.Metal, new Vector3(i * ancho * 0.18f, ym, h * 0.96f + 0.015f), new Vector3(0.09f, (yDeck - yTop) * 0.7f, 0.05f), 0.015f);
             }
             else if (tipo == "escalonado")
             {

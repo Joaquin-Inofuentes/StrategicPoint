@@ -4,9 +4,9 @@ Pedido y criterios: [`../PEDIDO_FASE_4.md`](../PEDIDO_FASE_4.md). Base de todas 
 
 | Área | Rama | Dueña de estos archivos (`Assets/_Project/Scripts/`) |
 |---|---|---|
-| A Estabilidad y carga | `claude/f4-estabilidad` | `Historia/`, `Mision/`, `Operacion/`, `Niveles/`, `Core/`, `Presentation/LoadingScreenController.cs`, `Moba/`, `Dominio/`, `Estandarte/`, `Player/` (atajos con Ctrl), `Tools/Web/ajustar_web.py` |
+| A Estabilidad y carga | `claude/f4-estabilidad` | `Historia/`, `Mision/`, `Operacion/`, `Niveles/`, `Core/`, `Presentation/LoadingScreenController.cs`, `Moba/`, `Estandarte/`, `Player/` (atajos con Ctrl), `Tools/Web/ajustar_web.py` |
 | B Pausa | `claude/f4-pausa-rts` | `Presentation/PauseController.cs`, `Presentation/Pausa/`, paneles de ajustes de `UI/` (`PanelAjustesExtra*`, `AjustesDeJuego*`, `LayoutDeAjustes`, `EstiloDeAjustes`, `PanelDeReasignacion`, `TablaDeControles`, `ControlsTable`) |
-| F RTS | `claude/f4-pausa-rts` | `Rts/` |
+| F RTS | `claude/f4-pausa-rts` | `Dominio/` (el panel de órdenes del pedido está en Captura de puestos), `Rts/` |
 | C Disparo | `claude/f4-disparo` | `UI/AimUI.cs`, miras y marcas de `UI/`, `Combat/`, `Vehicles/`, `Camera/`, `Secuencias/Secuencia.cs`, `Secuencias/SecuenciaHud.cs`, `Secuencias/MisionMoto.cs`, `Zombis/JuegoZombi.cs`, `Zombis/HudZombi.cs`, `Zombis/HudPulido.cs`, `Zombis/Olas/JuegoDeOlas.cs` |
 | D y E Lancha y helicóptero | `claude/f4-vehiculos` | `Secuencias/MisionLancha.cs`, `Secuencias/MisionArtillero.cs`, `Secuencias/PiezasDeSecuencia.cs`, `Secuencias/RecorridoSecuencia.cs`, `Secuencias/Catalogo.cs` y archivos nuevos de esas misiones |
 | G Modelos y animales | `claude/f4-modelos` | `Mil/`, `Vida/`, `Bestiario/`, `Zombis/Escuadra/`, `Zombis/CuerpoDeSuperviviente.cs`, `Actors/`, `Tropa/`, mallas y arte |

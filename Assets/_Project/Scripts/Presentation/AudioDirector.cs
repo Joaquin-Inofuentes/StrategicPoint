@@ -763,7 +763,7 @@ namespace SP.Presentation
             => Instance != null && Instance.PlayUi(kind, volume, priority);
 
         public static bool PlayVoice2D(SfxKind kind, float volume, float priority = 1f)
-            => Instance != null && Instance.PlayVoice(kind, volume, priority);
+            => kind == SfxKind.OrderBark && SP.Sonido.VocesGrabadas.Orden() || Instance != null && Instance.PlayVoice(kind, volume, priority);
 
         public static float DistanceOrUnknown(Transform listener, Vector3 position) =>
             listener != null ? Vector3.Distance(listener.position, position) : float.MaxValue;
