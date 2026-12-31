@@ -332,6 +332,7 @@ namespace SP.Secuencias
             Vector3 pos = origen + Vector3.Lerp(p.Desde, p.Hasta, s), mira = origen + Vector3.Lerp(p.MiraA, p.MiraB, s);
             Camara.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(mira - pos));
             Hud.Subtitulo(p.Quien, p.Texto, Fase == FaseDeSecuencia.Intro && plano == 0 ? Titulo : "");
+            SP.Sonido.VocesGrabadas.Decir(p.Texto, SP.Sonido.VocesGrabadas.Historia);
         }
 
         protected virtual Vector3 OrigenDePlano => Vector3.zero;
@@ -339,6 +340,7 @@ namespace SP.Secuencias
         public void TerminarCinematica()
         {
             Hud.Cine(false);
+            SP.Sonido.VocesGrabadas.Callar();
             SP.Sonido.SonidosDeSecuencia.Cine(false);
             if (Fase == FaseDeSecuencia.Intro) { Fase = FaseDeSecuencia.Jugando; Hud.Cartel(Objetivo, 4f); PonerCamara(0f); }
             else if (Fase == FaseDeSecuencia.Final)

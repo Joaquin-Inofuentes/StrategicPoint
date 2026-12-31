@@ -59,7 +59,7 @@ namespace SP.Sonido
     {
         public static void Enganchar(Rts.RtsDirector director)
         {
-            director.AvisoDeTexto += texto => AudioTotal.Tocar(De(texto), De(texto) == SonidoTotal.RtsBaseAtacada ? 0.9f : 0.6f);
+            director.AvisoDeTexto += texto => { AudioTotal.Tocar(De(texto), De(texto) == SonidoTotal.RtsBaseAtacada ? 0.9f : 0.6f); VocesGrabadas.Decir(texto); };
         }
 
         // Los avisos del director llegan como texto.
@@ -128,6 +128,6 @@ namespace SP.Sonido
     public static class SonidosDeHistoria
     {
         public static void Empezar() => AudioTotal.Lecho(SonidoTotal.LechoSala);
-        public static void Radio(AudioSource voz, float segundos) => AudioTotal.Radio(voz, segundos);
+        public static void Radio(AudioSource voz, float segundos) { AudioTotal.Radio(voz, segundos); SP.Historia.SonidoDeRadio.CallarLetras(segundos); }
     }
 }
