@@ -33,6 +33,30 @@ El botón CRÉDITOS lo hizo la sesión principal y sub39 lo trajo a la pantalla 
 Compila. Suite: exit 0. Coherencia: 730 pruebas en total; corridas por área, todas en verde: `SON-` 8, `TOT-AUD` 5, `COH-AUD` 4,
 `TOT-GAL` 12, `FORCEJEO` 8, `TOT-TACTIL` 4, `TOT-INICIO` 5, `TOT-UI` 7, `COH-INT` 6, `OLA-ESC` 8, `SAL-` 11.
 
+## Verificación completa (31/12, 04:48 a 06:10 UTC, sobre el código 275e5cfb)
+
+| Etapa | Resultado |
+|---|---|
+| Compilación | 0 errores |
+| Suite | exit 0 |
+| Tutoriales jugados | 64 pasos OK de 64 |
+| Tipos de soldado jugados | 200 OK de 200 |
+| Campaña jugada entera | 12 de 12 (Dominio al primer intento) |
+| Coherencia entera | 717 OK de 730 en la corrida; 718 con `TOT-MOBA-ORIGINAL` reconfirmada |
+
+Las 13 rojas de la corrida: las 12 conocidas (`TOT-DDA-ACERCA/BANDA/CAMBIO/CONVERGE`; `TOT-REN-BANDERA-CANTERA` 46 B,
+`-BANDERA-RIO` 15 B, `-BASURA-NUEVA`, `-HORDA` 2 B, `-OLAS-BESTIARIO` 160 B, `-RTS` 37 B, `-MEDIANA`, `-MEDIANA-VERSIONADA`) y
+`TOT-MOBA-ORIGINAL`, que saltó porque el voseo le puso tilde a una frase ("Volvé a ponerte de pie.") y la lista revisada todavía
+la tenía sin tilde. Se corrigió la lista (no la prueba) y corrida sola pasa. `VIDA-ZOM-COSTO` y `MIL-PRE-COSTO`, que miden
+milisegundos y a veces fallan, esta vez pasaron: siguen siendo inestables.
+
+El zip de la fase 2 es `Builds/web/sp_web.zip` en `claude/video-final` 1e09c264 (186,2 MB, sha256
+`7eb0e647db58330f55095b873dccf2a5d795b321d3f9d757ab49bf4531b69cd0`): se construyó con este mismo código.
+
+Visto en el navegador y sin corregir (pasa a la fase 3, que rehace la pantalla inicial): CRÉDITOS no cierra con ESC; al cerrarlo
+la grilla de modos pasa de 5 a 4 columnas; el botón de WhatsApp no se probó; sin agente de celular la página deja el lienzo fijo
+en 1280×720.
+
 ## Lo que no está bien o no se sabe
 
 - **Nadie escuchó los sonidos** ni jugó con un dedo en un celular, ni apretó [F] con la mano: todo lo de sonido, táctil y agarre
