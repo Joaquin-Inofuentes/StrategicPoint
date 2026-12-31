@@ -81,7 +81,7 @@ namespace SP.Vehicles
             if (cubo == null) cubo = Primitiva(PrimitiveType.Cube);
             if (bola == null) bola = Primitiva(PrimitiveType.Sphere);
             if (matMancha == null) matMancha = SafeMaterial.Create(new Color(0.06f, 0.05f, 0.045f));
-            if (matHumo == null) matHumo = SafeMaterial.Create(new Color(0.15f, 0.14f, 0.13f));
+            if (matHumo == null) matHumo = SafeMaterial.Create(new Color(0.24f, 0.22f, 0.21f));
             if (matChispa == null) matChispa = SafeMaterial.Create(new Color(1f, 0.93f, 0.45f));
             if (matFuego == null) matFuego = SafeMaterial.Create(new Color(1f, 0.38f, 0.04f));
             if (matFuegoClaro == null) matFuegoClaro = SafeMaterial.Create(new Color(1f, 0.72f, 0.1f));
@@ -100,6 +100,13 @@ namespace SP.Vehicles
 
         static Vector3 Inversa(Vector3 v) => new Vector3(1f / Mathf.Max(1e-4f, Mathf.Abs(v.x)), 1f / Mathf.Max(1e-4f, Mathf.Abs(v.y)), 1f / Mathf.Max(1e-4f, Mathf.Abs(v.z)));
 
+        bool EsMarcador(Transform t)
+        {
+            for (; t != null && t != transform; t = t.parent)
+                if (t.name.StartsWith("Rombo", StringComparison.Ordinal) || t.name.Contains("Barra") || t.name.Contains("Minimap") || t.name.Contains("Locator")) return true;
+            return false;
+        }
+
         void Armar()
         {
             if (armado) return;
@@ -116,8 +123,16 @@ namespace SP.Vehicles
                 var b = f.sharedMesh.bounds;
                 var s = f.transform.lossyScale;
                 var tam = Vector3.Scale(b.size, new Vector3(Mathf.Abs(s.x), Mathf.Abs(s.y), Mathf.Abs(s.z)));
-                if (Mathf.Max(tam.x, tam.y, tam.z) > 30f) continue;
+                if (Mathf.Max(tam.x, tam.y, tam.z) > 30f || EsMarcador(f.transform)) continue;
                 piezas.Add((f, tam.x * tam.y + tam.y * tam.z + tam.x * tam.z));
+            }
+            // La caja sale solo del cuerpo: antenas, marcadores y carteles chicos que flotan la estiraban y el fuego salia en el aire.
+            float mayor = 0f;
+            foreach (var p in piezas) mayor = Mathf.Max(mayor, p.volumen);
+            piezas.RemoveAll(p => p.volumen < mayor * 0.08f);
+            foreach (var (f, _) in piezas)
+            {
+                var b = f.sharedMesh.bounds;
                 for (int i = 0; i < 8; i++)
                 {
                     var esquina = b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));

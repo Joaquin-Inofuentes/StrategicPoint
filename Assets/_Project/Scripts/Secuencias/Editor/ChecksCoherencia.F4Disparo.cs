@@ -12,6 +12,8 @@ namespace SP.EditorTools
     {
         static string F4Zoom<T>() where T : Secuencia => ConMision<T>(s =>
         {
+            s.PonerComodidad(true);   // sin el zoom por velocidad de la moto: solo se mide el del clic derecho
+            s.Paso(new Control(), DtSec);
             float normal = s.Camara.fieldOfView;
             s.PedirZoom(true);
             for (int i = 0; i < 12; i++) s.Paso(new Control(), DtSec);
