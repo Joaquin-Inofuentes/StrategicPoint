@@ -43,3 +43,13 @@ Palabras del usuario: "Está mal. Debe ser así". Reemplaza la pantalla inicial 
 
 ## Criterios
 Voseo. No debilitar pruebas. Declarar lo no probado. Informar en hora de Buenos Aires.
+
+## 8. Arquitectura de las métricas (usuario, 31/12 ~02:20)
+"Hacelo limpio con un proxy, MVC, bus de eventos, así en el futuro puedo cambiarlo fácil a Cloudflare u otra nube."
+- El juego **publica** eventos en un bus (`MetricasBus`); no conoce a ningún proveedor.
+- Un controlador escucha el bus, arma el evento (nombre y parámetros) y lo entrega a un **proxy** `IProveedorDeMetricas`.
+- El proxy aplica consentimiento, cola si no hay red y errores que nunca rompen el juego.
+- Proveedores intercambiables: Unity Analytics y registro local ahora; Cloudflare u otro después, sin tocar el juego.
+- Ningún `using Unity.Services.*` fuera del proveedor de Unity. Pruebas con un proveedor falso.
+- El proveedor y el ID del proyecto son configuración, no código: el usuario puede usar un proyecto nuevo de Unity
+  para este juego (hoy el repo apunta a cloudProjectId 5b219c9b-..., "My project"; pendiente que confirme cuál).
