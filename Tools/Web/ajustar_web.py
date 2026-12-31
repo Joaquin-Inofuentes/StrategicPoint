@@ -40,7 +40,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 <div id="carga"><div id="titulo">STRATEGIC <b>POINT</b></div><div id="barra"><div id="avance"></div></div><div id="pct">Cargando...</div></div>
 </div></div>
 <button id="completa" title="Pantalla completa" aria-label="Pantalla completa">&#x26F6;</button>
-<div id="aviso">Se juega con teclado y mouse. Gira el equipo en horizontal para ver mejor.</div>
+<div id="aviso">Girá el equipo en horizontal para ver mejor.</div>
 <script>
 // El navegador rechaza volver a capturar el mouse justo despues de soltarlo con Esc.
 // Sin esto Unity muestra un cartel de error; con esto se ignora y el siguiente clic lo captura.
