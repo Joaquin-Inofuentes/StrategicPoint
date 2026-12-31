@@ -36,8 +36,8 @@ namespace SP.EditorTools
         {
             if (r.xMin < d.Segura.xMin - 0.01f || r.xMax > d.Segura.xMax + 0.01f || r.yMin < d.Segura.yMin - 0.01f || r.yMax > d.Segura.yMax + 0.01f)
                 f.Add($"{donde}: {nombre} se sale del area segura ({r.xMin:0},{r.yMin:0} a {r.xMax:0},{r.yMax:0})");
-            if (r.yMin < d.FranjaDeAbajo - 0.01f) f.Add($"{donde}: {nombre} pisa la franja del HUD de abajo ({r.yMin:0} < {d.FranjaDeAbajo:0})");
-            if (r.yMax > d.Alto - d.FranjaDeArriba + 0.01f) f.Add($"{donde}: {nombre} pisa la franja del HUD de arriba ({r.yMax:0} > {d.Alto - d.FranjaDeArriba:0})");
+            foreach (var (que, hud) in new[] { ("las fichas de la escuadra", d.Fichas), ("el panel del arma", d.Arma), ("el minimapa", d.Minimapa), ("el objetivo", d.Objetivo), ("la mira del centro", d.Mira) })
+                if (r.Overlaps(hud)) f.Add($"{donde}: {nombre} tapa {que}");
         }
 
         [Coherencia("TOT-TACTIL-01 en 18 pantallas (360x640 a 2560x1440, apaisado y vertical, con y sin muesca) ningun control queda fuera, encimado ni bajo 9 mm")]

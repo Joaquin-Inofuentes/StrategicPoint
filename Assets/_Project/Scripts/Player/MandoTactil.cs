@@ -15,29 +15,43 @@ namespace SP.Player
         public ToqueTactil(int id, Vector2 pos) { Id = id; Pos = pos; }
     }
 
-    // Donde va cada control segun el tamano de la pantalla, el area segura (muescas) y los puntos por pulgada.
+    // Donde va cada control segun el tamano de la pantalla, el area segura (muescas), los puntos por pulgada y el HUD de la partida.
     // Es una cuenta pura (sin leer nada del motor) para poder comprobarla en cualquier tamano.
-    //   Izquierda abajo: stick de movimiento; encima, CAMBIAR DE SOLDADO y AGACHARSE.
-    //   Derecha abajo: DISPARAR en la esquina y, en grilla alrededor, APUNTAR, RECARGAR, SALTAR, USAR, CUCHILLO, ARMA y GRANADA.
-    //   Arriba a la derecha: PAUSA. El resto de la pantalla gira la camara.
-    // Las franjas de arriba y de abajo quedan libres para el HUD (objetivo y carteles arriba; fichas de la escuadra y municion abajo).
+    //   Izquierda abajo: stick de movimiento (encima de las fichas de la escuadra); encima, CAMBIAR DE SOLDADO y AGACHARSE.
+    //   Derecha abajo: DISPARAR en la esquina (encima del panel del arma) y, en grilla a su lado, el resto.
+    //   Arriba, a la izquierda del minimapa: PAUSA. El resto de la pantalla gira la camara.
+    // El HUD de la partida ocupa las cuatro esquinas (fichas, arma, minimapa, objetivo): son obstaculos, y los controles se achican
+    // hasta no pisar ninguno.
     public sealed class DisposicionTactil
     {
         public const int Botones = 11;
         public const float MilimetrosMinimos = 9f;
-        // Sin dato de densidad se supone el lado corto de un telefono (62 mm).
-        public const float LadoCortoSupuestoMm = 62f;
+        // Sin dato de densidad se supone el lado corto de un telefono (62 mm) o, si la pantalla es mas cuadrada que 16:10, el de una
+        // tableta chica (110 mm): no hay telefonos de 4:3.
+        public const float LadoCortoSupuestoMm = 62f, LadoCortoDeTabletaMm = 110f;
+        public static float LadoCortoSupuesto(float ancho, float alto) => Mathf.Max(ancho, alto) / Mathf.Max(1f, Mathf.Min(ancho, alto)) >= 1.6f ? LadoCortoSupuestoMm : LadoCortoDeTabletaMm;
+
+        // El HUD de la partida en sus unidades de diseno (lienzo de 960 de ancho en apaisado, 640 en vertical: ver PauseController.HudScaler):
+        // lo que ocupa cada esquina, con algo de aire. Medido sobre la partida (ValidarTactil lo vuelve a medir contra el HUD real).
+        public const float AnchoDeHudApaisado = 960f, AnchoDeHudVertical = 640f, AltoDeHud = 540f;
+        // Las fichas: 18 de margen y 61 por soldado (4 soldados = 262).
+        public const float HudFichaAncho = 61f, HudFichaMargen = 18f;
+        public static readonly Vector2 HudFichas = new Vector2(262f, 102f), HudArma = new Vector2(222f, 124f), HudMinimapa = new Vector2(202f, 202f), HudObjetivo = new Vector2(246f, 74f);
+        public static float AnchoDeHud(float ancho, float alto) => alto > ancho ? AnchoDeHudVertical : AnchoDeHudApaisado;
 
         public float Ancho, Alto;
         public Rect Segura;
         public float PixelesPorMm;
+        public float EscalaDeHud;           // pixeles por unidad de diseno del HUD
         public float Diametro;              // de un boton comun
         public bool Vertical;
+        public bool Angosta;                // grilla de dos columnas (pantallas verticales): mas alta y mas angosta
         public bool CumpleTamanoMinimo;     // false si la pantalla es tan chica que los botones no llegan a 9 mm
         public Vector2 StickCentro;
         public float StickRadio;
         public Rect ZonaStick;              // un toque que empieza aca (y no sobre un boton) es el stick
-        public float FranjaDeAbajo, FranjaDeArriba;
+        public Rect Fichas, Arma, Minimapa, Objetivo;   // las esquinas del HUD, en pixeles
+        public Rect Mira;                               // el centro de la pantalla (la mira): ningun control lo tapa
         public readonly Vector2[] Centro = new Vector2[Botones];
         public readonly float[] Radio = new float[Botones];
 
@@ -45,91 +59,121 @@ namespace SP.Player
         public Rect RectDelStick => new Rect(StickCentro.x - StickRadio, StickCentro.y - StickRadio, 2f * StickRadio, 2f * StickRadio);
         public bool Dentro(BotonTactil b, Vector2 p) { int i = (int)b; return (p - Centro[i]).sqrMagnitude <= Radio[i] * Radio[i]; }
 
-        // Fraccion del alto que ocupa el HUD de abajo (fichas de la escuadra, municion) y el de arriba (objetivo, carteles).
-        public const float HudAbajo = 0.115f, HudArriba = 0.10f;
-
-        public bool Angosta;                // grilla de dos columnas (pantallas verticales): mas alta y mas angosta
-
-        public static DisposicionTactil Calcular(float ancho, float alto, Rect segura, float dpi)
+        // `escalaDeHud`: pixeles por unidad de diseno del HUD (el scaleFactor de su lienzo); 0 = la que le corresponde a ese tamano.
+        // `soldados`: cuantas fichas tiene la escuadra (ensanchan la esquina de abajo a la izquierda).
+        public static DisposicionTactil Calcular(float ancho, float alto, Rect segura, float dpi, float escalaDeHud = 0f, int soldados = 4)
         {
             var d = new DisposicionTactil { Ancho = ancho, Alto = alto };
             if (segura.width < 1f || segura.height < 1f) segura = new Rect(0f, 0f, ancho, alto);
             d.Segura = segura;
             d.Vertical = segura.height > segura.width;
             float u = Mathf.Min(segura.width, segura.height);
-            d.PixelesPorMm = dpi > 1f ? dpi / 25.4f : u / LadoCortoSupuestoMm;
+            d.PixelesPorMm = dpi > 1f ? dpi / 25.4f : u / LadoCortoSupuesto(segura.width, segura.height);
+            // El lienzo del HUD nunca mide menos que su referencia (ancho x 540): escala por el lado que mas aprieta.
+            float h = escalaDeHud > 0f ? escalaDeHud : Mathf.Min(ancho / AnchoDeHud(ancho, alto), alto / AltoDeHud);
+            d.EscalaDeHud = h;
+            d.Fichas = new Rect(0f, 0f, (HudFichaMargen + HudFichaAncho * Mathf.Max(1, soldados)) * h, HudFichas.y * h);
+            float mira = 0.04f * u;
+            d.Mira = new Rect(ancho * 0.5f - mira, alto * 0.5f - mira, 2f * mira, 2f * mira);
+            d.Arma = new Rect(ancho - HudArma.x * h, 0f, HudArma.x * h, HudArma.y * h);
+            d.Minimapa = new Rect(ancho - HudMinimapa.x * h, alto - HudMinimapa.y * h, HudMinimapa.x * h, HudMinimapa.y * h);
+            d.Objetivo = new Rect(0f, alto - HudObjetivo.y * h, HudObjetivo.x * h, HudObjetivo.y * h);
             float minimo = MilimetrosMinimos * d.PixelesPorMm;
             // 9 mm segun la densidad que informa el equipo y, ademas, nunca menos de 9/62 del lado corto: hay navegadores que informan
             // una densidad de escritorio en un telefono, y con ese piso el boton sigue midiendo 9 mm en un telefono de 62 mm de ancho.
-            float deseado = Mathf.Max(minimo, u * MilimetrosMinimos / LadoCortoSupuestoMm);
-            d.FranjaDeAbajo = HudAbajo * alto + Mathf.Max(0f, segura.yMin);
-            d.FranjaDeArriba = HudArriba * alto + Mathf.Max(0f, alto - segura.yMax);
-            float disponibleAlto = alto - d.FranjaDeAbajo - d.FranjaDeArriba;
-            // Dos grillas: la ancha (tres columnas, apaisado) y la angosta (dos columnas, vertical). Va la que deja el boton mas grande;
-            // si las dos alcanzan el tamano deseado, la ancha (queda mas baja, mas cerca del pulgar).
-            float topeAncha = Mathf.Min(disponibleAlto / AltoAncha, segura.width / AnchoAncha);
-            float topeAngosta = Mathf.Min(disponibleAlto / AltoAngosta, segura.width / AnchoAngosta);
-            d.Angosta = topeAncha < deseado && topeAngosta > topeAncha;
-            float tope = d.Angosta ? topeAngosta : topeAncha;
-            // Si ni asi entra (pantalla minima con densidad muy alta), se achica hasta que entre y se declara.
-            d.CumpleTamanoMinimo = tope >= minimo - 0.5f;
-            d.Diametro = Mathf.Min(deseado, tope);
+            float deseado = Mathf.Max(minimo, u * MilimetrosMinimos / LadoCortoSupuestoMm);   // en una tableta sin densidad: hasta 16 mm si entra
+            // Dos grillas: la ancha (dos filas, apaisado) y la angosta (dos columnas, vertical). Cada una se achica de a poco hasta que
+            // entra sin pisar el HUD ni salirse; va la que deja el boton mas grande y, si empatan, la ancha (mas cerca del pulgar).
+            float ancha = d.Ajustar(false, deseado), angosta = d.Ajustar(true, deseado);
+            d.Angosta = angosta > ancha + 0.01f;
+            d.Diametro = d.Angosta ? angosta : ancha;
+            d.CumpleTamanoMinimo = d.Diametro >= minimo - 0.5f;
             d.Colocar();
             return d;
         }
 
-        // Medidas de las dos grillas en diametros de boton (ver Colocar): sirven para saber si entran.
-        const float Paso = 1.12f;                 // de centro a centro en la grilla
+        float Ajustar(bool angosta, float deseado)
+        {
+            Angosta = angosta;
+            float dm = deseado;
+            for (int i = 0; i < 80; i++)
+            {
+                Diametro = dm;
+                Colocar();
+                if (Entra()) return dm;
+                dm *= 0.97f;
+            }
+            return 0f;
+        }
+
+        // Todo dentro del area segura, sin pisar el HUD y sin encimarse.
+        bool Entra()
+        {
+            var stick = RectDelStick;
+            if (!Bien(stick)) return false;
+            for (int i = 0; i < Botones; i++)
+            {
+                var r = RectDe((BotonTactil)i);
+                if (!Bien(r) || r.Overlaps(stick)) return false;
+                for (int j = 0; j < i; j++) if (r.Overlaps(RectDe((BotonTactil)j))) return false;
+            }
+            return true;
+        }
+
+        bool Bien(Rect r) =>
+            r.xMin >= Segura.xMin && r.xMax <= Segura.xMax && r.yMin >= Segura.yMin && r.yMax <= Segura.yMax
+            && !r.Overlaps(Fichas) && !r.Overlaps(Arma) && !r.Overlaps(Minimapa) && !r.Overlaps(Objetivo) && !r.Overlaps(Mira);
+
+        const float Paso = 1.12f;                 // de centro a centro en la grilla, en diametros
         const float RadioDeDisparo = 0.75f;
         const float Margen = 0.18f;
         const float StickAncha = 1.05f, StickAngosta = 0.9f;   // radio del stick
-        // Alto: la columna de la derecha (APUNTAR, y en la angosta tambien ARMA y GRANADA) mas la PAUSA encima, con sus margenes.
-        const float AltoAncha = 2.15f * Paso + 0.5f + 1f + 3f * Margen + 0.02f;
-        const float AltoAngosta = 4.25f * Paso + 0.5f + 1f + 3f * Margen + 0.02f;
-        // Ancho: margen + stick + margen + grilla + margen.
-        const float AnchoAncha = 3.15f * Paso + 0.5f + 2f * StickAncha + 3f * Margen + 0.02f;
-        const float AnchoAngosta = 2.15f * Paso + 0.5f + 2f * StickAngosta + 3f * Margen + 0.02f;
 
         void Poner(BotonTactil b, float x, float y, float radio) { Centro[(int)b] = new Vector2(x, y); Radio[(int)b] = radio; }
 
         void Colocar()
         {
             float dm = Diametro, c = Paso * dm, r = 0.5f * dm, m = Margen * dm;
-            float derecha = Segura.xMax - m, izquierda = Segura.xMin + m, abajo = FranjaDeAbajo + m;
-            // Derecha: grilla anclada a la esquina de abajo, con DISPARAR (mas grande) en la esquina.
+            float derecha = Segura.xMax - m, izquierda = Segura.xMin + m;
+            // ARMA va al lado del panel del arma (a su izquierda, contra el borde de abajo): se toca lo que se quiere cambiar.
+            float piso = Segura.yMin + m;
+            Poner(BotonTactil.CambiarArma, Mathf.Min(derecha, Arma.xMin - m) - r, piso + r, r);
+            // Derecha: grilla encima del panel del arma (y de ARMA), con DISPARAR (mas grande) contra el borde.
+            float abajo = Mathf.Max(Arma.yMax, piso + dm) + m;
             Poner(BotonTactil.Disparar, derecha - 0.85f * c, abajo + 0.85f * c - 0.1f * dm, RadioDeDisparo * dm);
             Poner(BotonTactil.Saltar, derecha - 2.15f * c, abajo + r, r);
-            Poner(BotonTactil.Recargar, derecha - 2.15f * c, abajo + r + c, r);
-            Poner(BotonTactil.Apuntar, derecha - 0.6f * c, abajo + 2.15f * c, r);
             if (!Angosta)
             {
                 Poner(BotonTactil.Interactuar, derecha - 3.15f * c, abajo + r, r);
-                Poner(BotonTactil.Cuchillo, derecha - 3.15f * c, abajo + r + c, r);
-                Poner(BotonTactil.CambiarArma, derecha - 1.65f * c, abajo + 2.5f * c, r);
-                Poner(BotonTactil.Granada, derecha - 2.7f * c, abajo + 2.5f * c, r);
+                Poner(BotonTactil.Cuchillo, derecha - 4.15f * c, abajo + r, r);
+                Poner(BotonTactil.Apuntar, derecha - 2.15f * c, abajo + r + c, r);
+                Poner(BotonTactil.Recargar, derecha - 3.15f * c, abajo + r + c, r);
+                Poner(BotonTactil.Granada, derecha - 4.15f * c, abajo + r + c, r);
             }
             else
             {
+                Poner(BotonTactil.Recargar, derecha - 2.15f * c, abajo + r + c, r);
+                Poner(BotonTactil.Apuntar, derecha - 0.6f * c, abajo + 2.15f * c, r);
                 Poner(BotonTactil.Interactuar, derecha - 2.15f * c, abajo + r + 2f * c, r);
-                Poner(BotonTactil.Cuchillo, derecha - 2.15f * c, abajo + r + 3f * c, r);
-                Poner(BotonTactil.CambiarArma, derecha - 0.6f * c, abajo + 3.2f * c, r);
-                Poner(BotonTactil.Granada, derecha - 0.6f * c, abajo + 4.25f * c, r);
+                Poner(BotonTactil.Granada, derecha - 0.6f * c, abajo + 3.2f * c, r);
+                Poner(BotonTactil.Cuchillo, derecha - 0.6f * c, abajo + 4.25f * c, r);
             }
-            // Izquierda: stick y, encima, CAMBIAR DE SOLDADO y AGACHARSE (lado a lado en la ancha, apilados en la angosta).
+            // Izquierda: stick encima de las fichas y, encima, CAMBIAR DE SOLDADO y AGACHARSE (lado a lado en la ancha, apilados en la angosta).
+            float abajoIzq = Mathf.Max(Segura.yMin, Fichas.yMax) + m;
             StickRadio = (Angosta ? StickAngosta : StickAncha) * dm;
-            StickCentro = new Vector2(izquierda + StickRadio, abajo + StickRadio);
-            float fila = abajo + 2f * StickRadio + m + r;
+            StickCentro = new Vector2(izquierda + StickRadio, abajoIzq + StickRadio);
+            float fila = abajoIzq + 2f * StickRadio + m + r;
             Poner(BotonTactil.CambiarSoldado, izquierda + r, fila, r);
             if (Angosta) Poner(BotonTactil.Agachar, izquierda + r, fila + c, r);
             else Poner(BotonTactil.Agachar, izquierda + r + c, fila, r);
-            // La pausa va debajo de la franja del HUD de arriba, contra el borde derecho.
-            Poner(BotonTactil.Pausa, derecha - r, Alto - FranjaDeArriba - m - r, r);
-            // El stick es flotante: nace donde apoya el dedo, dentro de esta zona (la mitad izquierda de abajo, sin llegar a la grilla).
+            // La pausa: arriba, a la izquierda del minimapa.
+            Poner(BotonTactil.Pausa, Mathf.Min(derecha, Minimapa.xMin - m) - r, Segura.yMax - m - r, r);
+            // El stick es flotante: nace donde apoya el dedo, dentro de esta zona (abajo a la izquierda, sin llegar a la grilla).
             float anchoZona = Mathf.Max(Segura.width * 0.40f, 2f * StickRadio + 2f * m);
-            float bordeDeGrilla = derecha - (Angosta ? 2.15f : 3.15f) * c - r - m;
+            float bordeDeGrilla = Mathf.Min(derecha - (Angosta ? 2.15f : 4.15f) * c - r - m, Centro[(int)BotonTactil.CambiarArma].x - r - m);
             anchoZona = Mathf.Min(anchoZona, Mathf.Max(2f * StickRadio + 2f * m, bordeDeGrilla - Segura.xMin));
-            float altoZona = Mathf.Max((Alto - FranjaDeAbajo - FranjaDeArriba) * 0.55f, 2f * StickRadio + 2f * m);
-            ZonaStick = new Rect(Segura.xMin, 0f, anchoZona, FranjaDeAbajo + altoZona);
+            float techo = Mathf.Max(abajoIzq + 2f * StickRadio + m, Alto * 0.55f);
+            ZonaStick = new Rect(Segura.xMin, 0f, anchoZona, techo);
         }
     }
 

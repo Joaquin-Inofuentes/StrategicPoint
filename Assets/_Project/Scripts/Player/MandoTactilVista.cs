@@ -39,7 +39,7 @@ namespace SP.Player
         readonly Image[] iconos = new Image[DisposicionTactil.Botones];
         readonly Text[] rotulos = new Text[DisposicionTactil.Botones];
         Image stickBase, stickPerilla;
-        float anchoVisto, altoVisto, dpiVisto; Rect seguraVista;
+        float anchoVisto, altoVisto, dpiVisto, hudVisto; Rect seguraVista; int soldadosVistos;
         readonly List<ToqueTactil> toques = new List<ToqueTactil>();
         readonly HashSet<int> toquesVistos = new HashSet<int>();
         readonly HashSet<int> toquesFugaces = new HashSet<int>();
@@ -74,7 +74,7 @@ namespace SP.Player
         public static MandoTactilVista Asegurar()
         {
             if (Instancia != null) return Instancia;
-            var go = new GameObject("MandoTactil", typeof(RectTransform), typeof(Canvas)) { hideFlags = HideFlags.DontSaveInEditor | HideFlags.DontSaveInBuild };
+            var go = new GameObject("MandoTactil", typeof(RectTransform), typeof(Canvas));
             if (Application.isPlaying) DontDestroyOnLoad(go);
             Instancia = go.AddComponent<MandoTactilVista>();
             Instancia.Armar();
@@ -127,15 +127,34 @@ namespace SP.Player
         // Recalcula la disposicion si cambio el tamano, el area segura o la densidad (giro del telefono, ventana del navegador).
         public DisposicionTactil Redisponer(bool forzar = false)
         {
-            var px = lienzo != null && lienzo.isRootCanvas && lienzo.pixelRect.width > 1f ? lienzo.pixelRect : new Rect(0f, 0f, Screen.width, Screen.height);
-            float w = px.width, h = px.height;
+            // El tamano con que se dibuja el lienzo (la pantalla; en las capturas, la textura a la que se saca la foto).
+            Vector2 px = lienzo != null ? lienzo.renderingDisplaySize : Vector2.zero;
+            if (px.x < 1f || px.y < 1f) px = new Vector2(Screen.width, Screen.height);
+            float w = px.x, h = px.y;
             // El area segura es de la pantalla real; si el lienzo se esta dibujando a otro tamano (capturas) vale el lienzo entero.
             bool esLaPantalla = Mathf.Abs(w - Screen.width) < 1f && Mathf.Abs(h - Screen.height) < 1f;
             Rect segura = esLaPantalla ? Screen.safeArea : new Rect(0f, 0f, w, h);
             float dpi = DpiDePrueba > 0f ? DpiDePrueba : Screen.dpi;
-            if (!forzar && Disposicion != null && w == anchoVisto && h == altoVisto && segura == seguraVista && dpi == dpiVisto) return Disposicion;
-            anchoVisto = w; altoVisto = h; seguraVista = segura; dpiVisto = dpi;
-            Disposicion = DisposicionTactil.Calcular(w, h, segura, dpi);
+            // La escala real del HUD de la partida (su lienzo): con ella se sabe cuanto ocupan las fichas, el arma, el minimapa y el objetivo.
+            float hud = 0f;
+            var drv = PlayerInputDriver.Activo;
+            if (drv != null && drv.PauseRef != null && drv.PauseRef.HudScaler != null)
+            {
+                var lienzoHud = drv.PauseRef.HudScaler.GetComponent<Canvas>();
+                if (lienzoHud != null && lienzoHud.scaleFactor > 0.01f) hud = lienzoHud.scaleFactor;
+            }
+            // Cuantas fichas tiene la escuadra en pantalla (ensanchan la esquina de abajo a la izquierda).
+            int soldados = 4;
+            var fichas = SP.UI.RosterView.Activo;
+            if (fichas != null)
+            {
+                int n = 0;
+                foreach (Transform t in fichas.transform) if (t.gameObject.activeSelf) n++;
+                if (n > 0) soldados = n;
+            }
+            if (!forzar && Disposicion != null && w == anchoVisto && h == altoVisto && segura == seguraVista && dpi == dpiVisto && Mathf.Abs(hud - hudVisto) < 0.001f && soldados == soldadosVistos) return Disposicion;
+            anchoVisto = w; altoVisto = h; seguraVista = segura; dpiVisto = dpi; hudVisto = hud; soldadosVistos = soldados;
+            Disposicion = DisposicionTactil.Calcular(w, h, segura, dpi, hud, soldados);
             Acomodar();
             return Disposicion;
         }
