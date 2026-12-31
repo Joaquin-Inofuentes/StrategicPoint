@@ -40,13 +40,13 @@ namespace SP.Player
             HideFpsOnlyIndicators();
             if (bodyHiddenFor != null) { bodyHiddenFor.SetBodyVisible(true); bodyHiddenFor.Motor.SetCrouching(false); bodyHiddenFor = null; }
             UpdateVehicleSelectionRing();
-            bool ctrlHeld = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
+            bool grupoHeld = KeyBindings.ModificadorTactico;
 
-            // [Ctrl+A] selecciona a toda la escuadra viva, el estandar de
+            // [G+A] selecciona a toda la escuadra viva, el estandar de
             // cualquier RTS -- antes solo se podia arrastrar un cuadro
             // que los abarcara a todos, lo que obligaba a alejar la
             // camara primero.
-            if (ctrlHeld && kb.aKey.wasPressedThisFrame && Squad != null)
+            if (grupoHeld && kb.aKey.wasPressedThisFrame && Squad != null)
             {
                 Selection.SelectAll(Squad);
                 GameLog.Line("Se selecciono toda la escuadra");
@@ -56,10 +56,10 @@ namespace SP.Player
             if (kb.wKey.isPressed) pan += Vector3.forward;
             if (kb.sKey.isPressed) pan += Vector3.back;
             if (kb.dKey.isPressed) pan += Vector3.right;
-            // Con Ctrl apretado, A es el atajo de "seleccionar todo", no
-            // panear -- sin este corte, Ctrl+A tambien empujaria la
+            // Con G apretada, A es el atajo de "seleccionar todo", no
+            // panear -- sin este corte, G+A tambien empujaria la
             // camara a la izquierda en el mismo instante.
-            if (kb.aKey.isPressed && !ctrlHeld) pan += Vector3.left;
+            if (kb.aKey.isPressed && !grupoHeld) pan += Vector3.left;
             if (pan.sqrMagnitude > 0.0001f)
             {
                 bool shiftHeld = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
@@ -192,12 +192,12 @@ namespace SP.Player
             // recuadro de selección por click IZQUIERDO, no el derecho.
             bool pidioOrden = (AtajosDeTecladoHeredados && kb.tKey.wasPressedThisFrame) || (rightClickOrder && !dragging);
 
-            // Con Ctrl apretado el mismo gesto NO ordena: marca un punto
+            // Con G apretada el mismo gesto NO ordena: marca un punto
             // del recorrido, que no arranca hasta [Espacio]. Se resuelve
             // antes y apaga el pedido de orden -- si cayera adentro del
             // bloque de abajo, el mismo click emitiria la orden ademas de
             // marcar el punto.
-            if (pidioOrden && ctrlHeld)
+            if (pidioOrden && grupoHeld)
             {
                 pidioOrden = false;
                 var marca = Aim.Evaluate(screenRay, null);
@@ -680,14 +680,14 @@ namespace SP.Player
             // mismo [1]-[5] usado para elegir una orden del menu ([Q]
             // sostenido) tambien llegaba aca en el mismo frame y
             // guardaba/recuperaba un grupo de control sin que el jugador
-            // lo pidiera (y con [Ctrl] sostenido, hasta PISABA un grupo
+            // lo pidiera (y con [G] sostenida, hasta PISABA un grupo
             // guardado). Mientras el menu esta abierto, estas teclas son
             // suyas.
             if (OrdenesMenu != null && OrdenesMenu.Abierto) return;
 
             var digitKeys = new[] { kb.digit1Key, kb.digit2Key, kb.digit3Key, kb.digit4Key, kb.digit5Key,
                                     kb.digit6Key, kb.digit7Key, kb.digit8Key, kb.digit9Key };
-            bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
+            bool guardar = KeyBindings.ModificadorTactico;
 
             for (int i = 0; i < digitKeys.Length; i++)
             {
@@ -695,14 +695,14 @@ namespace SP.Player
                 int group = i + 1;
 
                 // Ronda 11 (punto 18): en RTS [1] [2] [3] seleccionan al soldado 1/2/3 de la escuadra (Shift suma; doble toque centra).
-                // Los grupos de control pasan a [4]-[9] (Ctrl + numero guarda, numero recupera).
+                // Los grupos de control pasan a [4]-[9] (G + numero guarda, numero recupera).
                 if (i < 3)
                 {
-                    if (!ctrl) SeleccionarSoldadoDeEscuadra(i, kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
+                    if (!guardar) SeleccionarSoldadoDeEscuadra(i, kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
                     continue;
                 }
 
-                if (ctrl)
+                if (guardar)
                 {
                     if (Selection.Selected.Count == 0) continue;
                     var ids = new List<int>();

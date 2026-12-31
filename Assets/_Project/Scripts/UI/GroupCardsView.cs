@@ -7,7 +7,7 @@ namespace SP.UI
 {
     // Item 215: tarjetas de grupo de control.
     //
-    // Los grupos (Ctrl+1..9) existian pero eran INVISIBLES: el jugador
+    // Los grupos (G+4..9) existian pero eran INVISIBLES: el jugador
     // tenia que acordarse de memoria que habia guardado en cada numero, y
     // no habia forma de saber si al grupo 3 le quedaba alguien vivo salvo
     // recuperarlo y mirar. Esto muestra, por grupo: el numero, cuantos

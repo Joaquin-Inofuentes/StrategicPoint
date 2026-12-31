@@ -123,6 +123,7 @@ namespace SP.Rts
                     else if (Ocioso(u) && u.RelojDeReorden > 1.5f) { u.RelojDeReorden = 0f; Caminar(u, u.Destino); }
                     break;
                 default:
+                    if (Acudir(u)) break;
                     if (u.Tipo != TipoDeUnidad.Obrero) Pelear(u, u.Orden == Orden.Mantener);
                     break;
             }

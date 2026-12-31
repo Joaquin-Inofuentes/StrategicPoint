@@ -262,10 +262,12 @@ namespace SP.Secuencias
             Ver(!s.Pausado && Time.timeScale == 1f, "CONTINUAR reanuda");
             yield return Pausar(s);
             bool comodidad = s.Comodidad;
-            yield return Clic(comodidad ? "HORIZONTE ESTABLE: SI" : "HORIZONTE ESTABLE: NO");
-            Ver(s.Comodidad != comodidad && s.Pausado, "la opcion de horizonte estable cambia sin salir de la pausa");
+            yield return Clic("SettingsButton");
+            yield return Clic(SP.UI.PanelAjustesExtra.BotonHorizonte);
+            Ver(s.Comodidad != comodidad && s.Pausado, "la opcion de horizonte estable cambia en Configuraciones sin salir de la pausa");
             yield return Foto("5b_pausa_horizonte");
             s.PonerComodidad(comodidad);
+            yield return Tecla(Key.Escape);
             yield return Clic("REINICIAR");
             var vieja = s;
             int semilla = s.Semilla;
@@ -322,7 +324,6 @@ namespace SP.Secuencias
                 yield return EntrarA(escenas[0]);
                 s = Mision();
                 yield return SaltarCinematica(s, FaseDeSecuencia.Jugando);
-                // La salida de la pausa comun se llama igual en todos lados; aca su rotulo dice ABANDONAR MISIÓN y tambien se confirma.
                 if (abandona) { yield return Pausar(s); yield return Clic(BotonSalir); yield return Clic(BotonConfirmarSalida); }
                 else { yield return Terminar(s, "CONTINUAR"); yield return Clic("CONTINUAR"); }
                 Ver(gano == !abandona, "la historia recibe " + (abandona ? "derrota al abandonar" : "victoria al continuar"));

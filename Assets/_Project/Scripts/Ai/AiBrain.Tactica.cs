@@ -543,6 +543,7 @@ namespace SP.Ai
             // no pasa por aca, asi que este guard no la afecta.
             if (self.Team != TeamId.Player || Quieto || Pasivo) return;
             if (mantienePosicion && SP.Dominio.DominioDirector.Activo != null) return;   // Dominio: quien sostiene una bandera no vuelve solo
+            if (SP.Dominio.DominioDirector.TropaAutonoma) return;   // fase 4 (F): la tropa actua sola; sigue solo quien recibe la orden
             var lider = AjustesDeEscuadra.Lider;
             if (lider == null || lider == self || lider.Health == null || !lider.Health.IsAlive || !lider.gameObject.activeInHierarchy)
             {

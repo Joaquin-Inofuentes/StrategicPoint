@@ -55,6 +55,17 @@ namespace SP.Player
                 KeyBindings.IsPressed(KeyBindings.CiclarPosesion));
         }
 
+        // Fase 4 (F): [Q] mantenida apuntando a una unidad propia es para esa unidad (seguirme / actuar sola), no abre el menu.
+        // Lo pone quien manda la tropa; devuelve false si no le corresponde.
+        public static System.Func<Soldier, bool> ManteniendoQSobre;
+        bool qUsada;
+        public Soldier AliadoApuntado()
+        {
+            var yo = Brain != null ? Brain.Current : null;
+            var s = ultimoResultadoDeMira.Soldier;
+            return yo != null && s != null && s != yo && s.Team == yo.Team && s.Health != null && s.Health.IsAlive ? s : null;
+        }
+
         // La decision, separada de la lectura del teclado. Los dos gestos de
         // [Q] se deciden mirando los mismos tres booleanos, asi que se
         // pueden ejercer sin un teclado: la suite corre sin ninguno
@@ -70,6 +81,13 @@ namespace SP.Player
                     aimCongelado = null;
                 }
                 return;
+            }
+
+            if (qUsada) { if (!sigueApretada) qUsada = false; return; }
+            if (sostenido && ManteniendoQSobre != null && (OrdenesMenu == null || !OrdenesMenu.Abierto))
+            {
+                var apuntado = AliadoApuntado();
+                if (apuntado != null && ManteniendoQSobre(apuntado)) { qUsada = true; return; }
             }
 
             if (OrdenesMenu == null)

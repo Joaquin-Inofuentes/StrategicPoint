@@ -9,7 +9,7 @@ using SP.Combat;
 
 namespace SP.Rts
 {
-    // HUD del RTS: recursos, panel de seleccion, botones de comando, minimapa, barras de vida, niebla, arbol, pausa y final.
+    // HUD del RTS: recursos, panel de seleccion, botones de comando, minimapa, barras de vida, niebla, arbol y final.
     public class RtsHud : MonoBehaviour
     {
         const int PixelesDeMinimapa = 128;
@@ -24,7 +24,7 @@ namespace SP.Rts
         public RectTransform PanelDelMinimapa { get; private set; }
         readonly System.Collections.Generic.List<RectTransform> panelesDeComando = new System.Collections.Generic.List<RectTransform>();
         public RectTransform PanelDeComando(int i) => i >= 0 && i < panelesDeComando.Count ? panelesDeComando[i] : null;
-        GameObject panelArbol, panelFinal, panelPausa;
+        GameObject panelArbol, panelFinal;
         Texture2D mapa, niebla;
         Color32[] pixeles, pixelesDeNiebla;
         readonly List<Button> botones = new List<Button>();
@@ -59,8 +59,8 @@ namespace SP.Rts
             aviso = Texto(Nodo(go.transform, "Aviso", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -66f), new Vector2(900f, 34f)), "", 24, TextAnchor.MiddleCenter);
             aviso.color = new Color(1f, 0.86f, 0.3f);
             textoModo = Texto(Nodo(go.transform, "Modo", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(900f, 28f)), "", 18, TextAnchor.MiddleCenter);
-            ayuda = Texto(Nodo(go.transform, "Ayuda", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(150f, -70f), new Vector2(284f, 110f)), "", 13, TextAnchor.UpperLeft);
-            ayuda.text = "Flechas/bordes: camara  Rueda: zoom\nCtrl+1-9 grupo  F1 obrero libre  F2 ejercito\nA atacar  P patrullar  S parar  H mantener\nT arbol de mejoras  Espacio base  Esc pausa";
+            ayuda = Texto(Nodo(go.transform, "Ayuda", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(150f, -78f), new Vector2(284f, 126f)), "", 13, TextAnchor.UpperLeft);
+            ayuda.text = "Flechas/bordes: camara  Rueda: zoom\nG+1-9 grupo  F1 obrero libre  F2 ejercito\nA atacar  P patrullar  S parar  H mantener\nT arbol de mejoras  Espacio base  Esc pausa\nCada 30 s sale un miliciano. Sin orden, defienden solos";
 
             var mm = Panel(go.transform, "Minimapa", new Vector2(0f, 0f), new Vector2(113f, 113f), new Vector2(218f, 218f), 1f);
             PanelDelMinimapa = mm as RectTransform;
@@ -103,13 +103,7 @@ namespace SP.Rts
             Boton(fin, "MENU PRINCIPAL", new Vector2(130f, -140f), () => Recargar("SC_MainMenu"));
             panelFinal = fin.gameObject;
 
-            var pausa = Panel(go.transform, "Pausa", new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(360f, 300f), 0.97f);
-            Texto(Nodo(pausa, "Titulo", new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, 110f), new Vector2(300f, 40f)), "PAUSA", 28, TextAnchor.MiddleCenter);
-            Boton(pausa, "CONTINUAR", new Vector2(0f, 40f), () => c.Pausar(false));
-            Boton(pausa, "REINICIAR", new Vector2(0f, -30f), () => Recargar(RtsDirector.Escena));
-            Boton(pausa, "MENU PRINCIPAL", new Vector2(0f, -100f), () => Recargar("SC_MainMenu"));
-            panelPausa = pausa.gameObject;
-            SP.UI.Modos.EstiloDeModo.Vestir(panelFinal, false); SP.UI.Modos.EstiloDeModo.Vestir(panelPausa, true);
+            SP.UI.Modos.EstiloDeModo.Vestir(panelFinal, false);
 
             CrearNiebla();
             Refrescar();
@@ -227,7 +221,6 @@ namespace SP.Rts
             if (todo || relojDeMapa <= 0f) { relojDeMapa = 0.3f; Minimapa(); PintarNiebla(); }
             panelArbol.SetActive(c.Arbol);
             if (c.Arbol) textoArbol.text = TextoDelArbol(b);
-            if (panelPausa.activeSelf) panelPausa.SetActive(false);   // fase 3: la pausa es la comun (PauseController); esta ventana ya no se muestra
             bool finalYaEstaba = panelFinal.activeSelf;
             panelFinal.SetActive(d.Terminada);
             if (d.Terminada && !finalYaEstaba) SP.UI.Transiciones.Entrar(panelFinal);   // fase 3: fundido (el sonido lo pone SonidosDeRts.Fin)

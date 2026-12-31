@@ -99,7 +99,7 @@ namespace SP.Historia
             return (tapados.Length == 0 ? "nada" : string.Join(", ", tapados)) + " [" + donde + "]";
         }
 
-        // La escena abierta: foto, [Esc] y afuera.
+        // La escena abierta: foto, SALTAR y afuera ([Esc] ahora es la pausa).
         IEnumerator Escena(string foto, string id, Momento m)
         {
             yield return Hasta(() => EscenaDeHistoria.Activa != null, 30f);
@@ -107,7 +107,7 @@ namespace SP.Historia
             Exigir(e != null && e.Capitulo.Id == id && e.Momento == m, $"{foto}: se esperaba {id}/{m}, hay {(e == null ? "nada" : e.Capitulo.Id + "/" + e.Momento)}");
             if (e == null) yield break;
             yield return Segundos(1.5f); Foto(foto);
-            yield return Tecla(Key.Escape);
+            e.Saltar();
             yield return Segundos(0.3f);
         }
 

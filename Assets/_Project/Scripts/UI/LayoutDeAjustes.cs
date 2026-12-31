@@ -190,7 +190,9 @@ namespace SP.UI
             float ControlYPantalla(float x, float y)
             {
                 y = Seccion("Control", x, y, Control, Interruptores);
-                Poner("Controles", x, y, col, AltoBoton); y += AltoBoton + HuecoSecciones;
+                Poner("HorizonteEstable", x, y + 2f, col, AltoBoton); y += AltoBoton + HuecoBoton;
+                Poner("Controles", x, y, col, AltoBoton); y += AltoBoton + HuecoBoton;
+                Poner("VerControles", x, y, col, AltoBoton); y += AltoBoton + HuecoSecciones;
                 Poner("Sec_Pantalla", x, y, col, 24f, TextAnchor.MiddleLeft);
                 Poner("SecSep_Pantalla", x, y + 26f, col, 2f);
                 y += AltoSeccion;

@@ -225,7 +225,7 @@ namespace SP.Zombis
         // Fase 3: la pausa es la comun (PauseController). Antes este modo leia Esc / Start y armaba su propia ventana
         // (CONTINUAR, REINICIAR CAPITULO, MENU PRINCIPAL); ahora solo le cuenta a la pausa lo suyo.
         public void Pausar(bool si) => SP.Presentation.Pausa.Poner(si);
-        bool SP.Presentation.IAnfitrionDePausa.PuedePausar => Nivel != null && Nivel.Preparado && !finalMostrado && !EnCinematica && corte == 0f;
+        bool SP.Presentation.IAnfitrionDePausa.PuedePausar => Nivel != null && Nivel.Preparado && !finalMostrado && corte == 0f;   // fase 4: tambien en las cinematicas
         bool SP.Presentation.IAnfitrionDePausa.QuiereElPuntero => Nivel != null && Nivel.Preparado && !finalMostrado && corte == 0f && !Pausado;
         bool SP.Presentation.IAnfitrionDePausa.EnRed => Sesion.EnRed;
         bool SP.Presentation.IAnfitrionDePausa.AtrasAntesDePausar() => false;

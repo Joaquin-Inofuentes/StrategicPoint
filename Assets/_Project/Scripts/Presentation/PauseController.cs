@@ -75,6 +75,10 @@ namespace SP.Presentation
         // mouse (bug #099). Todo el arbol de la pausa pasa a un Canvas RAIZ propio ("CanvasPausa", orden 900, 960x540 fijo) que
         // el HUD no toca. Es de runtime: no se serializa en la escena.
         public const string NombreCanvasPausa = "CanvasPausa";
+        // Fase 4: la pausa va por encima de TODO lo del juego (subtitulos 920, historia 1000, ayudas 3500, registro 6000).
+        // Queda debajo de la lista de un desplegable (30000) y del fundido de cambio de escena (32000). Con el dialogo de
+        // reporte de bug abierto (6500) vuelve abajo para no taparlo.
+        public const int OrdenDeLaPausa = 29000, OrdenBajoElDialogo = 900;
 
         void SubirALaCapaDePausa()
         {
@@ -84,7 +88,7 @@ namespace SP.Presentation
             var go = new GameObject(NombreCanvasPausa, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var cv = go.GetComponent<Canvas>();
             cv.renderMode = RenderMode.ScreenSpaceOverlay;
-            cv.sortingOrder = 900;
+            cv.sortingOrder = OrdenDeLaPausa;
             var cs = go.GetComponent<CanvasScaler>();
             cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             cs.referenceResolution = BaseReferenceResolution;
@@ -100,6 +104,14 @@ namespace SP.Presentation
         public static PauseController Activo { get; private set; }
 
         void OnEnable() => Preparar();
+
+        // El controlador prestado a algo superpuesto en una escena sin pausa (el menu) se va y devuelve el lugar al de antes.
+        public void Retirar(PauseController anterior)
+        {
+            if (Activo == this) Activo = anterior;
+            var raiz = transform.root.gameObject;
+            if (Application.isPlaying) Destroy(raiz); else DestroyImmediate(raiz);
+        }
 
         // Lo que hace OnEnable, a mano (las pruebas en modo edicion arman el arbol y lo preparan sin entrar a Play).
         public void Preparar()
@@ -152,6 +164,9 @@ namespace SP.Presentation
             if (buttonsWired) return;
             buttonsWired = true;
 
+            // Fase 4: CONTROLES vive dentro de CONFIGURACIONES; la columna es la misma en todas las pantallas.
+            var controles = pausePanel != null ? pausePanel.transform.Find("ControlsButton") : null;
+            if (controles != null) controles.gameObject.SetActive(false);
             WireButton(pausePanel, "ContinueButton", OnContinueClicked);
             WireButton(pausePanel, "SettingsButton", OnSettingsClicked);
             WireButton(pausePanel, "ControlsButton", OnControlsClicked);
@@ -366,6 +381,9 @@ namespace SP.Presentation
             bool ver = IsPaused || (settingsPanel != null && settingsPanel.activeSelf) || (controlsPanel != null && controlsPanel.activeSelf);
             if (ver && velo == null) { velo = SP.UI.UiKit.Velo(transform, "VeloDePausa", OpacidadDelVelo); velo.transform.SetAsFirstSibling(); }
             if (velo != null && velo.enabled != ver) { velo.enabled = ver; velo.raycastTarget = ver; }
+            AjustarOrdenDelLienzo();
+            SostenerElTiempo();
+            if (botonDePantalla != null) botonDePantalla.Refrescar(IsPaused && pausePanel != null && pausePanel.activeSelf);
             AjustarHudAlAnchoDeLaPantalla();
             AjustarLienzoDePausa();
             if (Application.isPlaying && Activo == this) { Vigilar(); SostenerPunteroLibre(); }
@@ -419,37 +437,25 @@ namespace SP.Presentation
             Encajar(controlsPanel, area, vertical);
             Encajar(rebindPanel, area, vertical);
             Encajar(confirmExitPanel, area, vertical);
-            if (pausePanel != null && pausePanel.activeSelf && (Pausa.Anfitrion != null || vertical))
-            {
-                if (!columnaOrdenada) GuardarColumna();
-                OrdenarColumna(area);
-                columnaOrdenada = true;
-            }
-            else if (columnaOrdenada && pausePanel != null && Pausa.Anfitrion == null && !vertical)
-            {
-                // El telefono volvio a apaisado (lo vi en una captura: la columna quedaba con el reparto del vertical).
-                RestaurarColumna();
-                columnaOrdenada = false;
-            }
+            if (pausePanel != null && pausePanel.activeSelf) OrdenarColumna(area);
             if (notaDeGuardado != null) notaDeGuardado.rectTransform.sizeDelta = new Vector2(Mathf.Min(760f, area.x * 0.94f), 30f);
         }
 
-        // La columna tal como la dejo la escena (y el acomodo de GUARDAR / CARGAR), para devolverla al salir del vertical.
-        bool columnaOrdenada;
-        readonly Dictionary<RectTransform, (Vector2 posicion, Vector2 medida)> columnaDeFabrica = new Dictionary<RectTransform, (Vector2, Vector2)>();
-        void GuardarColumna()
+        void AjustarOrdenDelLienzo()
         {
-            columnaDeFabrica.Clear();
-            foreach (Transform h in pausePanel.transform)
-                if (h is RectTransform rt) columnaDeFabrica[rt] = (rt.anchoredPosition, rt.sizeDelta);
+            var c = GetComponentInParent<Canvas>();
+            if (c == null || c.rootCanvas.gameObject.name != NombreCanvasPausa) return;
+            int orden = SP.Core.SesionLog.DialogoAbierto ? OrdenBajoElDialogo : OrdenDeLaPausa;
+            if (c.rootCanvas.sortingOrder != orden) c.rootCanvas.sortingOrder = orden;
         }
 
-        void RestaurarColumna()
+        // Algo puede reponer el reloj con la pausa abierta (una camara lenta que termina, una cinematica que la maneja):
+        // fuera de red, mientras este abierta el juego sigue quieto y lo pedido se aplica al continuar.
+        public void SostenerElTiempo()
         {
-            foreach (var par in columnaDeFabrica)
-                if (par.Key != null) { par.Key.anchoredPosition = par.Value.posicion; par.Key.sizeDelta = par.Value.medida; }
-            columnaDeFabrica.Clear();
-            if (botonGuardar != null) RefrescarBotonesDeGuardado();
+            if (!IsPaused || !congeloElTiempo || Time.timeScale == 0f) return;
+            escalaPrevia = Time.timeScale;
+            SP.Core.RelojDeJuego.PedirEscala(0f);
         }
 
         static void Encajar(GameObject panel, Vector2 area, bool vertical)
@@ -465,47 +471,49 @@ namespace SP.Presentation
         }
         static readonly HashSet<GameObject> encajados = new HashSet<GameObject>();
 
-        // La columna de la pausa cuando un modo suma sus botones (o en vertical): titulo y botones repartidos en el alto
-        // disponible, sin pisarse. La columna de la Operacion (GUARDAR / CARGAR) en apaisado sigue con su acomodo de siempre.
-        public const float PasoDeColumna = 62f, AltoDeTitulo = 70f, AnchoDeColumna = 320f;
+        // La columna de la pausa, igual en todas las pantallas: titulo, las cuatro opciones fijas y debajo, mas chico y de a
+        // dos, lo propio del lugar (guardar / cargar de la Operacion).
+        public const float PasoDeColumna = 62f, AltoDeTitulo = 70f, AnchoDeColumna = 320f, EscalaSecundaria = 0.8f;
+        public const string NombreDeReiniciar = "REINICIAR", RotuloDeVolver = "VOLVER AL MENÚ";
+        static readonly string[] Fijos = { "ContinueButton", NombreDeReiniciar, "SettingsButton", "MenuButton" };
         readonly List<RectTransform> columna = new List<RectTransform>();
+        readonly List<RectTransform> secundarios = new List<RectTransform>();
         void OrdenarColumna(Vector2 area)
         {
-            columna.Clear();
+            columna.Clear(); secundarios.Clear();
+            foreach (var n in Fijos)
+                if (pausePanel.transform.Find(n) is RectTransform b && b.gameObject.activeSelf) columna.Add(b);
             foreach (Transform h in pausePanel.transform)
-                if (h.gameObject.activeSelf && h.GetComponent<Button>() != null) columna.Add((RectTransform)h);
+                if (h.gameObject.activeSelf && h.GetComponent<Button>() != null && System.Array.IndexOf(Fijos, h.name) < 0) secundarios.Add((RectTransform)h);
             if (columna.Count == 0) return;
-            columna.Sort((a, b) => OrdenDe(a).CompareTo(OrdenDe(b)));
+            int filas = (secundarios.Count + 1) / 2;
             bool nota = notaDeGuardado != null && notaDeGuardado.gameObject.activeSelf && !string.IsNullOrEmpty(notaDeGuardado.text);
             float libre = area.y * 0.94f - AltoDeTitulo - (nota ? 34f : 0f);
-            float paso = Mathf.Min(PasoDeColumna, libre / columna.Count);
+            float unidades = columna.Count + filas * EscalaSecundaria + (filas > 0 ? 0.25f : 0f);
+            float paso = Mathf.Min(PasoDeColumna, libre / unidades);
             float alto = Mathf.Min(56f, paso - 6f), ancho = Mathf.Min(AnchoDeColumna, area.x * 0.9f);
-            float total = AltoDeTitulo + paso * columna.Count + (nota ? 34f : 0f), arriba = total * 0.5f;
+            float total = AltoDeTitulo + paso * unidades + (nota ? 34f : 0f), arriba = total * 0.5f;
             var titulo = BuscarHijo.Ruta(pausePanel.transform, "Title") as RectTransform;
             if (titulo != null) { titulo.anchoredPosition = new Vector2(0f, arriba - AltoDeTitulo * 0.5f); titulo.sizeDelta = new Vector2(Mathf.Min(500f, area.x * 0.9f), AltoDeTitulo - 6f); }
-            for (int i = 0; i < columna.Count; i++)
+            float y = arriba - AltoDeTitulo;
+            foreach (var b in columna) { Ubicar(b, 0f, y - paso * 0.5f, ancho, alto); y -= paso; }
+            if (filas > 0) y -= paso * 0.25f;
+            float medio = (ancho - 8f) * 0.5f;
+            for (int i = 0; i < secundarios.Count; i++)
             {
-                columna[i].anchorMin = columna[i].anchorMax = new Vector2(0.5f, 0.5f);
-                columna[i].sizeDelta = new Vector2(ancho, alto);
-                columna[i].anchoredPosition = new Vector2(0f, arriba - AltoDeTitulo - paso * (i + 0.5f));
+                bool solo = i == secundarios.Count - 1 && i % 2 == 0;
+                Ubicar(secundarios[i], solo ? 0f : (i % 2 == 0 ? -1f : 1f) * (medio + 8f) * 0.5f, y - paso * EscalaSecundaria * 0.5f, solo ? ancho : medio, Mathf.Max(30f, paso * EscalaSecundaria - 4f));
+                if (i % 2 == 1) y -= paso * EscalaSecundaria;
             }
-            if (nota) notaDeGuardado.rectTransform.anchoredPosition = new Vector2(0f, arriba - AltoDeTitulo - paso * columna.Count - 17f);
+            if (secundarios.Count % 2 == 1) y -= paso * EscalaSecundaria;
+            if (nota) notaDeGuardado.rectTransform.anchoredPosition = new Vector2(0f, y - 17f);
         }
 
-        // CONTINUAR, lo del modo (o GUARDAR / CARGAR), CONFIGURACIONES, CONTROLES y la salida al final.
-        int OrdenDe(RectTransform b)
+        static void Ubicar(RectTransform b, float x, float y, float ancho, float alto)
         {
-            switch (b.name)
-            {
-                case "ContinueButton": return 0;
-                case "SaveButton": return 100;
-                case "LoadButton": return 101;
-                case "SettingsButton": return 1000;
-                case "ControlsButton": return 1001;
-                case "MenuButton": return 1002;
-            }
-            int i = botonesDelAnfitrion.FindIndex(x => x != null && x.transform == b);
-            return 200 + (i < 0 ? 99 : i);
+            b.anchorMin = b.anchorMax = b.pivot = new Vector2(0.5f, 0.5f);
+            b.sizeDelta = new Vector2(ancho, alto);
+            b.anchoredPosition = new Vector2(x, y);
         }
 
         // ---------------------------------------------------------------- fase 3: pausar sin tecla (puntero o foco perdidos)
@@ -519,10 +527,9 @@ namespace SP.Presentation
             get
             {
                 if (pausePanel == null || IsPaused) return false;
-                if (outcome != null && outcome.IsShowing) return false;
-                if (input != null && input.IsHandlingDeath) return false;
-                if (SP.Core.SesionLog.DialogoAbierto || SP.Historia.EscenaDeHistoria.CapturaEsc) return false;
+                if (SP.Core.SesionLog.DialogoAbierto) return false;
                 var anf = Pausa.Anfitrion;
+                if (!(anf is IAnfitrionSuperpuesto) && PantallaDelJuegoEncima) return false;
                 return anf != null ? anf.PuedePausar : input != null;
             }
         }
@@ -579,7 +586,6 @@ namespace SP.Presentation
             if (!Application.isPlaying) return;
             if (Activo != this) return;   // una sola pausa lee la tecla
             if (SP.Core.SesionLog.DialogoAbierto) return;   // [Esc] cancela el reporte de bug, no abre la pausa
-            if (SP.Historia.EscenaDeHistoria.CapturaEsc) return;   // [Esc] salta la escena de historia
             // Antes exigia un teclado conectado: en un celular no lo hay y el boton tactil de PAUSA no llegaba nunca.
             bool esc = Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame;
             bool mando = SP.Player.MandoFps.Pausa;   // Start del mando o PAUSA de la capa tactil
@@ -587,13 +593,8 @@ namespace SP.Presentation
             bool algoAbierto = IsPaused || Abierto(settingsPanel) || Abierto(controlsPanel) || Abierto(rebindPanel) || Abierto(confirmExitPanel);
             bool atras = !esc && !mando && algoAbierto && Gamepad.current != null && Gamepad.current.buttonEast.wasPressedThisFrame;
             if (!esc && !mando && !atras) return;
-            // La partida ya terminó (ganaste/perdiste): [ESC] no debe
-            // abrir un menú de pausa encima de esa pantalla.
-            if (outcome != null && outcome.IsShowing) return;
-            // Tampoco a mitad de la cámara de muerte (se congela bien
-            // técnicamente, pero interrumpir esa escena breve con la
-            // pausa se siente como un accidente, no una pausa a propósito).
-            if (!IsPaused && input != null && input.IsHandlingDeath) return;
+            // Con la partida terminada o en la camara de muerte no se abre (salvo que la tape una escena de historia).
+            if (!IsPaused && !(Pausa.Anfitrion is IAnfitrionSuperpuesto) && PantallaDelJuegoEncima) return;
 
             // PM2: si ESC acaba de cancelar la escucha de una tecla en el panel de reasignacion, ese mismo ESC no cierra tambien el panel.
             if (SP.UI.KeyRebindView.UltimoEscapeFrame == Time.frameCount) return;
@@ -643,9 +644,8 @@ namespace SP.Presentation
         public void Abrir(string motivo)
         {
             if (pausePanel == null || IsPaused) return;
-            if (outcome != null && outcome.IsShowing) return;
-            if (input != null && input.IsHandlingDeath) return;
             var anf = Pausa.Anfitrion;
+            if (!(anf is IAnfitrionSuperpuesto) && PantallaDelJuegoEncima) return;
             if (anf != null && !anf.PuedePausar) return;
             IsPaused = true;
             Pausa.UltimoMotivo = motivo;
@@ -658,16 +658,19 @@ namespace SP.Presentation
             // lenta de la victoria -- el momento mas cuidado del juego se
             // perdia por abrir el menu.
             escalaPrevia = Time.timeScale;
-            SP.Core.RelojDeJuego.PedirEscala(0f);
+            // Fase 4: en linea la pausa de uno no frena la partida de los demas.
+            bool enRed = anf != null ? anf.EnRed : SP.Red.Sesion.EnRed;
+            congeloElTiempo = !enRed && SP.Core.RelojDeJuego.PedirEscala(0f);
             Mostrar(pausePanel);
             PrepararBotonesDeGuardado();
             PrepararAccionesDelAnfitrion(anf);
+            if (Application.isPlaying && botonDePantalla == null) botonDePantalla = BotonDePantallaCompleta.Crear(transform);
             // El panel tiene que dibujarse ENCIMA de todo el HUD (la mision, el roster, el radial...), que
             // se crean despues y por eso quedaban tapando los menus. Y el audio se pausa de verdad: antes
             // timeScale=0 congelaba el juego pero la musica y los ambientes seguian sonando.
             transform.SetAsLastSibling();
             // En una sesion de red la pausa de uno no calla la partida de todos.
-            AudioListener.pause = anf == null || !anf.EnRed;
+            AudioListener.pause = !enRed;
             // El puntero queda libre SIEMPRE, y se escribe aunque el motor ya diga "libre": en el navegador, cuando la captura la
             // solto el propio navegador (Esc), Unity seguia con su pedido de captura en pie y el primer clic sobre el lienzo
             // volvia a capturar el mouse con el menu de pausa abierto (visto en Chromium: sin cursor para apretar los botones).
@@ -682,7 +685,11 @@ namespace SP.Presentation
         // ---------------------------------------------------------------- fase 3: botones del modo en la pausa comun
         readonly List<AccionDePausa> accionesDelAnfitrion = new List<AccionDePausa>();
         readonly List<Button> botonesDelAnfitrion = new List<Button>();
-        string rotuloDeSalidaDeFabrica;
+        Button botonReiniciar;
+        System.Action alReiniciar;
+        bool congeloElTiempo;
+        BotonDePantallaCompleta botonDePantalla;
+        public Button BotonReiniciar => botonReiniciar;
         public IReadOnlyList<Button> BotonesDelAnfitrion => botonesDelAnfitrion;
 
         void PrepararAccionesDelAnfitrion(IAnfitrionDePausa anf)
@@ -693,34 +700,56 @@ namespace SP.Presentation
             if (pausePanel == null) return;
             var salida = BuscarHijo.Ruta(pausePanel.transform, "MenuButton");
             var textoDeSalida = salida != null ? salida.GetComponentInChildren<Text>(true) : null;
-            if (textoDeSalida != null)
-            {
-                if (rotuloDeSalidaDeFabrica == null) rotuloDeSalidaDeFabrica = textoDeSalida.text;
-                string r = anf != null ? anf.RotuloDeSalida : null;
-                textoDeSalida.text = string.IsNullOrEmpty(r) ? rotuloDeSalidaDeFabrica : r;
-                SP.UI.TildesDeInterfaz.Poner(pausePanel.transform);
-            }
-            if (anf == null) return;
+            if (textoDeSalida != null) textoDeSalida.text = RotuloDeVolver;
             var cont = BuscarHijo.Ruta(pausePanel.transform, "ContinueButton") as RectTransform;
             if (cont == null) return;
             accionesDelAnfitrion.Clear();
-            anf.AccionesDePausa(accionesDelAnfitrion);
+            anf?.AccionesDePausa(accionesDelAnfitrion);
+            System.Action reiniciar = null;
             foreach (var a in accionesDelAnfitrion)
             {
                 if (a.Accion == null || string.IsNullOrEmpty(a.Rotulo)) continue;
                 var accion = a;
+                if (reiniciar == null && a.Rotulo.StartsWith(NombreDeReiniciar)) { reiniciar = a.Accion; continue; }
                 // El objeto se llama como su rotulo: los recorridos automaticos de cada modo buscan el boton por ese nombre.
                 botonesDelAnfitrion.Add(ClonarBoton(cont, a.Rotulo, a.Rotulo, SP.UI.UiKit.Neutro, () =>
                 {
                     if (accion.CierraLaPausa) Cerrar(true);
                     accion.Accion();
-                    // Un interruptor (horizonte estable) cambia su propio rotulo: se rearman los botones sin salir de la pausa.
+                    // Un interruptor cambia su propio rotulo: se rearman los botones sin salir de la pausa.
                     if (!accion.CierraLaPausa && IsPaused) PrepararAccionesDelAnfitrion(Pausa.Anfitrion);
                 }));
             }
+            alReiniciar = reiniciar ?? ReinicioPorDefecto(anf);
+            if (botonReiniciar == null)
+                botonReiniciar = ClonarBoton(cont, NombreDeReiniciar, NombreDeReiniciar, SP.UI.UiKit.Neutro, OnRestartClicked);
+            botonReiniciar.interactable = alReiniciar != null;
             var lienzo = GetComponentInParent<Canvas>();
             if (lienzo != null) AcomodarParaElArea(((RectTransform)lienzo.rootCanvas.transform).rect.size);
         }
+
+        // Sin accion propia, REINICIAR recarga la escena. En red solo puede el anfitrion de la campana: a los demas modos en
+        // linea sin revancha propia, y a los invitados, les queda apagado (el boton no se va: la columna es siempre la misma).
+        System.Action ReinicioPorDefecto(IAnfitrionDePausa anf)
+        {
+            string escena = gameObject.scene.name;
+            if (escena == null || Application.isPlaying) escena = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+            if (anf != null) return anf.EnRed ? (System.Action)null : () => SceneLoader.Cargar(escena);
+            if (!SP.Red.Sesion.EnRed) return () => SceneLoader.Cargar(escena);
+            return SP.Red.CampanaEnRed.SoyInvitado ? (System.Action)null : () => SceneLoader.CargarDirecto(escena);   // los invitados lo siguen
+        }
+
+        public void OnRestartClicked()
+        {
+            if (!IsPaused || alReiniciar == null) return;
+            var accion = alReiniciar;
+            GameLog.Line("Se selecciono reiniciar desde la pausa");
+            Cerrar(true);
+            accion();
+        }
+
+        // La partida ya la tapa otra pantalla (resultado) o esta en la camara de muerte.
+        bool PantallaDelJuegoEncima => (outcome != null && outcome.IsShowing) || (input != null && input.IsHandlingDeath);
 
         // ---------------------------------------------------------------- P10 (#120): guardar partida desde la pausa
         // Los botones se crean en runtime (clonando CONTINUAR) solo en la Operacion; asi no hace falta rehacer las escenas.
@@ -739,11 +768,6 @@ namespace SP.Presentation
                 if (cont == null) return;
                 botonGuardar = ClonarBoton(cont, "SaveButton", "GUARDAR PARTIDA", new Color(0.25f, 0.5f, 0.7f), OnGuardarClicked);
                 botonCargar = ClonarBoton(cont, "LoadButton", "CARGAR ÚLTIMO GUARDADO", new Color(0.4f, 0.4f, 0.6f), OnCargarClicked);
-                // Se reacomoda la columna: titulo arriba, CONTINUAR, GUARDAR, CARGAR y despues el resto.
-                var titulo = pausePanel.transform.Find("Title") as RectTransform;
-                if (titulo != null) titulo.anchoredPosition = new Vector2(0f, 200f);
-                Mover(pausePanel, "ContinueButton", 120f); Mover(pausePanel, "SaveButton", 58f); Mover(pausePanel, "LoadButton", -4f);
-                Mover(pausePanel, "SettingsButton", -66f); Mover(pausePanel, "ControlsButton", -128f); Mover(pausePanel, "MenuButton", -190f);
                 var ngo = new GameObject("NotaDeGuardado", typeof(RectTransform), typeof(Text));
                 ngo.transform.SetParent(pausePanel.transform, false);
                 notaDeGuardado = ngo.GetComponent<Text>();
@@ -752,12 +776,6 @@ namespace SP.Presentation
                 var nrt = notaDeGuardado.rectTransform; nrt.anchorMin = nrt.anchorMax = new Vector2(0.5f, 0.5f); nrt.anchoredPosition = new Vector2(0f, -240f); nrt.sizeDelta = new Vector2(760f, 30f);
             }
             RefrescarBotonesDeGuardado();
-        }
-
-        static void Mover(GameObject panel, string nombre, float y)
-        {
-            var rt = panel.transform.Find(nombre) as RectTransform;
-            if (rt != null) rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, y);
         }
 
         Button ClonarBoton(RectTransform modelo, string nombre, string texto, Color color, UnityEngine.Events.UnityAction accion)
@@ -783,11 +801,6 @@ namespace SP.Presentation
             bool hay = PartidaGuardada.HayPartida();
             botonCargar.interactable = hay;
             botonCargar.gameObject.SetActive(hay);
-            // R14 (#11): "se rompio el boton entre guardar y configuracion": sin partida guardada CARGAR se esconde y dejaba un hueco de 62 px entre
-            // GUARDAR y CONFIGURACIONES. Los botones de abajo suben a ocupar el lugar (y vuelven a bajar cuando hay partida).
-            float sube = hay ? 0f : 62f;
-            Mover(pausePanel, "SettingsButton", -66f + sube); Mover(pausePanel, "ControlsButton", -128f + sube); Mover(pausePanel, "MenuButton", -190f + sube);
-            if (notaDeGuardado != null) notaDeGuardado.rectTransform.anchoredPosition = new Vector2(0f, -240f + sube);
             if (bloqueo != null) { notaDeGuardado.text = bloqueo; notaDeGuardado.color = new Color(1f, 0.55f, 0.4f); }
             else { notaDeGuardado.text = PartidaGuardada.TextoDeCheckpoint; notaDeGuardado.color = new Color(0.7f, 0.78f, 0.9f); }
         }
@@ -828,7 +841,11 @@ namespace SP.Presentation
             AudioListener.pause = false;
             // Una camara lenta (<1) que ya vencio mientras estaba pausado no se vuelve a aplicar; el modo dios (>1) sigue.
             bool lentoVigente = (KillFeedbackDirector.Instance != null && KillFeedbackDirector.Instance.SlowMotionActive) || CuchilladaLenta.Activa;
-            SP.Core.RelojDeJuego.PedirEscala(escalaPrevia > 0.0001f && (escalaPrevia >= 1f || lentoVigente) ? escalaPrevia : 1f);
+            // Una escena de historia mantiene el juego quieto por su cuenta: ahi se devuelve lo que habia, aunque sea 0.
+            bool quietoPorOtro = SP.Historia.EscenaDeHistoria.Activa != null;
+            if (congeloElTiempo)
+                SP.Core.RelojDeJuego.PedirEscala(quietoPorOtro || escalaPrevia > 0.0001f && (escalaPrevia >= 1f || lentoVigente) ? escalaPrevia : 1f);
+            congeloElTiempo = false;
             escalaPrevia = 1f;
             AplicarHudPendiente();
             Ocultar(settingsPanel); Ocultar(controlsPanel); Ocultar(rebindPanel); Ocultar(confirmExitPanel); Ocultar(pausePanel);
@@ -905,6 +922,8 @@ namespace SP.Presentation
         public void OnControlsClicked()
         {
             if (controlsPanel == null || Abierto(controlsPanel)) return;
+            controlesDesdeAjustes = Abierto(settingsPanel);
+            if (controlesDesdeAjustes) Ocultar(settingsPanel);
             Mostrar(controlsPanel);
             // Igual que con Configuraciones: el menu de pausa se esconde mientras se ve CONTROLES (en vertical, y con los
             // botones propios de un modo, la columna asomaba por arriba y por abajo de la tarjeta).
@@ -914,11 +933,13 @@ namespace SP.Presentation
             GameLog.Line("Se entro a controles");
         }
 
+        bool controlesDesdeAjustes;
         public void OnControlsBackClicked()
         {
             if (!Abierto(controlsPanel)) return;
             Ocultar(controlsPanel);
-            if (IsPaused && pausePanel != null && !Abierto(settingsPanel) && !Abierto(confirmExitPanel)) Mostrar(pausePanel);
+            if (controlesDesdeAjustes && settingsPanel != null) { controlesDesdeAjustes = false; Mostrar(settingsPanel); }
+            else if (IsPaused && pausePanel != null && !Abierto(settingsPanel) && !Abierto(confirmExitPanel)) Mostrar(pausePanel);
             GameLog.Line("Se salio de controles");
         }
 
@@ -965,7 +986,7 @@ namespace SP.Presentation
             Ocultar(pausePanel);
             Mostrar(confirmExitPanel);
             var anf = Pausa.Anfitrion;
-            string salida = anf != null && !string.IsNullOrEmpty(anf.RotuloDeSalida) ? anf.RotuloDeSalida : "VOLVER AL MENÚ";
+            string salida = anf != null && !string.IsNullOrEmpty(anf.RotuloDeSalida) ? anf.RotuloDeSalida : RotuloDeVolver;
             SP.UI.UiKit.Confirmar(confirmExitPanel, "¿Querés salir?\nSe pierde el progreso sin guardar.", "SEGUIR JUGANDO", salida);
         }
 
