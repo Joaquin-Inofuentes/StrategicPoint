@@ -322,7 +322,7 @@ namespace SP.Ambiente
             var t = Keyboard.current; var r = Mouse.current; var g = Gamepad.current;
             if (t != null)
             {
-                if (Estado != EstadoAmbiente.Jugando && t.rKey.wasPressedThisFrame) { SceneManager.LoadScene(SceneManager.GetActiveScene().name); return; }
+                if (Estado != EstadoAmbiente.Jugando && t.rKey.wasPressedThisFrame) { SceneLoader.Cargar(SceneManager.GetActiveScene().name); return; }   // fase 3: reintentar tambien pasa por la carga
                 if (Estado == EstadoAmbiente.Ganado && t.enterKey.wasPressedThisFrame) { Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); return; }
             }
             var m = new MandoAmbiente();

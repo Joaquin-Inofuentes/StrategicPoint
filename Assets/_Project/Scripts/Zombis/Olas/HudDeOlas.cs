@@ -191,6 +191,7 @@ namespace SP.Zombis.Olas
             if (final != null) return;
             juego.gameObject.SetActive(false);
             final = Ventana("EL GRUPO CAYO", resumen, ("JUGAR DE NUEVO", repetir), ("MENU PRINCIPAL", menu));
+            SP.UI.Transiciones.Resultado(final, false);   // fase 3: entra con fundido y sonido
         }
 
         GameObject Ventana(string encabezado, string texto, params (string, Action)[] botones)

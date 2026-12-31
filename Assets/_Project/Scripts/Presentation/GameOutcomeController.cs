@@ -235,6 +235,7 @@ namespace SP.Presentation
             if (victoryStats != null) victoryStats.text = BuildStatsText();
             PrepararBotonSiguiente();
             victoryPanel.SetActive(true);
+            SP.UI.Transiciones.Avisar(SP.UI.Transiciones.Tipo.Victoria);   // fase 3: la pantalla ya entra con fundido (PantallaDeResultado); faltaba el sonido
             Animar(victoryPanel, victoryStats, true, AlfaFondoDeVictoria);
             GameLog.Line("Pantalla de ganar activa");
         }
@@ -294,6 +295,7 @@ namespace SP.Presentation
                         if (t != null) t.text = "REINTENTAR DESDE AQUÍ";
                     }
             defeatPanel.SetActive(true);
+            SP.UI.Transiciones.Avisar(SP.UI.Transiciones.Tipo.Derrota);
             Animar(defeatPanel, defeatStats, false);
             GameLog.Line("Pantalla de perder activa");
         }
