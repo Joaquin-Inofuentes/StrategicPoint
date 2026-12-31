@@ -10,7 +10,7 @@ namespace SP.UI.Inicio
     // usuario: los modos, el tutorial y CONTINUAR viven ahora detras de JUGAR.
     public sealed class PantallaInicial : MonoBehaviour
     {
-        public const string NombreDelAviso = "AvisoDeMetricas";
+        public const string NombreDelAviso = "AvisoDeMetricas", Subtitulo = "COMANDO TÁCTICO EN PRIMERA PERSONA";
 
         RectTransform raiz, titulo, linea, subtitulo, panel, version;
         Button jugar, ajustes, creditos;
@@ -36,7 +36,11 @@ namespace SP.UI.Inicio
                 {
                     case "Title": p.titulo = hijo as RectTransform; break;
                     case "LineaTitulo": p.linea = hijo as RectTransform; break;
-                    case "Subtitulo": p.subtitulo = hijo as RectTransform; break;
+                    case "Subtitulo":
+                        p.subtitulo = hijo as RectTransform;
+                        var st = hijo.GetComponent<Text>();
+                        if (st != null) st.text = Subtitulo;   // la escena lo traia sin tilde
+                        break;
                     case "PanelBotones": p.panel = hijo as RectTransform; break;
                     case "Version": p.version = hijo as RectTransform; break;
                     case "Consejo": hijo.gameObject.SetActive(false); break;   // hablaba del boton TUTORIAL, que ya no esta suelto
@@ -84,7 +88,7 @@ namespace SP.UI.Inicio
             dispuesto = lienzo;
             float W = lienzo.x, H = lienzo.y;
             Vertical = PiezasDeMenu.EsVertical(lienzo);
-            float k = Vertical ? PiezasDeMenu.EscalaVertical : 1f, aire = 12f * k;
+            float k = PiezasDeMenu.EscalaDe(lienzo), aire = 12f * k;
 
             float arriba = H * 0.5f;
             Cabecera(titulo, new Vector2(0f, arriba - 62f * k), new Vector2(Mathf.Min(W - 40f, 700f * k), 64f * k), Mathf.RoundToInt(40f * k));
@@ -101,8 +105,10 @@ namespace SP.UI.Inicio
                 if (t != null) { t.fontSize = Mathf.RoundToInt(13f * k); t.alignment = TextAnchor.MiddleCenter; }
                 abajo += 20f * k;
             }
-            float altoAviso = 34f * k;
-            PiezasDeMenu.Poner(aviso, new Vector2(0f, abajo + altoAviso * 0.5f), new Vector2(Mathf.Min(W - 60f, 640f * k), altoAviso), 13f * k);
+            // En vertical el aviso va en varios renglones y con letra mas grande (se lee a ~15 px en un celular).
+            float altoAviso = (Vertical ? 78f : 34f) * k;
+            PiezasDeMenu.Poner(aviso, new Vector2(0f, abajo + altoAviso * 0.5f), new Vector2(Mathf.Min(W - 60f, 640f * k), altoAviso), (Vertical ? 15f : 13f) * k);
+            if (Vertical) aviso.resizeTextMinSize = aviso.fontSize;   // no se achica: la caja esta medida para que entre
             float piso = abajo + altoAviso + 10f * k;
 
             // Los tres botones, centrados en lo que queda.

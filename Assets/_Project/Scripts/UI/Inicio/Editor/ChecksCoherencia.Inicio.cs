@@ -324,6 +324,14 @@ namespace SP.EditorTools
                     modos.ElegirPorId(modo.Id);
                     if (modos.Encima == null) { f.Add(modo.Id + ": no abre su ventana"); continue; }
                     if (MapasAbiertos(lienzo) != null) f.Add(modo.Id + ": abrio mapas y es de consulta");
+                    // Nada de texto de desarrollo a la vista del jugador (rutas de archivos, nombres de servicios, "simulada").
+                    foreach (var t in modos.Encima.GetComponentsInChildren<Text>(true))
+                        if (t.text.Contains("Docs/") || t.text.Contains(".md") || t.text.Contains("Photon") || t.text.ToLowerInvariant().Contains("simulad")) f.Add($"{modo.Id}: muestra texto de desarrollo: '{t.text}'");
+                    if (modo.Id == "cooperativo")
+                    {
+                        if (!modos.Encima.GetComponentsInChildren<Text>(true).Any(t => t.text == PantallaDeModos.NotaDeCooperativo)) f.Add("cooperativo: falta la nota para el jugador");
+                        foreach (var b in modos.Encima.GetComponentsInChildren<Button>(true)) if (!PiezasDeMenu.Reacciona(b)) f.Add("cooperativo: el boton " + b.name + " no reacciona como los de las pantallas nuevas");
+                    }
                     if (modo.Id == "cooperativo" || modo.Id == "bestiario")
                     {
                         // Estas dos ventanas no atienden ESC por su cuenta: la pantalla de modos aprieta su VOLVER. Fuera de Play ese VOLVER
@@ -565,6 +573,49 @@ namespace SP.EditorTools
             return f;
         }
 
+        // NUEVA (fase 3). La marca NUEVO esta solo en los modos que el jugador todavia no abrio, y se va al abrirlo.
+        [Coherencia("TOT-INICIO-NUEVO")]
+        static List<string> InicioNuevo()
+        {
+            var f = new List<string>();
+            using (var e = new EstadoDeMenu())
+            {
+                PlayerPrefs.SetString(PreguntaDeTutorial.Clave, PreguntaDeTutorial.RespuestaNo);
+                var modos = CatalogoDeModos.Todos;
+                // Se parte de: los pares ya abiertos, los impares sin abrir.
+                for (int i = 0; i < modos.Length; i++)
+                    if (i % 2 == 0) PlayerPrefs.SetInt(CatalogoDeModos.PrefAbierto + modos[i].Id, 1); else PlayerPrefs.DeleteKey(CatalogoDeModos.PrefAbierto + modos[i].Id);
+                var (menu, lienzo) = MenuReal();
+                menu.OnPlayClicked();
+                var panel = ModosAbiertos(lienzo);
+                int conMarca = 0;
+                for (int i = 0; i < modos.Length; i++)
+                {
+                    bool hecho = CatalogoDeModos.Completado(modos[i].Id);
+                    bool esperaNuevo = i % 2 == 1 && !hecho;
+                    bool dice = panel.MarcaDe(i) == PantallaDeModos.TextoNuevo;
+                    if (dice) conMarca++;
+                    if (dice != esperaNuevo) f.Add($"{modos[i].Id}: {(dice ? "dice NUEVO y ya se abrio" : "no dice NUEVO y nunca se abrio")}");
+                    if (dice && !panel.Fichas[i].Marca.gameObject.activeInHierarchy) f.Add(modos[i].Id + ": la marca NUEVO no se ve");
+                    if (!dice && !hecho && modos[i].Id != "galerias" && panel.Fichas[i].Marca.gameObject.activeInHierarchy) f.Add(modos[i].Id + ": queda una marca a la vista sin motivo: '" + panel.MarcaDe(i) + "'");
+                }
+                if (conMarca == modos.Length) f.Add("todos los modos dicen NUEVO: la marca no informa nada");
+                // Al abrir uno sin abrir, su marca se va (y queda guardado: al volver a entrar al menu sigue sin marca).
+                int k = System.Array.FindIndex(modos, m => PlayerPrefs.GetInt(CatalogoDeModos.PrefAbierto + m.Id, 0) == 0 && !CatalogoDeModos.Completado(m.Id) && !m.EsDeConsulta);
+                if (k < 0) f.Add("no quedo ningun modo sin abrir para probar");
+                else
+                {
+                    panel.ElegirPorId(modos[k].Id);
+                    if (panel.MarcaDe(k) == PantallaDeModos.TextoNuevo) f.Add(modos[k].Id + ": se abrio y sigue diciendo NUEVO");
+                    (menu, lienzo) = MenuReal();
+                    menu.OnPlayClicked();
+                    panel = ModosAbiertos(lienzo);
+                    if (panel.MarcaDe(k) == PantallaDeModos.TextoNuevo) f.Add(modos[k].Id + ": al volver al menu vuelve a decir NUEVO");
+                }
+            }
+            return f;
+        }
+
         // NUEVA (fase 3). Desde JUGAR se sigue llegando a todo lo que alcanzaba el menu de la fase 2.
         [Coherencia("TOT-INICIO-DESTINOS")]
         static List<string> InicioDestinos()
@@ -720,6 +771,7 @@ namespace SP.EditorTools
                 panel.Disponer(tam);
                 RevisarRectangulos(f, $"{w}x{h} creditos", raiz, panel.transform, new[] { panel.BotonCerrar, panel.BotonWhatsApp });
                 RevisarTamanoDeBotones(f, $"{w}x{h} creditos", raiz, w, h, new[] { panel.BotonCerrar, panel.BotonWhatsApp });
+                if (w == 390) RevisarLecturaEnVertical(f, $"{w}x{h} creditos", raiz, panel.transform, w, h, new[] { panel.BotonCerrar, panel.BotonWhatsApp });
                 var textos = panel.GetComponentsInChildren<Text>(true).Select(t => t.text).ToList();
                 if (!textos.Contains(SP.UI.CreditosDeMenu.Autor)) f.Add("el panel no muestra el autor");
                 if (!textos.Any(t => t.Contains(SP.UI.CreditosDeMenu.Telefono))) f.Add("el panel no muestra el WhatsApp");
@@ -863,6 +915,36 @@ namespace SP.EditorTools
             }
         }
 
+        // Celular parado: lo que hay que leer no baja de ~14 px de alto de letra en pantalla y los botones no bajan de 48 px.
+        const float PixelesDeLetraEnVertical = 13.5f, PixelesDeBotonEnVertical = 47.5f;
+        static void RevisarLecturaEnVertical(List<string> f, string donde, RectTransform raiz, Transform zona, int w, int h, IEnumerable<Button> botones)
+        {
+            if (w >= h) return;
+            Canvas.ForceUpdateCanvases();
+            float escala = Mathf.Min(w / 960f, h / 540f);
+            foreach (var t in zona.GetComponentsInChildren<Text>(false))
+            {
+                if (!t.enabled || string.IsNullOrEmpty(t.text) || Oculto(t.transform, raiz)) continue;
+                if (t.GetComponentInParent<Dibujo>() != null) continue;   // letras DENTRO de un dibujo (A, B, C de una miniatura): son parte del pictograma, no texto para leer
+                float cuerpo = t.fontSize;
+                if (t.resizeTextForBestFit)
+                {
+                    var caja = t.rectTransform.rect.size;
+                    var a = t.GetGenerationSettings(caja);
+                    t.cachedTextGenerator.Populate(t.text, a);
+                    int usado = t.cachedTextGenerator.fontSizeUsedForBestFit;
+                    cuerpo = usado > 0 ? usado / Mathf.Max(0.01f, a.scaleFactor) : t.resizeTextMinSize;
+                }
+                float px = cuerpo * t.transform.lossyScale.y / Mathf.Max(0.0001f, raiz.lossyScale.y) * escala;
+                if (px < PixelesDeLetraEnVertical) f.Add($"{donde}: '{(t.text.Length > 28 ? t.text.Substring(0, 28) + "…" : t.text)}' ({RutaCorta(t.transform, raiz)}) se lee a {px:0.0} px (minimo 14)");
+            }
+            foreach (var b in botones.Where(x => x != null && x.gameObject.activeInHierarchy && !Oculto(x.transform, raiz)))
+            {
+                float alto = RectTransformUtility.CalculateRelativeRectTransformBounds(raiz, (RectTransform)b.transform).size.y * escala;
+                if (alto < PixelesDeBotonEnVertical) f.Add($"{donde}: {b.name} mide {alto:0} px de alto (minimo 48)");
+            }
+        }
+
         // QUE MEDIA (sub39): en cuatro pantallas, que nada se saliera ni se pisara en la pantalla inicial vieja (seis acciones + 13 accesos),
         // la pregunta, los modos y la pantalla de carga. QUE MIDE AHORA: lo mismo en los cinco tamaños de la fase 3 MAS los cuatro de
         // antes, para la pantalla inicial nueva, la pregunta (con ATRÁS), los modos, los mapas de CADA modo en TODAS sus paginas y la
@@ -887,6 +969,9 @@ namespace SP.EditorTools
                     var botones = BotonesALaVista(lienzo, lienzo);
                     RevisarRectangulos(f, res + " inicio", raiz, lienzo, botones);
                     RevisarTamanoDeBotones(f, res + " inicio", raiz, w, h, botones);
+                    if (w == 390) RevisarLecturaEnVertical(f, res + " inicio", raiz, lienzo, w, h, botones);
+                    var sub = lienzo.Find("Subtitulo");
+                    if (sub != null && sub.GetComponent<Text>().text != PantallaInicial.Subtitulo) f.Add("el subtitulo sigue sin tilde: " + sub.GetComponent<Text>().text);
                     if (botones.Count != 3) f.Add($"{res} inicio: {botones.Count} botones a la vista y van 3");
                     var piezas = new List<(string nombre, RectTransform rt)> { ("aviso", inicio.Aviso.rectTransform) };
                     piezas.AddRange(botones.Select(x => (x.name, (RectTransform)x.transform)));
@@ -900,6 +985,7 @@ namespace SP.EditorTools
                     p.Disponer(tam);
                     RevisarRectangulos(f, res + " pregunta", raiz, p.transform, new[] { p.Si, p.No, p.Atras });
                     RevisarTamanoDeBotones(f, res + " pregunta", raiz, w, h, new[] { p.Si, p.No, p.Atras });
+                    if (w == 390) RevisarLecturaEnVertical(f, res + " pregunta", raiz, p.transform, w, h, new[] { p.Si, p.No, p.Atras });
                     p.No.onClick.Invoke();
 
                     // Pantalla de modos.
@@ -908,6 +994,7 @@ namespace SP.EditorTools
                     panel.Disponer(tam);
                     RevisarRectangulos(f, res + " modos", raiz, panel.transform, panel.Tarjetas.Concat(new[] { panel.Volver }));
                     RevisarTamanoDeBotones(f, res + " modos", raiz, w, h, panel.Tarjetas.Concat(new[] { panel.Volver }));
+                    if (w == 390) RevisarLecturaEnVertical(f, res + " modos", raiz, panel.transform, w, h, panel.Tarjetas.Concat(new[] { panel.Volver }));
                     float minimo = (w > h ? 0.10f : 0.20f) * tam.x;
                     var tarjeta = ((RectTransform)panel.Tarjetas[0].transform).sizeDelta;
                     if (tarjeta.x < minimo) f.Add($"{res} modos: tarjetas de {tarjeta.x:0} de ancho en un lienzo de {tam.x:0} (minimo {minimo:0})");
@@ -933,6 +1020,7 @@ namespace SP.EditorTools
                             var enPantalla = mapas.Fichas.Select(x => x.Boton).Concat(mapas.Opciones).Concat(new[] { mapas.Volver, mapas.Anterior, mapas.Siguiente }).ToList();
                             RevisarRectangulos(f, donde, raiz, mapas.transform, enPantalla);
                             RevisarTamanoDeBotones(f, donde, raiz, w, h, enPantalla);
+                            if (w == 390) RevisarLecturaEnVertical(f, donde, raiz, mapas.transform, w, h, enPantalla);
                             int deEstaPagina = mapas.Fichas.Count(x => x.Boton.gameObject.activeSelf);
                             if (deEstaPagina == 0) f.Add(donde + ": pagina vacia");
                             vistas += deEstaPagina;
