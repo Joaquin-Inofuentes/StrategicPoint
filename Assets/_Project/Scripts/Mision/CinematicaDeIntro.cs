@@ -50,7 +50,7 @@ namespace SP.Mision
             foreach (var cv in FindObjectsByType<Canvas>())
             {
                 if (cv == null || cv.gameObject == lienzo || cv.renderMode == RenderMode.WorldSpace) continue;
-                if (EsCanvasDeMenuDedicado(cv)) continue;
+                if (EsCanvasDeMenuDedicado(cv) || SP.UI.HudGuardado.EsIntocable(cv)) continue;
                 var pause = cv.GetComponentInChildren<SP.Presentation.PauseController>(true);
                 if (pause == null) { cv.enabled = false; continue; }
                 foreach (Transform hijo in cv.transform)

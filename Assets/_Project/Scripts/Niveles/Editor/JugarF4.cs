@@ -1,0 +1,383 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEditor.Profiling;
+using UnityEditor.SceneManagement;
+using UnityEditorInternal;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.SceneManagement;
+using UnityEngine.UI;
+using SP.Historia;
+using SP.Presentation;
+using SP.UI.Modos;
+
+namespace SP.EditorTools
+{
+    // Fase 4, area A: juega en Play el camino real (menu, dialogos, carga completa, cinematica) con entradas simuladas y anota errores de consola,
+    // pantallas negras y la duracion de cada cuadro (con el arbol del profiler de los mas largos). En modo batch la ventana del juego no se
+    // dibuja: lo que se mide es el juego sin el render por software; las fotos se dibujan aparte y su cuadro no cuenta.
+    //   XVFB=1 Tools/Linux/unity_cola.sh f4 -executeMethod SP.EditorTools.JugarF4.Correr -f4 campana -niveles nivel1,nivel2 -salida Logs/f4
+    //   XVFB=1 Tools/Linux/unity_cola.sh f4t -executeMethod SP.EditorTools.JugarF4.Correr -f4 tarjetas -salida Logs/f4
+    //   XVFB=1 Tools/Linux/unity_cola.sh f4m -executeMethod SP.EditorTools.JugarF4.Correr -f4 modos [-solo rts,moba] -salida Logs/f4
+    public static partial class JugarF4
+    {
+        const string Clave = "sp_jugar_f4";
+        const float Tiron = 200f, Analizar = 90f;
+
+        static IEnumerator rutina;
+        static string salida;
+        static float limite;
+        static int fallas, ultimoCuadro = -1;
+        static readonly List<string> informe = new List<string>();
+        static readonly List<string> errores = new List<string>();
+        static string fase = "arranque";
+        static bool propio = true;   // el cuadro lo alargo esta herramienta (foto, analisis): no cuenta
+        static readonly List<(string fase, float ms, float t)> cuadros = new List<(string, float, float)>();
+        static double previo;
+        static readonly StringBuilder arboles = new StringBuilder();
+
+        public static void Correr()
+        {
+            SessionState.SetBool(Clave, true);
+            EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_MainMenu.unity");
+            EditorApplication.isPlaying = true;
+        }
+
+        [InitializeOnLoadMethod]
+        static void Enganchar()
+        {
+            if (!SessionState.GetBool(Clave, false)) return;
+            EditorApplication.update -= Paso;
+            EditorApplication.update += Paso;
+        }
+
+        static string Arg(string nombre)
+        {
+            var a = Environment.GetCommandLineArgs();
+            int i = Array.IndexOf(a, nombre);
+            return i >= 0 && i + 1 < a.Length ? a[i + 1] : null;
+        }
+        static bool Tiene(string nombre) => Array.IndexOf(Environment.GetCommandLineArgs(), nombre) >= 0;
+
+        static void Paso()
+        {
+            if (!EditorApplication.isPlaying) return;
+            EditorApplication.QueuePlayerLoopUpdate();
+            if (Time.frameCount == ultimoCuadro) return;
+            ultimoCuadro = Time.frameCount;
+            if (rutina == null) Empezar();
+            Medir();
+            bool sigue;
+            try { sigue = rutina.MoveNext() && Time.realtimeSinceStartup < limite; }
+            catch (Exception e) { Anotar(false, "excepcion: " + e); sigue = false; }
+            if (sigue) return;
+            if (Time.realtimeSinceStartup >= limite) Anotar(false, "se acabo el tiempo en " + fase);
+            Cerrar();
+        }
+
+        static void Empezar()
+        {
+            salida = Arg("-salida") ?? "Logs/f4";
+            Directory.CreateDirectory(salida);
+            Application.runInBackground = true;
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            Application.logMessageReceived += AlLog;
+            if (!Tiene("-sinperfil"))
+            {
+                ProfilerDriver.ClearAllFrames(); ProfilerDriver.profileEditor = false; ProfilerDriver.enabled = true;
+                UnityEngine.Profiling.Profiler.enabled = true;
+            }
+            limite = Time.realtimeSinceStartup + float.Parse(Arg("-tope") ?? "1500", CultureInfo.InvariantCulture);
+            string que = Arg("-f4") ?? "campana";
+            rutina = Aplanar(que == "tarjetas" ? Tarjetas() : que == "modos" ? Modos() : Campana());
+            previo = EditorApplication.timeSinceStartup;
+        }
+
+        static void AlLog(string m, string pila, LogType t)
+        {
+            if (t != LogType.Error && t != LogType.Exception && t != LogType.Assert) return;
+            errores.Add(fase + ": " + m.Split('\n')[0] + " | " + string.Join(" < ", pila.Split('\n').Where(l => l.Contains("SP.") || l.Contains("Assets/")).Take(3)));
+        }
+
+        static void Cerrar()
+        {
+            foreach (var g in cuadros.GroupBy(c => c.fase))
+            {
+                var ms = g.Select(c => c.ms).OrderBy(x => x).ToArray();
+                informe.Add($"CUADROS {g.Key}: n={ms.Length} mediana={ms[ms.Length / 2]:0} p99={ms[(int)(ms.Length * 0.99f)]:0} max={ms[ms.Length - 1]:0} ms, de mas de {Tiron:0}: {ms.Count(x => x > Tiron)}");
+            }
+            foreach (var e in errores.Distinct()) { fallas++; informe.Add("ERROR " + e); }
+            informe.Insert(0, (fallas == 0 ? "OK" : "FALLO") + $" {fallas} fallas");
+            File.WriteAllLines(Path.Combine(salida, "informe.txt"), informe);
+            File.WriteAllText(Path.Combine(salida, "arboles.txt"), arboles.ToString());
+            File.WriteAllLines(Path.Combine(salida, "cuadros.tsv"), cuadros.Select(c => c.fase + "\t" + c.t.ToString("0.00", CultureInfo.InvariantCulture) + "\t" + c.ms.ToString("0", CultureInfo.InvariantCulture)));
+            foreach (var l in informe) Debug.Log("[F4] " + l);
+            SessionState.SetBool(Clave, false);
+            EditorApplication.update -= Paso;
+            EditorApplication.Exit(fallas == 0 ? 0 : 1);
+        }
+
+        static void Anotar(bool bien, string texto)
+        {
+            if (!bien) fallas++;
+            informe.Add((bien ? "OK    " : "FALLA ") + texto);
+            Debug.Log("[F4] " + informe[informe.Count - 1]);
+        }
+
+        static IEnumerator Aplanar(IEnumerator raiz)
+        {
+            var pila = new Stack<IEnumerator>();
+            pila.Push(raiz);
+            while (pila.Count > 0)
+            {
+                if (!pila.Peek().MoveNext()) { pila.Pop(); continue; }
+                if (pila.Peek().Current is IEnumerator otro) pila.Push(otro); else yield return null;
+            }
+        }
+
+        static IEnumerator Cuadros(int n) { for (int i = 0; i < n; i++) yield return null; }
+        static IEnumerator Segundos(float s) { float fin = Time.realtimeSinceStartup + s; while (Time.realtimeSinceStartup < fin) yield return null; }
+        static IEnumerator Hasta(Func<bool> listo, float tope) { float fin = Time.realtimeSinceStartup + tope; while (!listo() && Time.realtimeSinceStartup < fin) yield return null; }
+
+        // ------------------------------------------------------------ cuadros
+        static void Medir()
+        {
+            double ahora = EditorApplication.timeSinceStartup;
+            float ms = (float)((ahora - previo) * 1000.0);
+            previo = ahora;
+            if (propio) { propio = false; return; }
+            cuadros.Add((fase, ms, Time.realtimeSinceStartup));
+            if (ms < Analizar || !ProfilerDriver.enabled) return;
+            Arbol(ms);
+            propio = true; previo = EditorApplication.timeSinceStartup;
+        }
+
+        static void Arbol(float ms)
+        {
+            int b = ProfilerDriver.lastFrameIndex, cual = -1; float mayor = 0f;
+            for (int f = Mathf.Max(ProfilerDriver.firstFrameIndex, b - 3); f <= b; f++)
+                using (var v = ProfilerDriver.GetHierarchyFrameDataView(f, 0, HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName, HierarchyFrameDataView.columnTotalTime, false))
+                    if (v != null && v.valid && v.frameTimeMs > mayor) { mayor = v.frameTimeMs; cual = f; }
+            arboles.AppendLine($"=== {fase} t={Time.realtimeSinceStartup:0.00} medido={ms:0} ms, profiler={mayor:0} ms");
+            if (cual < 0) return;
+            using (var v = ProfilerDriver.GetHierarchyFrameDataView(cual, 0, HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName, HierarchyFrameDataView.columnTotalTime, false))
+                Bajar(v, v.GetRootItemID(), 0, Mathf.Max(8f, mayor * 0.08f));
+        }
+
+        static void Bajar(HierarchyFrameDataView v, int id, int prof, float minimo)
+        {
+            if (prof > 16) return;
+            var hijos = new List<int>();
+            v.GetItemChildren(id, hijos);
+            foreach (var h in hijos)
+            {
+                float ms = v.GetItemColumnDataAsFloat(h, HierarchyFrameDataView.columnTotalTime);
+                if (ms < minimo) continue;
+                arboles.Append(' ', prof * 2).Append(ms.ToString("0")).Append(" ms ").AppendLine(v.GetItemName(h));
+                Bajar(v, h, prof + 1, minimo);
+            }
+        }
+
+        // ------------------------------------------------------------ entradas: se encolan en la actualizacion dinamica, como las del sistema
+        static Keyboard teclado; static Mouse raton; static Touchscreen tactil;
+        static readonly Queue<Action> cola = new Queue<Action>();
+
+        static void AlActualizar()
+        {
+            if (InputState.currentUpdateType != InputUpdateType.Dynamic || cola.Count == 0) return;
+            cola.Dequeue()();
+        }
+
+        static IEnumerator Vaciar()
+        {
+            InputSystem.onBeforeUpdate -= AlActualizar; InputSystem.onBeforeUpdate += AlActualizar;
+            while (cola.Count > 0) yield return null;
+            yield return Cuadros(2);
+            InputSystem.onBeforeUpdate -= AlActualizar;
+        }
+
+        static IEnumerator Tecla(Key k)
+        {
+            if (teclado == null || !teclado.added) teclado = InputSystem.AddDevice<Keyboard>("TecladoF4");
+            teclado.MakeCurrent();
+            cola.Enqueue(() => InputSystem.QueueStateEvent(teclado, new KeyboardState(k)));
+            cola.Enqueue(() => InputSystem.QueueStateEvent(teclado, new KeyboardState()));
+            yield return Vaciar();
+        }
+
+        static IEnumerator Clic(Vector2 p)
+        {
+            if (raton == null || !raton.added) raton = InputSystem.AddDevice<Mouse>("RatonF4");
+            raton.MakeCurrent();
+            cola.Enqueue(() => InputSystem.QueueStateEvent(raton, new MouseState { position = p }));
+            cola.Enqueue(() => InputSystem.QueueStateEvent(raton, new MouseState { position = p }.WithButton(MouseButton.Left)));
+            cola.Enqueue(() => InputSystem.QueueStateEvent(raton, new MouseState { position = p }));
+            yield return Vaciar();
+        }
+
+        static IEnumerator Toque(Vector2 p)
+        {
+            if (tactil == null || !tactil.added) tactil = InputSystem.AddDevice<Touchscreen>("TactilF4");
+            tactil.MakeCurrent();
+            cola.Enqueue(() => InputSystem.QueueStateEvent(tactil, new TouchState { touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Began, position = p }));
+            cola.Enqueue(() => InputSystem.QueueStateEvent(tactil, new TouchState { touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Ended, position = p }));
+            yield return Vaciar();
+        }
+
+        // ------------------------------------------------------------ fotos: mundo + lienzos, y cuanto se ve (para detectar el negro)
+        static float Foto(string nombre, bool guardar = true)
+        {
+            propio = true;
+            const int W = 960, H = 540;
+            var mundo = RenderTexture.GetTemporary(W, H, 24); var todo = RenderTexture.GetTemporary(W, H, 24);
+            var principal = SP.Core.CamaraPrincipal.Actual != null ? SP.Core.CamaraPrincipal.Actual : Camera.main;
+            if (principal == null) principal = Camera.allCameras.OrderBy(c => c.depth).FirstOrDefault();
+            if (principal != null) { var antes = principal.targetTexture; principal.targetTexture = mundo; principal.Render(); principal.targetTexture = antes; }
+            var go = new GameObject("CamaraDeFotoF4", typeof(Camera)); go.transform.position = new Vector3(0f, 5000f, 0f);
+            var cam = go.GetComponent<Camera>(); cam.enabled = false; cam.orthographic = true; cam.orthographicSize = H / 2f; cam.nearClipPlane = 0.1f; cam.farClipPlane = 10f;
+            cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.targetTexture = todo;
+            var fondo = new GameObject("FondoF4", typeof(Canvas), typeof(RawImage)); var cf = fondo.GetComponent<Canvas>();
+            cf.renderMode = RenderMode.ScreenSpaceCamera; cf.worldCamera = cam; cf.planeDistance = 1f; cf.sortingOrder = -32000;
+            fondo.GetComponent<RawImage>().texture = mundo; fondo.GetComponent<RawImage>().enabled = principal != null;
+            var lienzos = Resources.FindObjectsOfTypeAll<Canvas>().Where(c => c.gameObject.scene.IsValid() && c.isActiveAndEnabled && c.isRootCanvas && c.renderMode == RenderMode.ScreenSpaceOverlay).ToArray();
+            foreach (var c in lienzos) { c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = 1f; }
+            Canvas.ForceUpdateCanvases(); cam.Render(); Canvas.ForceUpdateCanvases(); cam.Render();
+            var previa = RenderTexture.active; RenderTexture.active = todo;
+            var tex = new Texture2D(W, H, TextureFormat.RGB24, false); tex.ReadPixels(new Rect(0, 0, W, H), 0, 0); tex.Apply(); RenderTexture.active = previa;
+            if (guardar) File.WriteAllBytes(Path.Combine(salida, nombre + ".jpg"), tex.EncodeToJPG(80));
+            var px = tex.GetPixels32(); int vistos = 0;
+            for (int i = 0; i < px.Length; i += 7) if (px[i].r + px[i].g + px[i].b > 45) vistos++;
+            foreach (var c in lienzos) if (c != null) { c.renderMode = RenderMode.ScreenSpaceOverlay; c.worldCamera = null; }
+            Canvas.ForceUpdateCanvases();
+            cam.targetTexture = null; UnityEngine.Object.DestroyImmediate(go); UnityEngine.Object.DestroyImmediate(fondo); UnityEngine.Object.DestroyImmediate(tex);
+            RenderTexture.ReleaseTemporary(mundo); RenderTexture.ReleaseTemporary(todo);
+            return vistos / (px.Length / 7f);
+        }
+
+        // ------------------------------------------------------------ A1: la campaña desde el menu
+        static IEnumerator Campana()
+        {
+            SP.UI.Transiciones.ForzarCompletas = true;
+            ProgresoDeHistoria.OlvidarVistas();
+            DirectorDeHistoria.Encender();
+            fase = "menu"; yield return Segundos(2f);
+            var modo = CatalogoDeModos.Todos.First(m => m.Id == "campana");
+            foreach (var id in (Arg("-niveles") ?? "nivel1,nivel2").Split(','))
+            {
+                var mapa = modo.MapaPorId(id);
+                Desbloquear();
+                fase = id + "/entrar";
+                CatalogoDeModos.Entrar(modo, mapa);
+                yield return Hasta(() => EscenaDeHistoria.Activa != null, 10f);
+                var e = EscenaDeHistoria.Activa;
+                Anotar(e != null, id + ": aparece la escena de dialogos");
+                if (e != null) { fase = id + "/dialogos"; yield return Dialogos(e, id); }
+                fase = id + "/carga";
+                yield return Hasta(() => SceneManager.GetActiveScene().name == mapa.Escena, 90f);
+                Anotar(SceneManager.GetActiveScene().name == mapa.Escena, id + ": carga " + mapa.Escena);
+                fase = id + "/carga encima";
+                yield return Cuadros(3); Foto(id + "_carga_encima");
+                yield return Hasta(() => !LoadingScreenController.Encima, 20f);
+                Anotar(!LoadingScreenController.Encima, $"{id}: la carga se quedo {LoadingScreenController.UltimosSegundosEncima:0.0} s despues de activar la escena");
+                fase = id + "/cinematica";
+                float desde = Time.realtimeSinceStartup; int n = 0;
+                float dura = float.Parse(Arg("-cine") ?? "16", CultureInfo.InvariantCulture);
+                while (Time.realtimeSinceStartup - desde < dura)
+                {
+                    yield return Segundos(1.5f);
+                    float visto = Foto($"{id}_cine_{n++:00}");
+                    if (visto < 0.02f) Anotar(false, $"{id}: pantalla negra en la cinematica, foto {n - 1}");
+                }
+                yield return Tecla(Key.Enter); yield return Segundos(1.5f);
+                Foto(id + "_juego");
+                fase = id + "/juego"; yield return Segundos(5f);
+                fase = id + "/volver"; SP.Core.SceneLoader.Cargar("SC_MainMenu");
+                yield return Hasta(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && !LoadingScreenController.Encima, 60f);
+                yield return Segundos(1f);
+                Anotar(Foto(id + "_menu") > 0.05f, id + ": vuelve al menu");
+            }
+        }
+
+        static void Desbloquear()
+        {
+            foreach (var n in new[] { SP.Core.ProgresoDeNiveles.IdOperacion, SP.Core.ProgresoDeNiveles.IdNivel3, SP.Core.ProgresoDeNiveles.IdNivel4 })
+                if (!SP.Core.ProgresoDeNiveles.EstaCompleto(n)) SP.Core.ProgresoDeNiveles.Completar(n, 100f);
+        }
+
+        // Pasa la escena linea por linea: espacio, clic y dedo por turno; el ultimo cierra.
+        static IEnumerator Dialogos(EscenaDeHistoria e, string id)
+        {
+            yield return Segundos(0.9f);
+            string[] como = { "espacio", "clic", "toque" };
+            int total = e.Total;
+            for (int i = 0; i < total && !e.Cerrada; i++)
+            {
+                Anotar(e.Indice == i, $"{id}: linea {i + 1}/{total} a la vista (esta en {e.Indice + 1})");
+                yield return Segundos(0.6f);
+                if (i < 3) Foto($"{id}_dialogo_{i + 1}");
+                string c = como[i % 3];
+                for (int k = 0; k < 2; k++)   // la primera completa el texto, la segunda pasa
+                {
+                    if (c == "espacio") yield return Tecla(Key.Space);
+                    else if (c == "clic") yield return Clic(new Vector2(Screen.width * 0.5f, Screen.height * 0.4f));
+                    else yield return Toque(new Vector2(Screen.width * 0.5f, Screen.height * 0.4f));
+                }
+                Anotar(e.Cerrada || e.Indice == i + 1, $"{id}: con {c} avanza de la linea {i + 1}");
+                if (!e.Cerrada && e.Indice == i) yield return Hasta(() => e.Cerrada || e.Indice > i, 15f);
+            }
+            Anotar(e.Cerrada && EscenaDeHistoria.Activa == null, id + ": la escena se cierra al terminar");
+        }
+
+        // ------------------------------------------------------------ A2: todas las tarjetas de historia
+        static IEnumerator Tarjetas()
+        {
+            fase = "menu"; yield return Segundos(2f);
+            int n = 0;
+            var escenas = GuionDeCampana.Capitulos.SelectMany(c => new[] { (c, Momento.Antes), (c, Momento.Despues) }).ToList();
+            foreach (FinalDeCampana f in Enum.GetValues(typeof(FinalDeCampana))) escenas.Add((GuionDeCampana.EscenaFinal(f), Momento.Despues));
+            foreach (var (c, m) in escenas)
+            {
+                string id = c.Id + "/" + m;
+                fase = id;
+                bool fin = false;
+                var e = EscenaDeHistoria.Abrir(c, m, () => fin = true);
+                yield return Segundos(0.5f);
+                int desde = fallas;
+                for (int i = 0; i < e.Total && !e.Cerrada; i++)
+                {
+                    if (e.Indice != i) Anotar(false, $"{id}: se esperaba la linea {i + 1} y esta la {e.Indice + 1}");
+                    e.IrA(i); Canvas.ForceUpdateCanvases();
+                    foreach (var t in e.GetComponentsInChildren<Text>())
+                        if (t.text.Length > 0 && t.cachedTextGenerator.characterCountVisible < t.text.Length) Anotar(false, $"{id} linea {i + 1}: el texto «{t.name}» sale cortado ({t.cachedTextGenerator.characterCountVisible}/{t.text.Length})");
+                    if (i == 0) { float v = Foto("tarjeta_" + c.Id + "_" + m); if (v < 0.3f) Anotar(false, $"{id}: casi no se ve ({v:0.00})"); }
+                    int medio = (n + i) % 3;
+                    if (medio == 0) yield return Tecla(Key.Space);
+                    else if (medio == 1) yield return Clic(new Vector2(Screen.width * 0.5f, Screen.height * 0.4f));
+                    else yield return Toque(new Vector2(Screen.width * 0.5f, Screen.height * 0.4f));
+                    if (!e.Cerrada && e.Indice == i) Anotar(false, $"{id}: no avanza de la linea {i + 1} con {new[] { "espacio", "clic", "toque" }[medio]}");
+                    if (!e.Cerrada && e.Indice == i) { e.Cerrar(true); break; }
+                }
+                yield return Cuadros(2);
+                Anotar(fin && EscenaDeHistoria.Activa == null && fallas == desde && Mathf.Approximately(Time.timeScale, 1f), $"{id}: {e.Total} lineas se ven, avanzan y cierran");
+                // Saltar: con Esc, con clic en el boton y con el dedo.
+                var s = EscenaDeHistoria.Abrir(c, m);
+                yield return Segundos(0.6f);
+                var boton = s.GetComponentsInChildren<Button>().First(b => b.name == "Saltar");
+                var centro = RectTransformUtility.WorldToScreenPoint(null, ((RectTransform)boton.transform).TransformPoint(((RectTransform)boton.transform).rect.center));
+                if (n % 3 == 0) yield return Tecla(Key.Escape); else if (n % 3 == 1) yield return Clic(centro); else yield return Toque(centro);
+                Anotar(s.Cerrada && s.Saltada, $"{id}: se saltea con {new[] { "Esc", "clic en el boton", "toque en el boton" }[n % 3]}");
+                if (!s.Cerrada) s.Saltar();
+                yield return Cuadros(2);
+                n++;
+            }
+        }
+    }
+}

@@ -1,0 +1,78 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
+using UnityEngine;
+using UnityEngine.UI;
+using SP.Historia;
+using SP.Presentation;
+
+namespace SP.EditorTools
+{
+    // Fase 4, area A (estabilidad y carga).
+    public static partial class ChecksCoherencia
+    {
+        // A2: cada linea de cada escena de historia se ve entera, avanza, y la ultima cierra y avisa.
+        [Coherencia("F4-A-TARJETAS")]
+        static List<string> F4Tarjetas()
+        {
+            var f = new List<string>();
+            var escenas = GuionDeCampana.Capitulos.SelectMany(c => new[] { (c, Momento.Antes), (c, Momento.Despues) }).ToList();
+            foreach (FinalDeCampana x in System.Enum.GetValues(typeof(FinalDeCampana))) escenas.Add((GuionDeCampana.EscenaFinal(x), Momento.Despues));
+            foreach (var (c, m) in escenas)
+            {
+                bool fin = false;
+                var e = EscenaDeHistoria.Abrir(c, m, () => fin = true);
+                int total = e.Total;
+                e.Tick(1f, false, false);
+                for (int i = 0; i < total && !e.Cerrada; i++)
+                {
+                    if (e.Indice != i) f.Add($"{c.Id}/{m}: esperaba la linea {i + 1} y muestra la {e.Indice + 1}");
+                    e.IrA(i); Canvas.ForceUpdateCanvases();
+                    foreach (var t in e.GetComponentsInChildren<Text>())
+                        if (t.text.Length > 0 && t.cachedTextGenerator.characterCountVisible < t.text.Length) f.Add($"{c.Id}/{m} linea {i + 1}: «{t.name}» cortado");
+                    e.Tick(0.02f, true, false);
+                }
+                if (!e.Cerrada || !fin || EscenaDeHistoria.Activa != null) { f.Add($"{c.Id}/{m}: no cierra al terminar"); if (!e.Cerrada) e.Cerrar(false); }
+            }
+            return f;
+        }
+
+        // A4: la carga se queda 2 s como minimo despues de activar la escena; con cuadros largos espera mas, pero nunca para siempre.
+        [Coherencia("F4-A-CARGA-ENCIMA")]
+        static List<string> F4CargaEncima()
+        {
+            var f = new List<string>();
+            if (LoadingScreenController.SegundosEncima < 2f) f.Add("el minimo bajo de 2 s");
+            if (LoadingScreenController.PuedeIrse(1.99f, 100)) f.Add("se va antes de los 2 s");
+            if (!LoadingScreenController.PuedeIrse(2f, 5)) f.Add("con cuadros parejos no se va a los 2 s");
+            if (LoadingScreenController.PuedeIrse(3f, 1)) f.Add("se va en medio de cuadros largos");
+            if (!LoadingScreenController.PuedeIrse(LoadingScreenController.TopeEncima, 0)) f.Add("no tiene tope");
+            var go = new GameObject(LoadingScreenController.NombreEncima, typeof(Canvas));
+            if (!SP.UI.HudGuardado.EsIntocable(go.GetComponent<Canvas>())) f.Add("una cinematica la apagaria");
+            Object.DestroyImmediate(go);
+            return f;
+        }
+
+        // A5: ningun atajo del juego lee Ctrl (el navegador se queda con Ctrl+W, Ctrl+A...). Quedan: borrar palabra al escribir un reporte de
+        // bug (edicion de texto, no es un atajo del juego), el cartel de la herramienta de Unity y el dibujo generico de teclas.
+        // Rts/ lo cambia el area F: al integrar su rama hay que sacar esa excepcion de aca.
+        [Coherencia("F4-A-SIN-CTRL")]
+        static List<string> F4SinCtrl()
+        {
+            var f = new List<string>();
+            string[] salvo = { "ReporteDeBug.cs", "KeyCapView.cs", "KeyBindings.cs", "AyudaDebugger.cs", "TablaDeControles.cs", "TutorialUI.cs" };
+            var lee = new Regex(@"\b(left|right)?[cC]trlKey\b|Key\.(Left|Right)Ctrl|""[^""]*\bCtrl ?\+[^""]*""", RegexOptions.IgnoreCase);
+            foreach (var ruta in Directory.GetFiles(Path.Combine(Application.dataPath, "_Project/Scripts"), "*.cs", SearchOption.AllDirectories))
+            {
+                string r = ruta.Replace('\\', '/');
+                if (r.Contains("/Editor/") || r.Contains("/Rts/") || salvo.Contains(Path.GetFileName(r))) continue;
+                int n = 0;
+                foreach (var linea in File.ReadLines(ruta)) { n++; if (!linea.TrimStart().StartsWith("//") && lee.IsMatch(linea.Split(new[] { " // " }, System.StringSplitOptions.None)[0])) f.Add($"{Path.GetFileName(r)}:{n} usa Ctrl"); }
+            }
+            var pagina = File.ReadAllText(Path.Combine(Application.dataPath, "../Tools/Web/ajustar_web.py"));
+            foreach (var hace in new[] { "beforeunload", "navigator.keyboard.lock", "fullscreenchange", "protegerSalida();" }) if (!pagina.Contains(hace)) f.Add("la pagina web no tiene " + hace);
+            return f;
+        }
+    }
+}
