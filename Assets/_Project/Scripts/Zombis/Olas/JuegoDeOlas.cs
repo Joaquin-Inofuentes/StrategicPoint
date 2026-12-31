@@ -83,6 +83,7 @@ namespace SP.Zombis.Olas
             }
             foreach (var s in Arena.Supervivientes)
             {
+                s.AlCaer += q => { if (q == Yo && Director == null) SP.Metricas.Partida.Muerte("infectado", q.transform.position); };
                 s.AlDisparar += Disparo; s.AlDisparar += SP.Vida.Fauna.FaunaDeNivel.TiroDeZombis;
                 s.AlRecargar += q => Sonar(GenericSfx.GetWeaponReload(WeaponKind.Rifle), q == Yo ? 0.8f : 0.25f);
                 s.AlEmpujar += q => Sonar(GenericSfx.Get(SfxKind.KnifeSwing), 0.7f);
@@ -202,11 +203,16 @@ namespace SP.Zombis.Olas
             return false;
         }
 
+        public static int PuntajeDeOlas(ArenaDeOlas a) => a.Superadas * 100 + a.Bajas;
+
         public void Terminar()
         {
             Terminado = true;
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             arma.gameObject.SetActive(false);
+            // Fase 3: fin de partida de las olas (siempre termina con el grupo caido). Puntaje: 100 por ola superada + 1 por infectado.
+            bool record = SP.Metricas.Partida.Terminar(false, PuntajeDeOlas(Arena), "grupo_caido", Arena.Bajas, Yo.Caidas, Yo.Tiros, Yo.Impactos, Arena.Tiempo);
+            if (record && !Arena.RecordNuevo) Hud.Cartel(SP.Metricas.Partida.TextoDeRecord);
             Hud.Final($"Olas superadas {Arena.Superadas}  ·  Tiempo {ProgresoDeNiveles.Formato(Arena.Tiempo)}\nInfectados abatidos {Arena.Bajas}  ·  Reanimaciones {Arena.Reanimados}\n"
                 + (Arena.RecordNuevo ? "¡NUEVO RECORD!" : RecordDeOlas.Texto(Arena.Id, Arena.ClaveDeRecord)), Reiniciar, AlMenu);
         }

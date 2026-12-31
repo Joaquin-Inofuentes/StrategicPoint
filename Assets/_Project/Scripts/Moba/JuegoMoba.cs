@@ -144,6 +144,9 @@ namespace SP.Moba
             Sim.VolcarPlanes();
             GameLog.Line("[Moba] gana " + DatosMoba.NombresDeBando[(int)Sim.Ganador.Value]);
             Sonar(SfxKind.ObjetivoCumplido, 1f);
+            // Fase 3: fin de partida (metricas y record). Puntaje: 500 por ganar + 50 por baja + 20 por asistencia + 1 por ultimo golpe.
+            bool gane = Sim.Ganador.Value == Yo.Bando;
+            SP.Metricas.Partida.Terminar(gane, (gane ? 500 : 0) + Yo.Bajas * 50 + Yo.Asistencias * 20 + Yo.Ultimos, gane ? "base_enemiga_destruida" : "base_propia_destruida", Yo.Bajas, Yo.Muertes, 0, 0, Sim.Tiempo);
             Hud.Final(Sim, Yo, Otra, AlMenu);
         }
 
@@ -173,6 +176,7 @@ namespace SP.Moba
                     case TipoDeEvento.Rayo: Vista.Rayo(e.B, e.A, e.Color); break;
                     case TipoDeEvento.Salto: Vista.Rayo(e.A, e.B, e.Color); Vista.Onda(e.B, 2f, e.Color); Vista.Onda(e.A, 1.5f, e.Color); break;
                     case TipoDeEvento.Muerte:
+                        if (e.Unidad == Yo) SP.Metricas.Partida.Muerte("moba_heroe_caido", new Vector3(e.A.x, 0f, e.A.y));
                         bool grande = e.Unidad != null && (e.Unidad.EsEstructura || e.Unidad.Tipo == TipoDeUnidad.Monstruo);
                         Vista.Chispas(e.A, e.Color, grande ? 45 : e.Unidad is UnidadHeroe ? 20 : 5, grande ? 11f : 5f, grande ? 3f : 0.7f);
                         if (grande) { Vista.Onda(e.A, 7f, e.Color, 0.8f); Sonar(SfxKind.Explosion, 0.8f); }

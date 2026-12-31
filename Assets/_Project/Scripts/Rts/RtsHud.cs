@@ -406,6 +406,7 @@ namespace SP.Rts
         string TextoFinal()
         {
             var sb = new StringBuilder(d.Ganador == d.Vista ? "VICTORIA" : "DERROTA");
+            if (SP.Metricas.Partida.UltimaFueRecord) sb.Append("  ·  ").Append(SP.Metricas.Partida.TextoDeRecord);
             int s = (int)d.Tiempo;
             sb.Append("\n").Append(d.MotivoDeFin).Append($"\nDuracion {s / 60:00}:{s % 60:00}\n\n");
             foreach (var t in new[] { TeamId.Player, TeamId.Enemy })

@@ -177,6 +177,7 @@ namespace SP.Rts
             if (!fin || Terminada) return;
             Terminada = true; Ganador = gano; MotivoDeFin = motivo;
             SP.Sonido.SonidosDeRts.Fin(gano == Vista);
+            MedirFin();
         }
 
         void LeerEdificios(BinaryReader r)

@@ -43,7 +43,11 @@ namespace SP.Tutorial.Modos
             if (!condicion()) return false;
             condicion = null;
             if (++Indice >= Pasos.Count) Terminar(false);
-            else if (Reanudable) GuardadoDeModos.GuardarPaso(Id, Indice);
+            else
+            {
+                if (Reanudable) GuardadoDeModos.GuardarPaso(Id, Indice);
+                SP.Metricas.TutorialMedido.Paso(Id, Indice, Pasos.Count);   // fase 3: un evento por paso alcanzado
+            }
             return true;
         }
 
@@ -54,6 +58,7 @@ namespace SP.Tutorial.Modos
         {
             Terminado = true; Saltado = saltado;
             Indice = Mathf.Min(Indice, Pasos.Count - 1);
+            SP.Metricas.TutorialMedido.Fin(Id, !saltado, Indice, Pasos.Count);
             GuardadoDeModos.Marcar(Id);
         }
     }

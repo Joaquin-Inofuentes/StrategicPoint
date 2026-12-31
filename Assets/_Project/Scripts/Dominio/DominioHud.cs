@@ -234,7 +234,8 @@ namespace SP.Dominio
                 : motivo == MotivoDeFin.DominioTotal ? "DOMINIO TOTAL" : "MUERTE SUBITA";
             tiendaPanel.gameObject.SetActive(false);
             resultado.gameObject.SetActive(true);
-            resultadoTexto.text = "<size=48>" + (gane ? "VICTORIA" : "DERROTA") + "</size>\n<size=20><color=#bdc9de>" + porQue + "</color></size>\nVOS " + marcador.Puntos(bando) + "   -   " + marcador.Puntos(rival) + " ENEMIGO";
+            resultadoTexto.text = "<size=48>" + (gane ? "VICTORIA" : "DERROTA") + "</size>\n<size=20><color=#bdc9de>" + porQue + "</color></size>\nVOS " + marcador.Puntos(bando) + "   -   " + marcador.Puntos(rival) + " ENEMIGO"
+                + (DominioDirector.MedirFin(gane, marcador.Puntos(bando), motivo) ? "\n<size=20>" + SP.Metricas.Partida.TextoDeRecord + "</size>" : "");
             resultadoTexto.color = gane ? PaletaDeCampo.Aliado : PaletaDeCampo.Enemigo;
             Sonar(gane ? SfxKind.VictoriaDominio : SfxKind.BanderaPerdida, 0.9f);
             Refrescar();

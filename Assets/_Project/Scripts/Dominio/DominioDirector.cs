@@ -625,11 +625,21 @@ namespace SP.Dominio
             BanderaNeutralizada?.Invoke(BanderaDe(estado.Id), bando);
         }
 
+        // Fase 3: fin de partida (metricas y record). Puntaje: los puntos del marcador. Lo llaman el director y el HUD (el
+        // segundo llamado no hace nada: la partida ya esta terminada).
+        public static bool MedirFin(bool gane, int puntos, MotivoDeFin motivo)
+        {
+            if (!Application.isPlaying) return false;
+            SP.Mision.EstadisticasDeMision.TerminarPartida(gane, puntos, motivo.ToString());
+            return SP.Metricas.Partida.UltimaFueRecord;
+        }
+
         void AlTerminar(TeamId ganador, MotivoDeFin motivo)
         {
             int puntos = Tablero.Puntos(TeamId.Player);
             bool record = puntos > MejorPuntajeDe(idDeProgreso);
             if (record) { PlayerPrefs.SetInt(ClaveDeMejorPuntajeDe(idDeProgreso), puntos); PlayerPrefs.Save(); }
+            record |= MedirFin(ganador == TeamId.Player, puntos, motivo);
             GameLog.Line($"[Dominio] Gana {ganador} por {motivo}: {puntos} a {Tablero.Puntos(TeamId.Enemy)}");
             if (Application.isPlaying)
             {

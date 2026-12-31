@@ -431,6 +431,7 @@ namespace SP.Secuencias
         {
             Fase = FaseDeSecuencia.Caido;
             caido = 2.5f; Caidas++; CaidasSeguidas++;
+            SP.Metricas.Partida.Muerte(motivo, Camara != null ? Camara.transform.position : Vector3.zero);
             SP.Sonido.SonidosDeSecuencia.Caida();
             // El jugador se entera de que el tramo afloja: no es una ayuda escondida.
             Hud.Cartel(motivo.ToUpperInvariant() + "\nVolviendo al último punto de control..." + (Alivio < 1f ? "\n" + AvisoDeAlivio : ""), Alivio < 1f ? 3.5f : 2.5f);
@@ -454,6 +455,8 @@ namespace SP.Secuencias
         void Ganar()
         {
             AlGanar();
+            // Fase 3: fin de partida (metricas y record). Puntaje: 300 por completarla + 10 por blanco - 20 por caida.
+            SP.Metricas.Partida.Terminar(true, 300 + Bajas * 10 - Caidas * 20, "secuencia_completada", Bajas, Caidas, -1, -1, Tiempo);
             Fase = FaseDeSecuencia.Final;
             plano = 0; enPlano = 0f;
             foreach (var b in Blancos) Retirar(b);
@@ -532,6 +535,8 @@ namespace SP.Secuencias
             Calor += CalorPorTiro;
             if (Calor >= 1f) { Recalentado = true; Hud.Cartel("ARMA RECALENTADA", 1.5f); SP.Sonido.SonidosDeSecuencia.Recalentado(); }
             fogonazo.enabled = true;
+            SP.Metricas.Partida.ContarDisparo();   // fase 3: un entero; viaja sumado en el fin de partida
+            if (blanco != null) SP.Metricas.Partida.ContarAcierto();
             Sonar(ClipDeTiro, 0.4f);
             var cam = Camara.transform;
             Vector3 fin = blanco != null ? blanco.Posicion : cam.position + cam.forward * 90f;

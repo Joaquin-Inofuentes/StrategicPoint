@@ -219,7 +219,13 @@ namespace SP.Ambiente
             }
             foreach (var p in Peligros) if (p != null && p.Manual) p.Paso(dt);
             MoverBalas(dt);
-            if (Estado == EstadoAmbiente.Jugando && (!Jugador.Salud.IsAlive || Jugador.transform.position.y < -8f)) { Estado = EstadoAmbiente.Perdido; SP.Sonido.SonidosDeAmbiente.Fin(false); }
+            if (Estado == EstadoAmbiente.Jugando && (!Jugador.Salud.IsAlive || Jugador.transform.position.y < -8f)) 
+            {
+                Estado = EstadoAmbiente.Perdido; SP.Sonido.SonidosDeAmbiente.Fin(false);
+                // Fase 3: donde y por que cayo, y fin de partida. Puntaje de una derrota: 10 por baja.
+                SP.Metricas.Partida.Muerte(Jugador.Salud.IsAlive ? "caida_al_vacio" : "ambiente", Jugador.transform.position);
+                SP.Metricas.Partida.Terminar(false, Bajas * 10, Jugador.Salud.IsAlive ? "caida_al_vacio" : "sin_vida", Bajas, -1, -1, -1, Tiempo);
+            }
             if (Jugador.Salud.Current < vidaPrevia) Hud.Golpe((vidaPrevia - Jugador.Salud.Current) / 60f);
             vidaPrevia = Jugador.Salud.Current;
             PonerCamara(dt);
@@ -230,6 +236,8 @@ namespace SP.Ambiente
         {
             if (Estado != EstadoAmbiente.Jugando) return;
             Estado = EstadoAmbiente.Ganado;
+            // Fase 3: fin de partida (metricas y record). Puntaje: 500 por llegar + 10 por baja + 1 por segundo que sobro de 5 minutos.
+            SP.Metricas.Partida.Terminar(true, 500 + Bajas * 10 + Mathf.Max(0, 300 - Mathf.RoundToInt(Tiempo)), "llegada", Bajas, -1, -1, -1, Tiempo);
             foreach (var marca in MarcasDeLlegada) marca.SetActive(false);
             SP.Sonido.SonidosDeAmbiente.Fin(true);
             SP.UI.Modos.CatalogoDeModos.MarcarGanado("catastrofes");
@@ -262,6 +270,7 @@ namespace SP.Ambiente
             var b = balas[bala]; bala = (bala + 1) % balas.Length;
             b.pos = b.origen = Jugador.Ojos + Jugador.Mirada * 0.5f;
             b.vel = Jugador.Mirada * 130f; b.edad = 0f; b.viva = true;
+            SP.Metricas.Partida.ContarDisparo();
             retroceso = 1f;
             if (Application.isPlaying) voz.PlayOneShot(KitDeAmbiente.Sonido("disparo"), 0.5f * KitDeAmbiente.Volumen);
         }
@@ -281,7 +290,7 @@ namespace SP.Ambiente
                 {
                     b.pos = g.point; b.viva = false;
                     var h = g.collider.GetComponentInParent<Health>();
-                    if (h != null) h.TakeDamage(JugadorAmbiente.DanoPorTiro, JugadorAmbiente.Id);
+                    if (h != null) { h.TakeDamage(JugadorAmbiente.DanoPorTiro, JugadorAmbiente.Id); SP.Metricas.Partida.ContarAcierto(); }
                     KitDeAmbiente.Estallido(g.point, h != null ? new Color(1f, 0.5f, 0.2f, 1f) : new Color(0.8f, 0.8f, 0.7f, 0.8f), 7, 3f, 0.12f, 0.3f);
                 }
                 else b.pos += tramo;
