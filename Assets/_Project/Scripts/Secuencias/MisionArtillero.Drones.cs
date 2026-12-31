@@ -21,7 +21,7 @@ namespace SP.Secuencias
         static readonly string[] avisosDeSuicidas = System.Array.ConvertAll(avisosDeDrones, x => x.Replace("DRONES", "SUICIDAS"));
         static readonly string[] nombresDeLado = { "drones_frente", "drones_atras", "drones_izquierda", "drones_derecha", "drones_arriba", "drones_abajo" };
         const float SaltoDeRotor = 16f;       // los de atras pasan por encima del rotor
-        public const float VueloDeSuicida = 1.5f, EsperaDeSuicida = 1.3f, DanoDeSuicida = 20f;
+        public const float VueloDeSuicida = 1.5f, EsperaDeSuicida = 1.3f, DanoDeSuicida = 24f;
         public int LadosVistos { get; private set; }   // un bit por rumbo
         public int UltimoLado { get; private set; }
         int proximoLado;

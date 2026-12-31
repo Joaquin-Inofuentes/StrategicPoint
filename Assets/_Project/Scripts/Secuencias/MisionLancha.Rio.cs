@@ -12,7 +12,7 @@ namespace SP.Secuencias
         public static float Curvatura(float z) => -30f / (160f * 160f) * Mathf.Sin(z / 160f) - 9f / (66f * 66f) * Mathf.Sin(z / 66f);
         static float RumboDelRio(float z) => Mathf.Atan((Centro(z + 3f) - Centro(z - 3f)) / 6f) * Mathf.Rad2Deg;
 
-        public const float CurvaCerrada = 0.0024f, EmpujeDeCurva = 1.7f, AguasMansas = 220f;   // los primeros metros son para tomarle la mano
+        public const float CurvaCerrada = 0.0024f, EmpujeDeCurva = 2.5f, AguasMansas = 220f;   // los primeros metros son para tomarle la mano
         public readonly List<float> Curvas = new List<float>();   // donde aprieta mas cada curva cerrada
         int proximaCurva;
 
@@ -50,7 +50,8 @@ namespace SP.Secuencias
             }
             float k = Curvatura(Avance);
             if (Avance < AguasMansas || Mathf.Abs(k) < CurvaCerrada * 0.5f) return;
-            Correr(-k * velocidad * velocidad * EmpujeDeCurva * dt);
+            // Bajo la tormenta manda el viento: las dos fuerzas juntas se anulaban o no dejaban salida.
+            Correr(-k * velocidad * velocidad * EmpujeDeCurva * (Huracan != null ? 0.25f : 1f) * dt);
         }
 
         void Correr(float metros) => Lateral = Mathf.Clamp(Lateral + metros, -MedioRio + 2f, MedioRio - 2f);
@@ -154,18 +155,38 @@ namespace SP.Secuencias
 
         void ArmarOlas()
         {
-            var agua = Piezas.Mat("ola", 0.10f, 0.34f, 0.40f, 0.85f);
+            var agua = Piezas.Mat("ola", 0.10f, 0.36f, 0.44f, 0.8f);
+            var cuerpo = MallaDeOla(false); var cresta = MallaDeOla(true);
             for (int i = 0; i < 4; i++)
             {
                 var t = Piezas.Nodo(raiz, "Ola");
-                float ancho = MedioAnchoDeOla * 2f;
-                Piezas.Caja(t, "Lomo", new Vector3(0f, 0.25f, 0.9f), new Vector3(ancho, 1.5f, 2.6f), agua, new Vector3(18f, 0f, 0f));
-                Piezas.Caja(t, "Cara", new Vector3(0f, 0.6f, -0.5f), new Vector3(ancho * 0.96f, 1.7f, 0.8f), agua, new Vector3(-28f, 0f, 0f));
-                for (int k = 0; k < 9; k++)
-                    Piezas.Bola(t, "Cresta", new Vector3((k - 4f) * ancho / 9f, 1.45f + (k % 2) * 0.14f, -0.65f), 0.62f, Piezas.Espuma).transform.localScale = new Vector3(1.4f, 0.6f, 0.9f);
+                SP.Enemigos.KitDeEnemigo.Pieza(t, "Lomo", cuerpo, agua, Vector3.zero);
+                SP.Enemigos.KitDeEnemigo.Pieza(t, "Cresta", cresta, Piezas.Espuma, Vector3.zero);
                 t.gameObject.SetActive(false);
                 Olas.Add(new Ola { T = t });
             }
+        }
+
+        // Lomo de agua que se afina en las puntas; la cara que mira a la lancha es la empinada. La cresta es la franja de espuma de arriba.
+        static Mesh MallaDeOla(bool espuma)
+        {
+            const int columnas = 28;
+            var perfil = espuma
+                ? new[] { new Vector2(-1.15f, 0.62f), new Vector2(-0.75f, 1.02f), new Vector2(-0.2f, 1.06f), new Vector2(0.5f, 0.93f) }
+                : new[] { new Vector2(-1.7f, -0.3f), new Vector2(-1.35f, 0.3f), new Vector2(-0.9f, 0.85f), new Vector2(-0.3f, 1f), new Vector2(0.8f, 0.82f), new Vector2(2.6f, 0.35f), new Vector2(4.5f, -0.3f) };
+            var v = new List<Vector3>(); var tri = new List<int>();
+            for (int i = 0; i <= columnas; i++)
+            {
+                float x = -1f + 2f * i / columnas, punta = Mathf.Pow(Mathf.Clamp01(1f - x * x), 0.45f);
+                float rizo = 1f + 0.09f * Mathf.Sin(i * 1.9f) + 0.05f * Mathf.Sin(i * 3.7f);
+                foreach (var p in perfil) v.Add(new Vector3(x * MedioAnchoDeOla, p.y > 0f ? p.y * 2f * punta * rizo : p.y, p.x * (0.5f + 0.5f * punta) + (espuma ? 0.12f * Mathf.Sin(i * 2.3f) : 0f)));
+                if (i == 0) continue;
+                int n = perfil.Length, a = (i - 1) * n, b = i * n;
+                for (int k = 0; k + 1 < n; k++) tri.AddRange(new[] { a + k, a + k + 1, b + k, b + k, a + k + 1, b + k + 1 });
+            }
+            var m = new Mesh { name = espuma ? "CrestaDeOla" : "LomoDeOla", hideFlags = HideFlags.DontSave };
+            m.SetVertices(v); m.SetTriangles(tri, 0); m.RecalculateNormals(); m.RecalculateBounds();
+            return m;
         }
 
         // lado 0: de frente. -1 / +1: cruzada, empuja hacia ese lado.
@@ -219,6 +240,13 @@ namespace SP.Secuencias
             if (quedaEmpuje <= 0f) return;
             quedaEmpuje -= dt;
             Correr(empujeLateral * dt);
+        }
+
+        // La base solo suelta las mallas del terreno: las de las olas, que cuelgan de la mision, se sueltan aca.
+        void SoltarOlas()
+        {
+            if (Olas.Count == 0 || Olas[0].T == null) return;
+            foreach (var f in Olas[0].T.GetComponentsInChildren<MeshFilter>(true)) Piezas.Borrar(f.sharedMesh);
         }
 
         void LimpiarRio()

@@ -511,7 +511,7 @@ namespace SP.Secuencias
         }
         public Blanco SoltarBomba(float z, float x) { Sembrar(MinaSuelta(z, x, true)); return Blancos[Blancos.Count - 1]; }
 
-        protected override void AlLiberar() => QuitarHuracan();
+        protected override void AlLiberar() { QuitarHuracan(); SoltarOlas(); }
 
         protected override bool Perdio(out string motivo)
         {

@@ -188,7 +188,7 @@ namespace SP.Secuencias
             // (apilados no dejan salida).
             var bolsa = new List<int>();
             int previo = -1;
-            for (float z = 40f; z < Meta - 90f; z += 70f)
+            for (float z = 40f; z < Meta - 90f; z += 65f)
             {
                 float d = z;
                 if (z > SalidaDelTren - 100f && z < SalidaDelTren + 330f) continue;   // la persecucion del tren es un tramo propio
@@ -203,6 +203,8 @@ namespace SP.Secuencias
                 if (tipo != 0 || !conTren && z >= 100f) bolsa.RemoveAt(cual);
                 previo = tipo;
                 if (tipo != 3) En(d, () => Camioneta(lat, desfase));
+                // A veces se suma un puesto de cohetes en la loma: es lo que obliga a elegir a quien tirarle primero.
+                if (!conTren && tipo > 1 && azar.Next(5) == 0) En(atras + 15f, () => Puesto(atras + 85f, Azar(-48f, -37f)));
                 switch (tipo)
                 {
                     case 1: En(atras, () => Puesto(atras + 70f, Azar(-48f, -37f))); break;

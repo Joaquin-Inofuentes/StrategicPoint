@@ -167,7 +167,10 @@ namespace SP.EditorTools
                 if (s.Curvas.Count < 5) f.Add($"solo {s.Curvas.Count} curvas cerradas");
                 int flechas = s.transform.Find("Mundo").Cast<Transform>().Count(t => t.name == "Flecha");
                 if (flechas < s.Curvas.Count * 3) f.Add($"{flechas} flechas para {s.Curvas.Count} curvas");
-                float curva = s.Curvas[0];
+                // Fuera de las tormentas: adentro manda el viento.
+                var libres = s.Curvas.Where(z => MisionLancha.Tormentas.All(t => z < t.x - 40f || z > t.y + 40f)).ToArray();
+                if (libres.Length < 3) { f.Add($"solo {libres.Length} curvas fuera de las tormentas"); return null; }
+                float curva = libres[0];
                 if (!Llegar(s, curva - 25f)) { f.Add("no llega a la primera curva"); return null; }
                 float afuera = -Mathf.Sign(MisionLancha.Curvatura(curva));
                 F4Pasar(s, () => F4HaciaX(s, 0f), () => s.Avance > curva - 12f, 3f);

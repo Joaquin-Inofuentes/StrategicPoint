@@ -18,7 +18,7 @@ namespace SP.Secuencias
             string id = modelosDeMoto[motoSiguiente++ % modelosDeMoto.Length];
             var v = PiezasReusadas.Mil(t, id, 1.35f);
             Piezas.Persona(t, Piezas.Rojo, true, new Vector3(0f, 0.95f, -0.3f)).localScale = Vector3.one * 1.2f;
-            return new Blanco { Tipo = "moto", T = t, Centro = new Vector3(0f, 1.2f, 0f), Radio = 1.6f, Vida = 5f, Cadencia = 3.4f, Dano = 7f, Alcance = 115f, Persistente = true, Mover = MoverMoto, Dato = v };
+            return new Blanco { Tipo = "moto", T = t, Centro = new Vector3(0f, 1.2f, 0f), Radio = 1.6f, Vida = 5f, Cadencia = 3.2f, Dano = 9f, Alcance = 115f, Persistente = true, Mover = MoverMoto, Dato = v };
         }
 
         // P: carril base; Q: puesto respecto del convoy; X: lateral; V.x: fase; V.y: lateral anterior.
