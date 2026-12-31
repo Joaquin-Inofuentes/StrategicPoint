@@ -272,6 +272,20 @@ namespace SP.EditorTools
                 Caja(o + Vector3.left * 5f, new Vector3(0.3f, 8f, 12f)); Caja(o + Vector3.right * 5f, new Vector3(0.3f, 8f, 12f));
                 Physics.SyncTransforms();
                 if (EntornoSonoro.Medir(o) != Entorno.Interior) f.Add($"techo y cuatro paredes: {EntornoSonoro.Medir(o)}");
+                // Un techo de decorado sin colisionador (pieza "Techo...") tambien cuenta: asi estan hechos los interiores de zombis.
+                var q = o + new Vector3(300f, 0f, 0f);
+                var deco = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                deco.name = "Techo_DePrueba";
+                deco.transform.SetParent(raiz.transform, false);
+                UnityEngine.Object.DestroyImmediate(deco.GetComponent<Collider>());
+                deco.transform.position = q + Vector3.up * 3.4f; deco.transform.localScale = new Vector3(8f, 0.16f, 8f);
+                Physics.SyncTransforms();
+                EntornoSonoro.Indexar();
+                if (EntornoSonoro.TechosSinColisionador < 1) f.Add("no anota el techo de decorado");
+                if (EntornoSonoro.Medir(q) != Entorno.BajoTecho) f.Add($"bajo un techo de decorado sin colisionador: {EntornoSonoro.Medir(q)}");
+                if (EntornoSonoro.Medir(q + new Vector3(20f, 0f, 0f)) != Entorno.Exterior) f.Add("al lado del techo de decorado no da exterior");
+                if (EntornoSonoro.Medir(q + Vector3.up * 6f) != Entorno.Exterior) f.Add("encima del techo de decorado no da exterior");
+
                 // El cuerpo de un vehiculo (con Rigidbody) no cuenta como techo.
                 techo.AddComponent<Rigidbody>().isKinematic = true;
                 Physics.SyncTransforms();
@@ -295,7 +309,7 @@ namespace SP.EditorTools
                 reservado = GC.GetAllocatedBytesForCurrentThread() - antesDe;
                 if (reservado > 0) f.Add($"100 mediciones reservaron {reservado} bytes");
             }
-            finally { UnityEngine.Object.DestroyImmediate(raiz); Physics.SyncTransforms(); EntornoSonoro.Olvidar(); }
+            finally { UnityEngine.Object.DestroyImmediate(raiz); Physics.SyncTransforms(); EntornoSonoro.Indexar(); EntornoSonoro.Olvidar(); }
             return f;
         }
 

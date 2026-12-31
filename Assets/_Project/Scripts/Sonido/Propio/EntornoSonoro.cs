@@ -26,7 +26,7 @@ namespace SP.Sonido
         public static int Consultas, Mediciones;   // para medir el costo
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { celdas.Clear(); colas.Clear(); apagados.Clear(); sinCola.Clear(); raiz = null; Consultas = Mediciones = 0; Activo = !SonidosPropios.AntesPorEntorno; ForzarSinFiltros = false;
+        static void Reiniciar() { techos.Clear(); indexado = repasado = false; celdas.Clear(); colas.Clear(); apagados.Clear(); sinCola.Clear(); raiz = null; Consultas = Mediciones = 0; Activo = !SonidosPropios.AntesPorEntorno; ForzarSinFiltros = false;
             Sonadas = 0; cuenta[0] = cuenta[1] = cuenta[2] = 0; conRastro = System.Environment.GetEnvironmentVariable("SP_SONIDO_LOG") == "1"; }
 
         public static void Olvidar() => celdas.Clear();
@@ -52,11 +52,51 @@ namespace SP.Sonido
         {
             Mediciones++;
             var desde = p + Vector3.up * 0.4f;
-            if (!Tapa(desde, Vector3.up, AlturaDeTecho)) return Entorno.Exterior;
+            if (!Tapa(desde, Vector3.up, AlturaDeTecho) && !BajoPiezaDeTecho(desde)) return Entorno.Exterior;
             int paredes = 0;
             desde.y += 0.8f;
             for (int i = 0; i < lados.Length; i++) if (Tapa(desde, lados[i], AlcanceDePared)) paredes++;
             return paredes >= 3 ? Entorno.Interior : Entorno.BajoTecho;
+        }
+
+        // Muchos niveles dibujan el techo como decorado "Techo..." SIN colisionador (visto en la grabacion de Sal Negra: adentro de
+        // la comisaria todo salia "exterior"). Esas piezas se anotan una vez por escena (y otra vez a los 2 s, por los niveles que se
+        // arman al empezar); consultar es recorrer una lista corta de cajas, sin rayos ni memoria nueva.
+        static readonly List<Bounds> techos = new List<Bounds>(64);
+        static bool indexado, repasado;
+        static float escenaDesde;
+        public static int TechosSinColisionador { get { if (!indexado) Indexar(); return techos.Count; } }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Enganchar()
+        {
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded -= AlCargar;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargar;
+        }
+
+        static void AlCargar(UnityEngine.SceneManagement.Scene escena, UnityEngine.SceneManagement.LoadSceneMode modo)
+        {
+            indexado = repasado = false; escenaDesde = Time.realtimeSinceStartup; celdas.Clear();
+        }
+
+        public static void Indexar()
+        {
+            indexado = true;
+            techos.Clear();
+            foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude))
+                if (r != null && r.name.StartsWith("Techo", System.StringComparison.Ordinal) && r.GetComponent<Collider>() == null) techos.Add(r.bounds);
+        }
+
+        static bool BajoPiezaDeTecho(Vector3 p)
+        {
+            if (!indexado) Indexar();
+            else if (!repasado && Application.isPlaying && Time.realtimeSinceStartup - escenaDesde > 2f) { repasado = true; Indexar(); }
+            for (int i = 0; i < techos.Count; i++)
+            {
+                var b = techos[i];
+                if (p.x >= b.min.x && p.x <= b.max.x && p.z >= b.min.z && p.z <= b.max.z && b.max.y > p.y + 0.3f && b.min.y < p.y + AlturaDeTecho) return true;
+            }
+            return false;
         }
 
         static bool Tapa(Vector3 desde, Vector3 hacia, float alcance)
