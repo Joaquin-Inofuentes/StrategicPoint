@@ -59,6 +59,49 @@ namespace SP.EditorTools
         [Coherencia("F4-DIS-04 helicoptero: impacto, destruccion, recalentamiento y desgaste")]
         static string F4CursorArtillero() => F4Cursor<MisionArtillero>();
 
+        static string F4Precarga<T>() where T : Secuencia => ConMision<T>(s =>
+        {
+            var propio = s.VehiculoPropio.GetComponent<DesgasteVisual>();
+            if (propio == null || !propio.Armado) return s.Id + ": el vehiculo propio no precarga su desgaste";
+            string falta = null; int vistos = 0;
+            Volar(s, () =>
+            {
+                foreach (var b in s.Blancos)
+                {
+                    if (b.SinDesgaste || b.VidaBase < 4f) continue;
+                    vistos++;
+                    if (b.Desgaste == null || !b.Desgaste.Armado) falta = b.Tipo;
+                }
+                return falta != null;
+            }, true, 120f);
+            if (falta != null) return $"{s.Id}: '{falta}' entra al combate sin el desgaste armado";
+            return vistos > 0 ? null : s.Id + ": no aparecio ningun vehiculo enemigo";
+        });
+
+        [Coherencia("F4-DIS-08 apuntar y soltar no deja a la vista el cubo pivote del arma")]
+        static string F4CuboDelArma()
+        {
+            var go = new GameObject("Soldado");
+            try
+            {
+                var pivote = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                pivote.name = "WeaponVisual"; pivote.transform.SetParent(go.transform, false);
+                var modelo = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                modelo.name = "RealModel"; modelo.transform.SetParent(pivote.transform, false);
+                var cubo = pivote.GetComponent<MeshRenderer>(); var arma = modelo.GetComponent<MeshRenderer>();
+                cubo.enabled = false;
+                var s = go.AddComponent<SP.Actors.Soldier>();
+                s.SetBodyVisible(false, true);
+                if (cubo.enabled || !arma.enabled) return $"apuntando: cubo {cubo.enabled}, arma {arma.enabled}";
+                s.SetBodyVisible(true);
+                return !cubo.enabled && arma.enabled ? null : $"al soltar: cubo {cubo.enabled}, arma {arma.enabled}";
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        [Coherencia("F4-DIS-07 secuencias: las piezas del desgaste se arman en la carga, no con el primer daño")]
+        static string F4PrecargaDeSecuencias() => F4Precarga<MisionMoto>() ?? F4Precarga<MisionLancha>() ?? F4Precarga<MisionArtillero>();
+
         [Coherencia("F4-DIS-05 desgaste: manchas, humo, chispas y fuego por tramos, sin colisionadores ni basura")]
         static string F4Desgaste()
         {
@@ -81,6 +124,9 @@ namespace SP.EditorTools
                         return $"vida {vida[i]}: humo {d.Activos("humo")}, chispas {d.Activos("chispas")}, llamas {d.Activos("llamas")}";
                 }
                 if (go.GetComponentsInChildren<Collider>(true).Length != 1) return "las piezas del desgaste tienen colisionador";
+                var mancha = go.transform.Find(DesgasteVisual.Prefijo + "Mancha");
+                if (mancha == null || mancha.GetComponent<MeshFilter>().sharedMesh != go.GetComponent<MeshFilter>().sharedMesh
+                    || mancha.GetComponent<MeshRenderer>().sharedMaterial.shader.name != "SP/Hollin") return "las manchas no son la misma malla del casco con hollin";
                 d.Animar(0.02f);
                 long antes = System.GC.GetAllocatedBytesForCurrentThread();
                 for (int i = 0; i < 200; i++) d.Animar(0.02f);
@@ -89,6 +135,7 @@ namespace SP.EditorTools
                 d.Poner(0f);
                 for (int i = 0; i < 100; i++) d.Animar(0.1f);
                 if (d.Activos("llamas") != 0 || d.Activos("humo") == 0) return "la carcasa deberia dejar de arder y seguir humeando";
+                if (DesgasteVisual.ParticulasVivas > DesgasteVisual.MaxHumo + DesgasteVisual.MaxFuego + DesgasteVisual.MaxChispas) return "se pasa del tope de particulas";
                 d.Poner(1f);
                 return d.Activos("manchas") + d.Activos("humo") + d.Activos("llamas") == 0 ? null : "reparado sigue con desgaste";
             }
