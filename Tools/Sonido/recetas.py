@@ -11,12 +11,14 @@ D, F, G, A, Cn, D2, F2, G2, A2, C2, D3 = ESCALA
 MIb = 311.13   # segunda menor sobre re: el intervalo de peligro
 
 
-def reg(clave, fam, seg, sr=32000, lazo=False, pico=0.89, drive=0.0, hi=0.0, lo=25.0, sello=True, piso=None, valida=None):
+def reg(clave, fam, seg, sr=32000, lazo=False, pico=None, drive=0.0, hi=0.0, lo=25.0, sello=True, piso=None, valida=None):
     def deco(fn):
         # piso: pico minimo. Los llamadores del juego ya traen su volumen ajustado a clips de pico alto; por eso el nivel entre
         # familias se acerca a su objetivo pero nunca baja de 0,56 (-5 dBFS); motores y fondos, 0,3.
         p = piso if piso is not None else (0.3 if fam in ('motor', 'ambiente') else 0.56)
-        R[clave] = dict(fam=fam, seg=seg, sr=sr, lazo=lazo, pico=pico, piso=p, drive=drive, hi=hi, lo=lo, sello=sello, fn=fn, valida=valida)
+        # tope de pico: los golpes van en ADPCM, que (medido en Unity) infla el pico hasta un 13 %; lo demas, Vorbis.
+        pk = pico if pico is not None else (0.78 if fam in ('disparo', 'explosion', 'impacto', 'paso', 'mecanico', 'cuchillo') else 0.85)
+        R[clave] = dict(fam=fam, seg=seg, sr=sr, lazo=lazo, pico=pk, piso=p, drive=drive, hi=hi, lo=lo, sello=sello, fn=fn, valida=valida)
         return fn
     return deco
 
@@ -404,7 +406,7 @@ simple('Zombi_sirena', 'aviso', 3.0, lambda c: tono(c, 3.0 * LZ, 500, 500, 1, 0.
 simple('Zombi_viento', 'ambiente', 4.0, lambda c: cama(c, 4.0 * LZ, [(150, 800, 1, 0.25), (700, 2200, .4, 0.5)], 0.8), sr=22050, lazo=True)
 
 # ------------------------------------------------------------------ MODOS NUEVOS (SonidoTotal; 22050 Hz como SintesisTotal)
-T = dict(sr=22050, pico=0.8)
+T = dict(sr=22050, pico=0.74)
 
 
 def tot(clave, fam, rango, fn, **k):

@@ -14,8 +14,14 @@ namespace SP.Zombis
 
         public static float Volumen => AudioDirector.GainFor(SfxChannel.Sfx);
 
+        static readonly Dictionary<string, string> claves = new Dictionary<string, string>();
+
         public static AudioClip Clip(string id)
         {
+            // sub37: primero el banco propio ("Zombi_<id>", 10 variantes, eleccion por dato); lo de abajo queda como "el anterior".
+            if (!claves.TryGetValue(id, out var clave)) claves[id] = clave = "Zombi_" + id;
+            var propio = SP.Sonido.SonidosPropios.Clip(clave);
+            if (propio != null) return propio;
             if (cache.TryGetValue(id, out var c) && c != null) return c;
             c = RecursosCache.Cargar<AudioClip>("Audio/Zombis/" + id);
             if (c == null) c = Sintetizar(id);

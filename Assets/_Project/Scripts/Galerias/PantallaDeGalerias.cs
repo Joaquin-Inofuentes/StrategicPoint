@@ -13,7 +13,7 @@ namespace SP.Galerias
     // Pantalla GALERIAS sobre el menu principal: una tarjeta por catalogo con su conteo leido del catalogo.
     public sealed class PantallaDeGalerias : MonoBehaviour
     {
-        public const string NombreDelPanel = "PanelGalerias", NombreDeVolver = "VolverDeGalerias";
+        public const string NombreDelPanel = "PanelGalerias", NombreDeVolver = "VolverDeGalerias", NombreDeSonidos = "GaleriaDeSonidos";
         public const int Columnas = 3;
 
         static PantallaDeGalerias actual;
@@ -88,7 +88,12 @@ namespace SP.Galerias
                     : i / Columnas < (tarjetas.Count - 1) / Columnas ? tarjetas[tarjetas.Count - 1] : volver;
                 tarjetas[i].navigation = n;
             }
-            volver.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = tarjetas[tarjetas.Count - 1] };
+            // sub37: la galeria de SONIDOS no es una escena: es un panel sobre este (lista, 10 variantes por sonido y la elegida).
+            var sonidos = Boton(transform, NombreDeSonidos, new Vector2(-250f, -232f), new Vector2(240f, 42f), new Color(0.2f, 0.34f, 0.42f));
+            Texto(sonidos.transform, "Texto", $"SONIDOS ({SP.Sonido.SonidosPropios.Todas.Count} x {SP.Sonido.SonidosPropios.Variantes})", 18, Vector2.zero, new Vector2(224f, 30f), Color.white);
+            sonidos.onClick.AddListener(() => SP.Sonido.PantallaDeSonidos.Abrir(transform.parent, sonidos));
+            sonidos.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = tarjetas[tarjetas.Count - 1], selectOnRight = volver };
+            volver.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnUp = tarjetas[tarjetas.Count - 1], selectOnLeft = sonidos };
         }
 
         void Entrar(string clave, Button tarjeta)
@@ -110,10 +115,11 @@ namespace SP.Galerias
         void Update()
         {
             var k = Keyboard.current; var pad = Gamepad.current;
+            if (SP.Sonido.PantallaDeSonidos.Abierta || SP.Sonido.PantallaDeSonidos.CerradaEnCuadro == Time.frameCount) return;   // ESC cierra primero el panel de sonidos
             if ((k != null && k.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame)) Cerrar();
         }
 
-        static Button Boton(Transform padre, string nombre, Vector2 pos, Vector2 tam, Color color)
+        internal static Button Boton(Transform padre, string nombre, Vector2 pos, Vector2 tam, Color color)
         {
             var go = new GameObject(nombre, typeof(RectTransform), typeof(Image), typeof(Button));
             go.transform.SetParent(padre, false);
@@ -131,7 +137,7 @@ namespace SP.Galerias
             return b;
         }
 
-        static Text Texto(Transform padre, string nombre, string texto, int cuerpo, Vector2 pos, Vector2 caja, Color color)
+        internal static Text Texto(Transform padre, string nombre, string texto, int cuerpo, Vector2 pos, Vector2 caja, Color color)
         {
             var go = new GameObject(nombre, typeof(RectTransform), typeof(Text));
             go.transform.SetParent(padre, false);
