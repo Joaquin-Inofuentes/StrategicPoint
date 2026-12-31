@@ -99,7 +99,7 @@ namespace SP.EditorTools
             }
             limite = Time.realtimeSinceStartup + float.Parse(Arg("-tope") ?? "1500", CultureInfo.InvariantCulture);
             string que = Arg("-f4") ?? "campana";
-            rutina = Aplanar(que == "tarjetas" ? Tarjetas() : que == "modos" ? Modos() : que == "pausas" ? Pausas() : que == "pelea" ? Pelea() : Campana());
+            rutina = Aplanar(que == "tarjetas" ? Tarjetas() : que == "modos" ? Modos() : que == "pausas" ? Pausas() : que == "pelea" ? Pelea() : que == "finales" ? Finales() : Campana());
             previo = EditorApplication.timeSinceStartup;
         }
 
@@ -430,7 +430,26 @@ namespace SP.EditorTools
                 Anotar(!EnCurso(), id + ": se saltea");
                 yield return Segundos(1f);
                 Anotar(SP.Player.PlayerInputDriver.Activo != null && SP.Player.PlayerInputDriver.Activo.enabled, id + ": el jugador recupera el control");
+                yield return SalirPorLaPausa(id);
             }
+            SP.Tutorial.TutorialManager.ModoSimple = false;
+            fase = "SC_Tutorial"; SP.Core.SceneLoader.Cargar("SC_Tutorial");
+            yield return Hasta(() => SceneManager.GetActiveScene().name == "SC_Tutorial", 60f);
+            yield return Segundos(3f);
+            yield return SalirPorLaPausa("tutorial completo");
+        }
+
+        // Como una persona, sin piloto: Esc, VOLVER AL MENU y confirmar.
+        static IEnumerator SalirPorLaPausa(string id)
+        {
+            yield return Tecla(Key.Escape); yield return Segundos(0.7f);
+            Anotar(Pausa.Abierta && Time.timeScale == 0f, $"{id}: jugando, Esc abre la pausa (abierta={Pausa.Abierta}, reloj={Time.timeScale})");
+            Foto("salida_" + id.Replace(' ', '_'));
+            bool toco = Tocar("VOLVER AL MEN");
+            yield return Segundos(0.7f);
+            if (SceneManager.GetActiveScene().name != "SC_MainMenu") Tocar("SALIR", "VOLVER AL MEN");
+            yield return Hasta(() => SceneManager.GetActiveScene().name == "SC_MainMenu", 40f);
+            Anotar(toco && SceneManager.GetActiveScene().name == "SC_MainMenu", id + ": VOLVER AL MENÚ lleva al menú");
         }
 
         static void Desbloquear()
