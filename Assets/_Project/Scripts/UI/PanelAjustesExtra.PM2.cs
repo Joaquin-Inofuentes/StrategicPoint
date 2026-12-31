@@ -83,8 +83,7 @@ namespace SP.UI
                 {
                     bool si = !HorizonteEstable;
                     PlayerPrefs.SetInt(SP.Secuencias.Secuencia.ClaveDeComodidad, si ? 1 : 0); PlayerPrefs.Save();
-                    var mision = Object.FindAnyObjectByType<SP.Secuencias.Secuencia>();
-                    if (mision != null) mision.PonerComodidad(si);
+                    if (SP.Presentation.Pausa.Anfitrion is SP.Secuencias.Secuencia mision) mision.PonerComodidad(si);
                     SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
                     Refrescar(panel);
                 });
