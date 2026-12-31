@@ -79,6 +79,44 @@ namespace SP.UI.Inicio
             prt.sizeDelta = new Vector2(anchoPlaca, altoPlaca);
             prt.anchoredPosition = new Vector2(-tam.x * 0.5f + margen + anchoPlaca * 0.5f, tam.y * 0.5f - margen - altoPlaca * 0.5f);
             Caja(Marca, Vector2.zero, new Vector2(anchoPlaca - 4f, altoPlaca), cuerpoMarca);
+            Vestir(tam, altoNombre);
+        }
+
+        Image arte, icono, marco, luz;
+
+        // La ilustracion del modo tapa la miniatura dibujada (que queda de respaldo si falta el arte), con su icono y el marco.
+        void Vestir(Vector2 tam, float altoNombre)
+        {
+            var dibujo = Estilo.Arte("modo_" + Modo.Id);
+            if (dibujo == null) return;
+            var fondo = GetComponent<Image>();
+            fondo.sprite = null; fondo.color = new Color(0.04f, 0.06f, 0.09f, 1f);
+            if (arte == null) arte = Estilo.Capa(transform, "Arte", dibujo, -2f, Miniatura.transform.GetSiblingIndex() + 1);
+            Boton.targetGraphic = arte; arte.color = new Color(0.82f, 0.82f, 0.82f, 1f);
+            var signo = Estilo.Arte("ico_" + Modo.Id);
+            if (signo != null)
+            {
+                if (icono == null) { icono = Estilo.Capa(arte.transform, "Icono", signo, 0f, -1); icono.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(2f, -2f); }
+                float lado = Mathf.Min(tam.x * 0.36f, (tam.y - altoNombre) * 0.56f);
+                var rt = icono.rectTransform;
+                PiezasDeMenu.Poner(rt, new Vector2(0f, altoNombre * 0.36f), new Vector2(lado, lado));
+            }
+            if (marco == null) marco = Estilo.Capa(transform, "Marco", Estilo.Arte("marco_tarjeta", 34f), Estilo.Halo, -1);
+            if (luz == null) luz = Estilo.Capa(transform, "Resplandor", Estilo.Arte("marco_elegido", 34f), Estilo.Halo, -1);
+            insignia.transform.SetAsLastSibling();
+            var etiqueta = Estilo.Arte("etiqueta");
+            if (etiqueta != null && Marca.text == SP.UI.Modos.PantallaDeModos.TextoNuevo)
+            {
+                insignia.sprite = etiqueta; insignia.type = Image.Type.Simple; insignia.color = Color.white;
+                Marca.color = new Color(0.08f, 0.06f, 0.02f);
+            }
+            var borde = GetComponent<Outline>();
+            if (borde != null) borde.effectColor = new Color(0f, 0f, 0f, 0f);
+            var resplandor = GetComponent<ResplandorDeElegido>();
+            if (resplandor == null) resplandor = gameObject.AddComponent<ResplandorDeElegido>();
+            resplandor.Usar(luz, marco);
+            Estilo.Letra(Nombre, true);
+            Estilo.Letra(Marca, true, null, false);
         }
 
         static void Caja(Text t, Vector2 pos, Vector2 caja, int cuerpo)

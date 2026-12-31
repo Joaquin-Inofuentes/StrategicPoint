@@ -89,6 +89,37 @@ namespace SP.UI.Inicio
             Colocar(Si, vertical ? new Vector2(0f, yBotones) : new Vector2(-(boton.x + aire) * 0.5f, yBotones), boton, dibujoSi, textoSi, detalleSi, k);
             Colocar(No, vertical ? new Vector2(0f, yBotones - boton.y - aire) : new Vector2((boton.x + aire) * 0.5f, yBotones), boton, dibujoNo, textoNo, detalleNo, k);
             PiezasDeMenu.Poner(Atras, new Vector2(0f, -alto * 0.5f + aire + altoAtras * 0.5f), new Vector2(Mathf.Min(ancho - aire * 2f, 220f * k), altoAtras), 20f * k);
+            Vestir(lienzo, k, alto, ancho, altoPregunta, aire);
+        }
+
+        Image banda;
+        Text marca;
+
+        void Vestir(Vector2 lienzo, float k, float alto, float ancho, float altoPregunta, float aire)
+        {
+            Estilo.Fondo(transform, "fondo_suave", 0);
+            var fondo = Caja.GetComponent<Image>();
+            fondo.color = new Color(0f, 0f, 0f, 0f);
+            var placa = Estilo.Arte("banner", 38f);
+            if (placa != null)
+            {
+                if (banda == null) banda = Estilo.Capa(Caja, "Banda", placa, 0f);
+                var rt = banda.rectTransform;
+                PiezasDeMenu.Poner(rt, new Vector2(0f, alto * 0.5f - aire - altoPregunta * 0.5f), new Vector2(ancho - aire + Estilo.Halo * 2f, altoPregunta + Estilo.Halo * 2f));
+            }
+            if (marca == null) marca = PiezasDeMenu.Texto(transform, "Marca", "STRATEGIC <color=#FFB000>POINT</color>", 30, Color.white);
+            marca.supportRichText = true;
+            float sobra = lienzo.y * 0.5f - alto * 0.5f;
+            marca.gameObject.SetActive(sobra > 44f * k);
+            PiezasDeMenu.Poner(marca, new Vector2(0f, alto * 0.5f + sobra * 0.5f), new Vector2(ancho, 40f * k), 30f * k);
+            Estilo.Letra(marca, true);
+            Estilo.Letra(pregunta, true, Color.white);
+            pregunta.supportRichText = true;
+            pregunta.text = Pregunta.Replace("TUTORIAL", "<color=#FFB000>TUTORIAL</color>");
+            Estilo.Placa(Si, "btn_si"); Estilo.Placa(No, "btn_no"); Estilo.Placa(Atras, "btn_secundario");
+            Estilo.Icono(Atras, "atras", 24f * k, 34f * k);
+            Estilo.Letra(textoSi, true); Estilo.Letra(textoNo, true); Estilo.Letra(detalleSi, false); Estilo.Letra(detalleNo, false);
+            Estilo.Letra(Atras.GetComponentInChildren<Text>(true), true);
         }
 
         static void Colocar(Button b, Vector2 pos, Vector2 tam, Dibujo dibujo, Text texto, Text detalle, float k)

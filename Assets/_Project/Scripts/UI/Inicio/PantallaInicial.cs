@@ -90,8 +90,8 @@ namespace SP.UI.Inicio
             Vertical = PiezasDeMenu.EsVertical(lienzo);
             float k = PiezasDeMenu.EscalaDe(lienzo), aire = 12f * k;
 
-            float arriba = H * 0.5f;
-            Cabecera(titulo, new Vector2(0f, arriba - 62f * k), new Vector2(Mathf.Min(W - 40f, 700f * k), 64f * k), Mathf.RoundToInt(40f * k));
+            float arriba = H * 0.5f - 46f * k;   // arriba del titulo va el emblema
+            Cabecera(titulo, new Vector2(0f, arriba - 58f * k), new Vector2(Mathf.Min(W - 30f, 760f * k), 72f * k), Mathf.RoundToInt(56f * k));
             PiezasDeMenu.Poner(linea, new Vector2(0f, arriba - 96f * k), new Vector2(360f * k, 3f * k));
             Cabecera(subtitulo, new Vector2(0f, arriba - 116f * k), new Vector2(Mathf.Min(W - 40f, 600f * k), 26f * k), Mathf.RoundToInt(19f * k));
             float techo = arriba - 142f * k;
@@ -124,8 +124,35 @@ namespace SP.UI.Inicio
             {
                 PiezasDeMenu.Poner(panel, new Vector2(0f, (inicio + fin) * 0.5f), new Vector2(ancho + 28f * k, inicio - fin + 28f * k));
                 var img = panel.GetComponent<Image>();
-                if (img != null) { img.color = UiKit.PlacaSuave; UiKit.Redondear(img); img.raycastTarget = false; }
+                if (img != null) { img.color = new Color(0f, 0f, 0f, 0f); img.raycastTarget = false; }
             }
+            Vestir(k, arriba);
+        }
+
+        Image emblema;
+
+        void Vestir(float k, float arriba)
+        {
+            int orden = int.MaxValue;
+            foreach (var rt in new[] { panel, titulo, linea, subtitulo }) if (rt != null) orden = Mathf.Min(orden, rt.GetSiblingIndex());
+            if (orden != int.MaxValue) Estilo.Fondo(raiz, "fondo", orden);
+            var t = titulo != null ? titulo.GetComponent<Text>() : null;
+            if (t != null) { t.supportRichText = true; if (!t.text.Contains("<color")) t.text = t.text.Replace("POINT", "<color=#FFB000>POINT</color>"); Estilo.Letra(t, true, Color.white); }
+            Estilo.Letra(subtitulo != null ? subtitulo.GetComponent<Text>() : null, false, Color.white);
+            var raya = linea != null ? linea.GetComponent<Image>() : null;
+            if (raya != null) raya.color = Estilo.Naranja;
+            var estrella = Estilo.Arte("emblema");
+            if (estrella != null && titulo != null)
+            {
+                if (emblema == null) { emblema = Estilo.Capa(raiz, "Emblema", estrella, 0f, -1); emblema.transform.SetSiblingIndex(titulo.GetSiblingIndex()); }
+                PiezasDeMenu.Poner(emblema.rectTransform, new Vector2(0f, arriba + 4f * k), new Vector2(96f * k, 60f * k));
+            }
+            Estilo.Placa(jugar, "btn_primario"); Estilo.Placa(ajustes, "btn_secundario"); Estilo.Placa(creditos, "btn_secundario");
+            Estilo.Icono(jugar, "jugar", 30f * k, 40f * k);
+            Estilo.Icono(ajustes, "engranaje", 30f * k, 34f * k);
+            Estilo.Icono(creditos, "creditos", 32f * k, 34f * k);
+            foreach (var b in Botones) if (b != null) foreach (var texto in b.GetComponentsInChildren<Text>(true)) Estilo.Letra(texto, true, Color.white);
+            Estilo.Letra(aviso, false, Estilo.TextoSecundario);
         }
 
         static void Cabecera(RectTransform rt, Vector2 pos, Vector2 caja, int cuerpo)

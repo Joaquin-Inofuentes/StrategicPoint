@@ -149,6 +149,7 @@ namespace SP.UI.Modos
             }
             foreach (var ficha in fichas) ficha.Grande = vertical;
             Columnas = columnas;
+            Vestir(k, margen, altoTitulo, altoVolver);
             var centro = new Vector2(0f, (arriba + abajo) * 0.5f);
             for (int i = 0; i < fichas.Count; i++)
             {
@@ -156,6 +157,29 @@ namespace SP.UI.Modos
                 ((RectTransform)fichas[i].transform).anchoredPosition = centro + Grilla.Centro(i, fichas.Count, columnas, tarjeta, Aire);
             }
             Navegacion();
+        }
+
+        Image franjaIzquierda, franjaDerecha;
+
+        void Vestir(float k, float margen, float altoTitulo, float altoVolver)
+        {
+            Estilo.Fondo(transform, "fondo_suave", 0);
+            Estilo.Letra(titulo, true, Color.white);
+            Estilo.Letra(ayuda, false, Estilo.TextoSecundario);
+            var rayas = Estilo.Arte("franjas");
+            if (rayas != null)
+            {
+                if (franjaIzquierda == null) franjaIzquierda = Estilo.Capa(contenido, "FranjaIzquierda", rayas, 0f, -1);
+                if (franjaDerecha == null) franjaDerecha = Estilo.Capa(contenido, "FranjaDerecha", rayas, 0f, -1);
+                float y = dispuesto.y * 0.5f - margen - altoTitulo * 0.5f, x = Mathf.Min(dispuesto.x * 0.5f - 60f * k, 250f * k);
+                bool entran = dispuesto.x > 560f * k;
+                franjaIzquierda.gameObject.SetActive(entran); franjaDerecha.gameObject.SetActive(entran);
+                PiezasDeMenu.Poner(franjaIzquierda.rectTransform, new Vector2(-x, y), new Vector2(72f * k, 12f * k));
+                PiezasDeMenu.Poner(franjaDerecha.rectTransform, new Vector2(x, y), new Vector2(72f * k, 12f * k));
+            }
+            Estilo.Placa(volver, "btn_secundario");
+            Estilo.Icono(volver, "atras", 24f * k, 34f * k);
+            Estilo.Letra(volver.GetComponentInChildren<Text>(true), true);
         }
 
         // Navegacion explicita: con la automatica las flechas podian saltar a botones del menu que quedan detras.

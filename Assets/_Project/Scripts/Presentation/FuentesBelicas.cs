@@ -51,7 +51,7 @@ namespace SP.Presentation
             Aplicar(FindObjectsInactive.Exclude);
         }
 
-        public static bool EsBelica(Font f) => f != null && (f.name == "BlackOpsOne-Regular" || f.name == "BarlowCondensed-SemiBold");
+        public static bool EsBelica(Font f) => f != null && (f.name == "BlackOpsOne-Regular" || f.name == "BarlowCondensed-SemiBold" || f.name.StartsWith("Exo2-"));
 
         // Aplica las fuentes a todo lo que este en las escenas cargadas. Devuelve cuantos textos cambio.
         public static int Aplicar() => Aplicar(FindObjectsInactive.Include);
