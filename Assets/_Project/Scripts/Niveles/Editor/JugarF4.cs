@@ -90,6 +90,7 @@ namespace SP.EditorTools
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
             InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
             Application.logMessageReceived += AlLog;
+            if (Directory.Exists(Partidas)) foreach (var p in Directory.GetFiles(Partidas)) partidas[p] = File.ReadAllBytes(p);
             if (!Tiene("-sinperfil"))
             {
                 ProfilerDriver.ClearAllFrames(); ProfilerDriver.profileEditor = false; ProfilerDriver.enabled = true;
@@ -99,6 +100,16 @@ namespace SP.EditorTools
             string que = Arg("-f4") ?? "campana";
             rutina = Aplanar(que == "tarjetas" ? Tarjetas() : que == "modos" ? Modos() : Campana());
             previo = EditorApplication.timeSinceStartup;
+        }
+
+        // Jugar la Operacion pisa la partida guardada, que esta en el repositorio: al terminar queda como estaba.
+        const string Partidas = "Registros/Partidas";
+        static readonly Dictionary<string, byte[]> partidas = new Dictionary<string, byte[]>();
+        static void DevolverPartidas()
+        {
+            if (!Directory.Exists(Partidas)) return;
+            foreach (var p in Directory.GetFiles(Partidas)) if (!partidas.ContainsKey(p)) File.Delete(p);
+            foreach (var kv in partidas) File.WriteAllBytes(kv.Key, kv.Value);
         }
 
         static void AlLog(string m, string pila, LogType t)
@@ -121,6 +132,7 @@ namespace SP.EditorTools
             File.WriteAllText(Path.Combine(salida, "arboles.txt"), arboles.ToString());
             File.WriteAllLines(Path.Combine(salida, "cuadros.tsv"), cuadros.Select(c => c.fase + "\t" + c.t.ToString("0.00", CultureInfo.InvariantCulture) + "\t" + c.ms.ToString("0", CultureInfo.InvariantCulture)));
             foreach (var l in informe) Debug.Log("[F4] " + l);
+            DevolverPartidas();
             SessionState.SetBool(Clave, false);
             EditorApplication.update -= Paso;
             EditorApplication.Exit(fallas == 0 ? 0 : 1);
