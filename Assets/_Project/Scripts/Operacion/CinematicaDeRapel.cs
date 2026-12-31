@@ -484,6 +484,53 @@ namespace SP.Operacion
         // ---------------------------------------------------------------
         // Camara: tres tomas con corte seco y sacudida
         // ---------------------------------------------------------------
+        Vector3 desdeToma1, desdeToma2;   // respecto del piso de la escuadra
+
+        // Un arbol del decorado tapaba media pantalla en la toma lateral. Se prueban lugares cercanos al pensado (mas alto, mas al costado, mas
+        // atras) y queda el primero desde donde menos cosas se cruzan entre la camara y el helicoptero durante la toma.
+        void ElegirTomas()
+        {
+            desdeToma1 = -adelante * AtrasDeToma1 + derecha * LateralDeToma1 + Vector3.up * 5.2f;
+            desdeToma2 = derecha * 37f - adelante * 41f + Vector3.up * 6f;
+            var piso = new Vector3(centro.x, centro.y - 0.8f, centro.z);
+            var estorbos = new List<Bounds>();
+            foreach (var r in FindObjectsByType<MeshRenderer>())
+            {
+                var b = r.bounds;
+                if (!r.enabled || b.size.y < 1.5f || Mathf.Max(b.size.x, b.size.z) > 40f || (b.center - piso).sqrMagnitude > 110f * 110f) continue;
+                if (r.transform.IsChildOf(heli) || r.GetComponentInParent<Soldier>() != null) continue;
+                estorbos.Add(b);
+            }
+            desdeToma1 = Despejada(piso, desdeToma1, 0.2f, FinDeToma0, estorbos);
+            desdeToma2 = Despejada(piso, desdeToma2, FinDeToma0, FinDeToma1, estorbos);
+        }
+
+        Vector3 Despejada(Vector3 piso, Vector3 pensada, float t0, float t1, List<Bounds> estorbos)
+        {
+            var mejor = pensada; int menos = int.MaxValue;
+            foreach (float sube in new[] { 0f, 3f, 6f, 10f })
+                foreach (float gira in new[] { 0f, -10f, 10f, -20f, 20f, -32f, 32f })
+                    foreach (float lejos in new[] { 1f, 0.8f, 0.62f })
+                    {
+                        var plano = Quaternion.AngleAxis(gira, Vector3.up) * new Vector3(pensada.x, 0f, pensada.z) * lejos;
+                        var p = plano + Vector3.up * (pensada.y + sube);
+                        int n = 0;
+                        for (int i = 0; i <= 6 && n < menos; i++)
+                        {
+                            PoseDelHeli(Mathf.Lerp(t0, t1, i / 6f), out var h, out _);
+                            var rayo = new Ray(piso + p, h - piso - p); float largo = (h - piso - p).magnitude;
+                            foreach (var b in estorbos)
+                            {
+                                var c = b; c.Expand(1.5f);
+                                if (c.IntersectRay(rayo, out float d) && d < largo) n += d < 12f ? 6 : 1;   // lo cercano tapa media pantalla
+                            }
+                        }
+                        if (n < menos) { menos = n; mejor = p; }
+                        if (menos == 0) return mejor;
+                    }
+            return mejor;
+        }
+
         void PonerCamara(float t)
         {
             if (camara == null) return;
@@ -495,7 +542,7 @@ namespace SP.Operacion
                 // Camara quieta (sin temblor): solo la mirada lo sigue; el zoom abre de teleobjetivo (se ve grande desde el primer cuadro) a angular.
                 Toma = 1;
                 float k = Mathf.Clamp01(t / FinDeToma0);
-                pos = piso - adelante * AtrasDeToma1 + derecha * LateralDeToma1; pos.y = piso.y + 5.2f;   // bug #136 ("esta solapado"): a 1 m del piso la camara quedaba bajo la red de camuflaje del campamento (3,7 m): negro total
+                pos = piso + desdeToma1;   // bug #136 ("esta solapado"): a 1 m del piso la camara quedaba bajo la red de camuflaje del campamento (3,7 m): negro total
                 mira = heli.position;
                 roll = 0f; fov = Mathf.Lerp(28f, 50f, Mathf.SmoothStep(0f, 1f, k));
             }
@@ -504,7 +551,7 @@ namespace SP.Operacion
                 // Toma 2 (v4): lateral, a unos 25-30 m de la linea de vuelo; sigue al helicoptero mientras frena y gira sobre los soldados.
                 Toma = 2;
                 float k = Mathf.Clamp01((t - FinDeToma0) / (FinDeToma1 - FinDeToma0));
-                pos = piso + derecha * 37f - adelante * 41f + Vector3.up * 6.0f;   // al noreste, a ~27 m de la linea de vuelo: la vista al helicoptero no cruza los carteles de la entrada
+                pos = piso + desdeToma2;   // al noreste, a ~27 m de la linea de vuelo: la vista al helicoptero no cruza los carteles de la entrada
                 mira = heli.position + Vector3.down * 0.4f;
                 roll = 0f; fov = Mathf.Lerp(44f, 34f, Mathf.SmoothStep(0f, 1f, k));
             }
@@ -552,6 +599,8 @@ namespace SP.Operacion
             heli.gameObject.SetActive(true); heliPrendido = true;
             if (scriptHeli != null) { scriptHeli.Volando = true; scriptHeli.RotorAFondo(); scriptHeli.DisparaCobertura = false; scriptHeli.SilenciarYa(); }
             PoseDelHeli(0f, out var p0, out var r0); heli.SetPositionAndRotation(p0, r0);
+            while (TrabajoDeArranque.Esperar) yield return null;   // el nivel se termina de armar tapado por la carga: antes trababa el vuelo
+            ElegirTomas();
             Tiempo = 0f; Toma = 1;
             bool cuerdasSonaron = false, vozPreparar = false, vozBajar = false;
             while (Tiempo < Duracion)
@@ -589,7 +638,7 @@ namespace SP.Operacion
         // Mantener [Espacio] 1 s salta la cinematica; true = ya termino.
         bool RevisarSalto()
         {
-            bool espacio = PruebaMantenerEspacio || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed);
+            bool espacio = PruebaMantenerEspacio || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed) || Toque.Apretado;
             if (SP.Presentation.Pausa.Abierta) return false;
             if (espacio) ProgresoDeSalto = Mathf.Min(1f, ProgresoDeSalto + Time.unscaledDeltaTime / SegundosParaSaltar);
             else ProgresoDeSalto = Mathf.Max(0f, ProgresoDeSalto - Time.unscaledDeltaTime * 2f);

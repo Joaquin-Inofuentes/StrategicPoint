@@ -102,7 +102,7 @@ namespace SP.Ambiente
         // Avisos de los peligros y textos fijos de la pantalla final.
         static readonly string[] Fijos = {
             "¡TREN! SALÍ DE LA VIA", "¡EL TORNADO TE ARRASTRA! ALEJATE", "TORNADO CERCA", "EL OJO DEL HURACAN: AVANZÁ AHORA", "¡VIENE UNA RAFAGA! CUBRITE DETRAS DE UNA PARED", "RAFAGA",
-            "¡CAE EL HELICOPTERO! CORRÉ", "¡EL HELICOPTERO TE MARCA! MOVETE", "Enter: volver al menu     R: jugar de nuevo", "R: volver a intentar     Esc: menu" };
+            "¡CAE EL HELICOPTERO! CORRÉ", "¡EL HELICOPTERO TE MARCA! MOVETE", "Clic, toque o Enter: volver al menú     R: jugar de nuevo", "Clic, toque o R: volver a intentar     Esc: menú" };
 
         // Las tablas de municion y viento se arman al crear el HUD: la primera vez de cada valor no cae en plena partida.
         static void Precalentar()
@@ -155,7 +155,7 @@ namespace SP.Ambiente
             // fase 3: el velo del final entra con fundido (tiempo real); el sonido lo pone SonidosDeAmbiente.Fin.
             velo.color = new Color(0f, 0f, 0f, jugando ? 0f : Mathf.MoveTowards(velo.color.a, 0.45f, Mathf.Min(Time.unscaledDeltaTime, 0.05f) * 2f));
             grande.text = jugando ? "" : n.Estado == EstadoAmbiente.Ganado ? (SP.Metricas.Partida.UltimaFueRecord ? RotuloConRecord : "MISION CUMPLIDA") : "CAISTE";
-            sub.text = !jugando ? Mayus(n.Estado == EstadoAmbiente.Ganado ? "Enter: volver al menu     R: jugar de nuevo" : "R: volver a intentar     Esc: menu")
+            sub.text = !jugando ? Mayus(n.Estado == EstadoAmbiente.Ganado ? "Clic, toque o Enter: volver al menú     R: jugar de nuevo" : "Clic, toque o R: volver a intentar     Esc: menú")
                 : u != null ? Usar(u.Texto) : "";
         }
     }

@@ -6,7 +6,8 @@ namespace SP.UI
     // Apaga lo que haya en pantalla mientras corre una cinematica y despues lo devuelve tal cual. El reporte de bug, la pausa y los avisos quedan.
     public sealed class HudGuardado
     {
-        static readonly string[] Intocables = { "SesionLog_Indicador", "CanvasPausa", "AvisoUnico" };
+        static readonly string[] Intocables = { "SesionLog_Indicador", "CanvasPausa", "AvisoUnico", SP.Presentation.LoadingScreenController.NombreEncima, "EscenaDeHistoria" };
+        public static bool EsIntocable(Canvas c) => System.Array.IndexOf(Intocables, c.name) >= 0;
         readonly List<Canvas> apagados = new List<Canvas>();
 
         public void Guardar(GameObject salvo)
@@ -15,7 +16,7 @@ namespace SP.UI
             foreach (var c in Object.FindObjectsByType<Canvas>())
             {
                 if (c == null || !c.enabled || c.renderMode == RenderMode.WorldSpace || (salvo != null && c.gameObject == salvo)) continue;
-                if (System.Array.IndexOf(Intocables, c.name) >= 0) continue;
+                if (EsIntocable(c)) continue;
                 c.enabled = false;
                 apagados.Add(c);
             }

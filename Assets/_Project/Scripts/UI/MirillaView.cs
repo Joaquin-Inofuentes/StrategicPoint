@@ -23,10 +23,20 @@ namespace SP.UI
     // dependan de ningun asset y se vean nitidas sin importar la escala.
     public class MirillaView : MonoBehaviour
     {
-        // 2048 px con mipmaps trilineales: la mira se dibuja a 48-100 unidades en pantalla, asi que la textura SIEMPRE se reduce y sin mipmaps
-        // (256 px a 96) se rompia en escalones. Los grosores de abajo estan expresados en px de una textura de 256 y se escalan con Escala.
-        const int Lado = 2048;
-        const float Escala = Lado / 256f;
+        // Con mipmaps trilineales: la textura SIEMPRE se reduce y sin mipmaps (256 px a 96) se rompia en escalones. Los grosores de abajo
+        // estan expresados en px de una textura de 256 y se escalan con Escala.
+        // Fase 4 (A1): eran 2048 px para todas y se pintaban al tomar el control: 0,4 a 0,9 s trabado con cuatro nucleos (en el navegador hay
+        // uno solo) al terminar la cinematica, y otra vez con cada arma nueva. Ahora van al tamaño que se ve y se preparan durante la carga.
+        public static int LadoDe(ReticleStyle e) => e == ReticleStyle.Artillero ? 1536 : e == ReticleStyle.Telescopica ? 1024 : 512;
+        static float Escala = 8f;   // la de la textura que se esta pintando
+
+        // Un paso por textura (lo reparte PrecalentadoDeCombate mientras la pantalla de carga tapa el nivel).
+        public static System.Collections.Generic.IEnumerable<bool> PrecargarPorPasos()
+        {
+            yield return Mascara() != null;
+            foreach (ReticleStyle e in System.Enum.GetValues(typeof(ReticleStyle))) yield return SpriteDe(e) != null;
+            yield return MascaraPeriscopio() != null;
+        }
 
         static Sprite[] sprites;
         static Sprite mascara;
@@ -243,7 +253,9 @@ namespace SP.UI
 
         static Sprite Generar(ReticleStyle estilo)
         {
-            Cuatro();   // se inicializa antes de entrar en los hilos
+            Cuatro();   // se inicializa antes de entrar en los hilos (y Escala tambien)
+            int Lado = LadoDe(estilo);
+            Escala = Lado / 256f;
             var tex = new Texture2D(Lado, Lado, TextureFormat.RGBA32, true) { filterMode = FilterMode.Trilinear, anisoLevel = 4, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave };
             var px = new Color32[Lado * Lado];
             float h = Lado * 0.5f;

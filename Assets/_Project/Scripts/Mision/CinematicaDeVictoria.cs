@@ -125,7 +125,7 @@ namespace SP.Mision
                     driver.Brain.Current.Brain.IsPossessedByPlayer = false;
             }
             foreach (var cv in FindObjectsByType<Canvas>())
-                if (cv != null && cv.gameObject != lienzo && cv.renderMode != RenderMode.WorldSpace) cv.enabled = false;
+                if (cv != null && cv.gameObject != lienzo && cv.renderMode != RenderMode.WorldSpace && !SP.UI.HudGuardado.EsIntocable(cv)) cv.enabled = false;
             AlertQueue.Clear();
 
             var cam = SP.Core.CamaraPrincipal.Actual != null ? SP.Core.CamaraPrincipal.Actual : (driver != null && driver.Rig != null ? driver.Rig.Cam : null);

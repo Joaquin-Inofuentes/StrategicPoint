@@ -24,6 +24,7 @@ namespace SP.Presentation
         {
             if (Hecho || !Application.isPlaying) return;
             Hecho = true;
+            SP.Core.TrabajoDeArranque.Empezar();
             var go = new GameObject("PrecalentadoDeCombate") { hideFlags = HideFlags.HideAndDontSave };
             Object.DontDestroyOnLoad(go);
             go.AddComponent<Anfitrion>().StartCoroutine(PorPasos(go));
@@ -34,10 +35,18 @@ namespace SP.Presentation
             var total = System.Diagnostics.Stopwatch.StartNew();
             var cuadro = System.Diagnostics.Stopwatch.StartNew();
             int sprites = 0, sonidos = 0, cuadros = 1;
+            foreach (var ok in SP.UI.MirillaView.PrecargarPorPasos())   // primero: es lo que se usa apenas se toma el control
+                if (cuadro.ElapsedMilliseconds >= SP.Core.TrabajoDeArranque.Presupuesto(MsPorCuadro)) { yield return null; cuadros++; cuadro.Restart(); }
+            // Sonidos que se sintetizan aparte de GenericSfx: el del francotirador trababa su primer disparo.
+            foreach (var clip in new System.Func<AudioClip>[] { SfxSintetico.EstampidoDeFrancotirador, SfxSintetico.RafagaDeHeli })
+            {
+                clip(); sonidos++;
+                if (cuadro.ElapsedMilliseconds >= SP.Core.TrabajoDeArranque.Presupuesto(MsPorCuadro)) { yield return null; cuadros++; cuadro.Restart(); }
+            }
             foreach (var ok in SpritesReales.PrecargarPorPasos())
             {
                 if (ok) sprites++;
-                if (cuadro.ElapsedMilliseconds >= MsPorCuadro) { yield return null; cuadros++; cuadro.Restart(); }
+                if (cuadro.ElapsedMilliseconds >= SP.Core.TrabajoDeArranque.Presupuesto(MsPorCuadro)) { yield return null; cuadros++; cuadro.Restart(); }
             }
             System.Action[] pools = { SpriteFx.Precalentar, Fragmentador.Precalentar, DebrisPool.Prewarm, DecalPool.Prewarm, ImpactFx.Prewarm,
                 IndiceDeAdornos.Construir };   // pedido "picos de ms con cohetes": el indice de adornos se arma ahora, no en el primer derrumbe
@@ -49,10 +58,11 @@ namespace SP.Presentation
             foreach (var cargo in GenericSfx.PrecargarPorPasos())
             {
                 if (cargo) sonidos++;
-                if (cuadro.ElapsedMilliseconds >= MsPorCuadro) { yield return null; cuadros++; cuadro.Restart(); }
+                if (cuadro.ElapsedMilliseconds >= SP.Core.TrabajoDeArranque.Presupuesto(MsPorCuadro)) { yield return null; cuadros++; cuadro.Restart(); }
             }
             Resumen = $"sprites={sprites} sonidos={sonidos} adornos={IndiceDeAdornos.Cantidad} ({IndiceDeAdornos.MsDeConstruccion:0} ms) ms={total.ElapsedMilliseconds} cuadros={cuadros}";
             SP.Core.GameLog.Line("Precalentado de combate: " + Resumen);
+            SP.Core.TrabajoDeArranque.Terminar();
             Object.Destroy(anfitrion);
         }
     }

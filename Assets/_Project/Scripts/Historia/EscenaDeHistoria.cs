@@ -52,6 +52,7 @@ namespace SP.Historia
             var e = lienzo.gameObject.AddComponent<EscenaDeHistoria>();
             e.Armar(capitulo, momento, alTerminar);
             Activa = e;
+            SP.UI.Transiciones.Destapar();   // entra durante un cambio de escena: el velo negro va por encima de este lienzo
             return e;
         }
 
@@ -245,6 +246,8 @@ namespace SP.Historia
             if (avisar) fin?.Invoke();
         }
 
+        float ultimoToque = -10f;
+
         void Update()
         {
             if (SP.Presentation.Pausa.Abierta || Time.frameCount == cuadroDeContinuar) return;
@@ -255,6 +258,14 @@ namespace SP.Historia
                 || pad != null && pad.buttonSouth.wasPressedThisFrame
                 // el clic sobre SALTAR (franja de arriba) lo atiende el boton
                 || mouse != null && mouse.leftButton.wasPressedThisFrame && mouse.position.ReadValue().y < Screen.height * 0.89f;
+            // Con el dedo: el toque avanza igual que el clic; si el navegador lo repite como clic un instante despues, no cuenta dos veces.
+            var dedo = Touchscreen.current;
+            if (dedo != null && dedo.primaryTouch.press.wasPressedThisFrame)
+            {
+                ultimoToque = Time.unscaledTime;
+                avanzar |= dedo.primaryTouch.position.ReadValue().y < Screen.height * 0.89f;
+            }
+            else if (mouse != null && mouse.leftButton.wasPressedThisFrame && Time.unscaledTime - ultimoToque < 0.5f) avanzar = false;
             bool saltar = pad != null && pad.buttonNorth.wasPressedThisFrame;
             Tick(UiDeHistoria.Paso, avanzar, saltar);
         }

@@ -154,9 +154,92 @@ namespace SP.Presentation
             SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.CargaTiempo,
                 ("escena", destino), ("segundos", Mathf.Round(SegundosDeCarga * 100f) / 100f), ("golpes", golpes));
 
-            // Entra sola, fundiendo a negro; la escena nueva aparece desde negro.
             Terminada = true;
-            SP.UI.Transiciones.CambiarDeEscena(() => op.allowSceneActivation = true);
+            var lienzo = Lienzo != null ? Lienzo.GetComponentInParent<Canvas>() : null;
+            if (regla.SinMinimo || lienzo == null) { SP.UI.Transiciones.CambiarDeEscena(() => op.allowSceneActivation = true); yield break; }
+            yield return QuedarseEncima(lienzo.rootCanvas, op);
+        }
+
+        // Fase 4 (A4): la escena se activa DEBAJO de esta pantalla, que se queda al menos SegundosEncima con el juego (o la cinematica) ya
+        // corriendo atras, y se va con un fundido. De paso tapa los cuadros largos del arranque. Lo que se aprieta sigue siendo del boxeador.
+        public const float SegundosEncima = 2f, TopeEncima = 6f, TopeDeTrabajo = 12f, CuadroParejo = 0.1f;
+        public const string NombreEncima = "PantallaDeCarga";
+        public static bool Encima { get; private set; }
+        public static float UltimosSegundosEncima { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ReiniciarEncima() { Encima = false; UltimosSegundosEncima = 0f; }
+
+        // True cuando ya se puede mostrar el juego: paso el minimo y los ultimos cuadros salieron parejos (o se llego al tope).
+        public static bool PuedeIrse(float segundos, int cuadrosParejos) => segundos >= SegundosEncima && (cuadrosParejos >= 5 || segundos >= TopeEncima);
+
+        IEnumerator QuedarseEncima(Canvas lienzo, AsyncOperation op)
+        {
+            transform.SetParent(null); DontDestroyOnLoad(gameObject);
+            lienzo.transform.SetParent(null); DontDestroyOnLoad(lienzo.gameObject);
+            lienzo.gameObject.name = NombreEncima;   // HudGuardado y las cinematicas no la apagan
+            lienzo.sortingOrder = 31000;             // arriba de todo menos el velo negro
+            encima = lienzo;
+            var grupo = lienzo.gameObject.AddComponent<CanvasGroup>();
+            Encima = SP.Core.TrabajoDeArranque.Tapado = true;
+            TomarEntradas(true);
+            op.allowSceneActivation = true;
+            while (!op.isDone) yield return null;
+            var escena = SceneManager.GetActiveScene();
+            yield return null;
+            float desde = Time.realtimeSinceStartup, previo = desde;
+            int parejos = 0;
+            float activa = desde;
+            // Primero termina de armarse el nivel (decorado, sonidos, piletas); recien ahi arranca la cinematica y corren los 2 s.
+            while (SP.Core.TrabajoDeArranque.Hay && Time.realtimeSinceStartup - activa < TopeDeTrabajo && SceneManager.GetActiveScene() == escena) yield return null;
+            SP.Core.TrabajoDeArranque.Tapado = false;
+            desde = previo = Time.realtimeSinceStartup;
+            while (!PuedeIrse(Time.realtimeSinceStartup - desde, parejos) && SceneManager.GetActiveScene() == escena)
+            {
+                yield return null;
+                float ahora = Time.realtimeSinceStartup;
+                parejos = ahora - previo <= CuadroParejo ? parejos + 1 : 0;
+                previo = ahora;
+            }
+            UltimosSegundosEncima = Time.realtimeSinceStartup - desde;
+            TomarEntradas(false);
+            Encima = false;
+            SP.UI.Transiciones.Avisar(SP.UI.Transiciones.Tipo.EscenaEntra);
+            const float Fundido = 0.35f;
+            for (float t = 0f; t < Fundido && SceneManager.GetActiveScene() == escena; t += Mathf.Min(Time.unscaledDeltaTime, 0.05f)) { grupo.alpha = 1f - t / Fundido; yield return null; }
+            Destroy(gameObject);
+        }
+
+        Canvas encima;
+        bool tomadas;
+
+        void OnDestroy()
+        {
+            TomarEntradas(false);
+            if (encima != null) { Encima = SP.Core.TrabajoDeArranque.Tapado = false; Destroy(encima.gameObject); }
+        }
+
+        // Mientras esta encima, clics y teclas no llegan al juego de atras (saltearian la cinematica o dispararian): se leen aca y van al boxeador.
+        void TomarEntradas(bool tomar)
+        {
+            if (tomar == tomadas) return;
+            tomadas = tomar;
+            if (tomar) UnityEngine.InputSystem.InputSystem.onEvent += AlEntrar; else UnityEngine.InputSystem.InputSystem.onEvent -= AlEntrar;
+            // Lo que quedo apretado al cambiar de dueño no llega como soltado: se parte de cero.
+            foreach (var d in UnityEngine.InputSystem.InputSystem.devices) UnityEngine.InputSystem.InputSystem.ResetDevice(d);
+        }
+
+        float ultimoGolpe;
+        void AlEntrar(UnityEngine.InputSystem.LowLevel.InputEventPtr e, UnityEngine.InputSystem.InputDevice d)
+        {
+            if (!e.IsA<UnityEngine.InputSystem.LowLevel.StateEvent>() && !e.IsA<UnityEngine.InputSystem.LowLevel.DeltaStateEvent>()) return;
+            // Al reiniciar los aparatos llega un estado en cero: tambien se consume sin efecto.
+            if (Boxeo != null && Time.realtimeSinceStartup - ultimoGolpe > 0.12f && UnityEngine.InputSystem.InputControlExtensions.HasButtonPress(e))
+            {
+                ultimoGolpe = Time.realtimeSinceStartup;
+                Boxeo.Pegar(d is UnityEngine.InputSystem.Keyboard ? SP.UI.Carga.Golpe.Patada : SP.UI.Carga.Golpe.Punio);
+            }
+            e.handled = true;
         }
 
         // ---------------------------------------------------------------- ficha de "como se juega" (sub39) y boxeador (fase 3)
