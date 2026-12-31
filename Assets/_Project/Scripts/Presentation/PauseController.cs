@@ -355,6 +355,8 @@ namespace SP.Presentation
             SP.UI.ButtonSfx.Attach(btn);
         }
 
+        // 0,72 dejaba leer los carteles del juego mezclados con el menu (el titulo "SAL NEGRA / CAPITULO 1" bajo "PAUSA").
+        public const float OpacidadDelVelo = 0.93f;
         Image velo;
         BotonDePausaTactil botonTactil;
         public BotonDePausaTactil BotonTactil => botonTactil;
@@ -362,7 +364,7 @@ namespace SP.Presentation
         void LateUpdate()
         {
             bool ver = IsPaused || (settingsPanel != null && settingsPanel.activeSelf) || (controlsPanel != null && controlsPanel.activeSelf);
-            if (ver && velo == null) { velo = SP.UI.UiKit.Velo(transform, "VeloDePausa", 0.72f); velo.transform.SetAsFirstSibling(); }
+            if (ver && velo == null) { velo = SP.UI.UiKit.Velo(transform, "VeloDePausa", OpacidadDelVelo); velo.transform.SetAsFirstSibling(); }
             if (velo != null && velo.enabled != ver) { velo.enabled = ver; velo.raycastTarget = ver; }
             AjustarHudAlAnchoDeLaPantalla();
             AjustarLienzoDePausa();
@@ -696,6 +698,7 @@ namespace SP.Presentation
                 if (rotuloDeSalidaDeFabrica == null) rotuloDeSalidaDeFabrica = textoDeSalida.text;
                 string r = anf != null ? anf.RotuloDeSalida : null;
                 textoDeSalida.text = string.IsNullOrEmpty(r) ? rotuloDeSalidaDeFabrica : r;
+                SP.UI.TildesDeInterfaz.Poner(pausePanel.transform);
             }
             if (anf == null) return;
             var cont = BuscarHijo.Ruta(pausePanel.transform, "ContinueButton") as RectTransform;
@@ -962,7 +965,7 @@ namespace SP.Presentation
             Ocultar(pausePanel);
             Mostrar(confirmExitPanel);
             var anf = Pausa.Anfitrion;
-            string salida = anf != null && !string.IsNullOrEmpty(anf.RotuloDeSalida) ? anf.RotuloDeSalida : "VOLVER AL MENU";
+            string salida = anf != null && !string.IsNullOrEmpty(anf.RotuloDeSalida) ? anf.RotuloDeSalida : "VOLVER AL MENÚ";
             SP.UI.UiKit.Confirmar(confirmExitPanel, "¿Querés salir?\nSe pierde el progreso sin guardar.", "SEGUIR JUGANDO", salida);
         }
 

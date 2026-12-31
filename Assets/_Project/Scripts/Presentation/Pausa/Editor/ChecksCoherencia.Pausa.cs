@@ -420,6 +420,13 @@ namespace SP.EditorTools
                 var pc = p.Pc;
                 pc.Abrir(Pausa.PorTecla);
                 p.Medir(960, 540);
+                // Correcciones pedidas tras mirar las capturas: tilde en la salida, nada del juego legible detras del menu y
+                // ningun boton de desarrollo en la pausa del jugador.
+                var salidaDeCampana = pc.PanelDePausa.transform.Find("MenuButton").GetComponentInChildren<Text>(true).text;
+                if (salidaDeCampana != "VOLVER AL MENÚ") f.Add("el boton de salida de la pausa dice '" + salidaDeCampana + "' (va con tilde)");
+                if (PauseController.OpacidadDelVelo < 0.9f) f.Add("el velo de la pausa deja leer el juego detras del menu (" + PauseController.OpacidadDelVelo + ")");
+                foreach (var b in pc.PanelDePausa.GetComponentsInChildren<Button>(true))
+                    if (b.GetComponentsInChildren<Text>(true).Any(t => t.text.Contains("VFX"))) f.Add("la pausa del jugador muestra el boton de desarrollo '" + b.name + "'");
                 var antes = pc.PanelDePausa.transform.Cast<Transform>().OfType<RectTransform>().ToDictionary(r => r, r => (r.anchoredPosition, r.sizeDelta));
                 var vertical = p.Medir(390, 844);
                 foreach (var x in RevisarColumna(p.Lienzo, pc.PanelDePausa, vertical)) f.Add("campana en vertical: pausa: " + x);

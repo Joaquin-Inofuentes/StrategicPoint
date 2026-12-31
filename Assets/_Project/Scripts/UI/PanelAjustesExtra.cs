@@ -220,6 +220,7 @@ namespace SP.UI
             RefrescarTutorialesDeModos(panel);
             RefrescarContenido(panel);
             RefrescarEstadisticas(panel);
+            TildesDeInterfaz.Poner(panel);   // al final: los rotulos de arriba se escriben sin tildes (claves de idioma)
             Poner(panel, BotonCalidad, SP.Core.Loc.T(AjustesDeJuego.TextoCalidad()));
             Poner(panel, BotonIluminacion, SP.Core.Loc.T(AjustesDeJuego.TextoIluminacion()));
             Poner(panel, BotonBrillo, AjustesDeJuego.TextoBrillo());

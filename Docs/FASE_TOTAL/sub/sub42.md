@@ -136,6 +136,24 @@ Tabla por escena del recorrido con Esc real: `sub42_pausa_escenas.tsv`; por tama
   **No se sabe** si en Chromium alcanza: lo probé con la captura simulada, no en el navegador.
 - REINICIAR de catástrofes carga por `SceneLoader` (prueba de la sesión de la carga).
 
+### Correcciones tras mirar las capturas (sesión principal, 07:15 de Buenos Aires)
+
+1. **Nada del juego mezclado con el menú**: el velo de la pausa pasa de 0,72 a 0,93 de opacidad (`PauseController.OpacidadDelVelo`).
+   El cartel "SAL NEGRA / CAPÍTULO 1" vive en un lienzo por debajo del de la pausa: no lo oculto, queda tapado. Captura:
+   `salnegra_pausa_*.jpg` (los carteles de atrás apenas se adivinan). En esa captura el título grande ya se había ido; no lo vi
+   justo debajo de "PAUSA" con el velo nuevo.
+2. **Botón EFECTOS VFX fuera de la pausa del jugador.** Era del paquete de efectos (`E_VFX/.../SpPauseMenuHook`): abría un panel
+   de opciones de efectos visuales con vista previa. El panel sigue existiendo y se abre con **F6**; el botón en la pausa solo
+   aparece si el juego arranca con el argumento `-efectosvfx`.
+3. **Tildes**: `UI/TildesDeInterfaz.cs` muestra bien escritos VOLVER AL MENÚ, Música, Efectos de cámara, RESOLUCIÓN, ILUMINACIÓN,
+   GRÁFICOS, SUBTÍTULOS, TAMAÑO SUBTÍTULOS. Los textos guardados en escenas y prefab siguen sin tilde (son las claves de la tabla
+   de idioma, que compara sin tildes): no rehice escenas. Ninguna prueba comparaba esos textos; no hubo que tocar esperados.
+   **No revisé** los textos de la tabla de CONTROLES ni los rótulos en inglés.
+4. **CONFIGURACIONES en celular: no lo hice.** Sigue declarado abajo (desplazamiento o pestañas).
+
+Comprobado en TOT-PAUSA-TODO-ENTRA (tilde de la salida, opacidad del velo, sin botón de efectos). Sobre el último commit: compila,
+suite exit 0, TOT-PAUSA 7/7, TOT-UI 7/7, recorrido de escenas 28 bien.
+
 ## Lo que no está bien o no se sabe
 
 - **No probé nada en un navegador.** No hice el build web (así lo pedía el encargo). Todo lo de "sin tecla" está probado con la
