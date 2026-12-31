@@ -129,6 +129,8 @@ namespace SP.EditorTools
             string modo = s != null ? "secuencia" : "clasico";
             yield return Boton(false, 10);
             float normal = camara.fieldOfView;
+            Foto(camara, escena + "_normal");
+            if (s == null) Diagnosticar(escena + " sin zoom", camara);
             yield return Boton(true, 20);
             float conZoom = camara.fieldOfView;
             // Las campañas abren con un cartel o una entrada que todavia no lee el raton: se insiste hasta 30 s de juego.
@@ -143,6 +145,7 @@ namespace SP.EditorTools
             if (s != null) s.Hud.Cursor.Impacto(false);
             yield return Cuadros(1);
             Foto(camara, escena + "_zoom");
+            if (s == null) Diagnosticar(escena + " con zoom", camara);
             yield return Boton(false, 25);
             float suelto = camara.fieldOfView;
 
@@ -170,6 +173,44 @@ namespace SP.EditorTools
             if (!zoomOk || !desgasteOk) fallas++;
             Fila(escena, modo, normal, conZoom, suelto, vehiculos, gastados, zoomOk && desgasteOk ? "OK" : "FALLA " + (zoomOk ? "desgaste" : "zoom"));
             if (s == null) { yield return EnTorreta(escena, camara); yield return EnTanque(escena, camara); }
+        }
+
+        // Que hay en la mira y que dibujos forman una franja alta y angosta, y a que distancia esta la camara del soldado poseido.
+        static void Diagnosticar(string donde, Camera cam)
+        {
+            var dr = PlayerInputDriver.Activo;
+            var yo = dr != null && dr.Brain != null ? dr.Brain.Current : null;
+            var b = new StringBuilder("[F4Diag] " + donde);
+            if (yo != null) b.Append($" yo={yo.name} camara_a_yo={(cam.transform.position - yo.transform.position).ToString("0.00")} ads={dr.Rig.AdsBlend:0.00}");
+            if (Physics.Raycast(cam.ViewportPointToRay(new Vector3(0.5f, 0.5f)), out var h, 200f))
+                b.Append($" | mira: {Ruta(h.collider.transform)} a {h.distance:0.0} m");
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+            {
+                if (!r.enabled) continue;
+                var bb = r.bounds;
+                float x0 = 9f, x1 = -9f, y0 = 9f, y1 = -9f; bool delante = false;
+                for (int i = 0; i < 8; i++)
+                {
+                    var p = cam.WorldToViewportPoint(bb.center + Vector3.Scale(bb.extents, new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1)));
+                    if (p.z <= cam.nearClipPlane) continue;
+                    delante = true; x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); y0 = Mathf.Min(y0, p.y); y1 = Mathf.Max(y1, p.y);
+                }
+                if (delante && x0 > 0.55f && x1 < 1.05f && y1 - y0 > 0.35f && x1 - x0 < 0.2f)
+                    b.Append($" | franja: {Ruta(r.transform)} [{r.GetType().Name}] x={x0:0.00}-{x1:0.00} y={y0:0.00}-{y1:0.00}");
+            }
+            var cerca = new List<Renderer>();
+            foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude))
+                if (r.enabled && r.isVisible && r.bounds.SqrDistance(cam.transform.position) < 1.5f * 1.5f && !(r is ParticleSystemRenderer)) cerca.Add(r);
+            foreach (var r in cerca.Take(30))
+                b.Append($" | cerca: {Ruta(r.transform)} capa={LayerMask.LayerToName(r.gameObject.layer)} mat={(r.sharedMaterial != null ? r.sharedMaterial.shader.name : "-")} tam={r.bounds.size.ToString("0.00")} en={cam.transform.InverseTransformPoint(r.bounds.center).ToString("0.00")}");
+            Debug.Log(b.ToString());
+        }
+
+        static string Ruta(Transform t)
+        {
+            var n = t.name;
+            while ((t = t.parent) != null) n = t.name + "/" + n;
+            return n;
         }
 
         static IEnumerator EnTorreta(string escena, Camera camara)
@@ -238,6 +279,7 @@ namespace SP.EditorTools
             var go = new GameObject("CamaraDeRetrato", typeof(Camera));
             var cam = go.GetComponent<Camera>();
             cam.enabled = false; cam.fieldOfView = 45f;
+            DesgasteVisual.DistanciaDeAnimacion = 2000f;   // la lamina mira de cerca vehiculos que estan lejos del jugador
             var rt = new RenderTexture(960, 540, 24);
             var hoja = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
             for (int i = 0; i < 4; i++)
@@ -256,6 +298,7 @@ namespace SP.EditorTools
             hoja.Apply();
             File.WriteAllBytes(Carpeta + "/" + escena + "_vehiculos.jpg", hoja.EncodeToJPG(75));
             cam.targetTexture = null;
+            DesgasteVisual.DistanciaDeAnimacion = 220f;
             UnityEngine.Object.Destroy(go); rt.Release();
         }
 

@@ -101,7 +101,17 @@ namespace SP.Actors
         public void SetBodyVisible(bool visible)
         {
             if (bodyRenderers == null) bodyRenderers = GetComponentsInChildren<Renderer>(true);
-            foreach (var r in bodyRenderers) if (r != null) r.enabled = visible;
+            var pivote = PivoteDelArma();
+            foreach (var r in bodyRenderers) if (r != null) r.enabled = visible && r.transform != pivote;
+        }
+
+        // El cubo "WeaponVisual" es solo el pivote del arma y nunca se dibuja (WeaponHolder lo apaga). Prenderlo con el resto del
+        // cuerpo lo dejaba a centimetros del ojo al apuntar: una barra enorme de color junto al arma.
+        Transform PivoteDelArma()
+        {
+            var wh = GetComponent<SP.Combat.WeaponHolder>();
+            Transform arma = wh != null && wh.WeaponVisualRenderer != null ? wh.WeaponVisualRenderer.transform : null;
+            return arma != null ? arma : transform.Find("WeaponVisual");
         }
 
         // Primera persona apuntando: se oculta el cuerpo (la camara esta en la cabeza) pero
@@ -110,13 +120,12 @@ namespace SP.Actors
         {
             if (!conservarArma) { SetBodyVisible(visible); return; }
             if (bodyRenderers == null) bodyRenderers = GetComponentsInChildren<Renderer>(true);
-            var wh = GetComponent<SP.Combat.WeaponHolder>();
-            Transform arma = wh != null && wh.WeaponVisualRenderer != null ? wh.WeaponVisualRenderer.transform : null;
-            if (arma == null) arma = transform.Find("WeaponVisual");
+            var arma = PivoteDelArma();
             foreach (var r in bodyRenderers)
             {
                 if (r == null) continue;
-                bool esArma = arma != null && (r.transform == arma || r.transform.IsChildOf(arma));
+                if (r.transform == arma) { r.enabled = false; continue; }
+                bool esArma = arma != null && r.transform.IsChildOf(arma);
                 r.enabled = esArma || visible;
             }
         }
