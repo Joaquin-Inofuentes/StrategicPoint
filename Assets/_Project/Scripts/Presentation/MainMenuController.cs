@@ -43,6 +43,7 @@ namespace SP.Presentation
             var ambienteBtn = SP.Ambiente.MenuDeTemporal.Colocar(canvasRoot, playBtn);
             var rtsBtn = SP.Rts.MenuRts.Agregar(canvasRoot, playBtn);
             botonModos = SP.UI.Modos.PantallaDeModos.Instalar(this, canvasRoot, playBtn, mobaBtn, ambienteBtn, rtsBtn);   // MODOS junta las entradas de cada modo
+            SP.UI.CreditosDeMenu.Agregar(canvasRoot, playBtn);
             foreach (Transform hijo in canvasRoot)
                 if (hijo.name == "Consejo") Legible(hijo, 17, new Color(0.82f, 0.86f, 0.93f));
                 else if (hijo.name == "Subtitulo") Legible(hijo, 19, new Color(0.80f, 0.87f, 0.98f));
