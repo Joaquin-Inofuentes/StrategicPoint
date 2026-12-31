@@ -27,5 +27,10 @@ Bandera y olas usan el mismo mando y quedaron como estaban.
 ## Red
 `probar_campana.sh` 401, 402, 405 y 407: OK.
 
+## Portón (`--rapido`)
+- Rojas además de las conocidas: `TOT-HIS-CAMPANA` (cambió la huella del código; hay que correr `JugarCampana`, unos 25 min) y dos de la suite que ya venían de la base (`Resources.Load` en `UI/Inicio/Estilo.cs`, `Transform.Find` 147 de 143).
+- `TOT-RTS-PARIDAD` y `TOT-RTS-RIVAL`: medidas de nuevo (64 partidas, azul gana 45 %), verdes. Tutorial de RTS jugado: 8 de 8 pasos.
+- Entrada simulada de RTS (`-rtsentrada`): todos los controles OK; sale con 1 por un error del shader SSAO al dibujar sin placa de video.
+
 ## Archivos de otras áreas
 `Ai/AiBrain.Tactica.cs` (en puestos nadie sigue solo), `Player/PlayerInputDriver.Radial.cs` (gancho de [Q]), `Red/Campana/CoopDeCampana.Ordenes.cs` (aviso de orden cancelada), `Tutorial/Modos/ModoRts.cs`. `Dominio/` pasó a esta área por decisión del coordinador.
