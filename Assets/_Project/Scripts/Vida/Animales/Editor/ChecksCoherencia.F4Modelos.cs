@@ -30,6 +30,25 @@ namespace SP.EditorTools
             return f;
         }
 
+        // Todos los tanques (los del juego y los de Mil): ninguna pieza suelta en el aire ni solidos con las caras para adentro.
+        [Coherencia("F4-G-TANQUES")]
+        static List<string> F4GeometriaDeTanques()
+        {
+            var f = new List<string>(); int n = 0;
+            foreach (var (id, ruta) in GeometriaDeVehiculos.Tanques())
+            {
+                var go = GeometriaDeVehiculos.Instanciar(ruta);
+                if (go == null) { f.Add(id + ": falta el prefab"); continue; }
+                var sueltas = new List<string>(); var invertidas = new List<string>();
+                GeometriaDeVehiculos.Revisar(go, sueltas, invertidas);
+                foreach (var x in sueltas) f.Add(id + " suelta: " + x);
+                foreach (var x in invertidas) f.Add(id + " invertida: " + x);
+                Object.DestroyImmediate(go); n++;
+            }
+            if (n < 38) f.Add("solo se revisaron " + n);
+            return f;
+        }
+
         // Cada animal del catalogo, con la capsula apagada como la deja la fauna de paisaje: el tiro de un soldado le saca vida y lo mata.
         [Coherencia("F4-G-DANO")]
         static List<string> F4DanoALaFauna()

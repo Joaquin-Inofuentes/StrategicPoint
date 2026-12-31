@@ -188,6 +188,14 @@ namespace SP.EditorTools
                 var b = Caja(go);
                 go.transform.position -= Vector3.up * b.min.y;
                 Foto("tanque", id, nombre, go, new Vector3(1f, 0.45f, 0.7f));
+                if (Arg("-vistas") != null)
+                {
+                    figura.SetActive(false); var cj = Caja(go);
+                    Disparar(cj, new Vector3(1f, 0.001f, 0f).normalized, salida + "/v_" + id + "_lado.png");
+                    Disparar(cj, new Vector3(0f, 0.15f, 1f).normalized, salida + "/v_" + id + "_frente.png");
+                    Disparar(cj, new Vector3(-0.6f, 0.9f, -1f).normalized, salida + "/v_" + id + "_atras.png");
+                    figura.SetActive(true);
+                }
                 UnityEngine.Object.DestroyImmediate(go);
             }
         }
@@ -206,6 +214,25 @@ namespace SP.EditorTools
                 UnityEngine.Object.DestroyImmediate(padre);
             }
         }
+
+        // Para revisar geometria: cada renderer con su caja y triangulos. -executeMethod SP.EditorTools.LaminaDeModelos.Listar -ids <ruta de prefab>
+        public static void Listar()
+        {
+            foreach (var ruta in Arg("-ids").Split(','))
+            {
+                var go = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(ruta));
+                foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+                {
+                    var b = r.bounds; var mf = r.GetComponent<MeshFilter>(); int tris = 0;
+                    if (mf != null && mf.sharedMesh != null) for (int i = 0; i < mf.sharedMesh.subMeshCount; i++) tris += (int)mf.sharedMesh.GetIndexCount(i) / 3;
+                    Debug.Log($"[Listar] {go.name} {Camino(r.transform)} on={r.enabled && r.gameObject.activeInHierarchy} tris={tris} min={b.min.ToString("F2")} max={b.max.ToString("F2")}");
+                }
+                foreach (var t in go.GetComponentsInChildren<Transform>(true))
+                    if (t.name == "Muzzle" || t.name.EndsWith("Eye") || t.name.EndsWith("Point")) Debug.Log($"[Listar] {go.name} {Camino(t)} pos={t.position.ToString("F2")}");
+                UnityEngine.Object.DestroyImmediate(go);
+            }
+        }
+        static string Camino(Transform t) => t.parent == null ? t.name : Camino(t.parent) + "/" + t.name;
 
         static void Soldados()
         {

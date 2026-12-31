@@ -553,6 +553,7 @@ namespace SP.EditorTools
         public static void AplicarVisualesVehiculo(GameObject veh)
         {
             if (veh == null) return;
+            ApoyarMetralleta(veh);
 
             var cuerpoPrefab = CargarPrefab("P_Veh_Tanque_Cuerpo");
             ReemplazarVisualEnCollider(veh, cuerpoPrefab);
@@ -622,6 +623,44 @@ namespace SP.EditorTools
                 v.transform.localRotation = Quaternion.identity;
                 v.transform.localScale = EscalaInversa(barrel) * factorTorreta;
             }
+        }
+
+        // La ametralladora lateral del blindado era una caja suelta en el aire al costado de la torreta: un pie fijo al casco y un brazo que
+        // gira con ella la apoyan. Sin colisionadores y con el material de la propia ametralladora.
+        public static void ApoyarMetralleta(GameObject veh)
+        {
+            var mount = veh.transform.Find("MetralletaMount");
+            var pivote = mount != null ? mount.Find("MetralletaPivot") : null;
+            var visual = pivote != null ? pivote.Find("MetralletaVisual") : null;
+            var casco = veh.GetComponent<BoxCollider>();
+            if (visual == null || casco == null || mount.Find("SoporteDeMetralleta") != null) return;
+            var arma = visual.GetComponent<Renderer>().bounds;
+            float cubierta = veh.transform.TransformPoint(casco.center + Vector3.up * casco.size.y * 0.5f).y;
+            var p = pivote.position;
+            void Pieza(string nombre, Transform padre, Vector3 desde, Vector3 hasta, float grosor)
+            {
+                var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                g.name = nombre;
+                Object.DestroyImmediate(g.GetComponent<Collider>());
+                var d = hasta - desde;
+                g.transform.SetPositionAndRotation((desde + hasta) * 0.5f, Quaternion.LookRotation(d.normalized, Mathf.Abs(d.normalized.y) > 0.9f ? Vector3.forward : Vector3.up));
+                g.transform.localScale = new Vector3(grosor, grosor, d.magnitude + grosor);
+                g.transform.SetParent(padre, true);
+                g.GetComponent<Renderer>().sharedMaterial = visual.GetComponent<Renderer>().sharedMaterial;
+            }
+            var cabeza = new Vector3(p.x, arma.center.y, p.z);
+            Pieza("SoporteDeMetralleta", mount, new Vector3(p.x, cubierta - 0.3f, p.z), cabeza, 0.09f);
+            Pieza("BrazoDeMetralleta", pivote, cabeza, new Vector3(arma.center.x, arma.center.y, arma.min.z + 0.05f), 0.07f);
+        }
+
+        // -executeMethod SP.EditorTools.WorldArtPipeline.ApoyarMetralletaDelPrefab -quit
+        public static void ApoyarMetralletaDelPrefab()
+        {
+            const string ruta = "Assets/_Project/Prefabs/P_Vehicle_Blindado.prefab";
+            var go = PrefabUtility.LoadPrefabContents(ruta);
+            ApoyarMetralleta(go);
+            PrefabUtility.SaveAsPrefabAsset(go, ruta);
+            PrefabUtility.UnloadPrefabContents(go);
         }
 
         // Piso modular en vez del plano gris: se mide UN tile y se llena
