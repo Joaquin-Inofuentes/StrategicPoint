@@ -13,6 +13,7 @@ namespace SP.UI.Lobby
     public sealed class ServicioDeLobby : MonoBehaviour
     {
         public const string EscenaDelMenu = "SC_MainMenu", ArgumentoDePrueba = "-redlobby";
+        public static IdentidadDeCliente IdentidadDePrueba;
         static ServicioDeLobby activo;
         public static ServicioDeLobby Activo => activo;
         public NucleoDeLobby Nucleo { get; private set; }
@@ -43,7 +44,7 @@ namespace SP.UI.Lobby
 
         void Awake()
         {
-            Nucleo = new NucleoDeLobby();
+            Nucleo = new NucleoDeLobby(null, IdentidadDePrueba);
             Avisos = AvisosDeInvitacion.Crear(transform, Nucleo);
             // La sala dio el lugar: hace falta la pantalla del lobby, este donde este.
             Nucleo.Bus.Suscribir<HayQueEntrar>(_ => { if (PantallaDeLobby.Abierta == null && MainMenuController.Activo != null) PantallaDeLobby.Abrir(MainMenuController.Activo.transform.parent, 1, true); });
