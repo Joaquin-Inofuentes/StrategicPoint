@@ -307,11 +307,12 @@ namespace SP.EditorTools
         static IEnumerator CinematicaDeZombis()
         {
             SceneManager.LoadScene("SC_Zombi_N1");
-            SP.Zombis.JuegoZombi zombi = null;
-            for (int i = 0; i < 1500 && (zombi == null || !zombi.EnCinematica); i++) { yield return null; zombi = UnityEngine.Object.FindAnyObjectByType<SP.Zombis.JuegoZombi>(); }
+            // En solitario el capitulo lo corre SalNegraDirector (la escuadra); JuegoZombi queda para el cooperativo.
+            SP.Zombis.SalNegraDirector director = null;
+            for (int i = 0; i < 1500 && (director == null || director.Cine == null || !director.Cine.Activa); i++) { yield return null; director = UnityEngine.Object.FindAnyObjectByType<SP.Zombis.SalNegraDirector>(); }
             var mal = new List<string>();
             bool abre = false;
-            if (zombi == null || !zombi.EnCinematica) mal.Add("no hubo cinematica");
+            if (director == null || director.Cine == null || !director.Cine.Activa) mal.Add("no hubo cinematica");
             else
             {
                 yield return Cuadros(20);
@@ -320,14 +321,14 @@ namespace SP.EditorTools
                 abre = pc != null && pc.IsPaused;
                 if (abre) { mal = ChecksCoherencia.RevisarPausaF4(pc); ScreenCapture.CaptureScreenshot(Capturas + "/cinematica_zombis.png"); }
                 yield return Cuadros(200);
-                if (!zombi.EnCinematica) mal.Add("la cinematica termino con la pausa abierta");
+                if (!director.Cine.Activa) mal.Add("la cinematica termino con la pausa abierta");
                 yield return Esc();
                 if (pc != null && pc.IsPaused) mal.Add("Esc no la cierra");
             }
             foreach (var x in mal) Debug.LogError("[PausaEscenas] cinematica: " + x);
             bool bien = abre && mal.Count == 0;
             if (!bien) fallas++;
-            Fila("cinematica (SC_Zombi_N1)", "anfitrion JuegoZombi", 20, abre ? "si" : "NO", "", "", "", "", "", "", bien ? "bien" : "FALLA " + string.Join("; ", mal));
+            Fila("cinematica (SC_Zombi_N1)", "SalNegraDirector", 20, abre ? "si" : "NO", "", "", "", "", "", "", bien ? "bien" : "FALLA " + string.Join("; ", mal));
         }
 
         static IEnumerator Una(string escena)
