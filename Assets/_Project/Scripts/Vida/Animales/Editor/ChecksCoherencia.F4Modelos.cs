@@ -12,6 +12,24 @@ namespace SP.EditorTools
 {
     public static partial class ChecksCoherencia
     {
+        // Los cuatro de la escuadra zombi (Sal Negra y arenas de olas usan las mismas clases) nacen con cuerpo dibujado, no solo con armas.
+        // El corte de la cinematica, que dejaba a uno sin cuerpo, se juega en PartidaDeSalNegra -teclado (paso 2).
+        [Coherencia("F4-G-CUERPO")]
+        static List<string> F4CuerpoDeLosCuatro()
+        {
+            var f = new List<string>();
+            var aliado = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/_Project/Prefabs/P_Soldier_Ally.prefab");
+            for (int i = 0; i < 4; i++)
+            {
+                var s = FabricaDeSoldados.Crear(new PedidoDeSoldado { Prefab = aliado, Nombre = "Soldado_" + (i + 1), Bando = TeamId.Player, Clase = SP.Zombis.SalNegraDirector.Clases[i], Vida = 100, Punto = new Vector3(i * 2f, 0f, 0f), Rumbo = Quaternion.identity, RadioDeMalla = 0.01f });
+                var piel = s.GetComponentInChildren<SkinnedMeshRenderer>(true);
+                if (piel == null || !piel.enabled || !piel.gameObject.activeInHierarchy || piel.sharedMesh == null || piel.sharedMesh.vertexCount < 100 || piel.sharedMaterial == null) f.Add(s.Clase + ": sin cuerpo");
+                Object.DestroyImmediate(s.gameObject);
+            }
+            ActorRegistry.Clear();
+            return f;
+        }
+
         // Cada animal del catalogo, con la capsula apagada como la deja la fauna de paisaje: el tiro de un soldado le saca vida y lo mata.
         [Coherencia("F4-G-DANO")]
         static List<string> F4DanoALaFauna()

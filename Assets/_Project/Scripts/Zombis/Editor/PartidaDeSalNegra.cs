@@ -114,6 +114,10 @@ namespace SP.EditorTools
             else if (Time.time - inicio > tope || EditorApplication.timeSinceStartup - empezoReal > 1500) Cerrar(d, "TOPE DE TIEMPO en " + fase);
         }
 
+        // F4-G: cada soldado con su cuerpo dibujado (no solo las armas de la mano y la espalda).
+        static bool ConCuerpo(SupervivienteZombi s) => s.Cuerpo.GetComponentsInChildren<SkinnedMeshRenderer>(true).Any(r => r.enabled && r.gameObject.activeInHierarchy && r.sharedMesh != null && r.sharedMesh.vertexCount > 100);
+        static string SinCuerpo(NivelZombi n) => string.Concat(n.Supervivientes.Where(x => !ConCuerpo(x)).Select(x => " (sin cuerpo: " + x.Nombre + ")"));
+
         // "-teclado": lo que el bot no ejercita. Salta la cinematica con [ESPACIO], abre la puerta con [E], cambia de cuerpo, cae y lo levantan.
         static bool Teclado => Array.IndexOf(Environment.GetCommandLineArgs(), "-teclado") >= 0;
         static int paso;
@@ -135,7 +139,7 @@ namespace SP.EditorTools
             switch (paso)
             {
                 case 1: Teclas(UnityEngine.InputSystem.Key.Space); Paso(!d.Cine.Activa, "la cinematica se salta con espacio", 5f); break;
-                case 2: Paso(mando != null && mando.enabled && mando.Brain.Current == d.Yo.Cuerpo && d.Yo.Nombre == "Ines", "se maneja a Ines con el mando de la campana", 3f); break;
+                case 2: Paso(mando != null && mando.enabled && mando.Brain.Current == d.Yo.Cuerpo && d.Yo.Nombre == "Ines" && n.Supervivientes.All(ConCuerpo), "se maneja a Ines con el mando de la campana y los cuatro tienen cuerpo" + SinCuerpo(n), 3f); break;
                 case 3:
                     if (t < 0.1f) d.Yo.Teletransportar(n.PuertaInicio.transform.position - Vector3.forward * 1.2f + Vector3.up * 0.3f);
                     else Teclas(UnityEngine.InputSystem.Key.E);
