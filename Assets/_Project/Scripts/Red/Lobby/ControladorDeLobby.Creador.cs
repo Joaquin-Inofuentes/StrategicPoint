@@ -60,6 +60,7 @@ namespace SP.Red.Lobby
             foreach (var m in Sala.Personas)
             {
                 if (m.ClientId == Yo.ClientId) continue;
+                if (!antes.Exists(x => x.ClientId == m.ClientId)) instanciaAdentro[m.ClientId] = instanciaVista.TryGetValue(m.ClientId, out int vista) ? vista : int.MaxValue;   // sin haberlo visto no se puede comparar: decide la sala
                 bool reservado = reservas.Remove(m.ClientId);
                 if (!invitaciones.TryGetValue(m.ClientId, out var r)) continue;
                 if (r.Estado == EstadoDeInvitacion.SENDING || r.Estado == EstadoDeInvitacion.PENDING)
@@ -154,7 +155,7 @@ namespace SP.Red.Lobby
                 canal?.Enviar(r.Par, ProtocoloDeLobby.Simple(MensajeDeLobby.Cancelar, r.InviteId, motivo));
                 Pasar(r, EstadoDeInvitacion.CANCELLED);
             }
-            invitaciones.Clear(); reservas.Clear(); proximoATodos = double.NegativeInfinity;
+            invitaciones.Clear(); reservas.Clear(); instanciaAdentro.Clear(); proximoATodos = double.NegativeInfinity;
         }
     }
 }

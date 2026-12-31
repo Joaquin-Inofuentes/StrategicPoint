@@ -11,7 +11,7 @@
 | Espera con boxeo, quiénes están y quién es el dueño | sí | F4-I-24, cuatro procesos | |
 | Carteles con Aceptar, Rechazar, creador, cupo y barra (hasta 3) | sí | F4-I-25, F4-I-06, cuatro procesos | nadie apretó las teclas de verdad: se probó lo que hacen |
 | Todas las partidas que ya se jugaban en red | sí, se llega a todas con las flechas de modo y mapa | F4-I-22; Puente Cortado jugado de a dos por sockets | |
-| Presencia, invitaciones, tiempos y casos borde | sí | F4-I-01 a 17 y dos guiones con procesos | |
+| Presencia, invitaciones, tiempos y casos borde | sí | F4-I-01 a 19 y dos guiones con procesos | |
 | Canal de presencia sobre Photon (`CanalFusion`) | sí | cuatro procesos sobre Photon (región `sa`, `-redwss`) | UDP: este contenedor lo bloquea |
 | Sonidos propios reemplazables | sí | F4-I-25 (se pide el sonido) | nadie los escuchó |
 | WebGL | escrito (`sessionStorage`) | la biblioteca del navegador, con un reemplazo en Node | no se armó ni se probó un WebGL |
@@ -83,6 +83,13 @@ El creador reserva el lugar 20 s al que acepta. La sala tiene su propio tope de 
 
 Los relojes de las máquinas simuladas están corridos miles de segundos entre sí: si algo restara horas de dos equipos, fallarían todas.
 
+## Falla intermitente del guion: era de la prueba
+Al coordinador le falló "se puede reinvitar al que rechazó" a los 12,3 s. Se reprodujo igual (12,9 s) corriendo dos guiones a la vez: el canal de Photon es uno para todos, y la fila que mostraba INVITAR era del CLIENTE2 **de la otra corrida**. El rechazo propio seguía guardado; la prueba busca por nombre y encontró al recién llegado. Cinco corridas aisladas del mismo código habían dado verde.
+
+Arreglo: cada corrida usa un canal e ids propios (`-redcanal`), así tampoco les aparece a los jugadores. Después: cinco seguidas en verde y tres a la vez, también. F4-I-19 cubre dos personas con el mismo nombre.
+
+Buscando la causa apareció **un error del juego**: un aviso de "disponible" mandado justo antes de entrar podía llegar después y sacar de la sala al que recién entraba. F4-I-18 fallaba y ahora pasa.
+
 ## Error encontrado por las pruebas
 Un mensaje de pocos bytes con un largo de texto inventado hacía que Unity pidiera gigas de memoria y se cerrara el juego. Los textos del lobby y de la sala ahora se leen con tope (`TextoDeRed`). Después se pasaron también las lecturas de todos los modos (F4-I-26 vigila que nadie vuelva a usar `ReadString`). El formato no cambió: se probó sobre Photon con Puestos (401), RTS en equipo (405) y Sal Negra 2.
 
@@ -100,7 +107,7 @@ Se reemplazan dejando el archivo en `Resources/Audio/Online/`: `invitacion`, `en
 ## Portón rápido
 749 comprobaciones de coherencia, 14 rojas: 13 conocidas y `MIL-PRE-COSTO` (2,07 ms contra 2), que la línea base ya describe como dependiente de la máquina. Se corrió antes de los últimos retoques; después se repitieron la suite, F4-I (23 de 23) y los dos guiones con procesos.
 
-Tras unir `claude/fase4` (con el arreglo de `Estilo.cs`), la suite sale **sin ninguna roja**, F4-I da 24 de 24, y siguen en verde las de red (COH-RED, TOT-RED) y las de inicio. El portón entero no se repitió.
+Tras unir `claude/fase4` (con el arreglo de `Estilo.cs`), la suite sale **sin ninguna roja**, F4-I da 26 de 26, y siguen en verde las de red (COH-RED, TOT-RED) y las de inicio. El portón entero no se repitió.
 
 ## Archivos ajenos tocados
 - `Dominio/DominioDirector.cs`, `Rts/RtsDirector.Red.cs` y `Zombis/Escuadra/SalNegraDirector.Red.cs`: solo la lectura de textos con tope.

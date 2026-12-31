@@ -208,12 +208,15 @@ namespace SP.Red.Lobby
             if (g.Invitable && !antes) g.DisponibleDesde = reloj.Ahora;
             if (recargo) SeRecargo(g);
             else if (!g.Invitable) DejoDeEstar(id);
-            if (g.Invitable && EstaEnMiSala(id)) Reaparecio?.Invoke(id);
+            instanciaVista[id] = instancia;
+            if (g.Invitable && EstaEnMiSala(id) && instanciaAdentro.TryGetValue(id, out int adentro) && instancia > adentro) Reaparecio?.Invoke(id);
             if (g.Invitable != antes || recargo) Bus.Publicar(new CambioLaPresencia());
         }
 
         // Creador: alguien que figuraba en la sala volvio a aparecer en el menu (recargo la pagina). Quien maneja la sala libera su lugar.
         public Action<string> Reaparecio;
+        // Solo cuenta una pagina mas nueva que la que entro: el "disponible" que mando justo antes de entrar puede llegar despues.
+        readonly Dictionary<string, int> instanciaVista = new Dictionary<string, int>(), instanciaAdentro = new Dictionary<string, int>();
         bool EstaEnMiSala(string id) => Sala != null && Sala.SoyDuenio && Sala.Tiene(id);
 
         void Olvidar(PlayerPresence g)
