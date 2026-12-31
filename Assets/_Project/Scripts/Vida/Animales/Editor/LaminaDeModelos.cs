@@ -246,6 +246,11 @@ namespace SP.EditorTools
                 });
                 var anim = s.GetComponentInChildren<Animator>();
                 if (anim != null && anim.runtimeAnimatorController != null) { anim.Rebind(); anim.Update(0.2f); }
+                // Sin barra de vida ni otros carteles: solo el cuerpo y su arma.
+                var arma = s.transform.Find("WeaponVisual");
+                foreach (var c in s.GetComponentsInChildren<Canvas>()) c.enabled = false;
+                foreach (var r in s.GetComponentsInChildren<Renderer>())
+                    if (!(r is SkinnedMeshRenderer) && (arma == null || !r.transform.IsChildOf(arma))) r.enabled = false;
                 var b = Caja(s.gameObject);
                 s.transform.position -= Vector3.up * b.min.y;
                 Foto("soldado", "zombi-" + (i + 1), NivelZombi.Nombres[i] + " (" + s.Clase + ")", s.gameObject, new Vector3(0.35f, 0.15f, 1f));
