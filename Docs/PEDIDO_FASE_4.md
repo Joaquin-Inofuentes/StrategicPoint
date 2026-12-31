@@ -78,3 +78,9 @@ Dos aceptan el último cupo ("Sala llena" al segundo); el creador empieza o cier
 - Métricas solo de Unity, por el proxy existente. En pruebas, bloquear `*.unity3d.com`.
 - Nunca commitear: `Assets/Photon`, el App ID, `Assets/csc.rsp`, cambios de Photon en `manifest.json` y `ProjectSettings.asset`, claves.
 - Informes: "**Resumen:**" (unas 10 palabras) y después por qué, cómo y cuándo. Horas de Buenos Aires.
+
+## Agregado del 31/12 (19:56, Buenos Aires)
+Textual: «Ok agrega voces en donde faltan y testes todo y agrega que no haya diálogo sin voz y siempre con mvc muy claro y bus event».
+- Ningún diálogo sin voz, tampoco los que llevan nombres o números. **Listo cuando** una prueba recorre todos los diálogos y falla si a uno le falta la voz o si su texto cambió.
+- Quien muestra un diálogo publica un evento; un controlador elige la voz y una vista la reproduce. **Listo cuando** no quedan llamadas directas al audio de voces fuera de esa vista.
+- El peso puede pasar de 15 MB, informando peso y memoria en la web.
