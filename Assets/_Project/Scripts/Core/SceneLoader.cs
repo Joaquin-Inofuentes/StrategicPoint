@@ -26,7 +26,8 @@ namespace SP.Core
         public static void CargarDirecto(string escenaDestino)
         {
             Destino = escenaDestino;
-            SceneManager.LoadScene(EscenaDeCarga);
+            // Fase 3: el cambio funde a negro y la pantalla de carga entra desde negro (en los recorridos automaticos es inmediato).
+            SP.UI.Transiciones.CambiarDeEscena(() => SceneManager.LoadScene(EscenaDeCarga));
         }
     }
 }

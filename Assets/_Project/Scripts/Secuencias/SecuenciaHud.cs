@@ -137,6 +137,7 @@ namespace SP.Secuencias
             else if (i >= 0 && i + 1 < Catalogo.Escenas.Length)
                 final = Ventana("PanelFinal", texto, ("SIGUIENTE MISION", () => s.Salir(Catalogo.Escenas[i + 1])), repetir, menu);
             else final = Ventana("PanelFinal", texto, repetir, menu);
+            SP.UI.Transiciones.Entrar(final);   // fase 3: fundido (la victoria ya sono al empezar la cinematica final)
         }
 
         GameObject Ventana(string nombre, string encabezado, params (string, Action)[] botones)

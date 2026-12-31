@@ -518,6 +518,7 @@ namespace SP.Moba
             SP.UI.Modos.EstiloDeModo.Vestir(final, false);
             if (gane) SP.UI.Modos.CatalogoDeModos.MarcarGanado("moba");
             UiKit.Elegir(bt);
+            SP.UI.Transiciones.Entrar(final);   // fase 3: fundido (el sonido lo pone SonidosDeMoba.Fin)
         }
 
         public static bool SobreLaInterfaz() => EventSystem.current != null && EventSystem.current.IsPointerOverGameObject();

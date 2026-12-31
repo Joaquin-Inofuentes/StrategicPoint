@@ -36,7 +36,7 @@ namespace SP.Mil.Juego
         {
             pendiente = true;
             SP.Core.RelojDeJuego.PedirEscala(1f);
-            SceneManager.LoadScene(Escena);
+            SP.Core.SceneLoader.Cargar(Escena);   // fase 3: pasa por la pantalla de carga (AlCargar espera a la escena por su nombre)
         }
 
         static void AlCargar(Scene escena, LoadSceneMode modo)

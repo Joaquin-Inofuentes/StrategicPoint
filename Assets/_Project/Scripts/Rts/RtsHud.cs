@@ -228,7 +228,9 @@ namespace SP.Rts
             panelArbol.SetActive(c.Arbol);
             if (c.Arbol) textoArbol.text = TextoDelArbol(b);
             panelPausa.SetActive(c.Pausado);
+            bool finalYaEstaba = panelFinal.activeSelf;
             panelFinal.SetActive(d.Terminada);
+            if (d.Terminada && !finalYaEstaba) SP.UI.Transiciones.Entrar(panelFinal);   // fase 3: fundido (el sonido lo pone SonidosDeRts.Fin)
             if (d.Terminada) textoFinal.text = TextoFinal();
             if (d.Terminada && d.Ganador == d.Vista && !SP.UI.Modos.CatalogoDeModos.Completado("rts")) SP.UI.Modos.CatalogoDeModos.MarcarGanado("rts");
         }

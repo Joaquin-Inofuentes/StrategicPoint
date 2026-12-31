@@ -150,7 +150,8 @@ namespace SP.Ambiente
             progreso.enabled = progresoFondo.enabled = conBarra;
             if (conBarra) progreso.rectTransform.sizeDelta = new Vector2(220f * u.Avance / u.Segundos, 10f);
             mira.enabled = jugando;
-            velo.color = new Color(0f, 0f, 0f, jugando ? 0f : 0.45f);
+            // fase 3: el velo del final entra con fundido (tiempo real); el sonido lo pone SonidosDeAmbiente.Fin.
+            velo.color = new Color(0f, 0f, 0f, jugando ? 0f : Mathf.MoveTowards(velo.color.a, 0.45f, Mathf.Min(Time.unscaledDeltaTime, 0.05f) * 2f));
             grande.text = jugando ? "" : n.Estado == EstadoAmbiente.Ganado ? "MISION CUMPLIDA" : "CAISTE";
             sub.text = !jugando ? Mayus(n.Estado == EstadoAmbiente.Ganado ? "Enter: volver al menu     R: jugar de nuevo" : "R: volver a intentar     Esc: menu")
                 : u != null ? Usar(u.Texto) : "";
