@@ -6,9 +6,9 @@ Visibilidad: pública. Audiencia: "No, no es creado para niños". Categoría: Vi
 StrategicPoint | Tráiler | Táctica, zombis y estrategia GRATIS en tu navegador
 
 ## Descripción
-Manda tu escuadra, dispara en primera persona y resiste a la horda.
+Mandá tu escuadra, dispará en primera persona y resistí a la horda.
 
-▶ Juega gratis: https://mmojoaco.itch.io/strategicpoint
+▶ Jugá gratis: https://mmojoaco.itch.io/strategicpoint
 
 • Campaña con historia
 • Zombis en siete capítulos

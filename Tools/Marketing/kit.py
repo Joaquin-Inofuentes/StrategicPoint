@@ -14,7 +14,7 @@ QUE = sys.argv[5] if len(sys.argv) > 5 else "imagenes"
 PICKS = json.load(open(PICKS, encoding="utf-8"))
 
 JUEGO, URL, AUTOR = ("STRATEGIC", "POINT"), "mmojoaco.itch.io/strategicpoint", "Joaquin Inofuentes"
-GANCHO, LEMA, CTA = "TÁCTICA · ZOMBIS · GRATIS", "MANDA · DISPARA · RESISTE", "JUEGA GRATIS"
+GANCHO, LEMA, CTA = "TÁCTICA · ZOMBIS · GRATIS", "MANDÁ · DISPARÁ · RESISTÍ", "JUGÁ GRATIS"
 ORO, FONDO, FONDO2, TEXTO, BLANCO, NEGRO = (255, 194, 30), (11, 16, 32), (20, 26, 45), (232, 236, 245), (255, 255, 255), (0, 0, 0)
 
 
@@ -156,13 +156,13 @@ def guardar(im, *p, **kw):
 
 
 EPICAS = [
-    ("epica_1_zombis", "¡NO ENTRAN!", "AGUANTA CON TU ESCUADRA", (255, 170, 20)),
-    ("epica_2_rts", "MANDA TU EJÉRCITO", "CONSTRUYE, RECLUTA Y ARRASA", (255, 90, 60)),
-    ("epica_3_bandera", "¡ROBA LA BANDERA!", "Y VUELVE CON VIDA", (255, 194, 30)),
-    ("epica_4_moba", "¡A LA CARGA!", "DERRIBA SU BASE", (190, 130, 255)),
+    ("epica_1_zombis", "¡NO ENTRAN!", "AGUANTÁ CON TU ESCUADRA", (255, 170, 20)),
+    ("epica_2_rts", "MANDÁ TU EJÉRCITO", "CONSTRUYE, RECLUTA Y ARRASA", (255, 90, 60)),
+    ("epica_3_bandera", "¡ROBÁ LA BANDERA!", "Y VOLVÉ CON VIDA", (255, 194, 30)),
+    ("epica_4_moba", "¡A LA CARGA!", "DERRIBÁ SU BASE", (190, 130, 255)),
     ("epica_5_campana", "RESCATA Y ESCAPA", "CAMPAÑA CON HISTORIA", (90, 200, 255)),
     ("epica_6_lancha", "A TODA MÁQUINA", "DISPARA DESDE LA LANCHA", (90, 230, 220)),
-    ("epica_7_horda", "OLEADA TRAS OLEADA", "¿CUÁNTO AGUANTAS?", (150, 235, 90)),
+    ("epica_7_horda", "OLEADA TRAS OLEADA", "¿CUÁNTO AGUANTÁS?", (150, 235, 90)),
     ("epica_8_dominio", "TOMA EL PUNTO", "50 TIPOS DE SOLDADO", (255, 140, 30)),
 ]
 NORMALES = ["campana", "puente", "zombis", "horda", "rts", "moba", "bandera", "artillero"]
@@ -180,7 +180,7 @@ def imagenes():
         guardar(pieza("captura_" + n, 1280, 720), "capturas_sin_titulo", f"captura_{i}_{n}.png")
 
     guardar(portada(630, 500, "GRATIS · ZOMBIS"), "itch", "cover_630x500.png")
-    guardar(portada(1200, 630, "TÁCTICA · ZOMBIS · JUEGA GRATIS"), "itch", "social_1200x630.png")
+    guardar(portada(1200, 630, "TÁCTICA · ZOMBIS · JUGÁ GRATIS"), "itch", "social_1200x630.png")
     guardar(portada(2520, 1080, "CAMPAÑA · ZOMBIS · ESTRATEGIA · GRATIS EN TU NAVEGADOR", 0.66), "itch", "wide_2520x1080.png")
 
     b = vineta(tres_franjas(960, 260), 0.55)
@@ -204,7 +204,7 @@ def imagenes():
     guardar(ImageEnhance.Brightness(vineta(pieza("fondo_alt", 1920, 1080), 0.7)).enhance(0.55), "itch", "fondo_1920x1080.jpg", quality=85)
     e = ImageEnhance.Brightness(vineta(realce(pieza("embed", 1280, 760)), 0.6)).enhance(0.55)
     titulo_juego(e, 640, 170, 82)
-    cinta(e, 640, 610, "¡ENTRA EN COMBATE!", 46)
+    cinta(e, 640, 610, "¡ENTRÁ EN COMBATE!", 46)
     guardar(e, "itch", "embed_bg_1280x760.jpg")
 
     for w, h, nombre in ((2000, 3000, "poster_2000x3000.jpg"), (1440, 2160, "poster_itch_1440x2160.jpg")):
@@ -233,15 +233,15 @@ FPS = 30
 PLANOS = [  # (clip, segundos, titulo, bajada)
     ("v_gancho", 1.9, "JUEGO GRATIS", "EN TU NAVEGADOR"),
     ("v_marca", 1.9, "STRATEGIC POINT", LEMA),
-    ("v_zombis", 1.8, "SOBREVIVE A LOS ZOMBIS", "con tu escuadra"),
-    ("v_rts", 1.8, "MANDA TU EJÉRCITO", "construye y recluta"),
-    ("v_lancha", 1.8, "DISPARA EN MOVIMIENTO", "lancha, moto y helicóptero"),
-    ("v_bandera", 1.8, "CAPTURA LA BANDERA", ""),
+    ("v_zombis", 1.8, "SOBREVIVÍ A LOS ZOMBIS", "con tu escuadra"),
+    ("v_rts", 1.8, "MANDÁ TU EJÉRCITO", "construí y reclutá"),
+    ("v_lancha", 1.8, "DISPARÁ EN MOVIMIENTO", "lancha, moto y helicóptero"),
+    ("v_bandera", 1.8, "CAPTURÁ LA BANDERA", ""),
     ("v_campana", 1.9, "CAMPAÑA CON HISTORIA", "cinco niveles"),
-    ("v_moba", 1.8, "MOBA", "derriba la base"),
-    ("v_horda", 1.8, "OLEADAS SIN FIN", "¿cuánto aguantas?"),
-    ("v_dominio", 1.8, "50 TIPOS DE SOLDADO", "toma los puntos"),
-    ("v_puente", 1.8, "TOMA EL PUENTE", "cada orden cuenta"),
+    ("v_moba", 1.8, "MOBA", "derribá la base"),
+    ("v_horda", 1.8, "OLEADAS SIN FIN", "¿cuánto aguantás?"),
+    ("v_dominio", 1.8, "50 TIPOS DE SOLDADO", "tomá los puntos"),
+    ("v_puente", 1.8, "TOMÁ EL PUENTE", "cada orden cuenta"),
 ]
 CIERRE_SEG = 4.7
 BEAT = 60 / 128
@@ -364,7 +364,7 @@ def gif():
     w, h = 630, 500
     quieto = portada(w, h, "TÁCTICA · ZOMBIS · GRATIS")
     cuadros, duras = [quieto], [1400]
-    for clip, cartel in (("v_zombis", "¡BOOM!"), ("v_rts", "¡AL ATAQUE!"), ("v_lancha", "¡FUEGO!"), ("v_horda", "¡RESISTE!"), ("v_bandera", None)):
+    for clip, cartel in (("v_zombis", "¡BOOM!"), ("v_rts", "¡AL ATAQUE!"), ("v_lancha", "¡FUEGO!"), ("v_horda", "¡RESISTÍ!"), ("v_bandera", None)):
         for i, t, im, golpe in cuadros_de(clip, 0.8, w, h, False):
             if i % 3:
                 continue
@@ -374,7 +374,7 @@ def gif():
             cuadros.append(im); duras.append(100)
     fin = ImageEnhance.Brightness(quieto.filter(ImageFilter.GaussianBlur(9))).enhance(0.5)
     titulo_juego(fin, w / 2, 170, ajustar(" ".join(JUEGO), 560, 70))
-    cinta(fin, w / 2, 270, "¡JUEGA GRATIS!", 42)
+    cinta(fin, w / 2, 270, "¡JUGÁ GRATIS!", 42)
     texto(fin, (w / 2, 360), "CAMPAÑA · ZOMBIS · ESTRATEGIA", 24, BLANCO, 0.1, "exo700")
     cuadros.append(fin); duras.append(1300)
     destino = ruta("itch", "cover_animado_630x500.gif")

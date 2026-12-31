@@ -4,20 +4,20 @@
 StrategicPoint
 
 ## Descripción corta
-Táctica en primera persona: manda tu escuadra, sobrevive a los zombis y conquista el punto. Gratis en tu navegador.
+Táctica en primera persona: mandá tu escuadra, sobreviví a los zombis y conquistá el punto. Gratis en tu navegador.
 
 ## Descripción larga
 **¡Tu escuadra espera órdenes!**
 
-StrategicPoint mezcla disparos en primera persona con mando táctico: peleas al frente y, cuando hace falta, miras el campo desde arriba y ordenas a dónde moverse y a quién atacar.
+StrategicPoint mezcla disparos en primera persona con mando táctico: peleás al frente y, cuando hace falta, mirás el campo desde arriba y ordenás a dónde moverse y a quién atacar.
 
 ### Modos
-- **Campaña**: cinco niveles con historia. Rescata, escapa y toma el puente.
+- **Campaña**: cinco niveles con historia. Rescatá, escapá y tomá el puente.
 - **La Libreta**: historia en cinco actos.
 - **Sal Negra**: siete capítulos contra los zombis.
-- **Horda y oleadas**: aguanta todo lo que puedas.
-- **RTS**: construye, recluta y arrasa.
-- **MOBA**: avanza por el carril y derriba la base enemiga.
+- **Horda y oleadas**: aguantá todo lo que puedas.
+- **RTS**: construí, reclutá y arrasá.
+- **MOBA**: avanzá por el carril y derribá la base enemiga.
 - **Captura la bandera** y **Dominio**.
 - **Vehículos**: moto, lancha y artillero de helicóptero.
 
