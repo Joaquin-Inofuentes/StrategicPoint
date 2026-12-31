@@ -161,6 +161,7 @@ namespace SP.EditorTools
         static IEnumerator Hasta(Func<bool> listo, float tope) { float fin = Time.realtimeSinceStartup + tope; while (!listo() && Time.realtimeSinceStartup < fin) yield return null; }
 
         // ------------------------------------------------------------ cuadros
+        static float lentoMs; static int esperar;
         static void Medir()
         {
             double ahora = EditorApplication.timeSinceStartup;
@@ -168,15 +169,16 @@ namespace SP.EditorTools
             previo = ahora;
             if (ajenos > 0) { ajenos--; return; }
             cuadros.Add((fase, ms, Time.realtimeSinceStartup));
-            if (ms < Analizar || !ProfilerDriver.enabled) return;
-            Arbol(ms);
+            if (ms >= Analizar && ProfilerDriver.enabled && ms > lentoMs) { lentoMs = ms; esperar = 3; }   // el perfil de un cuadro llega un par despues
+            if (esperar == 0 || --esperar > 0) return;
+            Arbol(lentoMs); lentoMs = 0f;
             ajenos = 2; previo = EditorApplication.timeSinceStartup;
         }
 
         static void Arbol(float ms)
         {
             int b = ProfilerDriver.lastFrameIndex, cual = -1; float mayor = 0f;
-            for (int f = Mathf.Max(ProfilerDriver.firstFrameIndex, b - 3); f <= b; f++)
+            for (int f = Mathf.Max(ProfilerDriver.firstFrameIndex, b - 6); f <= b; f++)
                 using (var v = ProfilerDriver.GetHierarchyFrameDataView(f, 0, HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName, HierarchyFrameDataView.columnTotalTime, false))
                     if (v != null && v.valid && v.frameTimeMs > mayor) { mayor = v.frameTimeMs; cual = f; }
             arboles.AppendLine($"=== {fase} t={Time.realtimeSinceStartup:0.00} medido={ms:0} ms, profiler={mayor:0} ms");
@@ -332,6 +334,7 @@ namespace SP.EditorTools
                 SP.Operacion.CinematicaDeRapel.YaVista = false;
                 string id = escena + (dedo ? " (dedo)" : ""); fase = id;
                 SP.Core.PartidaGuardada.ModoPrueba = true;
+                if (SceneManager.GetActiveScene().name != "SC_MainMenu") { SP.Core.SceneLoader.Cargar("SC_MainMenu"); yield return Hasta(() => SceneManager.GetActiveScene().name == "SC_MainMenu", 60f); }
                 SP.Core.SceneLoader.Cargar(escena);
                 yield return Hasta(() => SceneManager.GetActiveScene().name == escena, 60f);
                 yield return Cuadros(5);
@@ -348,8 +351,12 @@ namespace SP.EditorTools
                 if (Pausa.Abierta) yield return Tecla(Key.Escape);
                 yield return Cuadros(6);
                 Anotar(!Pausa.Abierta && Mathf.Approximately(Time.timeScale, 1f) && EnCurso(), $"{id}: continua (abierta={Pausa.Abierta}, reloj={Time.timeScale}, en curso={EnCurso()})");
-                yield return Segundos(0.5f);
-                Anotar((cam.position - donde).magnitude > 0.001f || escena == "SC_Gameplay", id + ": la camara vuelve a moverse");
+                if (escena == "SC_Operacion")
+                {
+                    float antes = SP.Operacion.CinematicaDeRapel.Instancia.Tiempo;   // en la toma 1 la camara solo gira: se mira el reloj de la cinematica
+                    yield return Segundos(0.5f);
+                    Anotar(SP.Operacion.CinematicaDeRapel.Activa && SP.Operacion.CinematicaDeRapel.Instancia.Tiempo > antes, id + ": el vuelo sigue desde donde estaba");
+                }
                 if (escena == "SC_Gameplay") yield return Tecla(Key.Enter);
                 else if (!dedo)
                 {
