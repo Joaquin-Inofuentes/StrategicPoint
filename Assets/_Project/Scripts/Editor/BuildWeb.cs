@@ -26,6 +26,8 @@ namespace SP.EditorTools
             var recorte = PlayerSettings.GetManagedStrippingLevel(NamedBuildTarget.WebGL);
             int ancho = PlayerSettings.defaultWebScreenWidth, alto = PlayerSettings.defaultWebScreenHeight;
             var simbolos = PlayerSettings.WebGL.debugSymbolMode;
+            bool bloquesPropios = PlayerSettings.GetOverrideShaderChunkSettingsForPlatform(BuildTarget.WebGL);
+            int bloqueMb = PlayerSettings.GetShaderChunkSizeInMBForPlatform(BuildTarget.WebGL), bloques = PlayerSettings.GetShaderChunkCountForPlatform(BuildTarget.WebGL);
             var ok = false;
             var apartados = new System.Collections.Generic.List<(string de, string a)>();
             try
@@ -39,6 +41,13 @@ namespace SP.EditorTools
                 PlayerSettings.defaultWebScreenWidth = 1280;
                 PlayerSettings.defaultWebScreenHeight = 720;
                 PlayerSettings.WebGL.debugSymbolMode = System.Array.IndexOf(args, "-simbolos") >= 0 ? WebGLDebugSymbolMode.Embedded : WebGLDebugSymbolMode.Off;
+                // Memoria en el navegador: sin limite, al cargar el primer material Unity expande TODAS las variantes del sombreador
+                // Lit (62 MB comprimidos) y la memoria del juego salta de 256 MB a 2 GB antes del menu, pegada al tope: caidas por
+                // falta de memoria en escritorio y, en un celular, ni arranca. Con bloques chicos y un tope de bloques expandidos a la
+                // vez, las variantes se expanden a medida que se usan. Medido con -bloquemb y -bloques (ver coordinador_fase3.md).
+                PlayerSettings.SetOverrideShaderChunkSettingsForPlatform(BuildTarget.WebGL, true);
+                PlayerSettings.SetShaderChunkSizeInMBForPlatform(BuildTarget.WebGL, Entero(args, "-bloquemb", 4));
+                PlayerSettings.SetShaderChunkCountForPlatform(BuildTarget.WebGL, Entero(args, "-bloques", 4));
                 var s = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
                     scenes = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes),
@@ -59,10 +68,19 @@ namespace SP.EditorTools
                 PlayerSettings.defaultWebScreenWidth = ancho;
                 PlayerSettings.defaultWebScreenHeight = alto;
                 PlayerSettings.WebGL.debugSymbolMode = simbolos;
+                PlayerSettings.SetShaderChunkSizeInMBForPlatform(BuildTarget.WebGL, bloqueMb);
+                PlayerSettings.SetShaderChunkCountForPlatform(BuildTarget.WebGL, bloques);
+                PlayerSettings.SetOverrideShaderChunkSettingsForPlatform(BuildTarget.WebGL, bloquesPropios);
                 DevolverVariantes(apartados);
                 AssetDatabase.SaveAssets();
             }
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+        }
+
+        static int Entero(string[] args, string nombre, int porDefecto)
+        {
+            int i = System.Array.IndexOf(args, nombre);
+            return i >= 0 && i + 1 < args.Length && int.TryParse(args[i + 1], out int v) ? v : porDefecto;
         }
 
         // El banco de sonidos trae 10 variantes de cada uno (2.120 clips). Con todas, el archivo de datos del build paso de 164 a 216 MB
