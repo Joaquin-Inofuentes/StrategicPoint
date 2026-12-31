@@ -128,6 +128,8 @@ namespace SP.Dominio
         ResultadoDeCompra ITiendaDeDominio.Comprar(TeamId bando, TipoDeCompra tipo, Vector3 punto) => Comprar(bando, tipo, (Vector3?)punto);
         ConteoDeTropa ITiendaDeDominio.Contar(TeamId bando, TipoDeCompra tipo) => Conteo(bando, tipo);
 
+        public int BanderasDe(TeamId bando) => director.Tablero.BanderasDe(bando);
+
         public ResultadoDeCompra Validar(TeamId bando, TipoDeCompra tipo)
             => CatalogoDeUnidades.Validar(tipo, bando, director.Economia.Creditos(bando), Conteo(bando, tipo), director.Tablero.BanderasDe(bando));
 
@@ -263,6 +265,7 @@ namespace SP.Dominio
                 return;
             }
             if (u.Bando != TeamId.Player || u.Soldado == null || !Application.isPlaying) return;
+            if (DominioDirector.TropaAutonoma) return;   // fase 4 (F): el recien llegado actua solo
             var drv = PlayerInputDriver.Activo;
             var lider = drv != null && drv.Brain != null ? drv.Brain.Current : null;
             if (lider != null && lider != u.Soldado && lider.Health.IsAlive) OrderService.IssueFollowOrder(u.Soldado, lider, default, 0f, true);

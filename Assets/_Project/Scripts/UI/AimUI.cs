@@ -135,7 +135,7 @@ namespace SP.UI
         // sola vez y cacheada, con el borde suavizado para que no se vea
         // dentada a este tamaño.
         static Sprite anilloCache;
-        static Sprite AnilloDeMira()
+        public static Sprite AnilloDeMira()
         {
             if (anilloCache != null) return anilloCache;
             const int lado = 1024;

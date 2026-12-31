@@ -38,6 +38,11 @@ namespace SP.Zombis.Olas
         AudioSource efectos, viento;
         readonly LineRenderer[] trazos = new LineRenderer[10];
         readonly float[] trazoHasta = new float[10];
+        SP.CameraSystem.ZoomDeMira zoom;
+        public const float AumentoDeZoom = 2f;
+        bool quiereZoom;
+        public float Zoom01 => zoom.K;
+        public void PedirZoom(bool si) => quiereZoom = si;
         int trazo, vidaPrevia;
         float nieblaDesde, nieblaHasta;
 
@@ -90,6 +95,7 @@ namespace SP.Zombis.Olas
             }
             Arena.Torreta.AlDisparar = (desde, hasta) => { Trazo(desde, hasta); Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), 0.2f); };
             Yo.GetComponent<CuerpoDeSuperviviente>().Mostrar(false);
+            Yo.AlAcertar += (q, abatido) => Hud.Cursor.Impacto(abatido);
             Arena.AlAvisar += Hud.Cartel;
             Arena.AlSonar += id => Sonar(id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id), 0.8f);
             vidaPrevia = Yo.Salud.Current;
@@ -149,6 +155,10 @@ namespace SP.Zombis.Olas
             Sonar(GenericSfx.GetWeaponShot(WeaponKind.Rifle), mio ? 0.55f : Mathf.Clamp01(1f - d / 40f) * 0.3f);
             Trazo(mio ? arma.TransformPoint(new Vector3(0f, 0.015f, 0.42f)) : s.transform.TransformPoint(new Vector3(0.14f, 0.3f, 0.75f)), hasta);
             if (mio) { retroceso = 1f; fogonazo.enabled = true; }
+            // Invitado de un cooperativo: el impacto lo simula el anfitrion; la marca sale del punto de llegada del tiro.
+            if (mio && !Sesion.TengoAutoridad)
+                foreach (var c in Physics.OverlapSphere(hasta, 0.1f))
+                    if (c.TryGetComponent<Infectado>(out var inf)) { Hud.Cursor.Impacto(!inf.Salud.IsAlive); break; }
         }
 
         public void Reiniciar() { if (Sesion.EnRed) return; RelojDeJuego.PedirEscala(1f); SceneLoader.Cargar(gameObject.scene.name); }
@@ -227,6 +237,7 @@ namespace SP.Zombis.Olas
             var r = Mouse.current;
             var pad = Gamepad.current;
             Vector2 mirar = Vector2.zero;
+            PedirZoom(SP.CameraSystem.ZoomDeMira.Pedido());
             if (t != null)
             {
                 c.Mover = new Vector2((t.dKey.isPressed ? 1f : 0f) - (t.aKey.isPressed ? 1f : 0f), (t.wKey.isPressed ? 1f : 0f) - (t.sKey.isPressed ? 1f : 0f));
@@ -237,15 +248,16 @@ namespace SP.Zombis.Olas
             if (r != null)
             {
                 if (r.leftButton.wasPressedThisFrame && Cursor.lockState != CursorLockMode.Locked) Cursor.lockState = CursorLockMode.Locked;
-                mirar = SP.Player.MiraDelMouse.Delta(r) * sensibilidad;
+                mirar = SP.Player.MiraDelMouse.Delta(r) * (sensibilidad * zoom.Sensibilidad(Camara));
                 c.Disparar = r.leftButton.isPressed;
-                c.Empujar |= r.rightButton.isPressed;
+                // Clic derecho es zoom (antes empujaba): el empujon queda en [V], la rueda apretada y el boton LB del mando.
+                c.Empujar |= r.middleButton.isPressed;
             }
             if (pad != null)
             {
                 c.Mover = Vector2.ClampMagnitude(c.Mover + pad.leftStick.ReadValue(), 1f);
-                mirar += pad.rightStick.ReadValue() * (160f * dt);
-                c.Disparar |= pad.rightTrigger.isPressed; c.Empujar |= pad.leftTrigger.isPressed;
+                mirar += pad.rightStick.ReadValue() * (160f * dt * zoom.Sensibilidad(Camara));
+                c.Disparar |= pad.rightTrigger.isPressed; c.Empujar |= pad.leftShoulder.isPressed;
                 c.Recargar |= pad.buttonWest.isPressed; c.Usar |= pad.buttonSouth.isPressed; c.Habilidad |= pad.buttonNorth.isPressed;
                 if (pad.rightShoulder.wasPressedThisFrame) linternaPrendida = !linternaPrendida;
             }
@@ -281,8 +293,9 @@ namespace SP.Zombis.Olas
             Vector3 pos = ver.transform.position + Vector3.up * altura - (yo.Vivo ? Vector3.zero : giro * Vector3.forward * 2.2f);
             if (sacudida > 0f) pos += new Vector3(Mathf.PerlinNoise(Arena.Tiempo * 30f, 0f) - 0.5f, Mathf.PerlinNoise(0f, Arena.Tiempo * 30f) - 0.5f, 0f) * (0.2f * sacudida);
             Camara.transform.SetPositionAndRotation(pos, giro);
+            zoom.Aplicar(Camara, quiereZoom && yo.Vivo, dt, AumentoDeZoom);
             foreach (var s in Arena.Supervivientes) if (s != yo) s.GetComponent<CuerpoDeSuperviviente>().DejarVer(pos);
-            arma.gameObject.SetActive(yo.Vivo);
+            arma.gameObject.SetActive(yo.Vivo && zoom.K < 0.5f);
             arma.localPosition = new Vector3(0.2f, -0.2f - (yo.Recargando > 0f ? 0.16f : 0f) - (yo.Curando > 0f ? 0.3f : 0f), 0.42f - 0.05f * retroceso);
             linterna.enabled = linternaPrendida && yo.Vivo;
             SP.Zombis.VestuarioZombi.AjustarCarteles(Camara.transform.position);

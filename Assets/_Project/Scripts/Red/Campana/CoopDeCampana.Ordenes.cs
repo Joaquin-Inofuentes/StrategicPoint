@@ -20,6 +20,7 @@ namespace SP.Red
         // (soldado, a donde o null si sigue a alguien, a quien sigue). Lo escucha quien sostiene ordenes por su cuenta (MandoDeDominio).
         public static event Action<Soldier, Vector3?, Soldier> OrdenDeInvitado;
         public static event Action<Vehicle, Vector3?> OrdenDeInvitadoAVehiculo;
+        public static event Action<Soldier> OrdenCancelada;   // fase 4 (F): el invitado suelta a una unidad
         public int OrdenesPedidas { get; private set; }     // invitado: mandadas; anfitrion: cumplidas
 
         Soldier ultimoOrdenado; Orden ultimaOrden; Vector3 ultimoPunto; float relojDeOrden;
@@ -94,7 +95,7 @@ namespace SP.Red
                 case Orden.AtacarVehiculo: if (o == null || o.Vehiculo == null) return; cerebro.IssueAttackVehicleOrder(o.Vehiculo); break;
                 case Orden.Subir: if (o == null || o.Vehiculo == null) return; cerebro.IssueMountOrder(o.Vehiculo); break;
                 case Orden.Cubrirse: cerebro.IssueCoverOrder(punto, Cobertura(punto)); OrdenDeInvitado?.Invoke(s, punto, null); break;
-                case Orden.Cancelar: cerebro.CancelOrder(); break;
+                case Orden.Cancelar: cerebro.CancelOrder(); OrdenCancelada?.Invoke(s); break;
             }
             OrdenesPedidas++;
         }

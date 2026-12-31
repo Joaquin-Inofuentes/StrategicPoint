@@ -120,9 +120,25 @@ const boxeo = (() => {
   } };
 })();
 if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) { const a = document.getElementById("aviso"); a.style.display = "block"; setTimeout(() => a.style.display = "none", 7000); }
+// Ctrl+W, F5 o cerrar la pestaña cortaban la partida. Ningun sitio puede anular Ctrl+W en una pestaña normal: se pide confirmacion, y en
+// pantalla completa se capturan las teclas (Keyboard Lock: solo Chrome y Edge, y no dentro de un marco de otro sitio). Esc queda libre para salir.
+let preguntarAlSalir = false;
+function protegerSalida() {
+  preguntarAlSalir = true;
+  window.addEventListener("beforeunload", e => { if (!preguntarAlSalir) return; e.preventDefault(); e.returnValue = "¿Salir de la partida?"; });
+  const teclas = ["KeyW", "KeyT", "KeyN", "KeyR", "KeyQ", "KeyS", "KeyD", "KeyA", "Tab", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "ControlLeft", "ControlRight", "AltLeft", "MetaLeft"];
+  const capturar = () => {
+    if (!navigator.keyboard || !navigator.keyboard.lock) return;
+    if (document.fullscreenElement) navigator.keyboard.lock(teclas).catch(m => console.log("sin captura de teclas: " + m.name));
+    else navigator.keyboard.unlock();
+  };
+  document.addEventListener("fullscreenchange", capturar);
+  capturar();
+}
 // Si el equipo se queda sin memoria (o el juego no arranca), se explica en criollo y se ofrece reintentar.
 function fallo(detalle) {
   if (document.getElementById("fallo")) return;
+  preguntarAlSalir = false;
   const d = document.createElement("div"); d.id = "fallo";
   d.style.cssText = "position:fixed;inset:0;z-index:5;background:#0b0e16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center";
   const memoria = /OOM|out of memory|memory/i.test(detalle);
@@ -149,6 +165,7 @@ createUnityInstance(canvas, {
   const b = document.getElementById("completa");
   b.style.display = "block";
   b.onclick = () => { juego.SetFullscreen(1); canvas.focus(); };
+  protegerSalida();
   // Mientras se juega (mouse capturado) no se puede tocar el boton: se esconde para no tapar nada.
   document.addEventListener("pointerlockchange", () => { b.style.display = document.pointerLockElement ? "none" : "block"; });
   canvas.focus();

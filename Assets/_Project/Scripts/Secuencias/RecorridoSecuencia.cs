@@ -23,7 +23,7 @@ namespace SP.Secuencias
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() => actual = null;
 
-        const float TopeEnSegundos = 420f;
+        const float TopeEnSegundos = 900f;   // con dibujo por software son unos 8 minutos: con 420 cortaba antes de la parte de la historia
         const string TarjetaDeVehiculos = "Modo_vehiculos";
         Keyboard teclado;
         Mouse raton;
@@ -262,10 +262,12 @@ namespace SP.Secuencias
             Ver(!s.Pausado && Time.timeScale == 1f, "CONTINUAR reanuda");
             yield return Pausar(s);
             bool comodidad = s.Comodidad;
-            yield return Clic(comodidad ? "HORIZONTE ESTABLE: SI" : "HORIZONTE ESTABLE: NO");
-            Ver(s.Comodidad != comodidad && s.Pausado, "la opcion de horizonte estable cambia sin salir de la pausa");
+            yield return Clic("SettingsButton");
+            yield return Clic(SP.UI.PanelAjustesExtra.BotonHorizonte);
+            Ver(s.Comodidad != comodidad && s.Pausado, "la opcion de horizonte estable cambia en Configuraciones sin salir de la pausa");
             yield return Foto("5b_pausa_horizonte");
             s.PonerComodidad(comodidad);
+            yield return Tecla(Key.Escape);
             yield return Clic("REINICIAR");
             var vieja = s;
             int semilla = s.Semilla;
@@ -322,7 +324,7 @@ namespace SP.Secuencias
                 yield return EntrarA(escenas[0]);
                 s = Mision();
                 yield return SaltarCinematica(s, FaseDeSecuencia.Jugando);
-                if (abandona) { yield return Pausar(s); yield return Clic("ABANDONAR MISION"); }
+                if (abandona) { yield return Pausar(s); yield return Clic(BotonSalir); yield return Clic(BotonConfirmarSalida); }
                 else { yield return Terminar(s, "CONTINUAR"); yield return Clic("CONTINUAR"); }
                 Ver(gano == !abandona, "la historia recibe " + (abandona ? "derrota al abandonar" : "victoria al continuar"));
                 yield return Esperar(() => SceneManager.GetActiveScene().name == "SC_MainMenu" && Time.timeScale == 1f, "la historia decide adonde volver");
@@ -364,7 +366,8 @@ namespace SP.Secuencias
             var antes = temporal != null ? null : camara.targetTexture;
             camara.targetTexture = textura;
             yield return Cuadros(6);
-            RenderPipeline.SubmitRenderRequest(camara, new RenderPipeline.StandardRequest { destination = textura });
+            // En el menu la camara de la foto ya dibujo sola en la textura: pedirle otro dibujo aparte cerraba el Editor (SIGSEGV).
+            if (temporal == null) RenderPipeline.SubmitRenderRequest(camara, new RenderPipeline.StandardRequest { destination = textura });
             var img = new Texture2D(1280, 720, TextureFormat.RGB24, false);
             var activa = RenderTexture.active;
             RenderTexture.active = textura;

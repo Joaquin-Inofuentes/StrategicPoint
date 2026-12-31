@@ -61,7 +61,7 @@ namespace SP.Tutorial.Modos
             }),
             new Paso("DISPUTÁ EL CONVOY", "CUANDO LLEGUE AL CRUCE, ACERCATE. SI LO LLEVÁS, EL TREN TRAE REFUERZOS.", "RMB",
                 () => () => sim.ConvoyActivo && yo().Viva && (yo().Pos - sim.ConvoyPos).magnitude < SimMoba.RadioDeEscolta),
-            new Paso("MEJORA UNA HABILIDAD", "AL SUBIR DE NIVEL, CTRL CON 1 A 4 ELIGE CUAL CRECE.", "Ctrl + 1", () =>
+            new Paso("MEJORA UNA HABILIDAD", "AL SUBIR DE NIVEL, SHIFT CON 1 A 4 ELIGE CUAL CRECE.", "Shift + 1", () =>
             {
                 UnidadHeroe h = null;
                 int antes = 0;

@@ -25,6 +25,7 @@ namespace SP.Dominio
         public const float RadioDeBarro = 8f;
 
         public static DominioDirector Activo { get; private set; }
+        public static bool TropaAutonoma => Activo != null && Activo.GetType() == typeof(DominioDirector);
 
         // Las asigna el plano.
         public Bandera[] banderas;
@@ -137,6 +138,9 @@ namespace SP.Dominio
             var posiciones = new Vector3[ReglasDeDominio.CantidadDeBanderas];
             for (int i = 0; i < posiciones.Length; i++) posiciones[i] = PosicionDe(i);
             mando.Configurar(TeamId.Player, posiciones, Tienda);
+            // Fase 4 (F): solo Captura de puestos (la horda hereda de este director y sigue como estaba).
+            mando.Autonomas = GetType() == typeof(DominioDirector);
+            mando.EsPropia = i => Tablero.Banderas[i].Dueno == TeamId.Player;
             if (comandante != null) comandante.Configurar(TeamId.Enemy, Tablero, Economia, posiciones, Tienda, Dificultad.Actual);
             hud.Configurar(TeamId.Player, Tablero, Economia, posiciones, Tienda, mando);
         }
@@ -401,7 +405,7 @@ namespace SP.Dominio
             {
                 case AvisoDeApoyo: TiendaDeUnidades.MostrarApoyo((TipoDeCompra)r.ReadByte(), LeerPunto(r)); break;
                 case AvisoDeImpacto: CB24_Mortero.Impactar(LeerPunto(r)); break;
-                case AvisoDeCartel: AvisoUnico.Mostrar(r.ReadString(), r.ReadSingle(), Bandera.ColorDe((TeamId)r.ReadByte()), r.ReadInt32()); break;
+                case AvisoDeCartel: AvisoUnico.Mostrar(SP.Red.TextoDeRed.Leer(r), r.ReadSingle(), Bandera.ColorDe((TeamId)r.ReadByte()), r.ReadInt32()); break;
             }
         }
         static Vector3 LeerPunto(System.IO.BinaryReader r) => new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());

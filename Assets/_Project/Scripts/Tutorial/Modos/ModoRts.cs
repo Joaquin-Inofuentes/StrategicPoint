@@ -17,6 +17,8 @@ namespace SP.Tutorial.Modos
         {
             TeamId yo = d.Vista, rival = RtsDirector.Rival(yo);
             bool Militar(RtsUnidad u) => u.Bando == yo && u.Viva && u.Tipo != TipoDeUnidad.Obrero;
+            // El miliciano que sale solo no cuenta como entrenado.
+            bool Entrenado(RtsUnidad u) => Militar(u) && u.Tipo != RtsDirector.TropaSola;
             return new PrimerosPasos("rts", "COMANDO", new[]
             {
                 new Paso("ELEGÍ UN OBRERO", "CLIC SOBRE UNO, O F1 PARA EL OBRERO LIBRE.", "LMB F1",
@@ -25,9 +27,9 @@ namespace SP.Tutorial.Modos
                     () => () => d.Unidades.Exists(u => u.Bando == yo && u.Orden == Orden.Recolectar && u.Veta != null && u.Veta.Tipo == TipoDeRecurso.Combustible)),
                 new Paso("LEVANTÁ UN CUARTEL", "OBRERO ELEGIDO: APRETÁ D Y HACÉ CLIC EN UN LUGAR LIBRE.", "D + LMB",
                     () => () => d.Edificios.Exists(e => e.Bando == yo && e.Tipo == TipoDeEdificio.Cuartel && e.Viva)),
-                new Paso("ENTRENÁ UN SOLDADO", "CLIC EN EL CUARTEL TERMINADO Y APRETÁ Q. SI FALTA CUPO, VIVIENDA.", "LMB + Q",
-                    () => () => d.Unidades.Exists(Militar)),
-                new Paso("ATACÁ AVANZANDO", "F2 ELIGE EL EJERCITO. APRETÁ A Y CLIC: VAN PELEANDO.", "F2 A + LMB",
+                new Paso("ENTRENÁ UN SOLDADO", "CLIC EN EL CUARTEL Y APRETÁ Q. SI FALTA CUPO, VIVIENDA. CADA 30 S SALE UN MILICIANO SOLO.", "LMB + Q",
+                    () => () => d.Unidades.Exists(Entrenado)),
+                new Paso("ATACÁ AVANZANDO", "SIN ORDEN SE DEFIENDEN SOLOS. PARA ATACAR: F2, A Y CLIC.", "F2 A + LMB",
                     () => () => d.Unidades.Exists(u => Militar(u) && u.Orden == Orden.AtacarMover)),
                 new Paso("MIRÁ LAS MEJORAS", "T ABRE EL ARBOL. SE INVESTIGAN EN EL ARSENAL.", "T",
                     () => () => c.Arbol),

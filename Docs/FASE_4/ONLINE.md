@@ -1,6 +1,6 @@
 # Fase 4, área I: lobby único para todo lo que es en línea
 
-**Resumen:** Lobby único listo y probado con cuatro procesos; falta sobre Photon.
+**Resumen:** Lobby único listo y probado sobre Photon; falta probar WebGL.
 
 **Por qué:** había una sala que solo servía con un código y no mostraba nombres ni quién estaba conectado. **Cómo:** la lógica está separada de las pantallas y habla por un canal común; la sala de siempre (`SesionEnRed`) sigue siendo la que juega. **Cuándo:** 31/12/2026, hora de Buenos Aires, rama `claude/f4-online`.
 
@@ -9,30 +9,29 @@
 | Entrada con Crear sala y Unirse a sala | sí | F4-I-20, F4-I-23, capturas | |
 | Creador: En la sala, Disponibles, Invitar, Invitar a todos, Empezar | sí | F4-I-20 a 22, cuatro procesos | |
 | Espera con boxeo, quiénes están y quién es el dueño | sí | F4-I-24, cuatro procesos | |
-| Carteles con Aceptar, Rechazar, creador, cupo y barra (hasta 3) | sí | F4-I-25, F4-I-06, cuatro procesos | contestar con teclado o mando: hoy es con mouse o dedo |
+| Carteles con Aceptar, Rechazar, creador, cupo y barra (hasta 3) | sí | F4-I-25, F4-I-06, cuatro procesos | nadie apretó las teclas de verdad: se probó lo que hacen |
 | Todas las partidas que ya se jugaban en red | sí, se llega a todas con las flechas de modo y mapa | F4-I-22; Puente Cortado jugado de a dos por sockets | |
 | Presencia, invitaciones, tiempos y casos borde | sí | F4-I-01 a 17 y dos guiones con procesos | |
-| Canal de presencia sobre Photon (`CanalFusion`) | escrito | compila contra firmas escritas a mano | **nunca se conectó a Photon** |
+| Canal de presencia sobre Photon (`CanalFusion`) | sí | cuatro procesos sobre Photon (región `sa`, `-redwss`) | UDP: este contenedor lo bloquea |
 | Sonidos propios reemplazables | sí | F4-I-25 (se pide el sonido) | nadie los escuchó |
 | WebGL | escrito (`sessionStorage`) | la biblioteca del navegador, con un reemplazo en Node | no se armó ni se probó un WebGL |
 
-## Lo que no se probó sobre Photon
-Los DLL del SDK están en Git LFS dentro de `DV_C5_Juego` (en `main`; la rama `webgl-tablet` ya no existe). Bajarlos exige adjuntar ese repositorio con permiso de escritura y el control de permisos de esta sesión lo negó. Sin SDK no se armó ningún player con Photon.
+## Probado sobre Photon
+Fusion 2.0.12, players de Linux por WebSocket seguro. Los dos guiones de abajo, en verde. Tiempos desde este contenedor: conectar al canal 4 a 4,5 s, abrir la sala unos 2,5 s, aceptar y estar adentro 3 a 3,3 s. Puente Cortado (203) de a dos también quedó en verde con el protocolo nuevo.
 
-Lo que hay que mirar primero cuando se instale, en este orden:
-1. **Dos conexiones a la vez en el creador** (presencia y sala). La documentación de Fusion llama "caso normal" a una sola por juego y ofrece otro modo para varias. Si la sala no abre con el canal tomado, el lobby suelta el canal y prueba una vez más: queda el código, sin lista de disponibles. Ese respaldo está probado solo con un servicio simulado (F4-I-17).
-2. Mensajes de un jugador a otro en modo Shared (`SendReliableDataToPlayer`).
-3. `Tools/Online/probar_lobby.sh photon` con `RED_EXTRA="-redphoton -redwss"`: es el mismo guion que ya pasa por sockets.
+- **Las dos conexiones del creador** (presencia y sala) conviven sin problema. Si alguna vez la sala no abriera, el lobby suelta el canal y prueba una vez más; ese respaldo solo se probó simulado (F4-I-17).
+- **Error que solo se vio con Photon:** en modo Shared, Fusion informa como remitente de un mensaje al que lo recibe. Las invitaciones no llegaban. Ahora el remitente viaja en el mensaje. Consecuencia: un cliente modificado podría hacerse pasar por otro; el juego ya estaba pensado para jugar entre conocidos.
+- **No probado:** WebGL (el navegador de este contenedor no llega a Photon), UDP, Windows, ni más de cuatro personas conectadas.
 
 ## Qué se probó con procesos de verdad
-`Tools/Online/probar_lobby.sh`: cuatro players de Linux que tocan los botones de las pantallas, unidos por sockets de la misma máquina. Todo en verde:
+`Tools/Online/probar_lobby.sh`: cuatro players de Linux que tocan los botones de las pantallas, unidos por sockets de la misma máquina o, con `RED_EXTRA="-redphoton -redwss"`, por Photon. Todo en verde de las dos formas:
 - invitar, "Solicitud enviada", "Pendiente", aceptar y entrar;
 - rechazar y volver a invitar a los 30,0 s;
 - entrar con el código en minúsculas;
 - un invitado muere sin avisar, vuelve con el mismo id, figura una sola vez y vuelve a entrar;
 - empezar con una invitación pendiente: el cartel se va y los tres cargan la partida.
 
-Con `probar_lobby.sh caida caida`, el creador muere: el de adentro vuelve a la entrada con "La sala se cerró: el creador se fue" y queda disponible, y el cartel del otro se va. Por sockets la caída se nota al instante; sin aviso de la red son 25 s (F4-I-08).
+Con `probar_lobby.sh caida caida`, el creador muere: el de adentro vuelve a la entrada con "La sala se cerró: el creador se fue" y queda disponible, y el cartel del otro se va. Por sockets y por Photon la caída se nota en menos de un segundo; sin aviso de la red son 25 s (F4-I-08).
 
 ## Usuarios simultáneos de Photon
 La presencia es una sesión Shared invisible (`SP-MENU-…`). Se descartó publicar a cada persona en la lista de salas: también ocupa una conexión y no deja mandarle una invitación a nadie.
@@ -85,9 +84,10 @@ El creador reserva el lugar 20 s al que acepta. La sala tiene su propio tope de 
 Los relojes de las máquinas simuladas están corridos miles de segundos entre sí: si algo restara horas de dos equipos, fallarían todas.
 
 ## Error encontrado por las pruebas
-Un mensaje de pocos bytes con un largo de texto inventado hacía que Unity pidiera gigas de memoria y se cerrara el juego. Los textos del lobby y de la sala ahora se leen con tope (`TextoDeRed`). `JuegoEnRed` y `CoopDeCampana` siguen leyendo textos como antes: solo le creen al anfitrión, pero conviene pasarlos.
+Un mensaje de pocos bytes con un largo de texto inventado hacía que Unity pidiera gigas de memoria y se cerrara el juego. Los textos del lobby y de la sala ahora se leen con tope (`TextoDeRed`). Después se pasaron también las lecturas de todos los modos (F4-I-26 vigila que nadie vuelva a usar `ReadString`). El formato no cambió: se probó sobre Photon con Puestos (401), RTS en equipo (405) y Sal Negra 2.
 
 ## Decisiones
+- **Carteles sin mouse:** el primero de la pila se contesta con Y o N, o en el mando con Y (arriba) o X (izquierda); el botón lo dice. No responde mientras se escribe el código ni hasta que el cartel terminó de entrar.
 - **Nombres al azar** ("PUMA 11"): no se piden datos ni se muestra texto libre entre desconocidos.
 - Sin Photon, al crear una sala aparecen tres compañeros de práctica para probar cómo se invita; el segundo rechaza la primera vez.
 - Aceptar una invitación cancela las demás al instante, aunque después salga "Sala llena".
@@ -95,20 +95,21 @@ Un mensaje de pocos bytes con un largo de texto inventado hacía que Unity pidie
 - El protocolo de la sala pasó de 5 a 6: una versión vieja y una nueva no se mezclan.
 
 ## Sonidos (para el área H)
-Se reemplazan dejando el archivo en `Resources/Audio/Online/`: `invitacion`, `entra`, `sale`, `rechazo`, `empieza`. Mientras no estén suenan otros del juego.
+Se reemplazan dejando el archivo en `Resources/Audio/Online/`: `invitacion`, `entra`, `sale`, `rechazo`, `empieza`. La invitación ya usa `Audio/UI/invitacion`, del área H; mientras no estén los demás, suenan otros del juego.
 
 ## Portón rápido
 749 comprobaciones de coherencia, 14 rojas: 13 conocidas y `MIL-PRE-COSTO` (2,07 ms contra 2), que la línea base ya describe como dependiente de la máquina. Se corrió antes de los últimos retoques; después se repitieron la suite, F4-I (23 de 23) y los dos guiones con procesos.
 
-La suite queda con **una roja que ya venía en `claude/fase4`**: "Los Transform.Find por nombre no crecen (147 de 143)". Las cuatro de más entraron con 938a4885: dos en `UI/Inicio/Estilo.cs` y dos en `UI/CreditosDeMenu.cs`. No se tocó el tope ni se escondieron.
+Tras unir `claude/fase4` (con el arreglo de `Estilo.cs`), la suite sale **sin ninguna roja**, F4-I da 24 de 24, y siguen en verde las de red (COH-RED, TOT-RED) y las de inicio. El portón entero no se repitió.
 
 ## Archivos ajenos tocados
+- `Dominio/DominioDirector.cs`, `Rts/RtsDirector.Red.cs` y `Zombis/Escuadra/SalNegraDirector.Red.cs`: solo la lectura de textos con tope.
 - `Campana/PantallaDeLibreta.cs`, una línea: con el lobby encima, ESC ya no cierra también la libreta.
 
 ## Repetir
 ```bash
 Tools/Linux/unity_cola.sh coh -nographics -executeMethod SP.EditorTools.ChecksCoherencia.CorrerTodos -coh F4-I
 Tools/Linux/unity_cola.sh red -nographics -executeMethod SP.EditorTools.ConstruirRedLocal.Construir
-Tools/Online/probar_lobby.sh; Tools/Online/probar_lobby.sh caida caida
+Tools/Online/probar_lobby.sh; Tools/Online/probar_lobby.sh caida caida   # con RED_EXTRA="-redphoton -redwss", sobre Photon
 XVFB=1 Tools/Linux/unity_cola.sh cap -executeMethod SP.EditorTools.CapturasDeLobby.Correr -salida Logs/lobby -quit
 ```

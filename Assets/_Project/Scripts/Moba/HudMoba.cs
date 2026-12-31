@@ -222,7 +222,7 @@ namespace SP.Moba
                 var img = Caja(p, UiKit.FilaApagada, Centro, new Vector2(196f + i % 3 * 49f, -31f - i / 3 * 18f), new Vector2(47f, 17f));
                 casilla[i] = Texto(img.transform, "", 11, Color.white, Centro, Vector2.zero, new Vector2(46f, 16f));
             }
-            ayuda = Texto(juego, "Clic der.: mover/atacar · Ctrl+1-4: subir habilidad · TAB: relevo · A: avanzar atacando · S: parar · B: base · Rueda: zoom · Esc: pausa", 13, UiKit.TextoSuave, new Vector2(0f, 0f), new Vector2(175f, 232f + 8f), new Vector2(330f, 40f), TextAnchor.LowerLeft);
+            ayuda = Texto(juego, "Clic der.: mover/atacar · Shift+1-4: subir habilidad · TAB: relevo · A: avanzar atacando · S: parar · B: base · Rueda: zoom · Esc: pausa", 13, UiKit.TextoSuave, new Vector2(0f, 0f), new Vector2(175f, 232f + 8f), new Vector2(330f, 40f), TextAnchor.LowerLeft);
 
             // Minimapa: el terreno reducido y puntos encima.
             var marco = Caja(juego, UiKit.Placa, new Vector2(0f, 0f), new Vector2(LadoMinimapa * 0.5f + 12f, LadoMinimapa * 0.5f + 12f), new Vector2(LadoMinimapa + 8f, LadoMinimapa + 8f));

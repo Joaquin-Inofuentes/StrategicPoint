@@ -1,6 +1,8 @@
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using SP.Red.Lobby;
 using SP.UI.Inicio;
@@ -37,7 +39,7 @@ namespace SP.UI.Lobby
             var s = go.GetComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = PiezasDeMenu.Referencia; s.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             var a = go.AddComponent<AvisosDeInvitacion>();
             a.nucleo = nucleo; a.lienzo = (RectTransform)go.transform;
-            nucleo.Bus.Suscribir<LlegoUnaInvitacion>(_ => { SonidosDeLobby.Tocar(SonidosDeLobby.Invitacion); a.Acomodar(); });
+            nucleo.Bus.Suscribir<LlegoUnaInvitacion>(_ => { SonidosDeLobby.Tocar(SonidosDeLobby.Invitacion); a.Acomodar(); a.Rotular(); });
             nucleo.Bus.Suscribir<SeFueLaInvitacion>(e => a.Sacar(e.Invitacion));
             return a;
         }
@@ -59,6 +61,7 @@ namespace SP.UI.Lobby
             var c = carteles.FirstOrDefault(x => x.De == e);
             if (c != null) { c.Saliendo = true; c.Grupo.interactable = c.Grupo.blocksRaycasts = false; }
             Acomodar();
+            Rotular();
         }
 
         Cartel Armar(InvitacionEntrante e, int lugar)
@@ -74,9 +77,50 @@ namespace SP.UI.Lobby
             Estilo.Letra(c.Titulo, true, Estilo.Ambar); Estilo.Letra(c.Detalle, false, Estilo.TextoSecundario);
             var b = new GameObject("Barra", typeof(RectTransform), typeof(Image)); b.transform.SetParent(go.transform, false);
             c.Barra = b.GetComponent<Image>(); c.Barra.color = Estilo.Ambar; c.Barra.raycastTarget = false;
-            c.Si = Boton(go.transform, "Aceptar", "ACEPTAR", "btn_si", () => { if (nucleo.Lobby.Aceptar(e)) { c.Titulo.text = "ENTRANDO..."; c.Si.interactable = c.No.interactable = false; } });
+            c.Si = Boton(go.transform, "Aceptar", "ACEPTAR", "btn_si", () => { if (nucleo.Lobby.Aceptar(e)) { c.Titulo.text = "ENTRANDO..."; c.Si.interactable = c.No.interactable = false; } Rotular(); });
             c.No = Boton(go.transform, "Rechazar", "RECHAZAR", "btn_no", () => { SonidosDeLobby.Tocar(SonidosDeLobby.Rechazo); nucleo.Lobby.Rechazar(e); });
             return c;
+        }
+
+        // ------------------------------------------------------------ sin mouse
+        // El primero de la pila se contesta con Y / N, o con los botones de arriba y de la izquierda del mando: el menu de atras no usa ninguno.
+        public Cartel ConAtajo => carteles.FirstOrDefault(c => !c.Saliendo && c.Si.interactable);
+        bool conMando;
+
+        static bool Escribiendo()
+        {
+            var es = EventSystem.current;
+            return es != null && es.currentSelectedGameObject != null && es.currentSelectedGameObject.GetComponent<InputField>() != null;
+        }
+
+        void LeerAtajos()
+        {
+            var k = Keyboard.current; var m = Gamepad.current;
+            bool antes = conMando;
+            if (m != null && (k == null || m.lastUpdateTime > k.lastUpdateTime)) conMando = true; else if (k != null) conMando = false;
+            if (antes != conMando) Rotular();
+            bool letras = k != null && !Escribiendo();
+            bool si = (letras && k.yKey.wasPressedThisFrame) || (m != null && m.buttonNorth.wasPressedThisFrame);
+            bool no = (letras && k.nKey.wasPressedThisFrame) || (m != null && m.buttonWest.wasPressedThisFrame);
+            if (si || no) Contestar(si);
+        }
+
+        // Recien aparecido no cuenta: una tecla que ya venia en camino no contesta por la persona.
+        public void Contestar(bool si)
+        {
+            var c = ConAtajo;
+            if (c == null || c.Entrada < 1f) return;
+            (si ? c.Si : c.No).onClick.Invoke();
+        }
+
+        void Rotular()
+        {
+            var c = FichasDeCarga.Tactil ? null : ConAtajo;
+            foreach (var x in carteles)
+            {
+                x.Si.GetComponentInChildren<Text>(true).text = x == c ? "ACEPTAR (Y)" : "ACEPTAR";
+                x.No.GetComponentInChildren<Text>(true).text = x == c ? conMando ? "RECHAZAR (X)" : "RECHAZAR (N)" : "RECHAZAR";
+            }
         }
 
         static Button Boton(Transform padre, string nombre, string texto, string placa, System.Action accion)
@@ -89,7 +133,7 @@ namespace SP.UI.Lobby
             return b;
         }
 
-        void Update() => Pintar(Time.unscaledDeltaTime, PiezasDeMenu.Lienzo(lienzo));
+        void Update() { if (carteles.Count > 0) LeerAtajos(); Pintar(Time.unscaledDeltaTime, PiezasDeMenu.Lienzo(lienzo)); }
 
         public void Pintar(float dt, Vector2 tam)
         {

@@ -22,7 +22,7 @@ namespace SP.UI.Inicio
         public static bool Pedido(GameObject quien = null)
         {
             if (Primero != null && Primero.activeInHierarchy && Primero != quien) return false;
-            if (Time.frameCount == cuadroAtendido) return false;
+            if (Time.frameCount == cuadroAtendido || SP.Presentation.Pausa.Abierta) return false;
             var k = Keyboard.current;
             var pad = Gamepad.current;
             bool hay = Simulado || (k != null && k.escapeKey.wasPressedThisFrame) || (pad != null && pad.buttonEast.wasPressedThisFrame);

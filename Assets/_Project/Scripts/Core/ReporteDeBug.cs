@@ -11,7 +11,7 @@ namespace SP.Core
     //
     //  1. [U]/[8]: se saca la captura y la foto del estado ANTES de mostrar nada (el dialogo no sale en la imagen).
     //  2. Pausa total (timeScale 0) + cursor libre; el juego no recibe teclas mientras se escribe (SesionLog.DialogoAbierto).
-    //  3. Dialogo: "REPORTAR BUG #N", miniatura de la captura, campo de texto, CONFIRMAR (Ctrl+Enter) / CANCELAR (Esc).
+    //  3. Dialogo: "REPORTAR BUG #N", miniatura de la captura, campo de texto, CONFIRMAR (Shift+Enter) / CANCELAR (Esc).
     //  4. CONFIRMAR guarda json (estado + diagnostico completo + nota) y png; CANCELAR descarta y no gasta numero.
     public class ReporteDeBug : MonoBehaviour
     {
@@ -98,8 +98,8 @@ namespace SP.Core
             var kb = Keyboard.current;
             if (kb == null) return;
             if (kb.escapeKey.wasPressedThisFrame) { Cancelar(); return; }
-            bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed;
-            if (ctrl && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) Confirmar(campo.text);
+            // Shift y no Ctrl: en el navegador los atajos con Ctrl son del navegador.
+            if (kb.shiftKey.isPressed && (kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame)) Confirmar(campo.text);
         }
 
         // Bug #048: Ctrl+Borrar tiene que borrar la palabra anterior, como en cualquier editor. El InputField de uGUI no lo
@@ -245,7 +245,7 @@ namespace SP.Core
             campo.characterLimit = 1000;
 
             // Botones
-            Boton(caja.transform, "CONFIRMAR  (Ctrl+Enter)", new Vector2(-150f, -237f), new Color(0.2f, 0.62f, 0.3f), font, () => Confirmar(campo.text));
+            Boton(caja.transform, "CONFIRMAR  (Shift+Enter)", new Vector2(-150f, -237f), new Color(0.2f, 0.62f, 0.3f), font, () => Confirmar(campo.text));
             Boton(caja.transform, "CANCELAR  (Esc)", new Vector2(150f, -237f), new Color(0.55f, 0.2f, 0.2f), font, Cancelar);
             ayuda = Texto(caja.transform, "Ayuda", font, 11, FontStyle.Normal, new Color(0.6f, 0.65f, 0.7f), new Vector2(0f, -268f), new Vector2(780f, 18f), TextAnchor.MiddleCenter);
             ayuda.text = "se guarda: captura · posicion/vida/orden de cada soldado · enemigos y cazadores · curacion · minimapa · ultimos eventos · tu nota";

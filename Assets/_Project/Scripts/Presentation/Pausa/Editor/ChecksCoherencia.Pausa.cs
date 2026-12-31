@@ -122,7 +122,8 @@ namespace SP.EditorTools
                 if (!Activo(pc.PanelDePausa)) f.Add("no se ve el panel de pausa");
                 if (p.Anfitrion.Abiertas != 1) f.Add("el modo no se entera de que se abrio la pausa");
                 if (p.Eventos.Count != 1 || p.Eventos[0] != (EventosDeMetricas.Pausa, Pausa.PorTecla, true)) f.Add("no publica el evento pausa (tecla, abierta)");
-                foreach (var n in new[] { "ContinueButton", "SettingsButton", "ControlsButton", "MenuButton" })
+                // Fase 4: CONTROLES paso a CONFIGURACIONES y REINICIAR es fijo en todas las pantallas.
+                foreach (var n in new[] { "ContinueButton", "REINICIAR", "SettingsButton", "MenuButton" })
                     if (pc.PanelDePausa.transform.Find(n) == null || !pc.PanelDePausa.transform.Find(n).gameObject.activeSelf) f.Add("la pausa no muestra " + n);
 
                 // Un paso atras por vez: configuraciones -> pausa -> partida.
@@ -172,16 +173,21 @@ namespace SP.EditorTools
                 pc.Abrir(Pausa.PorTecla);
                 if (!pc.IsPaused) { f.Add("no se abre"); return f; }
                 var nombres = pc.BotonesDelAnfitrion.Select(b => b.name).ToArray();
-                if (!nombres.SequenceEqual(new[] { "INTERRUPTOR: 0", "REINICIAR", "OTRA COSA DEL MODO" })) f.Add("los botones del modo no son los que el modo pidio: " + string.Join(", ", nombres));
+                // Fase 4: la accion REINICIAR del modo va en el boton fijo; lo demas, en la fila de abajo.
+                if (!nombres.SequenceEqual(new[] { "INTERRUPTOR: 0", "OTRA COSA DEL MODO" })) f.Add("los botones del modo no son los que el modo pidio: " + string.Join(", ", nombres));
                 var salida = pc.PanelDePausa.transform.Find("MenuButton").GetComponentInChildren<Text>(true);
-                if (salida.text != "ABANDONAR MISIÓN") f.Add("el boton de salida no lleva el rotulo del modo: " + salida.text);
+                // Fase 4: la columna dice lo mismo en todos los modos; el rotulo propio del modo queda en la confirmacion.
+                if (salida.text != "VOLVER AL MENÚ") f.Add("el boton de salida no dice VOLVER AL MENU: " + salida.text);
+                pc.OnMenuClicked();
+                if (!pc.PanelDeConfirmacion.GetComponentsInChildren<Text>(true).Any(t => t.text == "ABANDONAR MISIÓN")) f.Add("la confirmacion no lleva el rotulo del modo");
+                pc.OnConfirmExitNo();
 
                 // Un interruptor del modo no cierra la pausa y rearma su rotulo.
                 pc.BotonesDelAnfitrion[0].onClick.Invoke();
                 if (!pc.IsPaused || a.Interruptor != 1) f.Add("el interruptor del modo cierra la pausa o no se ejecuta");
-                if (pc.BotonesDelAnfitrion.Count != 3 || pc.BotonesDelAnfitrion[0].name != "INTERRUPTOR: 1") f.Add("el interruptor del modo no actualiza su rotulo");
+                if (pc.BotonesDelAnfitrion.Count != 2 || pc.BotonesDelAnfitrion[0].name != "INTERRUPTOR: 1") f.Add("el interruptor del modo no actualiza su rotulo");
                 // REINICIAR cierra la pausa y ejecuta.
-                pc.BotonesDelAnfitrion[1].onClick.Invoke();
+                pc.BotonReiniciar.onClick.Invoke();
                 if (pc.IsPaused || a.Reinicios != 1 || Time.timeScale != 1f) f.Add("REINICIAR no cierra la pausa antes de ejecutar");
 
                 // La salida es la del modo, tras confirmar.

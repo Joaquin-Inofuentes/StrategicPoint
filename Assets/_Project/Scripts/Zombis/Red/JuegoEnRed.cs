@@ -106,8 +106,8 @@ namespace SP.Zombis
             using var r = new BinaryReader(new MemoryStream(datos));
             switch ((E)r.ReadByte())
             {
-                case E.Aviso: AlAvisar?.Invoke(r.ReadString()); break;
-                case E.Sonido: AlSonar?.Invoke(r.ReadString()); break;
+                case E.Aviso: AlAvisar?.Invoke(SP.Red.TextoDeRed.Leer(r)); break;
+                case E.Sonido: AlSonar?.Invoke(SP.Red.TextoDeRed.Leer(r)); break;
                 case E.Tiro:
                     int quien = r.ReadByte();
                     Vector3 desde = Leer(r), hasta = Leer(r);

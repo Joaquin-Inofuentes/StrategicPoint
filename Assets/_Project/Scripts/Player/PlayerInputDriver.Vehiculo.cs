@@ -398,6 +398,7 @@ namespace SP.Player
                     // que hace que el reticulo de "ya llegue / todavia
                     // girando" tenga algo que informar.
                     var delta = radialAbierto ? Vector2.zero : MiraDelMouse.Delta(mouse);
+                    if (Rig.EstaConZoom) delta /= Mathf.Pow(Mathf.Max(1f, Rig.ZoomFactor), 0.75f);   // mira mas fina con zoom, como a pie
                     turret.AddDesiredYaw(delta.x * turretSensitivity);
                     // Bug #047: el mouse vertical inclina la CAMARA (se puede mirar el suelo o levantar la vista) y el cañon
                     // eleva solo, con el arco balistico, para que el obus caiga donde esta la mira. Antes movia el tubo pero la
@@ -442,6 +443,7 @@ namespace SP.Player
                 if (mouse != null && mgTurret != null)
                 {
                     var delta = radialAbierto ? Vector2.zero : MiraDelMouse.Delta(mouse);
+                    if (Rig.EstaConZoom) delta /= Mathf.Pow(Mathf.Max(1f, Rig.ZoomFactor), 0.75f);   // mira mas fina con zoom, como a pie
                     mgTurret.AddDesiredYaw(delta.x * turretSensitivity);
                     ApuntarConLaCamara(mgTurret, delta.y);
                     mgTurret.TickPlayerAim(Time.deltaTime);

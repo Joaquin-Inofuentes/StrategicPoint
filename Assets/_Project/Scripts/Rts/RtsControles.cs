@@ -334,7 +334,7 @@ namespace SP.Rts
             {
                 var e = Edificio;
                 if (!e.Listo) return l;
-                var teclas = new[] { Key.Q, Key.W, Key.E, Key.D, Key.F, Key.G, Key.V, Key.C };
+                var teclas = new[] { Key.Q, Key.W, Key.E, Key.D, Key.F, Key.Z, Key.V, Key.C };   // [G] es el modificador
                 int n = 0;
                 foreach (var f in RtsCatalogo.Unidades)
                 {
@@ -345,7 +345,7 @@ namespace SP.Rts
                 }
                 if (e.Tipo == TipoDeEdificio.Arsenal)
                 {
-                    var tm = new[] { Key.Q, Key.W, Key.E, Key.D, Key.F, Key.G, Key.V, Key.C };
+                    var tm = new[] { Key.Q, Key.W, Key.E, Key.D, Key.F, Key.Z, Key.V, Key.C };
                     for (int i = 0; i < RtsCatalogo.Mejoras.Length; i++)
                     {
                         var m = RtsCatalogo.Mejoras[i];
@@ -365,7 +365,7 @@ namespace SP.Rts
             C(l, Key.H, "Mantener", true, () => { foreach (var u in Seleccion) Director.Mantener(u); });
             if (HayObreros())
             {
-                var tc = new[] { Key.Q, Key.W, Key.E, Key.D, Key.F, Key.G, Key.V };
+                var tc = new[] { Key.Q, Key.W, Key.E, Key.D, Key.F, Key.Z, Key.V };
                 for (int i = 0; i < RtsCatalogo.Edificios.Length; i++)
                 {
                     var f = RtsCatalogo.Edificios[i];
@@ -410,11 +410,12 @@ namespace SP.Rts
             if (kb.rightArrowKey.isPressed) Foco.x += v;
             if (kb.upArrowKey.isPressed) Foco.z += v;
             if (kb.downArrowKey.isPressed) Foco.z -= v;
-            bool ctrl = kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed, shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
+            // Fase 4 (A5): sin Ctrl (Ctrl+W cierra la pestana). El modificador tactico del juego es [G] mantenida.
+            bool guardar = SP.Player.KeyBindings.ModificadorTactico, shift = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
             for (int i = 1; i <= 9; i++)
                 if (kb[Key.Digit1 + i - 1].wasPressedThisFrame)
                 {
-                    if (ctrl) GuardarGrupo(i);
+                    if (guardar) GuardarGrupo(i);
                     else SeleccionarGrupo(i, shift);
                 }
             if (kb.spaceKey.wasPressedThisFrame) Foco = Director.Mapa.Bases[(int)Mio];

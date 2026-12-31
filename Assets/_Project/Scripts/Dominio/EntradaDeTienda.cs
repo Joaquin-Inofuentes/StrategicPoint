@@ -17,6 +17,9 @@ namespace SP.Dominio
             var kb = Keyboard.current;
             if (kb == null || !hud.Jugando || Time.timeScale < 0.05f) return;
             if (kb[TeclaTienda].wasPressedThisFrame) hud.AbrirTienda(!hud.TiendaAbierta);
+            int cambio = kb.rightBracketKey.wasPressedThisFrame || kb.numpadPlusKey.wasPressedThisFrame ? 1
+                : kb.slashKey.wasPressedThisFrame || kb.numpadMinusKey.wasPressedThisFrame ? -1 : 0;
+            if (cambio != 0) hud.CambiarPorRonda(cambio);
             if (!hud.TiendaAbierta) return;
             var t = hud.Selector;
             if (kb.pageUpKey.wasPressedThisFrame) hud.ElegirSeccion(t.Seccion, -1);

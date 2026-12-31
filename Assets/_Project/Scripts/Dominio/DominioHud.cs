@@ -27,7 +27,7 @@ namespace SP.Dominio
         };
     }
 
-    public class DominioHud : MonoBehaviour
+    public partial class DominioHud : MonoBehaviour
     {
         public static readonly Vector2 Referencia = new Vector2(960f, 540f);
         public const float SegundosDeRefresco = 0.2f;
@@ -119,7 +119,9 @@ namespace SP.Dominio
             Refrescar();
             if (Application.isPlaying)
             {
-                Avisar("META " + marcador.Meta + " PUNTOS  ·  [Ñ] COMPRAR  ·  F5-F8 / F11: MANDAR A UNA BANDERA");
+                Avisar(mando != null && mando.Autonomas
+                    ? "TU TROPA ACTÚA SOLA  ·  MANTENÉ [Q] SOBRE UNA UNIDAD: TE SIGUE  ·  [Ñ] COMPRAR"
+                    : "META " + marcador.Meta + " PUNTOS  ·  [Ñ] COMPRAR  ·  F5-F8 / F11: MANDAR A UNA BANDERA");
                 restoDeAviso = SegundosDeAyuda;
             }
         }
@@ -137,6 +139,8 @@ namespace SP.Dominio
             if (Raiz != null) Destruir(Raiz.gameObject);
             foreach (var f in fichas)
                 if (f != null && f.Mini != null) Destruir(f.Mini.gameObject);
+            rotulos.Clear();
+            porRondaTexto = conductasTexto = null;
             articulos.Clear();
             marcador = null;
         }
@@ -252,7 +256,7 @@ namespace SP.Dominio
 
         void LateUpdate()
         {
-            if (marcador != null) ActualizarMinimapa();
+            if (marcador != null) { ActualizarMinimapa(); ActualizarEtiquetas(); }
         }
 
         public void MoverCursor(int paso) { Selector.Mover(paso); Refrescar(); }
@@ -296,8 +300,7 @@ namespace SP.Dominio
         void TocarGrupo(int grupo)
         {
             if (mando == null) return;
-            var kb = Keyboard.current;
-            if (kb != null && (kb.leftCtrlKey.isPressed || kb.rightCtrlKey.isPressed)) mando.GuardarSeleccion(grupo);
+            if (SP.Player.KeyBindings.ModificadorTactico) mando.GuardarSeleccion(grupo);
             else mando.SeleccionarGrupo(grupo);
         }
 
@@ -365,8 +368,10 @@ namespace SP.Dominio
                 f.Letra.color = b.Disputada || Destino == i && TiendaAbierta ? PaletaDeCampo.Objetivo : Color.white;
             }
 
+            RefrescarRefuerzos();
             if (!TiendaAbierta) return;
-            Poner(destinoTexto, Destino < 0 ? "LOS REFUERZOS VAN: CONMIGO" : "LOS REFUERZOS VAN A " + Rotulos.Frase[Destino]);
+            Poner(destinoTexto, Destino >= 0 ? "LOS REFUERZOS VAN A " + Rotulos.Frase[Destino]
+                : mando != null && mando.Autonomas ? "LOS REFUERZOS ACTÚAN SOLOS" : "LOS REFUERZOS VAN: CONMIGO");
             Selector.Actualizar();
             Poner(familiaTexto, Selector.Seccion == SeccionDeTienda.Tropa ? "TROPA " + OfertaDeReclutamiento.NombresDeFamilia[(int)Selector.Familia] : "RECLUTAR");
             Poner(detalleTexto, QueHace(Selector.Elegido));
@@ -496,6 +501,15 @@ namespace SP.Dominio
             objetivoTexto.color = PaletaDeCampo.Objetivo;
             objetivoTexto.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.9f);
 
+            if (mando != null && mando.Autonomas) ArmarRefuerzos();
+            else ArmarOrdenes(arriba);
+
+            ArmarResultado();
+            ArmarTienda();
+        }
+
+        void ArmarOrdenes(Vector2 arriba)
+        {
             var ordenes = Panel(Raiz, "Mando", new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(178f, 196f));
             UiKit.Redondear(ordenes.GetComponent<Image>());
             Texto(ordenes, "ORDENES", 14, arriba, new Vector2(0f, -4f), new Vector2(170f, 18f)).color = UiKit.TextoSuave;
@@ -508,9 +522,10 @@ namespace SP.Dominio
                 BotonConTexto(ordenes, "G" + grupo, arriba, new Vector2((i - 1.5f) * 42f, -138f), new Vector2(39f, 32f), () => TocarGrupo(grupo));
             }
             Texto(ordenes, "GRUPOS: TECLADO NUM. 1-4", 10, arriba, new Vector2(0f, -174f), new Vector2(170f, 16f)).color = UiKit.TextoSuave;
+        }
 
-            ArmarTienda();
-
+        void ArmarResultado()
+        {
             resultado = Panel(Raiz, "Resultado", Vector2.one * 0.5f, Vector2.zero, new Vector2(560f, 200f));
             resultado.GetComponent<Image>().color = new Color(UiKit.Placa.r, UiKit.Placa.g, UiKit.Placa.b, 0.97f);
             UiKit.Redondear(resultado.GetComponent<Image>());
@@ -532,7 +547,7 @@ namespace SP.Dominio
             BotonConTexto(tiendaPanel, ">", arriba, new Vector2(124f, -8f), new Vector2(24f, 28f), () => PasarFamilia(1));
             destinoTexto = Texto(tiendaPanel, "", 16, arriba, new Vector2(0f, -40f), new Vector2(560f, 20f));
             destinos.Clear();
-            destinos.Add(FondoDe(BotonConTexto(tiendaPanel, "CONMIGO", arriba, new Vector2(-170f, -64f), new Vector2(130f, 30f), () => FijarDestino(-1))));
+            destinos.Add(FondoDe(BotonConTexto(tiendaPanel, mando != null && mando.Autonomas ? "SOLOS" : "CONMIGO", arriba, new Vector2(-170f, -64f), new Vector2(130f, 30f), () => FijarDestino(-1))));
             for (int i = 0; i < ReglasDeDominio.CantidadDeBanderas; i++)
             {
                 int cual = i;

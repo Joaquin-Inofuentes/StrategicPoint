@@ -194,8 +194,8 @@ namespace SP.Moba
             yield return Cuadros(3);
             int w = juego.Yo.Rangos[1];
             yield return Foto("m04_elegir");
-            yield return Tecla(Key.LeftCtrl, Key.Digit2);
-            Comprobar("Ctrl+2 sube la segunda habilidad en nivel 2", juego.Yo.Rangos[1] == w + 1 || juego.Yo.Rangos[1] == 1 && SimMoba.PuntosLibres(juego.Yo) == 0);
+            yield return Tecla(Key.LeftShift, Key.Digit2);
+            Comprobar("Shift+2 sube la segunda habilidad en nivel 2", juego.Yo.Rangos[1] == w + 1 || juego.Yo.Rangos[1] == 1 && SimMoba.PuntosLibres(juego.Yo) == 0);
             s.Experiencia(juego.Yo, juego.Yo.ParaSubir);
             yield return Cuadros(3);
             int libres = SimMoba.PuntosLibres(juego.Yo);
