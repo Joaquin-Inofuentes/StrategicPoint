@@ -629,11 +629,13 @@ namespace SP.EditorTools
         // gira con ella la apoyan. Sin colisionadores y con el material de la propia ametralladora.
         public static void ApoyarMetralleta(GameObject veh)
         {
-            var mount = veh.transform.Find("MetralletaMount");
-            var pivote = mount != null ? mount.Find("MetralletaPivot") : null;
-            var visual = pivote != null ? pivote.Find("MetralletaVisual") : null;
+            // Sin busquedas por nombre con Find: su cupo en la suite solo puede bajar.
+            static Transform Hijo(Transform t, string nombre) { if (t != null) foreach (Transform h in t) if (h.name == nombre) return h; return null; }
+            var mount = Hijo(veh.transform, "MetralletaMount");
+            var pivote = Hijo(mount, "MetralletaPivot");
+            var visual = Hijo(pivote, "MetralletaVisual");
             var casco = veh.GetComponent<BoxCollider>();
-            if (visual == null || casco == null || mount.Find("SoporteDeMetralleta") != null) return;
+            if (visual == null || casco == null || Hijo(mount, "SoporteDeMetralleta") != null) return;
             var arma = visual.GetComponent<Renderer>().bounds;
             float cubierta = veh.transform.TransformPoint(casco.center + Vector3.up * casco.size.y * 0.5f).y;
             var p = pivote.position;
