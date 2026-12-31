@@ -98,7 +98,7 @@ namespace SP.EditorTools
             }
             limite = Time.realtimeSinceStartup + float.Parse(Arg("-tope") ?? "1500", CultureInfo.InvariantCulture);
             string que = Arg("-f4") ?? "campana";
-            rutina = Aplanar(que == "tarjetas" ? Tarjetas() : que == "modos" ? Modos() : Campana());
+            rutina = Aplanar(que == "tarjetas" ? Tarjetas() : que == "modos" ? Modos() : que == "pausas" ? Pausas() : Campana());
             previo = EditorApplication.timeSinceStartup;
         }
 
@@ -322,6 +322,56 @@ namespace SP.EditorTools
             }
         }
 
+        // Las dos cinematicas de apertura: se pausan con Esc, siguen donde estaban y se saltean (Enter en la intro; ESPACIO o el dedo mantenidos en el helicoptero).
+        static IEnumerator Pausas()
+        {
+            fase = "menu"; yield return Segundos(1.5f);
+            foreach (var escena in new[] { "SC_Gameplay", "SC_Operacion", "SC_Operacion" })
+            {
+                bool dedo = escena == "SC_Operacion" && SP.Operacion.CinematicaDeRapel.YaVista;
+                SP.Operacion.CinematicaDeRapel.YaVista = false;
+                string id = escena + (dedo ? " (dedo)" : ""); fase = id;
+                SP.Core.PartidaGuardada.ModoPrueba = true;
+                SP.Core.SceneLoader.Cargar(escena);
+                yield return Hasta(() => SceneManager.GetActiveScene().name == escena, 60f);
+                yield return Cuadros(5);
+                bool EnCurso() => escena == "SC_Gameplay" ? UnityEngine.Object.FindAnyObjectByType<SP.Mision.CinematicaDeIntro>() is var c && c != null && c.EnCurso : SP.Operacion.CinematicaDeRapel.Activa;
+                Anotar(EnCurso(), id + ": arranca la cinematica");
+                yield return Segundos(1.6f);
+                yield return Tecla(Key.Escape); yield return Cuadros(5);
+                Anotar(Pausa.Abierta && Time.timeScale == 0f && EnCurso(), $"{id}: Esc pausa la cinematica (abierta={Pausa.Abierta}, reloj={Time.timeScale})");
+                var cam = SP.Core.CamaraPrincipal.Actual.transform; var donde = cam.position;
+                yield return Segundos(0.6f);
+                Anotar((cam.position - donde).magnitude < 0.001f, id + ": en pausa la camara queda quieta");
+                Foto("pausa_" + escena);
+                yield return Clic(new Vector2(4f, 4f)); yield return Tecla(Key.Space); yield return Cuadros(4);
+                if (Pausa.Abierta) yield return Tecla(Key.Escape);
+                yield return Cuadros(6);
+                Anotar(!Pausa.Abierta && Mathf.Approximately(Time.timeScale, 1f) && EnCurso(), $"{id}: continua (abierta={Pausa.Abierta}, reloj={Time.timeScale}, en curso={EnCurso()})");
+                yield return Segundos(0.5f);
+                Anotar((cam.position - donde).magnitude > 0.001f || escena == "SC_Gameplay", id + ": la camara vuelve a moverse");
+                if (escena == "SC_Gameplay") yield return Tecla(Key.Enter);
+                else if (!dedo)
+                {
+                    cola.Enqueue(() => InputSystem.QueueStateEvent(teclado, new KeyboardState(Key.Space))); yield return Vaciar();
+                    yield return Segundos(1.3f);
+                    cola.Enqueue(() => InputSystem.QueueStateEvent(teclado, new KeyboardState())); yield return Vaciar();
+                }
+                else
+                {
+                    if (tactil == null || !tactil.added) tactil = InputSystem.AddDevice<Touchscreen>("TactilF4");
+                    var p = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
+                    cola.Enqueue(() => InputSystem.QueueStateEvent(tactil, new TouchState { touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Began, position = p })); yield return Vaciar();
+                    yield return Segundos(1.3f);
+                    cola.Enqueue(() => InputSystem.QueueStateEvent(tactil, new TouchState { touchId = 1, phase = UnityEngine.InputSystem.TouchPhase.Ended, position = p })); yield return Vaciar();
+                }
+                yield return Cuadros(4);
+                Anotar(!EnCurso(), id + ": se saltea");
+                yield return Segundos(1f);
+                Anotar(SP.Player.PlayerInputDriver.Activo != null && SP.Player.PlayerInputDriver.Activo.enabled, id + ": el jugador recupera el control");
+            }
+        }
+
         static void Desbloquear()
         {
             foreach (var n in new[] { SP.Core.ProgresoDeNiveles.IdOperacion, SP.Core.ProgresoDeNiveles.IdNivel3, SP.Core.ProgresoDeNiveles.IdNivel4 })
@@ -387,13 +437,22 @@ namespace SP.EditorTools
                 }
                 yield return Cuadros(2);
                 Anotar(fin && EscenaDeHistoria.Activa == null && fallas == desde && Mathf.Approximately(Time.timeScale, 1f), $"{id}: {e.Total} lineas se ven, avanzan y cierran");
-                // Saltar: con Esc, con clic en el boton y con el dedo.
+                // Saltar: con clic en el boton y con el dedo. Esc abre la pausa.
                 var s = EscenaDeHistoria.Abrir(c, m);
                 yield return Segundos(0.6f);
                 var boton = s.GetComponentsInChildren<Button>().First(b => b.name == "Saltar");
                 var centro = RectTransformUtility.WorldToScreenPoint(null, ((RectTransform)boton.transform).TransformPoint(((RectTransform)boton.transform).rect.center));
-                if (n % 3 == 0) yield return Tecla(Key.Escape); else if (n % 3 == 1) yield return Clic(centro); else yield return Toque(centro);
-                Anotar(s.Cerrada && s.Saltada, $"{id}: se saltea con {new[] { "Esc", "clic en el boton", "toque en el boton" }[n % 3]}");
+                if (n % 3 == 0)
+                {
+                    int linea = s.Indice;
+                    yield return Tecla(Key.Escape); yield return Cuadros(3);
+                    bool pauso = Pausa.Abierta && Time.timeScale == 0f;
+                    yield return Tecla(Key.Escape); yield return Cuadros(4);
+                    Anotar(pauso && !Pausa.Abierta && !s.Cerrada && s.Indice == linea, $"{id}: Esc pausa y continua en la misma linea (pauso={pauso}, abierta={Pausa.Abierta}, cerrada={s.Cerrada})");
+                    yield return Clic(centro);
+                }
+                else if (n % 3 == 1) yield return Clic(centro); else yield return Toque(centro);
+                Anotar(s.Cerrada && s.Saltada, $"{id}: se saltea con {new[] { "clic en el boton", "clic en el boton", "toque en el boton" }[n % 3]}");
                 if (!s.Cerrada) s.Saltar();
                 yield return Cuadros(2);
                 n++;

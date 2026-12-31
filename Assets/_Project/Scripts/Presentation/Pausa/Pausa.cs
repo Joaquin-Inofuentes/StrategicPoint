@@ -22,13 +22,17 @@ namespace SP.Presentation
         bool AtrasAntesDePausar();
         // Lo propio del modo al abrir o cerrar (volcar planes, apagar un cartel). El tiempo, el sonido y el puntero los pone la pausa.
         void AlCambiarLaPausa(bool abierta);
-        // Botones propios (REINICIAR, HORIZONTE ESTABLE...): van entre CONTINUAR y CONFIGURACIONES. La pausa sigue abierta salvo
-        // que la accion cargue otra escena.
+        // Fase 4: la pausa muestra SIEMPRE CONTINUAR, REINICIAR, CONFIGURACIONES, VOLVER AL MENU. La primera accion cuyo rotulo
+        // empieza con "REINICIAR" es lo que hace el boton REINICIAR (sin ella se recarga la escena; en red queda apagado). Las
+        // demas van en una fila chica debajo de las cuatro.
         void AccionesDePausa(List<AccionDePausa> lista);
-        // Texto del boton de salida ("VOLVER AL MENU", "ABANDONAR MISION") y que hace una vez confirmado.
+        // Como se llama la salida en la confirmacion ("VOLVER AL MENU", "ABANDONAR MISION") y que hace una vez confirmado.
         string RotuloDeSalida { get; }
         void Salir();
     }
+
+    // Algo que tapa al modo un rato (una escena de historia): mientras exista, manda el y no el modo de abajo.
+    public interface IAnfitrionSuperpuesto : IAnfitrionDePausa { }
 
     public struct AccionDePausa
     {
@@ -47,35 +51,41 @@ namespace SP.Presentation
         // HeadlessTestRunner.GenerarPrefabDePausa con el mismo codigo): los modos sin HUD de campana lo instancian.
         public const string RutaDelPrefab = "Pausa/PausaComun";
 
-        static IAnfitrionDePausa registrado;
+        static IAnfitrionDePausa registrado, superpuesto;
+        // El controlador que se creo solo para algo superpuesto en una escena sin pausa (el menu) y el que habia antes.
+        static PauseController prestado, anterior;
         // Un anfitrion destruido (su escena se descargo sin avisar) no cuenta.
-        public static IAnfitrionDePausa Anfitrion
+        static IAnfitrionDePausa Vivo(ref IAnfitrionDePausa a)
         {
-            get
-            {
-                if (registrado is UnityEngine.Object o && o == null) registrado = null;
-                return registrado;
-            }
-            private set => registrado = value;
+            if (a is UnityEngine.Object o && o == null) a = null;
+            return a;
         }
+        public static IAnfitrionDePausa Anfitrion => Vivo(ref superpuesto) ?? Vivo(ref registrado);
         public static bool Abierta => PauseController.Activo != null && PauseController.Activo.IsPaused;
         public static string UltimoMotivo { get; internal set; } = "";
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void Reiniciar() { Anfitrion = null; UltimoMotivo = ""; }
+        static void Reiniciar() { registrado = null; superpuesto = null; prestado = null; anterior = null; UltimoMotivo = ""; }
 
         public static void Registrar(IAnfitrionDePausa anfitrion)
         {
-            Anfitrion = anfitrion;
+            if (anfitrion is IAnfitrionSuperpuesto) superpuesto = anfitrion; else registrado = anfitrion;
             if (Application.isPlaying) Asegurar();
         }
 
         public static void Quitar(IAnfitrionDePausa anfitrion)
         {
-            if (!ReferenceEquals(registrado, anfitrion)) return;
-            // El modo se va con la pausa abierta (cambio de escena): el reloj y el sonido no quedan clavados.
-            if (Abierta) PauseController.Activo.CerrarSinAvisar();
-            Anfitrion = null;
+            bool eraElDeArriba = ReferenceEquals(superpuesto, anfitrion);
+            if (!eraElDeArriba && !ReferenceEquals(registrado, anfitrion)) return;
+            // El que se va con la pausa abierta (cambio de escena): el reloj y el sonido no quedan clavados.
+            if (Abierta && ReferenceEquals(Anfitrion, anfitrion)) PauseController.Activo.CerrarSinAvisar();
+            if (!eraElDeArriba) { registrado = null; return; }
+            superpuesto = null;
+            if (prestado != null)
+            {
+                prestado.Retirar(anterior);
+                prestado = null; anterior = null;
+            }
         }
 
         // El controlador de la escena si ya hay uno; si no, el prefab comun.
@@ -90,7 +100,9 @@ namespace SP.Presentation
                 new GameObject("EventSystem", typeof(UnityEngine.EventSystems.EventSystem), typeof(UnityEngine.InputSystem.UI.InputSystemUIInputModule));
             var go = UnityEngine.Object.Instantiate(prefab);
             go.name = "PauseController";
-            return go.GetComponent<PauseController>();
+            var nuevo = go.GetComponent<PauseController>();
+            if (superpuesto != null) { prestado = nuevo; anterior = pc; }
+            return nuevo;
         }
 
         public static bool Abrir(string motivo)

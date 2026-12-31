@@ -9,7 +9,7 @@ namespace SP.Historia
 {
     // Escena de dialogo a pantalla completa: fondo animado, barras de cine, retrato que habla y parpadea, texto a maquina y salto.
     // Todo con tiempo SIN escala: corre igual con el juego congelado detras.
-    public sealed class EscenaDeHistoria : MonoBehaviour
+    public sealed class EscenaDeHistoria : MonoBehaviour, SP.Presentation.IAnfitrionSuperpuesto
     {
         public const float LetrasPorSegundo = 48f, Gracia = 0.35f;
         const int Particulas = 40;
@@ -20,7 +20,7 @@ namespace SP.Historia
         static void Reiniciar() { Activa = null; cuadroDeCierre = -1; }
 
         static int cuadroDeCierre = -1;
-        // El [Esc] que salta la escena no abre ademas la pausa (lo consulta PauseController), sea cual sea el orden de los Update.
+        // Fase 4: [Esc] abre la pausa comun tambien aca (la escena se salta con su boton). Lo consulta quien lee [Esc] por su cuenta.
         public static bool CapturaEsc => Activa != null || cuadroDeCierre == Time.frameCount;
 
         public CapituloDeCampana Capitulo { get; private set; }
@@ -79,7 +79,7 @@ namespace SP.Historia
             titulo = UiDeHistoria.Texto(arriba.transform, "Titulo", capitulo.Titulo + "   ·   " + (momento == Momento.Antes ? "Antes de la misión" : "Después de la misión"), 28,
                 new Color(0.96f, 0.82f, 0.45f), TextAnchor.MiddleLeft, FontStyle.Bold);
             UiDeHistoria.Anclar(titulo.rectTransform, 0.03f, 0f, 0.75f, 1f);
-            var saltar = UiDeHistoria.Boton(arriba.transform, "Saltar", "SALTAR ESCENA  [ESC]", 20, new Color(0.25f, 0.28f, 0.36f, 0.95f), Saltar);
+            var saltar = UiDeHistoria.Boton(arriba.transform, "Saltar", "SALTAR ESCENA", 20, new Color(0.25f, 0.28f, 0.36f, 0.95f), Saltar);
             UiDeHistoria.Anclar((RectTransform)saltar.transform, 0.77f, 0.18f, 0.98f, 0.82f);
             var nav = saltar.navigation; nav.mode = Navigation.Mode.None; saltar.navigation = nav;
 
@@ -115,6 +115,7 @@ namespace SP.Historia
                 audioDeEscena = gameObject.AddComponent<AudioSource>();
                 audioDeEscena.playOnAwake = false; audioDeEscena.spatialBlend = 0f; audioDeEscena.ignoreListenerPause = true;
                 GameLog.Line($"[Historia] escena {capitulo.Id}/{momento}");
+                SP.Presentation.Pausa.Registrar(this);
             }
             Mostrar(0);
         }
@@ -229,6 +230,7 @@ namespace SP.Historia
         {
             if (Cerrada) return;
             Cerrada = true;
+            SP.Presentation.Pausa.Quitar(this);
             if (Activa == this) Activa = null;
             if (Application.isPlaying)
             {
@@ -248,6 +250,7 @@ namespace SP.Historia
 
         void Update()
         {
+            if (SP.Presentation.Pausa.Abierta || Time.frameCount == cuadroDeContinuar) return;
             var kb = Keyboard.current;
             var mouse = Mouse.current;
             var pad = Gamepad.current;
@@ -263,10 +266,31 @@ namespace SP.Historia
                 avanzar |= dedo.primaryTouch.position.ReadValue().y < Screen.height * 0.89f;
             }
             else if (mouse != null && mouse.leftButton.wasPressedThisFrame && Time.unscaledTime - ultimoToque < 0.5f) avanzar = false;
-            bool saltar = kb != null && kb.escapeKey.wasPressedThisFrame || pad != null && pad.startButton.wasPressedThisFrame;
+            bool saltar = pad != null && pad.buttonNorth.wasPressedThisFrame;
             Tick(UiDeHistoria.Paso, avanzar, saltar);
         }
 
-        void OnDestroy() { if (Activa == this) Activa = null; }
+        void OnDestroy() { if (Activa == this) Activa = null; SP.Presentation.Pausa.Quitar(this); }
+
+        // ---------------------------------------------------------------- pausa comun (manda sobre el modo de abajo)
+        int cuadroDeContinuar = -1;
+        bool SP.Presentation.IAnfitrionDePausa.PuedePausar => !Cerrada;
+        bool SP.Presentation.IAnfitrionDePausa.QuiereElPuntero => false;
+        bool SP.Presentation.IAnfitrionDePausa.EnRed => SP.Red.Sesion.EnRed;
+        bool SP.Presentation.IAnfitrionDePausa.AtrasAntesDePausar() => false;
+        void SP.Presentation.IAnfitrionDePausa.AlCambiarLaPausa(bool abierta)
+        {
+            if (!abierta) cuadroDeContinuar = Time.frameCount;
+            if (audioDeEscena == null) return;
+            if (abierta) audioDeEscena.Pause(); else audioDeEscena.UnPause();
+        }
+        void SP.Presentation.IAnfitrionDePausa.AccionesDePausa(System.Collections.Generic.List<SP.Presentation.AccionDePausa> lista)
+            => lista.Add(new SP.Presentation.AccionDePausa("REINICIAR", () => { reloj = 0f; Mostrar(0); }));
+        string SP.Presentation.IAnfitrionDePausa.RotuloDeSalida => "VOLVER AL MENÚ";
+        void SP.Presentation.IAnfitrionDePausa.Salir()
+        {
+            Cerrar(false);
+            SceneLoader.CargarDirecto("SC_MainMenu");
+        }
     }
 }

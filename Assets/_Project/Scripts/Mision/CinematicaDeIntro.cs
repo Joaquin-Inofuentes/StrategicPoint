@@ -95,9 +95,13 @@ namespace SP.Mision
 
         // Con cualquier otra tecla se salta la intro entera (ESPACIO/click pasan de toma; ESC es la pausa).
         float tiempoEnCurso;
+        // Con la pausa abierta nada saltea; tampoco la tecla que elige CONTINUAR (llega en el mismo cuadro en que se cierra).
+        int cuadroDePausa = -10;
+        bool EnPausa { get { if (SP.Presentation.Pausa.Abierta) cuadroDePausa = Time.frameCount; return Time.frameCount <= cuadroDePausa + 1; } }
         void Update()
         {
             if (!EnCurso || !MisionDirector.Activo) { tiempoEnCurso = 0f; return; }
+            if (EnPausa) return;
             tiempoEnCurso += Time.unscaledDeltaTime;
             var kb = Keyboard.current;
             if (tiempoEnCurso > 1f && kb != null && kb.anyKey.wasPressedThisFrame && !kb.spaceKey.wasPressedThisFrame && !kb.escapeKey.wasPressedThisFrame) Saltar();
@@ -268,7 +272,7 @@ namespace SP.Mision
 
                 while (t < duracion)
                 {
-                    bool skipPressed = (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) || Toque.Empezo;
+                    bool skipPressed = !EnPausa && ((Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) || Toque.Empezo);
                     if (skipPressed)
                     {
                         skipping = true;
@@ -312,7 +316,7 @@ namespace SP.Mision
                 float te = 0f;
                 while (te < espera && !skipping)
                 {
-                    bool skipPressed = (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) || Toque.Empezo;
+                    bool skipPressed = !EnPausa && ((Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) || (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) || Toque.Empezo);
                     if (skipPressed) { skipping = true; SonarSalteoDeToma(); break; }
                     te += Time.deltaTime;
                     yield return null;
@@ -363,7 +367,7 @@ namespace SP.Mision
                 var kb = Keyboard.current;
                 var ms = Mouse.current;
                 bool escPressed = kb != null && kb.escapeKey.wasPressedThisFrame;
-                if ((kb != null && kb.anyKey.wasPressedThisFrame && !escPressed) || (ms != null && ms.leftButton.wasPressedThisFrame) || Toque.Empezo) break;
+                if (!EnPausa && ((kb != null && kb.anyKey.wasPressedThisFrame && !escPressed) || (ms != null && ms.leftButton.wasPressedThisFrame) || Toque.Empezo)) break;
                 float parpadeo = 0.65f + 0.35f * Mathf.Sin(Time.time * 4f);
                 cartelFinal.color = new Color(1f, 1f, 1f, parpadeo);
                 yield return null;

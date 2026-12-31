@@ -844,7 +844,6 @@ namespace SP.Secuencias
         }
         void SP.Presentation.IAnfitrionDePausa.AccionesDePausa(System.Collections.Generic.List<SP.Presentation.AccionDePausa> lista)
         {
-            lista.Add(new SP.Presentation.AccionDePausa(Comodidad ? "HORIZONTE ESTABLE: SI" : "HORIZONTE ESTABLE: NO", () => PonerComodidad(!Comodidad), false));
             lista.Add(new SP.Presentation.AccionDePausa("REINICIAR", () => Salir(gameObject.scene.name)));
         }
         string SP.Presentation.IAnfitrionDePausa.RotuloDeSalida => MisionDeCampana.Es(Id) ? "ABANDONAR MISIÓN" : "VOLVER AL MENÚ";
