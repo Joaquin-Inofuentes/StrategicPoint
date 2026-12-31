@@ -129,7 +129,22 @@ namespace SP.EditorTools
                 if (!OcultacionDeRenders.EstaOculto(losa)) f.Add("la losa sin collider parpadea al salir");
                 logica.Sondear(afuera, true, afuera + new Vector3(0, 12, -7), true, false, 6.9f);
                 if (OcultacionDeRenders.Ocultos != 0) f.Add("la losa sin collider no vuelve al salir");
+                // Bajo una cubierta ancha que NO se puede quitar (un puente de una sola malla que nace en el piso): lo que hay encima no se toca,
+                // porque desaparecerian las barricadas y el puente seguiria tapando (pasaba bajo el puente del nivel 3).
+                var puente = Caja("Puente", new Vector3(60, 2f, 0), new Vector3(8, 4, 8));
+                Object.DestroyImmediate(puente.GetComponent<Collider>());
+                var paso = new GameObject("PasoBajoElPuente"); paso.transform.SetParent(puente.transform, false);
+                paso.transform.position = raiz.transform.position + new Vector3(80, 3.1f, 0); paso.transform.localScale = new Vector3(1f, 0.05f, 1f);
+                paso.AddComponent<BoxCollider>(); choques++;
+                var sacos = Caja("Sacos", new Vector3(80, 3.6f, 0), new Vector3(3, 0.5f, 3)).GetComponent<MeshRenderer>();
+                Object.DestroyImmediate(sacos.GetComponent<Collider>());
+                Physics.SyncTransforms();
+                logica.Indexar(raiz.GetComponentsInChildren<MeshRenderer>());
+                var bajoElPuente = pies + new Vector3(80, 0, 0);
+                logica.Sondear(bajoElPuente, true, bajoElPuente + new Vector3(0, 12, -7), true, false, 6.95f);
+                if (OcultacionDeRenders.Ocultos != 0) f.Add("bajo una cubierta fija se oculta lo que tiene encima (" + OcultacionDeRenders.Ocultos + " piezas)");
                 logica.Sondear(pies, true, cam, true, false, 7f);
+                if (!OcultacionDeRenders.EstaOculto(losa)) f.Add("despues de rearmar el indice la losa no se oculta");
                 logica.Vaciar();
                 if (OcultacionDeRenders.Ocultos != 0 || losa.shadowCastingMode != ShadowCastingMode.On || tanque.forceRenderingOff) f.Add("Vaciar (cambio de escena) deja piezas ocultas");
                 if (raiz.GetComponentsInChildren<Collider>().Count(c => c.enabled) != choques) f.Add("cambio la cantidad de colliders activos");

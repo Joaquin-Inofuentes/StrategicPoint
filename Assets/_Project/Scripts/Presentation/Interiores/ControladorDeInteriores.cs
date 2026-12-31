@@ -17,7 +17,7 @@ namespace SP.Presentation
     //      despues de armar el indice). Con cada techo se va lo que tiene apoyado encima (planta de arriba, tanques, antenas).
     //      Las paredes del lado de la camara las sigue aclarando TransparenciaDeOclusores (nacen en el piso: no son techo).
     // Todo se devuelve al salir, al morir, al quedarse sin soldado y al cambiar de escena. No se tocan colliders. Sin basura por cuadro; la unica
-    // busqueda global es UNA por carga de escena (el indice), en el primer cuadro.
+    // busqueda global es UNA por carga de escena (el indice), cuando aparece el soldado que maneja el jugador.
     public sealed class ControladorDeInteriores : MonoBehaviour
     {
         public static ControladorDeInteriores Instancia { get; private set; }
@@ -42,12 +42,15 @@ namespace SP.Presentation
             indicePendiente = true;
         }
 
+        // El unico barrido de piezas de la escena para destapar la vista: lo usan el indice de techos (una vez por escena) y el recorte de plantas
+        // de la mansion (una vez, cuando hace falta). Antes la mansion tenia su propia busqueda global; ahora hay un solo lugar.
+        public static MeshRenderer[] PiezasDeLaEscena() => FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude);
+
         void OnDestroy() { if (Instancia == this) { Instancia = null; Logica.Vaciar(); } }
 
         void LateUpdate()
         {
             if (Time.unscaledTime < proximo) return;
-            // Primer cuadro de la escena: los Start ya corrieron (los niveles que arman su decorado al entrar ya lo tienen).
             proximo = Time.unscaledTime + ReglasDeInteriores.PeriodoDeSondeo;
             var drv = PlayerInputDriver.Activo;
             var yo = drv != null && drv.Brain != null ? drv.Brain.Current : null;
@@ -56,13 +59,14 @@ namespace SP.Presentation
             if (indicePendiente && hay)
             {
                 indicePendiente = false; avisos = 0;
-                Logica.Indexar(FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude));
+                Logica.Indexar(PiezasDeLaEscena());
                 Debug.Log($"[Interiores] {UnityEngine.SceneManagement.SceneManager.GetActiveScene().name}: {Logica.Indexadas} piezas en el indice, {TechoOcultable.Todos.Count} techos registrados");
             }
             var cam = SP.Core.CamaraPrincipal.Actual;
             var rig = CameraRig.Instance;
             bool rts = rig != null && rig.Mode == ControlMode.Rts;
-            Logica.Sondear(hay ? yo.transform.position : Vector3.zero, hay, cam != null ? cam.transform.position : Vector3.zero, cam != null, rts, Time.unscaledTime);
+            // El origen del soldado esta a 0,8 m del piso (lo mismo que descuenta CameraRig para saber en que planta esta): las reglas miden desde los pies.
+            Logica.Sondear(hay ? yo.transform.position - Vector3.up * ReglasDeInteriores.AlturaDelPivote : Vector3.zero, hay, cam != null ? cam.transform.position : Vector3.zero, cam != null, rts, Time.unscaledTime);
             // Rastro para las partidas de prueba: las primeras veces que se destapa algo en cada escena (no mas: el registro no se llena).
             int ahora = OcultacionDeRenders.Ocultos;
             if (ahora > 0 && ocultosAntes == 0 && avisos < 8 && hay)
@@ -86,6 +90,7 @@ namespace SP.Presentation
 
         public const float Celda = 8f, LadoMinimo = 2f, LadoMaximo = 60f, LadoMaximoDeLoDeEncima = 30f;
         public const int VerticesMaximos = 3000;
+        public const float AnchoDeTapaFija = 4f;
 
         readonly Dictionary<long, List<Pieza>> celdas = new Dictionary<long, List<Pieza>>();
         readonly Dictionary<Renderer, Pieza> porRender = new Dictionary<Renderer, Pieza>();
@@ -96,6 +101,8 @@ namespace SP.Presentation
 
         public int Detectados => ocultas.Count;
         public int Indexadas => porRender.Count;
+        // Altura de la cubierta fija que habia sobre el soldado en el ultimo sondeo (infinito si no habia): por encima de ella no se oculta nada.
+        public float TapaFija { get; private set; } = float.PositiveInfinity;
 
         static long Clave(int x, int z) => ((long)x << 32) ^ (uint)z;
         static int C(float v) => Mathf.FloorToInt(v / Celda);
@@ -149,6 +156,7 @@ namespace SP.Presentation
 
         public void Sondear(Vector3 pies, bool hayNadie, Vector3 camara, bool hayCamara, bool vistaTactica, float ahora)
         {
+            TapaFija = float.PositiveInfinity;
             bool pegada = !hayCamara || (camara - (pies + Vector3.up * 0.9f)).sqrMagnitude < ReglasDeInteriores.CamaraPegada * ReglasDeInteriores.CamaraPegada;
 
             var techos = TechoOcultable.Todos;
@@ -166,7 +174,29 @@ namespace SP.Presentation
             {
                 var meta = pies + Vector3.up * 1.6f; var d = meta - camara; float dist = d.magnitude;
                 var linea = new Ray(camara, dist > 0.01f ? d / dist : Vector3.down);
-                // 1. Indice: piezas chatas alrededor del soldado (las celdas que puede alcanzar una pieza de LadoMaximo).
+                // 1. Fisica hacia arriba. Primero: hay sobre la cabeza una cubierta ANCHA que no se puede quitar (un puente o un edificio de una sola
+                //    malla, que "nace en el piso")? Entonces no se oculta nada de lo que este por encima de ella: desaparecerian las barricadas del
+                //    puente y el puente seguiria tapando. Una pared o un dintel (angostos) no cuentan: no frenan el techo de la habitacion.
+                int n = Physics.RaycastNonAlloc(pies + Vector3.up * 1.2f, Vector3.up, hits, ReglasDeInteriores.AlcanceHaciaArriba, ~0, QueryTriggerInteraction.Ignore);
+                float tapaFija = float.PositiveInfinity;
+                for (int i = 0; i < n; i++)
+                {
+                    var p = De(hits[i].collider);
+                    if (p == null || !p.valida || p.r == null || !p.r.enabled || OcultacionDeRenders.EstaOculto(p.r)) continue;
+                    var b = p.r.bounds;
+                    if (ReglasDeInteriores.EsTechoDetectado(b.min.y, pies.y, camara.y)) continue;
+                    if (b.size.x >= AnchoDeTapaFija && b.size.z >= AnchoDeTapaFija && hits[i].point.y < tapaFija) tapaFija = hits[i].point.y;
+                }
+                float tope = Mathf.Min(pies.y + ReglasDeInteriores.AlcanceHaciaArriba, tapaFija - 0.3f);
+                TapaFija = tapaFija;
+                for (int i = 0; i < n; i++)
+                {
+                    var p = De(hits[i].collider);
+                    if (p == null || !p.valida || p.r == null || !p.r.enabled) continue;
+                    float min = p.r.bounds.min.y;
+                    if (min < tope && ReglasDeInteriores.EsTechoDetectado(min, pies.y, camara.y)) Ver(p, pies, camara, ahora, tope);
+                }
+                // 2. Indice: piezas chatas alrededor del soldado (las celdas que puede alcanzar una pieza de LadoMaximo), con o sin collider.
                 int alcance = Mathf.CeilToInt(LadoMaximo * 0.5f / Celda), cx = C(pies.x), cz = C(pies.z);
                 for (int x = cx - alcance; x <= cx + alcance; x++)
                     for (int z = cz - alcance; z <= cz + alcance; z++)
@@ -175,17 +205,21 @@ namespace SP.Presentation
                         for (int i = 0; i < l.Count; i++)
                         {
                             var p = l[i];
-                            if (!p.chata || !ReglasDeInteriores.EsTechoDetectado(p.b.min.y, pies.y, camara.y) || p.b.min.y > pies.y + ReglasDeInteriores.AlcanceHaciaArriba) continue;
-                            if (ReglasDeInteriores.Cubre(p.b, pies, p.oculta) || (dist > 1f && p.b.IntersectRay(linea, out float e) && e < dist - 0.6f)) Ver(p, pies, camara, ahora);
+                            if (!p.chata || p.b.min.y >= tope || !ReglasDeInteriores.EsTechoDetectado(p.b.min.y, pies.y, camara.y)) continue;
+                            if (ReglasDeInteriores.Cubre(p.b, pies, p.oculta) || (dist > 1f && p.b.IntersectRay(linea, out float e) && e < dist - 0.6f)) Ver(p, pies, camara, ahora, tope);
                         }
                     }
-                // 2. Fisica: lo que no esta en el indice (aparecio despues) y tiene collider.
-                int n = Physics.RaycastNonAlloc(pies + Vector3.up * 1.2f, Vector3.up, hits, ReglasDeInteriores.AlcanceHaciaArriba, ~0, QueryTriggerInteraction.Ignore);
-                for (int i = 0; i < n; i++) Considerar(hits[i].collider, pies, camara, ahora);
+                // 3. Fisica en la linea camara-soldado (lo que no esta en el indice).
                 if (dist > 1f)
                 {
                     n = Physics.SphereCastNonAlloc(camara, 0.08f, linea.direction, hits, dist - 0.6f, ~0, QueryTriggerInteraction.Ignore);
-                    for (int i = 0; i < n; i++) Considerar(hits[i].collider, pies, camara, ahora);
+                    for (int i = 0; i < n; i++)
+                    {
+                        var p = De(hits[i].collider);
+                        if (p == null || !p.valida || p.r == null || !p.r.enabled) continue;
+                        float min = p.r.bounds.min.y;
+                        if (min < tope && ReglasDeInteriores.EsTechoDetectado(min, pies.y, camara.y)) Ver(p, pies, camara, ahora, tope);
+                    }
                 }
             }
 
@@ -205,16 +239,14 @@ namespace SP.Presentation
             }
         }
 
-        void Considerar(Collider c, Vector3 pies, Vector3 camara, float ahora)
+        Pieza De(Collider c)
         {
-            if (c == null) return;
+            if (c == null) return null;
             if (!porCollider.TryGetValue(c, out var p)) porCollider[c] = p = Clasificar(c);
-            if (!p.valida || p.r == null || !p.r.enabled) return;
-            if (!ReglasDeInteriores.EsTechoDetectado(p.r.bounds.min.y, pies.y, camara.y)) return;
-            Ver(p, pies, camara, ahora);
+            return p;
         }
 
-        void Ver(Pieza p, Vector3 pies, Vector3 camara, float ahora)
+        void Ver(Pieza p, Vector3 pies, Vector3 camara, float ahora, float tope)
         {
             if (p.r == null || !p.r.enabled) return;
             // Un techo no se mueve: lo que cambio de lugar desde que se lo anoto (un helicoptero, una plataforma, una carga colgada) no lo es.
@@ -237,7 +269,7 @@ namespace SP.Presentation
                         var c = q.b.center;
                         if (c.x < b.min.x - 0.5f || c.x > b.max.x + 0.5f || c.z < b.min.z - 0.5f || c.z > b.max.z + 0.5f) continue;
                         if (q.b.min.y < b.min.y - 0.3f || q.b.size.x > LadoMaximoDeLoDeEncima || q.b.size.z > LadoMaximoDeLoDeEncima) continue;
-                        if (!ReglasDeInteriores.EsTechoDetectado(q.b.min.y, pies.y, camara.y)) continue;
+                        if (q.b.min.y >= tope || !ReglasDeInteriores.EsTechoDetectado(q.b.min.y, pies.y, camara.y)) continue;
                         p.encima.Add(q); Pedir(q, true);
                     }
                 }

@@ -8,6 +8,7 @@ namespace SP.Presentation
     public static class ReglasDeInteriores
     {
         public const float PeriodoDeSondeo = 0.1f;
+        public const float AlturaDelPivote = 0.8f;   // del piso al origen del soldado
         public const float Retencion = 0.45f;        // un techo detectado sigue oculto este tiempo despues de dejar de tapar (sin parpadeo en la puerta)
         public const float CuerpoLibre = 1.5f;       // una pieza es "de techo" si empieza a mas de esto sobre los pies (una pared que nace en el piso no)
         public const float MargenDeCamara = 0.2f;    // la camara tiene que estar al menos esto por encima de la cara de abajo de la pieza

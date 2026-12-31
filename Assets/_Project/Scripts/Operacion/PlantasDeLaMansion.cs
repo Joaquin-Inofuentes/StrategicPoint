@@ -76,7 +76,7 @@ namespace SP.Operacion
         void Construir()
         {
             var lista = new List<MeshRenderer>();
-            foreach (var r in FindObjectsByType<MeshRenderer>()) if (EsDelEdificio(r)) lista.Add(r);
+            foreach (var r in SP.Presentation.ControladorDeInteriores.PiezasDeLaEscena()) if (EsDelEdificio(r)) lista.Add(r);
             renders = lista.ToArray();
             bajoY = new float[renders.Length];
             for (int i = 0; i < renders.Length; i++) bajoY[i] = renders[i].bounds.min.y;

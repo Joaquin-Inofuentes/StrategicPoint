@@ -117,6 +117,10 @@ namespace SP.EditorTools
                 if (OcultacionDeRenders.EstaOculto(r, OcultacionDeRenders.PorTechoRegistrado)) l.Como = "registrado";
                 else if (OcultacionDeRenders.EstaOculto(r)) l.Como = "detectado";
                 else if (reg != null && !reg.ConZona) l.Como = "registrado (vista alta)";   // el del centro de datos: lo decide la altura de la camara
+                // Sobre el soldado hay una cubierta ancha de una sola malla con el piso (un puente): no se puede quitar, y entonces lo que esta por
+                // encima de ella no se toca (ocultarlo dejaria el puente pelado y al soldado igual de tapado). No cuenta como falla: no es un techo que
+                // el sistema pueda quitar; la pieza fija la sigue aclarando TransparenciaDeOclusores.
+                else if (logica.TapaFija - 0.3f <= r.bounds.min.y) l.Como = "sobre una cubierta fija (no se toca)";
                 else l.Como = "NO SE OCULTA";
                 // Con la camara adentro (primera persona) no se toca.
                 logica.Sondear(pies, true, pies + Vector3.up * 1.6f, true, false, 5f);
