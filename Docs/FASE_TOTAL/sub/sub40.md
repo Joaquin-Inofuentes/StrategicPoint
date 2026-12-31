@@ -51,7 +51,7 @@ Pasos desde la pantalla inicial, con la pregunta ya contestada (un paso = un toq
 | Campaña, niveles 1 a 5 | JUGAR → CAMPAÑA → ficha | 3 |
 | CONTINUAR la Operación guardada | JUGAR → CAMPAÑA → CONTINUAR (primera ficha, si hay partida) | 3 |
 | Dificultad del nivel 1 | JUGAR → CAMPAÑA → botón DIFICULTAD | 3 |
-| La libreta, misiones 1 a 45 | JUGAR → LA LIBRETA → ficha (4 páginas en apaisado) | 3 o 4 |
+| La libreta, misiones 1 a 45 | JUGAR → LA LIBRETA → ficha (9 por página en apaisado: 5 páginas) | 3 o 4 |
 | La libreta en papel (actos y relato) | JUGAR → LA LIBRETA → LEER LA LIBRETA | 3 |
 | Zombis, capítulos 1 a 7 y CONTINUAR | JUGAR → ZOMBIS → ficha | 3 |
 | Olas con escuadra (4 mapas) y arenas (3) | JUGAR → SUPERVIVENCIA POR OLAS → ficha | 3 |
@@ -75,13 +75,18 @@ Ya no existe: SALIR (pedido del usuario).
 | Prueba | Resultado |
 |---|---|
 | Compilación (`compilar_sombra.sh`) | 26 ensamblados, OK |
-| Suite (`HeadlessTestRunner.RunAll`) | salida 0; 964 pasos en 81 fases, 0 fallas (64 s) |
+| Suite (`HeadlessTestRunner.RunAll`), sobre el código final | salida 0; 964 pasos en 81 fases, 0 fallas (65 s) |
 | Coherencia `TOT-INICIO` | 11 de 11 OK |
 | Coherencia `TOT-UI-MODOS` | 6 de 6 OK |
-| `RecorridoDeModos` (Play, teclado de prueba, 960x540 y 1920x1080) | salida 0; 133 comprobaciones OK, 0 fallas, 100 fotos |
+| `RecorridoDeModos` (Play, teclado de prueba, 960x540 y 1920x1080), sobre el código final | salida 0; 133 comprobaciones OK, 0 fallas, 100 fotos |
 | `JugarTutoriales` (moba, rts, bandera, moto, lancha, artillero, vías, temporal, bestiario, polígono) | salida 0; 64 pasos OK, 0 fallas |
-| `JugarCampana` | PENDIENTE_CAMPANA |
-| Build de Linux y pilotos `menu`, `n1`, `zolas`, `z1` | PENDIENTE_PILOTOS |
+| `JugarCampana` entera (26 min) | salida 1: **11 de 12**. Falló el tutorial: el paso DISPARAR no avanzó en 98 s (primer capítulo, Editor recién instalado y todavía indexando). Los otros 11, VICTORIA |
+| `JugarCampana -capitulos tutorial` (repetido solo) | salida 0: VICTORIA, 10 de 10 pasos con gesto real |
+| Build de Linux (`BuildGrabador.Linux`, clon aparte, importación limpia) | Succeeded; 0 scripts faltantes (33 min) |
+| Piloto `menu 400` en el ejecutable | LISTO; 136 s de video: CRÉDITOS y ESC, pregunta, NO, los 15 modos con su animación y sus mapas, segunda vez sin pregunta, CONFIGURACIONES; 0 errores |
+| Piloto `zolas 60` | LISTO; carga SC_ZombiOlas_Estacion, 1 ola superada, 33 bajas |
+| Piloto `z1 60` | LISTO; carga SC_Zombi_N1, capítulo 1 con la escuadra |
+| Piloto `n1 60` | PENDIENTE_N1 |
 
 Pruebas de coherencia **nuevas**: `TOT-INICIO-TRES-BOTONES`, `TOT-INICIO-ATRAS`, `TOT-INICIO-MAPAS`, `TOT-INICIO-RECORD`, `TOT-INICIO-LOGRO`, `TOT-INICIO-DESTINOS` (6; `coh_total` pasa de 730 a 736).
 
@@ -97,7 +102,7 @@ Pruebas **reescritas** (en el código de cada una dice qué medía, qué mide y 
 
 Tamaños medidos en `TOT-INICIO-RECTANGULOS` y `TOT-INICIO-CREDITOS`: 1280x720, 960x540, 1920x1080, 844x390, 390x844, 360x640, 640x360, 768x1024.
 
-Capturas: `sub40_capturas/` — `inicio`, `pregunta`, `creditos`, `modos`, `logro`, `mapas_campana`, `mapas_puestos`, `mapas_zombis`, `mapas_libreta`, cada una en los cinco tamaños (armadas sin Play, con la cámara de la escena), y `jugado_*_960x540.jpg` (fotos del recorrido en Play).
+Capturas: `sub40_capturas/` — `piloto_*.jpg` (cuadros del video del ejecutable), `inicio`, `pregunta`, `creditos`, `modos`, `logro`, `mapas_campana`, `mapas_puestos`, `mapas_zombis`, `mapas_libreta`, cada una en los cinco tamaños (armadas sin Play, con la cámara de la escena), y `jugado_*_960x540.jpg` (fotos del recorrido en Play).
 
 ## Recorridos adaptados
 
@@ -119,4 +124,6 @@ Capturas: `sub40_capturas/` — `inicio`, `pregunta`, `creditos`, `modos`, `logr
 - **WebGL y táctil real**: no hice ese build ni lo probé en un celular; el táctil está comprobado como puntero.
 - **Mando**: la navegación es por foco (la misma del teclado, comprobada); no lo probé con un mando físico.
 - **Primer commit** (`ffbb8fa4`): su línea de coautoría lleva un nombre de modelo. Ya estaba empujado cuando lo vi y no se puede corregir sin reescribir la historia; los siguientes no lo llevan.
+- **Un build inválido antes del bueno**: el primero lo hice copiando la carpeta Library mientras otro Editor la usaba y salió con 10.706 componentes sin script. Lo descarté y rehice el clon con importación limpia; los pilotos de arriba son del build bueno.
+- El build de los pilotos es del código del commit `543e8daf` (el mismo que midieron la suite y el recorrido finales).
 - La coherencia entera (80 min) no la corrí.
