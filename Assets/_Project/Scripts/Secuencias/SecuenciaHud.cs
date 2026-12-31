@@ -116,14 +116,11 @@ namespace SP.Secuencias
             calorTexto.text = s.Recalentado ? "RECALENTADA" : "ARMA";
         }
 
+        // Fase 3: la ventana de pausa es la comun (PauseController); aca solo se apaga el cartel, que quedaria debajo del titulo.
+        // Volver al menu sigue siendo s.Salir("SC_MainMenu") (ver Secuencia, anfitrion de la pausa).
         public void Pausa(bool si)
         {
-            if (pausa != null) { pausa.SetActive(false); Destroy(pausa); }   // inactiva ya: el boton viejo no recibe el proximo clic
-            cartel.enabled = !si;   // el cartel quedaria debajo del titulo de la pausa
-            if (!si) return;
-            pausa = Ventana("Pausa", "PAUSA", ("CONTINUAR", () => s.Pausar(false)),
-                (s.Comodidad ? "HORIZONTE ESTABLE: SI" : "HORIZONTE ESTABLE: NO", () => { s.PonerComodidad(!s.Comodidad); Pausa(true); }), ("REINICIAR", () => { s.Pausar(false); s.Salir(s.gameObject.scene.name); }),
-                MisionDeCampana.Es(s.Id) ? ("ABANDONAR MISION", (Action)(() => s.VolverALaHistoria(false))) : ("MENU PRINCIPAL", (Action)(() => { s.Pausar(false); s.Salir("SC_MainMenu"); })));
+            if (cartel != null) cartel.enabled = !si;
         }
 
         public void Final()

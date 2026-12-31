@@ -11,7 +11,7 @@ using SP.Presentation;
 namespace SP.Moba
 {
     // Conduce el modo MOBA: seleccion de heroe, entrada, camara, sonido y la simulacion. Sin red y sin los sistemas de la campana.
-    public sealed partial class JuegoMoba : MonoBehaviour
+    public sealed partial class JuegoMoba : MonoBehaviour, SP.Presentation.IAnfitrionDePausa
     {
         public const string Escena = "SC_Moba";
         public static bool EsEscena(string escena) => escena != null && escena.StartsWith(Escena, StringComparison.Ordinal);
@@ -40,6 +40,7 @@ namespace SP.Moba
             voz.playOnAwake = false; voz.spatialBlend = 0f;
             if (EventSystem.current == null) new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+            SP.Presentation.Pausa.Registrar(this);
             Elegido = Mathf.Clamp(PlayerPrefs.GetInt("sp_moba_heroe", 0), 0, DatosMoba.Heroes.Length - 1);
             DificultadElegida = (Dificultad)Mathf.Clamp(PlayerPrefs.GetInt("sp_moba_dificultad", 1), 0, 2);
             MostrarSeleccion();
@@ -120,11 +121,6 @@ namespace SP.Moba
             if (Sim == null || GetComponent<AutoPartidaMoba>() != null) return;
             var t = Keyboard.current;
             var pad = Gamepad.current;
-            if (!Hud.FinalVisible && ((t != null && t.escapeKey.wasPressedThisFrame) || (pad != null && pad.startButton.wasPressedThisFrame)))
-            {
-                if (Hud.TiendaAbierta) Hud.AbrirTienda(false);
-                else Pausar(!Pausado);
-            }
             if ((Pausado && !EnRed) || Hud.FinalVisible) return;
             if (!Pausado) Entrada();
             if (EnRed) { AvanzarEnRed(Mathf.Min(Time.unscaledDeltaTime, 0.25f)); return; }
@@ -326,14 +322,29 @@ namespace SP.Moba
             }
         }
 
-        public void Pausar(bool si)
+        // Fase 3: la pausa es la comun (PauseController). Antes este modo leia Esc / Start y armaba su propia ventana
+        // (SEGUIR, REINICIAR, MENU); ahora solo le cuenta a la pausa lo suyo. Esc cierra primero la tienda.
+        public void Pausar(bool si) => SP.Presentation.Pausa.Poner(si);
+        bool SP.Presentation.IAnfitrionDePausa.PuedePausar => Sim != null && Hud != null && !Hud.FinalVisible && GetComponent<AutoPartidaMoba>() == null;
+        bool SP.Presentation.IAnfitrionDePausa.QuiereElPuntero => false;   // se juega con el cursor libre
+        bool SP.Presentation.IAnfitrionDePausa.EnRed => EnRed;
+        bool SP.Presentation.IAnfitrionDePausa.AtrasAntesDePausar()
         {
-            Pausado = si;
-            if (si) Sim.VolcarPlanes();
-            RelojDeJuego.PedirEscala(si ? 0f : 1f);
-            AudioListener.pause = si && !EnRed;
-            Hud.Pausa(si, () => Pausar(false), () => { Pausar(false); Otra(); }, () => { Pausar(false); AlMenu(); });
+            if (!Hud.TiendaAbierta) return false;
+            Hud.AbrirTienda(false);
+            return true;
         }
+        void SP.Presentation.IAnfitrionDePausa.AlCambiarLaPausa(bool abierta)
+        {
+            Pausado = abierta;
+            if (abierta && Sim != null) Sim.VolcarPlanes();
+        }
+        void SP.Presentation.IAnfitrionDePausa.AccionesDePausa(System.Collections.Generic.List<SP.Presentation.AccionDePausa> lista)
+        {
+            lista.Add(new SP.Presentation.AccionDePausa("REINICIAR", Otra));
+        }
+        string SP.Presentation.IAnfitrionDePausa.RotuloDeSalida => "VOLVER AL MENÚ";
+        void SP.Presentation.IAnfitrionDePausa.Salir() => AlMenu();
 
         // En red la revancha la carga el anfitrion y los demas lo siguen.
         void Otra()
@@ -346,6 +357,7 @@ namespace SP.Moba
 
         void OnDestroy()
         {
+            SP.Presentation.Pausa.Quitar(this);
             Sim?.VolcarPlanes();
             AudioListener.pause = false;
             if (Pausado) RelojDeJuego.PedirEscala(1f);

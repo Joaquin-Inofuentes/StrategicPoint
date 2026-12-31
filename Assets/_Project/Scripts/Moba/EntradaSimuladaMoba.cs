@@ -259,9 +259,19 @@ namespace SP.Moba
             yield return Cuadros(10);
             Comprobar("en pausa no corre el tiempo", Mathf.Approximately(s.Tiempo, t));
             yield return Foto("m07_pausa");
-            yield return ClicEnBoton("SEGUIR");
+            // Fase 3: la ventana de pausa es la comun de todo el juego (PauseController). Antes se hacia clic en "SEGUIR", el
+            // boton de la ventana propia del MOBA; ahora en CONTINUAR de la pausa comun, tambien con un clic real en el punto
+            // de la pantalla donde esta. Se mide lo mismo: Esc pausa, el tiempo no corre y el boton reanuda.
+            var continuar = SP.Presentation.PauseController.Activo != null && SP.Presentation.PauseController.Activo.PanelDePausa != null
+                ? SP.Core.BuscarHijo.Ruta(SP.Presentation.PauseController.Activo.PanelDePausa.transform, "ContinueButton") as RectTransform : null;
+            Comprobar("la pausa comun muestra CONTINUAR", continuar != null && continuar.gameObject.activeInHierarchy);
+            if (continuar != null)
+            {
+                Vector2 px = RectTransformUtility.WorldToScreenPoint(null, continuar.TransformPoint(continuar.rect.center));
+                yield return Clic(new Vector2(px.x * 1280f / Mathf.Max(1, Screen.width), px.y * 720f / Mathf.Max(1, Screen.height)), MouseButton.Left);
+            }
             yield return Cuadros(5);
-            Comprobar("SEGUIR reanuda", !juego.Pausado && s.Tiempo > t);
+            Comprobar("CONTINUAR reanuda", !juego.Pausado && s.Tiempo > t);
         }
 
         void Cerrar()

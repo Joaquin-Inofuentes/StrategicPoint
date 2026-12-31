@@ -22,7 +22,7 @@ namespace SP.Ambiente
 
     // Base de los niveles de demostracion: arma todo por codigo (la escena solo tiene este componente), mueve jugador, enemigos,
     // balas y peligros, y decide la victoria. Avanza con Paso(mando, dt): lo usan la persona, el bot y las pruebas.
-    public abstract class NivelAmbiente : MonoBehaviour
+    public abstract class NivelAmbiente : MonoBehaviour, SP.Presentation.IAnfitrionDePausa
     {
         public const string EscenaDeVias = "Amb_Vias", EscenaDeTemporal = "Amb_Temporal";
         public bool Automatico;
@@ -62,7 +62,7 @@ namespace SP.Ambiente
             Armar();
             var args = System.Environment.GetCommandLineArgs();
             if (System.Array.IndexOf(args, AutoPartidaAmbiente.Argumento) >= 0) gameObject.AddComponent<AutoPartidaAmbiente>().Iniciar(this, args);
-            else { Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); }
+            else { Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); SP.Presentation.Pausa.Registrar(this); }
         }
 
         protected virtual void MostrarPrimerosPasos() { }
@@ -307,10 +307,12 @@ namespace SP.Ambiente
         void Update()
         {
             if (Automatico || SP.Historia.EscenaDeHistoria.CapturaEsc) return;
+            // Fase 3: Esc ya no saca al menu de un golpe: abre la pausa comun (PauseController), y con la pausa abierta
+            // este modo no lee nada (antes la camara seguia girando con el mouse).
+            if (SP.Presentation.Pausa.Abierta) return;
             var t = Keyboard.current; var r = Mouse.current; var g = Gamepad.current;
             if (t != null)
             {
-                if (t.escapeKey.wasPressedThisFrame) { Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); return; }
                 if (Estado != EstadoAmbiente.Jugando && t.rKey.wasPressedThisFrame) { SceneManager.LoadScene(SceneManager.GetActiveScene().name); return; }
                 if (Estado == EstadoAmbiente.Ganado && t.enterKey.wasPressedThisFrame) { Cursor.lockState = CursorLockMode.None; SceneLoader.Cargar("SC_MainMenu"); return; }
             }
@@ -331,5 +333,21 @@ namespace SP.Ambiente
             m.rumbo = rumbo; m.elevacion = elevacion;
             Paso(m, Mathf.Min(Time.deltaTime, 0.05f));
         }
+
+        // ------------------------------------------------------------ fase 3: pausa comun (PauseController)
+        // Antes Esc sacaba al menu sin preguntar y no habia pausa. Ahora abre la pausa de todo el juego; R (reintentar) y
+        // Enter (seguir tras ganar) quedan como estaban.
+        bool SP.Presentation.IAnfitrionDePausa.PuedePausar => !Automatico && Estado == EstadoAmbiente.Jugando;
+        bool SP.Presentation.IAnfitrionDePausa.QuiereElPuntero => !Automatico && Estado == EstadoAmbiente.Jugando && !SP.Presentation.Pausa.Abierta;
+        bool SP.Presentation.IAnfitrionDePausa.EnRed => false;
+        bool SP.Presentation.IAnfitrionDePausa.AtrasAntesDePausar() => false;
+        void SP.Presentation.IAnfitrionDePausa.AlCambiarLaPausa(bool abierta) { }
+        void SP.Presentation.IAnfitrionDePausa.AccionesDePausa(System.Collections.Generic.List<SP.Presentation.AccionDePausa> lista)
+        {
+            lista.Add(new SP.Presentation.AccionDePausa("REINICIAR", () => { RelojDeJuego.PedirEscala(1f); SceneManager.LoadScene(SceneManager.GetActiveScene().name); }));
+        }
+        string SP.Presentation.IAnfitrionDePausa.RotuloDeSalida => "VOLVER AL MENÚ";
+        void SP.Presentation.IAnfitrionDePausa.Salir() { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; SceneLoader.Cargar("SC_MainMenu"); }
+        protected virtual void OnDestroy() => SP.Presentation.Pausa.Quitar(this);
     }
 }
