@@ -113,7 +113,7 @@ namespace SP.Red
                     case T.Saludo:
                         if (!EsAnfitrion || e.Par >= 0) return false;
                         string motivo = System.Text.Encoding.ASCII.GetString(datos) != Codigo ? "No hay ninguna sala con ese codigo"
-                            : Conectados >= IdsDeJugador.Maximo - 1 ? "La sala esta llena" : null;
+                            : Conectados >= IdsDeJugador.Maximo - 1 ? SesionEnRed.SalaLlena : null;
                         if (motivo != null) { Mandar(e, T.Rechazo, System.Text.Encoding.UTF8.GetBytes(motivo)); return false; }
                         e.Par = proximo++;
                         entrada.Enqueue(new Paquete { Tipo = TipoDePaquete.Entro, De = e.Par });

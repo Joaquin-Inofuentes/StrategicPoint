@@ -13,10 +13,10 @@ namespace SP.Red
     {
         public const float TicDeComandos = 1f / 30f, SilencioParaBot = 1.5f, SilencioParaCortar = 10f, SilencioAlCargar = 40f;
         const int Redundancia = 8, ColaMaxima = 4;
-        public const byte Protocolo = 5;                        // subirlo cuando cambie un mensaje o la foto
+        public const byte Protocolo = 6;                        // subirlo cuando cambie un mensaje o la foto
         public static Func<int> HuellaDeContenido = () => 0;   // lo pone el juego: catalogos que tienen que coincidir
         public const string OtraVersion = "La sala usa otra version del juego";
-        enum M : byte { Bienvenida, Sala, Empezar, Comandos, Estado, Evento, Latido, Pedido }
+        enum M : byte { Bienvenida, Sala, Empezar, Comandos, Estado, Evento, Latido, Pedido, Saludo }
 
         sealed class Puesto
         {
@@ -27,6 +27,13 @@ namespace SP.Red
             public uint Ultimo;       // numero del ultimo comando recibido
             public float Silencio = SilencioParaBot * 2f, SinNada;
         }
+
+        // Quien es cada puesto (lobby). El invitado se presenta apenas le dan lugar; el anfitrion se lo cuenta a todos.
+        public struct Ficha { public string Id, Nombre; }
+        public static Func<Ficha> Presentacion = () => new Ficha { Id = "", Nombre = "" };
+        public const string SalaLlena = "Sala llena";
+        public readonly Ficha[] Fichas = new Ficha[IdsDeJugador.Maximo];
+        Ficha yo;
 
         readonly ITransporte red;
         readonly Puesto[] puestos = new Puesto[IdsDeJugador.Maximo];
@@ -41,6 +48,7 @@ namespace SP.Red
         public EstadoDeSala Estado { get; private set; } = EstadoDeSala.Conectando;
         public bool EsAnfitrion => red.EsAnfitrion;
         public string Codigo => red.Codigo;
+        public bool Lista => red.Listo;
         public string Motivo { get; private set; } = "";
         public int JugadorLocal { get; private set; }
         public int Capitulo { get; private set; } = 1;
@@ -59,13 +67,27 @@ namespace SP.Red
         public bool EnRed => true;
         public bool TengoAutoridad => EsAnfitrion;
 
-        public SesionEnRed(ITransporte transporte)
+        public SesionEnRed(ITransporte transporte, Ficha? presentacion = null)
         {
             red = transporte;
+            yo = presentacion ?? Presentacion();
+            yo.Id = Corto(yo.Id, 40); yo.Nombre = Corto(yo.Nombre, 18);
+            for (int i = 0; i < Fichas.Length; i++) Fichas[i] = new Ficha { Id = "", Nombre = "" };
             for (int i = 0; i < puestos.Length; i++) puestos[i] = new Puesto();
             if (!EsAnfitrion) return;
             Estado = EstadoDeSala.EnSala;
-            Ocupado[0] = true;
+            Ocupado[0] = true; Fichas[0] = yo;
+        }
+
+        static string Corto(string s, int largo) { s = s ?? ""; return s.Length > largo ? s.Substring(0, largo) : s; }
+
+        // Anfitrion: el que tenia ese id ya no esta (recargo la pagina): su lugar queda libre sin esperar a que venza la conexion vieja.
+        public bool LiberarPorId(string id, int menos = 0)
+        {
+            if (!EsAnfitrion || string.IsNullOrEmpty(id)) return false;
+            for (int i = 1; i < puestos.Length; i++)
+                if (i != menos && puestos[i].Par >= 0 && Fichas[i].Id == id) { red.Expulsar(puestos[i].Par); Liberar(i); return true; }
+            return false;
         }
 
         public int Personas { get { int n = 0; foreach (var o in Ocupado) if (o) n++; return n; } }
@@ -260,6 +282,14 @@ namespace SP.Red
                 var puesto = puestos[i];
                 puesto.SinNada = 0f;
                 if (tipo == M.Pedido) { puesto.Silencio = 0f; AlRecibirPedido?.Invoke(i, r.ReadBytes(p.Datos.Length - 1)); return; }
+                if (tipo == M.Saludo)
+                {
+                    string id = Corto(TextoDeRed.Leer(r), 40), nombre = Corto(TextoDeRed.Leer(r), 18);
+                    LiberarPorId(id, i);   // el mismo jugador con otra conexion: uno solo
+                    Fichas[i] = new Ficha { Id = id, Nombre = nombre };
+                    AvisarSala();
+                    return;
+                }
                 if (tipo != M.Comandos) return;
                 uint hasta = r.ReadUInt32();
                 int cuantos = r.ReadByte();
@@ -288,11 +318,13 @@ namespace SP.Red
                     EntroEnPartida = jugando;
                     Capitulo = r.ReadUInt16(); Semilla = r.ReadInt32();
                     Estado = jugando ? EstadoDeSala.Jugando : EstadoDeSala.EnSala;
+                    red.Enviar(0, Mensaje(M.Saludo, w => { TextoDeRed.Escribir(w, yo.Id); TextoDeRed.Escribir(w, yo.Nombre); }), true);
                     break;
                 case M.Sala:
                     int bits = r.ReadByte();
                     for (int i = 0; i < Ocupado.Length; i++) Ocupado[i] = (bits & (1 << i)) != 0;
                     Capitulo = r.ReadUInt16();
+                    for (int i = 0; i < Fichas.Length; i++) Fichas[i] = new Ficha { Id = TextoDeRed.Leer(r), Nombre = TextoDeRed.Leer(r) };
                     break;
                 case M.Empezar:
                     Capitulo = r.ReadUInt16(); Semilla = r.ReadInt32(); Estado = EstadoDeSala.Jugando;
@@ -329,7 +361,7 @@ namespace SP.Red
         void Liberar(int i)
         {
             puestos[i] = new Puesto();
-            Ocupado[i] = false; hayLocal[i] = false;
+            Ocupado[i] = false; hayLocal[i] = false; Fichas[i] = new Ficha { Id = "", Nombre = "" };
             AvisarSala();
             AlSalir?.Invoke(i);
         }
@@ -338,7 +370,11 @@ namespace SP.Red
         {
             int bits = 0;
             for (int i = 0; i < Ocupado.Length; i++) if (Ocupado[i]) bits |= 1 << i;
-            ATodos(Mensaje(M.Sala, w => { w.Write((byte)bits); w.Write((ushort)Capitulo); }), true);
+            ATodos(Mensaje(M.Sala, w =>
+            {
+                w.Write((byte)bits); w.Write((ushort)Capitulo);
+                foreach (var f in Fichas) { TextoDeRed.Escribir(w, f.Id); TextoDeRed.Escribir(w, f.Nombre); }
+            }), true);
         }
 
         void ATodos(byte[] datos, bool fiable)
