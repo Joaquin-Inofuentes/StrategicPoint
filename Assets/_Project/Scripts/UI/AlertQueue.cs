@@ -85,7 +85,7 @@ namespace SP.UI
         }
 
         public static void Push(string message, AlertPriority priority, float seconds)
-            => PushAt(message, priority, seconds, Now());
+            { SP.Sonido.VocesGrabadas.Decir(message); PushAt(message, priority, seconds, Now()); }
 
         // Version con reloj explicito. Existe SOLO para poder ejercitar la
         // cola sin escena y sin depender de Time.unscaledTime, que en modo

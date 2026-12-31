@@ -58,6 +58,15 @@ namespace SP.Presentation
         // 1 = normal; la mision la baja para dejar sola a la musica tensa del final.
         public static float Atenuacion { get; set; } = 1f;
 
+        // Fase 4 (H): lo baja MusicaDeUsuario mientras suena la introduccion (el juego esta frenado y Tick puede no llegar).
+        public static float FactorDeFondo { get; private set; } = 1f;
+        public static void PonerFactorDeFondo(float f)
+        {
+            if (Mathf.Approximately(f, FactorDeFondo)) return;
+            FactorDeFondo = Mathf.Clamp01(f);
+            if (Application.isPlaying && fuentesListas) AplicarAAudioFuentes(combateUltimo);
+        }
+
         static AudioSource estrategiaSource;
         static AudioSource luchaSource;
         static bool fuentesListas;
@@ -176,6 +185,7 @@ namespace SP.Presentation
             GananciaLucha = 0f;
             CombateForzado = false;
             Atenuacion = 1f;
+            FactorDeFondo = 1f;
             fuentesListas = false;
             estrategiaSource = null;
             luchaSource = null;
@@ -208,10 +218,13 @@ namespace SP.Presentation
         public static bool CombateForzado;
         public static bool MusicaDeAccionActiva = false;
 
+        static bool AccionDelUsuario => Application.isPlaying && SP.Sonido.MusicaDeUsuario.Hay(SP.Sonido.Pista.Accion);
+
         static bool HayCombateCerca()
         {
             if (CombateForzado) return true;
-            if (!MusicaDeAccionActiva) return false;   // bug #144: "no deberia haber musica de accion"
+            // bug #144: "no deberia haber musica de accion". Fase 4: con accion.* del usuario en la carpeta, el pidio el loop: se activa (solo en Play).
+            if (!MusicaDeAccionActiva && !AccionDelUsuario) return false;
             var cam = SP.Core.CamaraPrincipal.Actual;
             if (cam == null) return false;
             var pos = cam.transform.position;
@@ -233,7 +246,7 @@ namespace SP.Presentation
             // de la musica: si el dia de mañana hay un slider de ambiente,
             // la musica lo respeta gratis, sin que este director tenga que
             // saber nada de PlayerPrefs.
-            float maestro = AudioDirector.GainFor(SfxChannel.Music) * Atenuacion * FactorOtros;
+            float maestro = AudioDirector.GainFor(SfxChannel.Music) * Atenuacion * FactorOtros * FactorDeFondo;
 
             // El progreso lineal (GananciaLucha) solo decide LA RAMPA en el
             // tiempo (por eso el test de Fases8a12 lo puede medir en
@@ -254,20 +267,27 @@ namespace SP.Presentation
         static void AsegurarFuentes()
         {
             // La de accion solo se crea si puede sonar: cargada y en lazo a volumen 0 ocupaba memoria y una voz.
-            bool hayLucha = MusicaDeAccionActiva || CombateForzado;
+            bool hayLucha = MusicaDeAccionActiva || CombateForzado || AccionDelUsuario;
             if (fuentesListas && estrategiaSource != null)
             {
                 if (hayLucha && luchaSource == null)
-                    luchaSource = CrearFuenteLoop(estrategiaSource.transform.parent, "Lucha", CargarORespaldo(GenerarLoopLucha, "SA_Accion", "Action"));
+                    luchaSource = CrearFuenteLoop(estrategiaSource.transform.parent, "Lucha", ClipDeAccion());
                 return;
             }
             fuentesListas = true;
 
             var root = new GameObject("MusicDirector");
-            var calma = CargarORespaldo(GenerarLoopEstrategia, "SA_Calma", "Calm");
+            var calma = SP.Sonido.MusicaDeUsuario.Clip(SP.Sonido.Pista.Calma);
+            if (calma == null) calma = CargarORespaldo(GenerarLoopEstrategia, "SA_Calma", "Calm");
             volumenDeCalma = calma.name == "SA_Calma" ? VolumenDeCalma : VolumenBase;
             estrategiaSource = CrearFuenteLoop(root.transform, "Estrategia", calma);
-            luchaSource = hayLucha ? CrearFuenteLoop(root.transform, "Lucha", CargarORespaldo(GenerarLoopLucha, "SA_Accion", "Action")) : null;
+            luchaSource = hayLucha ? CrearFuenteLoop(root.transform, "Lucha", ClipDeAccion()) : null;
+        }
+
+        static AudioClip ClipDeAccion()
+        {
+            var propio = SP.Sonido.MusicaDeUsuario.Clip(SP.Sonido.Pista.Accion);
+            return propio != null ? propio : CargarORespaldo(GenerarLoopLucha, "SA_Accion", "Action");
         }
 
         // Pedido explicito: musica real de fondo en vez de los lechos

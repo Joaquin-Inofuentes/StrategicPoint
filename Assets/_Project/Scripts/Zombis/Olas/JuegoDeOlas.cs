@@ -295,7 +295,7 @@ namespace SP.Zombis.Olas
             int alertas = 0;
             foreach (var i in Infectado.Vivos) if (i.Salud.IsAlive) alertas++;
             gemido -= dt;
-            if (gemido <= 0f && alertas > 0) { gemido = Mathf.Max(0.35f, 2.5f - alertas * 0.15f); Sonar(SonidosZombi.Clip("gemido"), 0.45f); }
+            if (gemido <= 0f && alertas > 0) { gemido = Mathf.Max(0.35f, 2.5f - alertas * 0.15f); SonidosZombi.Gemir(Camara); }
         }
 
         void OnDestroy()
