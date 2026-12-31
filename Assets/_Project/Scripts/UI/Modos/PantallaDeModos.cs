@@ -126,7 +126,8 @@ namespace SP.UI.Modos
         {
             dispuesto = lienzo;
             float W = lienzo.x, H = lienzo.y, k = PiezasDeMenu.Escala(lienzo);
-            float margen = 14f * k, altoTitulo = 40f * k, altoAyuda = 26f * k, altoVolver = PiezasDeMenu.AltoDeBoton * k;
+            bool vertical = PiezasDeMenu.EsVertical(lienzo);
+            float margen = 14f * k, altoTitulo = 40f * k, altoAyuda = (vertical ? 52f : 26f) * k, altoVolver = PiezasDeMenu.AltoDeBoton * k;   // en vertical la ayuda va en dos renglones
             float arriba = H * 0.5f - margen;
             PiezasDeMenu.Poner(titulo, new Vector2(0f, arriba - altoTitulo * 0.5f), new Vector2(Mathf.Min(W - 40f, 700f * k), altoTitulo), 32f * k);
             arriba -= altoTitulo;
@@ -139,6 +140,14 @@ namespace SP.UI.Modos
             const float Aire = 8f;
             var zona = new Vector2(W - 40f, arriba - abajo);
             Grilla.Calcular(fichas.Count, zona, Aire, 1.4f, out int columnas, out Vector2 tarjeta);
+            if (vertical)
+            {
+                // Celular parado: dos columnas de tarjetas anchas, que usan todo el alto, con el nombre grande.
+                columnas = 2;
+                int filas = (fichas.Count + 1) / 2;
+                tarjeta = new Vector2((zona.x - Aire) * 0.5f, Mathf.Min((zona.y - Aire * (filas - 1)) / filas, 300f));
+            }
+            foreach (var ficha in fichas) ficha.Grande = vertical;
             Columnas = columnas;
             var centro = new Vector2(0f, (arriba + abajo) * 0.5f);
             for (int i = 0; i < fichas.Count; i++)
@@ -242,7 +251,7 @@ namespace SP.UI.Modos
             var modelo = menu != null ? menu.BotonZombi : null;
             switch (modo.Id)
             {
-                case "cooperativo": SP.Zombis.MenuSalaZombi.Abrir(raiz, modelo); break;
+                case "cooperativo": Vestir(SP.Zombis.MenuSalaZombi.Abrir(raiz, modelo).gameObject); break;
                 case "historia": return SP.Historia.DiarioDeHistoria.Abrir().gameObject;
                 case "galerias": return SP.Galerias.PantallaDeGalerias.Abrir(raiz).gameObject;
                 case "bestiario": SP.Bestiario.PantallaDeBestiario.Abrir(raiz, modelo, null); break;
@@ -253,6 +262,29 @@ namespace SP.UI.Modos
                 if (h != transform && h.gameObject.activeSelf && !antes.Contains(h) && h.GetComponent<Button>() == null) nueva = h.gameObject;
             if (nueva != null) nueva.transform.SetAsLastSibling();
             return nueva;
+        }
+
+        public const string NotaDeCooperativo = "Armá una sala y practicá con compañeros en esta compu. El juego por internet todavía no está disponible.";
+
+        // La sala cooperativa es de otro modulo: aca se la viste como las pantallas nuevas (fondo, titulo dorado, botones con reaccion) y
+        // se cambia lo que el jugador no tiene por que leer (avisos de desarrollo, rutas de archivos, textos sin tilde).
+        public static void Vestir(GameObject sala)
+        {
+            var fondo = sala.GetComponent<Image>();
+            if (fondo != null) fondo.color = PiezasDeMenu.Fondo;
+            foreach (var t in sala.GetComponentsInChildren<Text>(true))
+            {
+                if (t.name == "Nota" && (t.text.Contains("Docs/") || t.text.Contains("Photon") || t.text.Contains("simulada"))) { t.text = NotaDeCooperativo; t.color = UiKit.TextoSuave; t.fontSize = 17; }
+                else if (t.name == "Titulo") { t.color = UiKit.Dorado; t.font = FuentesBelicas.Para(32); t.fontStyle = FontStyle.Bold; }
+                else if (t.text == "SUMAR JUGADOR DE PRUEBA") t.text = "SUMAR UN COMPAÑERO";
+                else t.text = CatalogoDeModos.Tildes(t.text);
+            }
+            foreach (var b in sala.GetComponentsInChildren<Button>(true))
+            {
+                var img = b.GetComponent<Image>();
+                if (img != null) img.color = b.name == "Salir" ? PiezasDeMenu.Volver : b.name == "Empezar" ? UiKit.Primario : UiKit.Neutro;
+                PiezasDeMenu.Reaccion(b);
+            }
         }
 
         // ESC en una ventana que no lo atiende sola: lo mismo que su boton VOLVER.

@@ -79,12 +79,39 @@ namespace SP.UI.Modos
             return sb.ToString().TrimEnd('_');
         }
 
+        // Los nombres de capitulos, mapas y dificultades vienen de sus modulos en mayusculas sin tilde: aca se les pone al mostrarlos
+        // (los ids no cambian: se calculan del nombre original).
+        static readonly (string sin, string con)[] Acentos =
+        {
+            ("CORDON", "CORDÓN"), ("VIA", "VÍA"), ("VIAS", "VÍAS"), ("GALERIA", "GALERÍA"), ("ESTACION", "ESTACIÓN"), ("RIO", "RÍO"), ("HELICOPTERO", "HELICÓPTERO"),
+            ("FACIL", "FÁCIL"), ("DIFICIL", "DIFÍCIL"), ("SI", "SÍ"), ("CAPITULO", "CAPÍTULO"), ("TACTICO", "TÁCTICO"), ("VEHICULO", "VEHÍCULO"), ("MENU", "MENÚ"),
+            ("RECORD", "RÉCORD"), ("MISION", "MISIÓN"), ("OPERACION", "OPERACIÓN"), ("REFINERIA", "REFINERÍA"), ("CODIGO", "CÓDIGO"), ("ARTILLERIA", "ARTILLERÍA"),
+        };
+
+        public static string Tildes(string texto)
+        {
+            if (string.IsNullOrEmpty(texto)) return texto;
+            var sb = new System.Text.StringBuilder();
+            int i = 0;
+            while (i < texto.Length)
+            {
+                if (!char.IsLetter(texto[i])) { sb.Append(texto[i++]); continue; }
+                int j = i;
+                while (j < texto.Length && char.IsLetter(texto[j])) j++;
+                string palabra = texto.Substring(i, j - i);
+                foreach (var a in Acentos) if (palabra == a.sin) { palabra = a.con; break; }
+                sb.Append(palabra);
+                i = j;
+            }
+            return sb.ToString();
+        }
+
         static Mapa Nivel(string id, string nombre, string escena, Action preparar = null, Func<string> bloqueo = null, Func<bool> hecho = null)
-            => new Mapa { Id = id, Nombre = nombre, Escena = escena, Preparar = preparar, Bloqueo = bloqueo, Hecho = hecho };
+            => new Mapa { Id = id, Nombre = Tildes(nombre), Escena = escena, Preparar = preparar, Bloqueo = bloqueo, Hecho = hecho };
 
         static Func<bool> Ganado(int idDeProgreso) => () => ProgresoDeNiveles.EstaCompleto(idDeProgreso);
 
-        static Opcion Op(string id, Func<string> texto, Action cambiar) => new Opcion { Id = id, Texto = texto, Cambiar = cambiar };
+        static Opcion Op(string id, Func<string> texto, Action cambiar) => new Opcion { Id = id, Texto = () => Tildes(texto()), Cambiar = cambiar };
 
         static Opcion DificultadDePartida() => Op("dificultad", () => "DIFICULTAD: " + Dificultad.Datos(SP.Dominio.AjustesDePartida.Dificultad).Nombre,
             () => SP.Dominio.AjustesDePartida.Dificultad = (NivelDificultad)(((int)SP.Dominio.AjustesDePartida.Dificultad + 1) % 3));
@@ -125,7 +152,7 @@ namespace SP.UI.Modos
                 var mision = m;
                 return new Mapa
                 {
-                    Id = "mision_" + (mision.Numero + 1).ToString("00"), Nombre = (mision.Numero + 1) + ". " + mision.Titulo, Escena = mision.Mapa,
+                    Id = "mision_" + (mision.Numero + 1).ToString("00"), Nombre = Tildes((mision.Numero + 1) + ". " + mision.Titulo), Escena = mision.Mapa,
                     Bloqueo = () => SP.Campana.MisionActiva.Abierta(mision) ? "" : "TERMINÁ LA ANTERIOR", Hecho = () => SP.Campana.MisionActiva.Hecha(mision),
                     Cargar = () => { SP.Campana.MisionActiva.Jugar(mision); return true; },
                 };
@@ -164,7 +191,7 @@ namespace SP.UI.Modos
                 string mapa = SP.Horda.HordaActiva.Mapas[i];
                 mapasDeOlas.Add(new Mapa
                 {
-                    Id = "escuadra_" + Id(SP.Horda.HordaActiva.Titulos[i]), Nombre = "CON ESCUADRA · " + SP.Horda.HordaActiva.Titulos[i], Escena = mapa,
+                    Id = "escuadra_" + Id(SP.Horda.HordaActiva.Titulos[i]), Nombre = Tildes("CON ESCUADRA · " + SP.Horda.HordaActiva.Titulos[i]), Escena = mapa,
                     Cargar = () => { SP.Horda.HordaActiva.Jugar(mapa); return true; },
                 });
             }
@@ -205,7 +232,7 @@ namespace SP.UI.Modos
                     "SC_Gameplay", "SC_Operacion", "SC_Nivel3", "SC_Nivel4", "SC_Nivel5"),
                 M("libreta", "LA LIBRETA", "Cinco actos y 45 misiones inspiradas en guerras reales.", null, new Color(0.40f, 0.31f, 0.17f), mapasDeLibreta, SP.Campana.Libreta.Mapas),
                 M("zombis", "ZOMBIS", "Sobreviví la noche capítulo a capítulo.", "ZombiButton", new Color(0.46f, 0.2f, 0.17f), mapasDeZombis.ToArray(), zombis),
-                M("olas", "SUPERVIVENCIA POR OLAS", "Aguantá las olas con tu escuadra o en las arenas.", null, new Color(0.5f, 0.24f, 0.12f), mapasDeOlas.ToArray(),
+                M("olas", "SUPERVIVENCIA", "Aguantá las olas de zombis con tu escuadra o en las arenas.", null, new Color(0.5f, 0.24f, 0.12f), mapasDeOlas.ToArray(),
                     olas),   // los mapas "con escuadra" son escenas de bandera y de puestos: figuran en esos modos
                 M("cooperativo", "COOPERATIVO", "Armá una sala y jugá con otros.", null, new Color(0.45f, 0.28f, 0.2f), null, zombis[0]),
                 M("bandera", "CAPTURA LA BANDERA", "Robá su bandera y traela a tu base.", null, new Color(0.5f, 0.38f, 0.14f), mapasDeBandera, SP.Estandarte.AjustesDeBandera.Escenas),

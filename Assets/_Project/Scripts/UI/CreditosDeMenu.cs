@@ -125,7 +125,7 @@ namespace SP.UI
         public void Disponer(Vector2 lienzo)
         {
             dispuesto = lienzo;
-            float k = SP.UI.Inicio.PiezasDeMenu.EsVertical(lienzo) ? SP.UI.Inicio.PiezasDeMenu.EscalaVertical : 1f;
+            float k = SP.UI.Inicio.PiezasDeMenu.EscalaDe(lienzo);
             k = Mathf.Min(k, (lienzo.x - 40f) / 440f, (lienzo.y - 40f) / 370f);
             Placa.localScale = new Vector3(k, k, 1f);
         }

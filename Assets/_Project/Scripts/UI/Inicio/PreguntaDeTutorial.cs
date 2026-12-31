@@ -79,7 +79,7 @@ namespace SP.UI.Inicio
         {
             dispuesto = lienzo;
             bool vertical = PiezasDeMenu.EsVertical(lienzo);
-            float k = vertical ? PiezasDeMenu.EscalaVertical : 1f;
+            float k = PiezasDeMenu.EscalaDe(lienzo);
             float ancho = Mathf.Min(lienzo.x - 40f, 620f * k), altoPregunta = 56f * k, aire = 14f * k, altoAtras = PiezasDeMenu.AltoDeBoton * k;
             var boton = vertical ? new Vector2(ancho - aire * 2f, 190f * k) : new Vector2((ancho - aire * 3f) * 0.5f, 190f);
             float alto = aire + altoPregunta + aire + (vertical ? boton.y * 2f + aire : boton.y) + aire + altoAtras + aire;

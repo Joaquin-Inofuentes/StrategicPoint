@@ -46,9 +46,12 @@ namespace SP.UI.Inicio
 
         public static bool EsVertical(Vector2 lienzo) => lienzo.y >= lienzo.x * 1.25f;
         // Cuanto se agranda todo: 1 en apaisado de referencia, 1,8 con el celular parado (ahi el lienzo se ve a 0,4 de escala).
-        public const float EscalaVertical = 1.8f;
+        // En vertical el lienzo mide 960 de ancho y se ve a ~0,4 de escala: todo se agranda segun el alto que haya (celular parado 2,6;
+        // tableta parada 1,8) para que las letras que hay que leer pasen de 14 px y los botones de 48 px.
+        public static float EscalaVertical(Vector2 lienzo) => Mathf.Clamp(lienzo.y / 800f, 1.8f, 2.6f);
+        public static float EscalaDe(Vector2 lienzo) => EsVertical(lienzo) ? EscalaVertical(lienzo) : 1f;
         public const float AltoDeBoton = 60f;   // por la escala: ningun boton baja de 40 px reales en un celular
-        public static float Escala(Vector2 lienzo) => Mathf.Clamp(Mathf.Min(lienzo.x / 960f, lienzo.y / 540f) * (EsVertical(lienzo) ? EscalaVertical : 1f), 1f, 2.2f);
+        public static float Escala(Vector2 lienzo) => Mathf.Clamp(Mathf.Min(lienzo.x / 960f, lienzo.y / 540f) * EscalaDe(lienzo), 1f, 2.6f);
 
         public static GameObject Panel(Transform raiz, string nombre, Color color)
         {

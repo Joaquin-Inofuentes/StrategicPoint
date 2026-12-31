@@ -16,6 +16,8 @@ namespace SP.UI.Inicio
         public Text Nombre { get; private set; }
         public Text Marca { get; private set; }
         Image insignia;
+        // Celular parado: el nombre y la marca ocupan mas de la tarjeta para leerse (la tarjeta es ancha y baja).
+        public bool Grande;
         Vector2 medida;
 
         public void PonerMarca(string texto, Color color)
@@ -59,15 +61,15 @@ namespace SP.UI.Inicio
             var rt = (RectTransform)transform;
             medida = tam;
             rt.sizeDelta = tam;
-            float margen = Mathf.Max(3f, tam.x * 0.022f), altoNombre = Mathf.Max(16f, tam.y * AltoDelNombre);
+            float margen = Mathf.Max(3f, tam.x * 0.022f), altoNombre = Mathf.Max(16f, tam.y * (Grande ? 0.36f : AltoDelNombre));
             var m = Miniatura.rectTransform;
             m.anchorMin = m.anchorMax = m.pivot = new Vector2(0.5f, 0.5f);
             m.sizeDelta = new Vector2(tam.x - margen * 2f, tam.y - altoNombre - margen * 1.5f);
             m.anchoredPosition = new Vector2(0f, (altoNombre - margen * 0.5f) * 0.5f);
             Miniatura.Recolocar();
-            int cuerpo = Mathf.Clamp(Mathf.RoundToInt(altoNombre * 0.62f), 10, 40);
+            int cuerpo = Mathf.Clamp(Mathf.RoundToInt(altoNombre * 0.62f), 10, Grande ? 64 : 40);
             Caja(Nombre, new Vector2(0f, -tam.y * 0.5f + altoNombre * 0.5f + margen * 0.3f), new Vector2(tam.x - margen * 4f, altoNombre - 2f), cuerpo);
-            int cuerpoMarca = Mathf.Clamp(Mathf.RoundToInt(altoNombre * 0.42f), 9, 30);
+            int cuerpoMarca = Mathf.Clamp(Mathf.RoundToInt(altoNombre * (Grande ? 0.56f : 0.42f)), 9, Grande ? 48 : 30);
             bool hay = !string.IsNullOrEmpty(Marca.text);
             insignia.gameObject.SetActive(hay);
             // Ancho segun el texto (NUEVO es corto; "APAGADO EN CONTENIDO" ocupa casi toda la tarjeta).
