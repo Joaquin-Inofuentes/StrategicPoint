@@ -165,6 +165,13 @@ namespace SP.EditorTools
         static float lentoMs; static int esperar;
         static void Medir()
         {
+            if (Tiene("-profundo"))
+            {
+                // Cada cuadro profundo pesa muchos MB: se perfila solo la pelea y se tira lo viejo.
+                bool toca = fase.EndsWith("/pelea");
+                if (UnityEngine.Profiling.Profiler.enabled != toca) { UnityEngine.Profiling.Profiler.enabled = ProfilerDriver.enabled = toca; }
+                if (toca && esperar == 0 && Time.frameCount % 40 == 0) ProfilerDriver.ClearAllFrames();
+            }
             double ahora = EditorApplication.timeSinceStartup;
             float ms = (float)((ahora - previo) * 1000.0);
             previo = ahora;
@@ -173,6 +180,7 @@ namespace SP.EditorTools
             if (ms >= Analizar && ProfilerDriver.enabled && ms > lentoMs) { lentoMs = ms; esperar = 3; }   // el perfil de un cuadro llega un par despues
             if (esperar == 0 || --esperar > 0) return;
             Arbol(lentoMs); lentoMs = 0f;
+            File.WriteAllText(Path.Combine(salida, "arboles.txt"), arboles.ToString());   // por si la corrida se corta
             ajenos = 2; previo = EditorApplication.timeSinceStartup;
         }
 

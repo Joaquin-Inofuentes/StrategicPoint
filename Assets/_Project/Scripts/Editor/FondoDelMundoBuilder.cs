@@ -70,7 +70,9 @@ namespace SP.EditorTools
             UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_Gameplay.unity");
             var principal = Terrain.activeTerrains.First(t => t.name == "Terrain_Main");
             var viejo = AssetDatabase.LoadAssetAtPath<TerrainData>(RutaDatos);
-            const string Temporal = "Assets/_Project/Terrains/TerrainData_Fondo_nuevo.asset";
+            // Mismo nombre de archivo en otra carpeta: el nombre del objeto queda guardado adentro.
+            if (!AssetDatabase.IsValidFolder("Assets/_TemporalFondo")) AssetDatabase.CreateFolder("Assets", "_TemporalFondo");
+            const string Temporal = "Assets/_TemporalFondo/TerrainData_Fondo.asset";
             var td = Datos(principal, out var origen);
             Debug.Log($"[FondoDelMundo] viejo: {(viejo == null ? "no carga" : viejo.size + " arboles " + viejo.treeInstanceCount + " alto " + viejo.bounds.max.y + " capas " + viejo.terrainLayers.Length)} · nuevo: {td.size} arboles {td.treeInstanceCount} alto {td.bounds.max.y} capas {td.terrainLayers.Length}");
             if (viejo != null)
@@ -84,7 +86,7 @@ namespace SP.EditorTools
             AssetDatabase.TryGetGUIDAndLocalFileIdentifier(td, out string _, out long id);
             Debug.Log("[FondoDelMundo] fileID " + id);
             System.IO.File.Copy(Temporal, RutaDatos, true);
-            AssetDatabase.DeleteAsset(Temporal);
+            AssetDatabase.DeleteAsset("Assets/_TemporalFondo");
             AssetDatabase.ImportAsset(RutaDatos, ImportAssetOptions.ForceUpdate);
         }
 

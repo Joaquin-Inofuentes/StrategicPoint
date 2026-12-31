@@ -47,6 +47,9 @@ namespace SP.EditorTools
             int erroresAntes = errores.Count;
             var bloqueo = mapa.Bloqueo; mapa.Bloqueo = null;
             if (modo.Id == "campana") PartidaGuardada.ModoPrueba = true;
+            bool salNegra = modo.Id == "zombis";
+            SP.Zombis.SalNegraDirector.Automatica = SP.Zombis.SalNegraDirector.SinCine = salNegra;   // el bot del modulo maneja el cuerpo de la persona
+            if (salNegra) SP.Zombis.GuardadoZombi.RutaDePrueba = "Temp/partida_f4.json";
             bool entro = CatalogoDeModos.Entrar(modo, mapa);
             mapa.Bloqueo = bloqueo;
             yield return Hasta(() => SceneManager.GetActiveScene().name == mapa.Escena && !LoadingScreenController.Encima, 90f);
@@ -57,7 +60,8 @@ namespace SP.EditorTools
             {
                 fase = id;
                 Time.captureDeltaTime = 1f / 30f;
-                var piloto = Piloto(modo, mapa);
+                Func<string> piloto;
+                try { piloto = Piloto(modo, mapa); } catch (Exception e) { errores.Add(fase + ": al armar el piloto: " + e); piloto = () => "excepcion del piloto"; }
                 float desde = Time.realtimeSinceStartup, reloj = Time.time; bool foto = false;
                 final = "sigue en juego";
                 while (Time.realtimeSinceStartup - desde < porMapa)
@@ -117,6 +121,20 @@ namespace SP.EditorTools
             yield return Segundos(0.5f);
         }
 
+        // El piloto de los niveles de escuadra: camina, tira y usa.
+        static Func<string> PilotoDeEscuadra(Func<string> resultado)
+        {
+            PilotoDeNiveles.SoltarPasoExterno();
+            return () =>
+            {
+                var r = resultado(); if (r != null) return r;
+                var mascaras = Camera.allCameras.Select(c => (c, c.cullingMask)).ToArray();
+                PilotoDeNiveles.PasoExterno(Time.deltaTime);
+                foreach (var (c, m) in mascaras) if (c != null) c.cullingMask = m;   // ese piloto apaga las camaras y aca se sacan fotos
+                return null;
+            };
+        }
+
         // Devuelve el paso de cada cuadro: null mientras se juega; si no, como termino.
         static Func<string> Piloto(Modo modo, Mapa mapa)
         {
@@ -143,16 +161,13 @@ namespace SP.EditorTools
                     var pasos = Aplanar(global::Grabador.PilotarSinGrabar(1800f, d => { trabado = d; listo = true; }));
                     return () => { var r = Resultado(); if (r != null) return r; if (!pasos.MoveNext() || listo) return trabado == null ? "termino" : "piloto trabado en " + trabado; return null; };
                 }
-                PilotoDeNiveles.SoltarPasoExterno();
-                return () =>
-                {
-                    var r = Resultado(); if (r != null) return r;
-                    var mascaras = Camera.allCameras.Select(c => (c, c.cullingMask)).ToArray();
-                    PilotoDeNiveles.PasoExterno(Time.deltaTime);
-                    foreach (var (c, m) in mascaras) if (c != null) c.cullingMask = m;   // ese piloto apaga las camaras y aca se sacan fotos
-                    return null;
-                };
+                return PilotoDeEscuadra(Resultado);
             }
+            var salNegra = SP.Zombis.SalNegraDirector.Activo;
+            if (salNegra != null) return () => !salNegra.Terminado ? null : salNegra.Victoria ? "victoria" : "derrota";
+            var olasDeEscuadra = SP.Zombis.Olas.OlasDirector.Activo;
+            if (olasDeEscuadra != null) return () => { olasDeEscuadra.Arena.Automatico = true; return olasDeEscuadra.Terminado ? "termino en la ola " + olasDeEscuadra.Arena.Ola : null; };
+            if (SP.Horda.HordaDirector.Activo != null || modo.Id == "libreta") return PilotoDeEscuadra(Resultado);
             var secuencia = UnityObject.FindAnyObjectByType<SP.Secuencias.Secuencia>();
             if (secuencia != null)
             {
