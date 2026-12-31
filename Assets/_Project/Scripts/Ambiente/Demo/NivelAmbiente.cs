@@ -344,7 +344,7 @@ namespace SP.Ambiente
         void SP.Presentation.IAnfitrionDePausa.AlCambiarLaPausa(bool abierta) { }
         void SP.Presentation.IAnfitrionDePausa.AccionesDePausa(System.Collections.Generic.List<SP.Presentation.AccionDePausa> lista)
         {
-            lista.Add(new SP.Presentation.AccionDePausa("REINICIAR", () => { RelojDeJuego.PedirEscala(1f); SceneManager.LoadScene(SceneManager.GetActiveScene().name); }));
+            lista.Add(new SP.Presentation.AccionDePausa("REINICIAR", () => { RelojDeJuego.PedirEscala(1f); SceneLoader.Cargar(SceneManager.GetActiveScene().name); }));   // por SceneLoader: se ve la pantalla de carga
         }
         string SP.Presentation.IAnfitrionDePausa.RotuloDeSalida => "VOLVER AL MENÚ";
         void SP.Presentation.IAnfitrionDePausa.Salir() { Cursor.lockState = CursorLockMode.None; Cursor.visible = true; SceneLoader.Cargar("SC_MainMenu"); }
