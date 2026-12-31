@@ -22,7 +22,7 @@ namespace SP.UI.Inicio
         public static Sprite Arte(string nombre, float borde = 0f)
         {
             if (cache.TryGetValue(nombre, out var s) && s != null) return s;
-            var t = Resources.Load<Texture2D>("UI/Estilo/" + nombre);
+            var t = SP.Core.RecursosCache.Cargar<Texture2D>("UI/Estilo/" + nombre);
             if (t == null) return null;
             s = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, Vector4.one * borde);
             s.hideFlags = HideFlags.HideAndDontSave;
@@ -49,8 +49,8 @@ namespace SP.UI.Inicio
         // Hijo decorativo (sin toques). 'sobra' es cuanto se sale del padre por cada lado.
         public static Image Capa(Transform padre, string nombre, Sprite sprite, float sobra, int orden = 0)
         {
-            var t = padre.Find(nombre);
-            Image img = t != null ? t.GetComponent<Image>() : null;
+            var adornos = Adornos.De(padre);
+            var img = adornos.Capa(nombre);
             if (img == null)
             {
                 var go = new GameObject(nombre, typeof(RectTransform), typeof(Image), typeof(LayoutElement));
@@ -59,6 +59,7 @@ namespace SP.UI.Inicio
                 img = go.GetComponent<Image>();
                 img.raycastTarget = false;
                 if (orden >= 0) go.transform.SetSiblingIndex(orden);
+                adornos.Anotar(img);
             }
             img.sprite = sprite;
             img.type = sprite != null && sprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
@@ -111,7 +112,8 @@ namespace SP.UI.Inicio
         {
             var sprite = Arte(nombre);
             if (padre == null || sprite == null) return null;
-            var t = padre.Find("FondoIlustrado") as RectTransform;
+            var adornos = Adornos.De(padre);
+            var t = adornos.Fondo;
             if (t == null)
             {
                 var go = new GameObject("FondoIlustrado", typeof(RectTransform), typeof(FondoCubriente));
@@ -121,6 +123,7 @@ namespace SP.UI.Inicio
                 t.anchorMin = Vector2.zero; t.anchorMax = Vector2.one; t.offsetMin = t.offsetMax = Vector2.zero;
                 var img = go.GetComponent<FondoCubriente>();
                 img.texture = sprite.texture; img.raycastTarget = false;
+                adornos.Fondo = t;
             }
             return t;
         }
