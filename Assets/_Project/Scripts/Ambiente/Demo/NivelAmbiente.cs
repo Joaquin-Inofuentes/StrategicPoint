@@ -302,6 +302,8 @@ namespace SP.Ambiente
             }
         }
 
+        float terminoEn = -1f;
+
         void PonerCamara(float dt)
         {
             retroceso = Mathf.MoveTowards(retroceso, 0f, dt * 7f);
@@ -320,6 +322,21 @@ namespace SP.Ambiente
             // este modo no lee nada (antes la camara seguia girando con el mouse).
             if (SP.Presentation.Pausa.Abierta) return;
             var t = Keyboard.current; var r = Mouse.current; var g = Gamepad.current;
+            // Fase 4 (A3): al terminar solo respondia el teclado; con el dedo, el mouse o el mando no se podia salir, y el Esc que ofrece la
+            // derrota no hacia nada. El segundo de espera es para que el ultimo tiro no cuente como respuesta.
+            if (Estado == EstadoAmbiente.Jugando) terminoEn = -1f;
+            else
+            {
+                if (terminoEn < 0f) terminoEn = Time.unscaledTime;
+                bool toco = Time.unscaledTime - terminoEn > 1f && (r != null && r.leftButton.wasPressedThisFrame || Toque.Empezo || g != null && g.buttonSouth.wasPressedThisFrame);
+                bool menu = t != null && t.escapeKey.wasPressedThisFrame || Estado == EstadoAmbiente.Ganado && toco;
+                if (menu || toco)
+                {
+                    Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+                    SceneLoader.Cargar(menu ? "SC_MainMenu" : SceneManager.GetActiveScene().name);
+                    return;
+                }
+            }
             if (t != null)
             {
                 if (Estado != EstadoAmbiente.Jugando && t.rKey.wasPressedThisFrame) { SceneLoader.Cargar(SceneManager.GetActiveScene().name); return; }   // fase 3: reintentar tambien pasa por la carga

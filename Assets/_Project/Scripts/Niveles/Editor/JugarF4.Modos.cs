@@ -76,6 +76,7 @@ namespace SP.EditorTools
                 visto = Mathf.Max(visto, Foto("fin_" + id.Replace('/', '_')));
                 Time.captureDeltaTime = 0f;
                 fase = id + " (volver)";
+                termino = final != "sigue en juego";
                 yield return Volver();
                 vuelve = porPausa ? "pausa" : enMenu ? "directo" : "NO";
             }
@@ -87,7 +88,7 @@ namespace SP.EditorTools
             Anotar(inicia && n == 0 && visto > 0.05f && vuelve != "NO" && !final.StartsWith("excepcion"), $"{id}: inicia={inicia} jugo={jugo:0}s final={final} vuelve={vuelve} visto={visto:0.00} errores={n}");
         }
 
-        static bool porPausa, enMenu;
+        static bool porPausa, enMenu, termino;
 
         static bool Tocar(params string[] textos)
         {
@@ -108,13 +109,22 @@ namespace SP.EditorTools
             bool Llego() => SceneManager.GetActiveScene().name == "SC_MainMenu" && !LoadingScreenController.Encima;
             for (int i = 0; i < 2 && !porPausa; i++)
             {
-                if (!UnityObject.FindObjectsByType<Button>(FindObjectsInactive.Exclude).Any(b => b.GetComponentInChildren<Text>()?.text.ToUpperInvariant().Contains("MEN") == true)) yield return Tecla(Key.Escape);
+                bool HaySalida() => UnityObject.FindObjectsByType<Button>(FindObjectsInactive.Exclude).Any(b => b.IsInteractable() && b.GetComponentInChildren<Text>()?.text.ToUpperInvariant().Contains("MEN") == true);
+                if (termino) yield return Hasta(HaySalida, 6f);   // la pantalla de resultado entra con animacion
+                if (!HaySalida()) yield return Tecla(termino && i > 0 ? Key.Enter : Key.Escape);
+                if (Llego()) { porPausa = true; break; }
                 yield return Segundos(0.6f);
                 if (!Tocar("VOLVER AL MEN", "MENÚ", "MENU")) continue;
                 yield return Segundos(0.6f);
                 if (!Llego() && SceneManager.GetActiveScene().name != SceneLoader.EscenaDeCarga) Tocar("SÍ", "SALIR", "CONFIRMAR", "ABANDONAR");
                 yield return Hasta(Llego, 30f);
                 porPausa = Llego();
+            }
+            if (!porPausa)
+            {
+                Foto("sinsalida_" + fase.Split(' ')[0].Replace('/', '_'));
+                var mando = SP.Player.PlayerInputDriver.Activo;
+                Debug.Log($"[F4] {fase}: no hubo salida; pausa={Pausa.Abierta} reloj={Time.timeScale} mando={(mando == null ? "nulo" : mando.enabled.ToString())} botones: " + string.Join(" | ", UnityObject.FindObjectsByType<Button>(FindObjectsInactive.Exclude).Select(b => b.name + "=" + b.GetComponentInChildren<Text>()?.text + (b.IsInteractable() ? "" : " (apagado)"))));
             }
             if (!porPausa) { RelojDeJuego.PedirEscala(1f); SceneLoader.Cargar("SC_MainMenu"); yield return Hasta(Llego, 60f); }
             enMenu = Llego();
