@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 using SP.Actors;
 using SP.Combat;
 using SP.Core;
@@ -20,6 +21,8 @@ namespace SP.Operacion
     {
         public const float SegundosDeReparacion = 25f;
         public const float RadioParaTrabajar = 4.3f, DistanciaDeEnemigo = 4f;
+        // El tanque es mas largo que ancho: por la punta, 4,3 m del centro queda casi adentro. Tambien vale estar pegado al casco, por cualquier lado.
+        public const float RadioDelCasco = 1.3f;
         public const float VidaInicial01 = 0.05f, VidaFinal01 = 1f;   // Bug #172: "la vida deberia estar al 100% desde el inicio de la huida e ir bajandose"
         public const string Verbo = "REPARANDO";
         public const string AvisoDeInicio = "¡Está casi entero! ¡Puedo repararlo, cubrime!";
@@ -98,7 +101,76 @@ namespace SP.Operacion
             return n;
         }
 
-        Vector3 PuntoDeTrabajo(Soldier s) => Tanque.ClosestBoardingPoint(s.transform.position);
+        static float AlCasco(Vehicle t, Vector3 p) => Plano(p, t.PuntoDelCasco(p)).magnitude;
+
+        public static bool Alcanza(Vehicle t, Vector3 p) => Plano(p, t.transform.position).magnitude <= RadioParaTrabajar || AlCasco(t, p) <= RadioDelCasco;
+
+        // Fase 4: el punto mas cercano puede estar tapado (por ejemplo, por el soldado que manejas) y la orden se repetia para siempre hacia ahi.
+        // Se elige el lugar libre y alcanzable mas cercano alrededor del casco; "descartados" son los que ya se probaron sin avanzar.
+        public static bool ElegirPunto(Vehicle t, Soldier s, List<Vector3> descartados, out Vector3 punto)
+        {
+            var desde = s.transform.position;
+            punto = t.ClosestBoardingPoint(desde);
+            if (Sirve(t, s, punto, descartados)) return true;
+            float mejor = float.MaxValue;
+            for (int i = 0; i < 16; i++)
+            {
+                var p = t.ClosestBoardingPoint(new Vector3(t.transform.position.x, desde.y, t.transform.position.z) + Quaternion.Euler(0f, i * 22.5f, 0f) * Vector3.forward * 12f);
+                float d = Camino(desde, p);
+                if (d < mejor && Sirve(t, s, p, descartados)) { mejor = d; punto = p; }
+            }
+            return mejor < float.MaxValue;
+        }
+
+        static bool Sirve(Vehicle t, Soldier s, Vector3 p, List<Vector3> descartados)
+        {
+            if (descartados != null) foreach (var x in descartados) if (Plano(x, p).magnitude < 0.8f) return false;
+            if (Tapado(p, s)) return false;
+            if (!NavMesh.SamplePosition(s.transform.position, out _, 4f, NavMesh.AllAreas)) return true;   // sin malla no hay como saberlo
+            return NavMesh.SamplePosition(p, out var h, 1.5f, NavMesh.AllAreas) && Alcanza(t, h.position) && Camino(s.transform.position, h.position) < float.MaxValue;
+        }
+
+        static bool Tapado(Vector3 p, Soldier menos)
+        {
+            foreach (var o in ActorRegistry.All)
+                if (o != null && o != menos && o.gameObject.activeInHierarchy && o.Health != null && o.Health.IsAlive && Plano(o.transform.position, p).magnitude < 0.9f) return true;
+            return false;
+        }
+
+        // Metros que faltan caminando; sin malla, en linea recta; MaxValue si no hay camino.
+        static NavMeshPath ruta;
+        static float Camino(Vector3 a, Vector3 b)
+        {
+            if (!NavMesh.SamplePosition(a, out var ha, 4f, NavMesh.AllAreas)) return Plano(a, b).magnitude;
+            if (!NavMesh.SamplePosition(b, out var hb, 1.5f, NavMesh.AllAreas)) return float.MaxValue;
+            if (ruta == null) ruta = new NavMeshPath();
+            if (!NavMesh.CalculatePath(ha.position, hb.position, NavMesh.AllAreas, ruta) || ruta.status != NavMeshPathStatus.PathComplete) return float.MaxValue;
+            float m = 0f; var c = ruta.corners;
+            for (int i = 1; i < c.Length; i++) m += Vector3.Distance(c[i - 1], c[i]);
+            return m;
+        }
+
+        const float SegundosSinAvanzar = 3f;
+        readonly List<Vector3> descartados = new List<Vector3>();
+        Vector3 destino; bool hayDestino; float faltaba, ultimoAvance;
+        public int CambiosDeLado { get; private set; }
+
+        Vector3 PuntoDeTrabajo(Soldier s)
+        {
+            if (hayDestino)
+            {
+                float falta = Camino(s.transform.position, destino);
+                if (falta < faltaba - 0.3f) { faltaba = falta; ultimoAvance = Time.time; }
+                bool trabado = Time.time - ultimoAvance > SegundosSinAvanzar;
+                bool sirve = Alcanza(Tanque, destino);   // el tanque se corrio: ese punto ya no es del tanque
+                if (sirve && !trabado && !Tapado(destino, s)) return destino;
+                if (sirve && trabado) descartados.Add(destino);
+                CambiosDeLado++;
+            }
+            if (!ElegirPunto(Tanque, s, descartados, out destino)) descartados.Clear();   // se probaron todos: se vuelve a empezar
+            hayDestino = true; faltaba = Camino(s.transform.position, destino); ultimoAvance = Time.time;
+            return destino;
+        }
 
         void Update()
         {
@@ -112,8 +184,7 @@ namespace SP.Operacion
             if (!vivo) { SoltarReparador(); Pausar("KES CAIDA · REVIVILA"); return; }
 
             ElJugadorRepara = Poseido() == Reparador;
-            float d = Plano(Reparador.transform.position, Tanque.transform.position).magnitude;
-            bool cerca = d <= RadioParaTrabajar;
+            bool cerca = Alcanza(Tanque, Reparador.transform.position);
             bool quiere;
             if (ElJugadorRepara)
             {
@@ -130,6 +201,7 @@ namespace SP.Operacion
                 {
                     trabajando = false;
                     SoltarQuieto();
+                    SepararHasta(0.9f);
                     if (Time.time >= proximaOrden)
                     {
                         proximaOrden = Time.time + 1.2f;
@@ -139,6 +211,8 @@ namespace SP.Operacion
                 else if (!trabajando)
                 {
                     trabajando = true;
+                    hayDestino = false; descartados.Clear();
+                    SepararHasta(0f);
                     anclaje = Reparador.transform.position;
                     if (Reparador.Brain != null) { Reparador.Brain.CancelOrder(); Reparador.Brain.Quieto = true; quietado = Reparador; }
                 }
@@ -183,7 +257,8 @@ namespace SP.Operacion
             if (Plano(Reparador.transform.position, anclaje).sqrMagnitude > 0.09f)
             {
                 var ag = Reparador.GetComponent<UnityEngine.AI.NavMeshAgent>();
-                if (ag != null && ag.enabled && ag.isOnNavMesh) ag.Warp(anclaje); else Reparador.transform.position = anclaje;
+                if (ag != null && ag.enabled && ag.isOnNavMesh) ag.Warp(anclaje);
+                Reparador.transform.position = anclaje;   // el agente solo planifica: moverlo a el no mueve al soldado
                 Reposiciones++;
             }
         }
@@ -195,6 +270,14 @@ namespace SP.Operacion
             SegundosPausados += Time.deltaTime;
         }
 
+        // El empuje entre companeros no la frena camino al tanque ni la corre mientras trabaja.
+        Soldier sinEmpuje;
+        void SepararHasta(float radio)
+        {
+            if (Reparador == null || Reparador.Brain == null) return;
+            Reparador.Brain.TopeDeSeparacion = radio; sinEmpuje = Reparador;
+        }
+
         void SoltarQuieto()
         {
             if (quietado != null && quietado.Brain != null) quietado.Brain.Quieto = false;
@@ -204,7 +287,9 @@ namespace SP.Operacion
         void SoltarReparador()
         {
             SoltarQuieto();
-            trabajando = false;
+            trabajando = false; hayDestino = false; descartados.Clear();
+            if (sinEmpuje != null && sinEmpuje.Brain != null) sinEmpuje.Brain.TopeDeSeparacion = float.MaxValue;
+            sinEmpuje = null;
             if (Reparador != null) AccionesEnCurso.Terminar(Reparador);
         }
 

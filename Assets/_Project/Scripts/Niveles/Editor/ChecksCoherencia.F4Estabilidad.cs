@@ -163,6 +163,33 @@ namespace SP.EditorTools
             return f;
         }
 
+        // Operacion, Huir/2: si el punto de trabajo del blindado esta tapado, Kes va a otro lado libre, y pegada al casco siempre alcanza.
+        [Coherencia("F4-A-REPARAR")]
+        static List<string> F4Reparar()
+        {
+            var f = new List<string>();
+            using var banco = new BancoDeEfectos();
+            var t = banco.Tanque(Vector3.zero);
+            var kes = banco.Soldado(SP.Combat.TeamId.Player, new Vector3(0f, 0f, 11f));
+            var nada = new List<Vector3>();
+            float Plana(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+            for (int i = 0; i < 8; i++)
+            {
+                kes.transform.position = Quaternion.Euler(0f, i * 45f, 0f) * new Vector3(0f, 0.8f, 11f);
+                if (!SP.Operacion.ReparacionDeTanque.ElegirPunto(t, kes, nada, out var libre) || Plana(libre, t.ClosestBoardingPoint(kes.transform.position)) > 0.01f) f.Add($"lado {i}: con el lugar libre no va al mas cercano");
+                // El soldado que manejas, parado justo ahi.
+                var yo = banco.Soldado(SP.Combat.TeamId.Player, new Vector3(libre.x, 0f, libre.z));
+                if (!SP.Operacion.ReparacionDeTanque.ElegirPunto(t, kes, nada, out var otro)) f.Add($"lado {i}: con el lugar tapado no encuentra otro");
+                else if (Plana(otro, yo.transform.position) < 0.9f) f.Add($"lado {i}: sigue yendo al lugar tapado");
+                else if (!SP.Operacion.ReparacionDeTanque.Alcanza(t, otro)) f.Add($"lado {i}: desde el otro lugar no alcanza el tanque");
+                // Y si tampoco avanza hacia ese, prueba uno distinto.
+                if (!SP.Operacion.ReparacionDeTanque.ElegirPunto(t, kes, new List<Vector3> { otro }, out var tercero) || Plana(tercero, otro) < 0.8f) f.Add($"lado {i}: repite el lugar que ya fallo");
+                yo.transform.position += Vector3.right * 500f;
+            }
+            if (SP.Operacion.ReparacionDeTanque.Alcanza(t, new Vector3(0f, 0.8f, 8f))) f.Add("alcanza desde 8 m");
+            return f;
+        }
+
         // A5: ningun atajo del juego lee Ctrl (el navegador se queda con Ctrl+W, Ctrl+A...). Quedan: borrar palabra al escribir un reporte de
         // bug (edicion de texto, no es un atajo del juego), el cartel de la herramienta de Unity y el dibujo generico de teclas.
         // Rts/ lo cambia el area F: al integrar su rama hay que sacar esa excepcion de aca.

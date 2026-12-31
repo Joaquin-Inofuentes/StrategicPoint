@@ -572,6 +572,13 @@ namespace SP.Vehicles
             return colliderPrincipal;
         }
 
+        // El punto del casco mas cercano (sobre la superficie, sin el margen).
+        public Vector3 PuntoDelCasco(Vector3 desde)
+        {
+            var col = ColliderPrincipal();
+            return col != null ? col.PuntoMasCercano(desde) : transform.position;
+        }
+
         public Vector3 ClosestBoardingPoint(Vector3 desde)
         {
             var col = ColliderPrincipal();
