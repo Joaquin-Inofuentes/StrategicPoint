@@ -264,15 +264,18 @@ namespace SP.Presentation
             PonerTexto(avisoDeSeguir, new Vector2(0f, abajo + altoAviso * 0.5f), new Vector2(W - 40f, altoAviso), Mathf.RoundToInt(16f * k));
             abajo += altoAviso + 6f * k;
 
-            if (leyenda != null) leyenda.gameObject.SetActive(false);   // con viñetas, el minimo texto
+            // La leyenda del mapa (el objetivo del nivel) se conserva debajo de la barra cuando hay mapa.
+            bool conLeyenda = conMapa && leyenda != null && !string.IsNullOrEmpty(leyenda.text);
+            if (leyenda != null) leyenda.gameObject.SetActive(conLeyenda);
             info.localScale = new Vector3(k, k, 1f);
             bool conTitulo = tituloDeNivel != null;
             if (vertical)
             {
                 // info abajo; mapa arriba (si hay); viñetas en el medio
                 // Dentro de info: el % llega 53 por debajo del centro y el titulo del nivel (si hay) 143 por encima.
-                info.anchoredPosition = new Vector2(0f, abajo + 56f * k);
-                abajo += (56f + (conTitulo ? 150f : 70f)) * k;
+                float bajo = conLeyenda ? 138f : 56f;   // la leyenda llega 135 por debajo del centro
+                info.anchoredPosition = new Vector2(0f, abajo + bajo * k);
+                abajo += (bajo + (conTitulo ? 150f : 70f)) * k;
                 if (conMapa)
                 {
                     float f = Mathf.Min((W - 80f) / mapaBase.x, H * 0.26f / mapaBase.y);
@@ -289,9 +292,11 @@ namespace SP.Presentation
                 float f = Mathf.Min(1f, Mathf.Min((W * 0.5f - 40f) / mapaBase.x, altoZona / mapaBase.y));
                 mapaContenedor.localScale = new Vector3(f, f, 1f);
                 mapaContenedor.anchoredPosition = new Vector2(-W * 0.25f, arriba - altoZona * 0.5f);
-                float ki = Mathf.Min(1f, altoZona / 260f);
+                // Dentro de info: titulo hasta +143, leyenda hasta -135 (sin leyenda, el % hasta -53).
+                float sube = conTitulo ? 143f : 60f, baja = conLeyenda ? 135f : 53f;
+                float ki = Mathf.Min(1f, altoZona / (sube + baja));
                 info.localScale = new Vector3(ki, ki, 1f);
-                info.anchoredPosition = new Vector2(W * 0.25f, arriba - altoZona * 0.5f - 14f * ki);
+                info.anchoredPosition = new Vector2(W * 0.25f, arriba - altoZona * 0.5f + (baja - sube) * 0.5f * ki);
                 arriba -= altoZona + 10f;
             }
             else

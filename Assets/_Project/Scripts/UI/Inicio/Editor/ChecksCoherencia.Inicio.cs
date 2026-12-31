@@ -158,6 +158,13 @@ namespace SP.EditorTools
                     }
                 foreach (var escena in modo.Escenas)
                     if (FichasDeCarga.ParaEscena(escena) == null) f.Add($"{modo.Id}: cargar {escena} no muestra ficha");
+                // La ficha es la del modo dueño del mapa: la libreta y el cooperativo usan mapas de otros y solo ganan con su partida en curso.
+                if (modo.Id != "libreta" && modo.Id != "cooperativo")
+                    foreach (var escena in modo.Escenas)
+                    {
+                        string dueno = CatalogoDeModos.Todos.First(m => m.Id != "libreta" && m.Escenas.Contains(escena)).Id;
+                        if (FichasDeCarga.ModoDe(escena) != dueno) f.Add($"{modo.Id}: cargar {escena} muestra la ficha de {FichasDeCarga.ModoDe(escena)} y es de {dueno}");
+                    }
             }
             // La pantalla de carga arma de verdad las viñetas de la ficha (una escena por modo que tenga escenas).
             EditorSceneManager.OpenScene(EscenaDeCargaInicio, OpenSceneMode.Single);

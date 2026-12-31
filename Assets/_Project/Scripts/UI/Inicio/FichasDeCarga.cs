@@ -62,8 +62,11 @@ namespace SP.UI.Inicio
         {
             if (string.IsNullOrEmpty(escena)) return null;
             string id = null;
+            // La libreta juega sus misiones en mapas de otros modos (bandera, puestos, niveles): por la escena sola gana el modo dueño
+            // del mapa, y la libreta solo cuando hay una mision suya en curso (abajo) o el mapa es exclusivamente suyo.
             foreach (var modo in CatalogoDeModos.Todos)
-                if (System.Array.IndexOf(modo.Escenas, escena) >= 0) { id = modo.Id; break; }
+                if (modo.Id != "libreta" && System.Array.IndexOf(modo.Escenas, escena) >= 0) { id = modo.Id; break; }
+            if (id == null && System.Array.IndexOf(SP.Campana.Libreta.Mapas, escena) >= 0) id = "libreta";
             if (!Application.isPlaying) return id;
             if (id == "zombis" && SP.Red.Sesion.EnRed) return "cooperativo";
             var mision = SP.Campana.MisionActiva.Actual;
