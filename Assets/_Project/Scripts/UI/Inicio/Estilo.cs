@@ -64,7 +64,14 @@ namespace SP.UI.Inicio
             img.type = sprite != null && sprite.border.sqrMagnitude > 0f ? Image.Type.Sliced : Image.Type.Simple;
             var rt = img.rectTransform;
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
-            rt.offsetMin = new Vector2(-sobra, -sobra); rt.offsetMax = new Vector2(sobra, sobra);
+            var desborde = img.GetComponent<Desborde>();
+            if (sobra > 0f)
+            {
+                if (desborde == null) desborde = img.gameObject.AddComponent<Desborde>();
+                desborde.Sobra = sobra;
+                rt.offsetMin = rt.offsetMax = Vector2.zero;
+            }
+            else { rt.offsetMin = new Vector2(-sobra, -sobra); rt.offsetMax = new Vector2(sobra, sobra); }
             return img;
         }
 
@@ -99,7 +106,7 @@ namespace SP.UI.Inicio
             rt.sizeDelta = new Vector2(lado, lado); rt.anchoredPosition = new Vector2(desdeLaIzquierda, 0f);
         }
 
-        // Ilustracion a pantalla completa, recortada para cubrir cualquier proporcion.
+        // Ilustracion a pantalla completa, recortada para cubrir cualquier proporcion (la caja es la de la pantalla: se recorta la textura).
         public static RectTransform Fondo(Transform padre, string nombre, int orden)
         {
             var sprite = Arte(nombre);
@@ -107,17 +114,97 @@ namespace SP.UI.Inicio
             var t = padre.Find("FondoIlustrado") as RectTransform;
             if (t == null)
             {
-                var go = new GameObject("FondoIlustrado", typeof(RectTransform), typeof(Image), typeof(AspectRatioFitter));
+                var go = new GameObject("FondoIlustrado", typeof(RectTransform), typeof(FondoCubriente));
                 go.transform.SetParent(padre, false);
                 t = (RectTransform)go.transform;
                 t.SetSiblingIndex(orden);
-                var img = go.GetComponent<Image>();
-                img.sprite = sprite; img.raycastTarget = false;
-                var ajuste = go.GetComponent<AspectRatioFitter>();
-                ajuste.aspectRatio = sprite.rect.width / sprite.rect.height;
-                ajuste.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+                t.anchorMin = Vector2.zero; t.anchorMax = Vector2.one; t.offsetMin = t.offsetMax = Vector2.zero;
+                var img = go.GetComponent<FondoCubriente>();
+                img.texture = sprite.texture; img.raycastTarget = false;
             }
             return t;
+        }
+    }
+
+    // La textura entera tapa la caja sin deformarse: lo que sobra de ancho o de alto queda afuera, centrado.
+    public sealed class FondoCubriente : RawImage
+    {
+        protected override void OnPopulateMesh(VertexHelper vh)
+        {
+            var r = rectTransform.rect;
+            if (texture != null && r.width > 0f && r.height > 0f)
+            {
+                float caja = r.width / r.height, imagen = (float)texture.width / texture.height;
+                var uv = caja > imagen ? new Rect(0f, (1f - imagen / caja) * 0.5f, 1f, imagen / caja) : new Rect((1f - caja / imagen) * 0.5f, 0f, caja / imagen, 1f);
+                if (uvRect != uv) { uvRect = uv; }
+            }
+            base.OnPopulateMesh(vh);
+        }
+
+        protected override void OnRectTransformDimensionsChange()
+        {
+            base.OnRectTransformDimensionsChange();
+            SetVerticesDirty();
+        }
+    }
+
+    // Dibuja la imagen (entera o en nueve partes) 'Sobra' mas alla de su caja. La caja queda igual a la del boton: el resplandor es
+    // adorno y no cuenta como sitio ocupado ni se pisa con el vecino.
+    public sealed class Desborde : BaseMeshEffect
+    {
+        public float Sobra;
+
+        public override void ModifyMesh(VertexHelper vh)
+        {
+            var img = graphic as Image;
+            if (!IsActive() || img == null || img.sprite == null) return;
+            var r = img.rectTransform.rect;
+            r = new Rect(r.xMin - Sobra, r.yMin - Sobra, r.width + Sobra * 2f, r.height + Sobra * 2f);
+            var borde = img.type == Image.Type.Sliced ? img.sprite.border : Vector4.zero;   // izquierda, abajo, derecha, arriba
+            float ancho = img.sprite.rect.width, alto = img.sprite.rect.height;
+            float kx = Mathf.Min(1f, r.width / Mathf.Max(1f, borde.x + borde.z)), ky = Mathf.Min(1f, r.height / Mathf.Max(1f, borde.y + borde.w));
+            var x = new[] { r.xMin, r.xMin + borde.x * kx, r.xMax - borde.z * kx, r.xMax };
+            var y = new[] { r.yMin, r.yMin + borde.y * ky, r.yMax - borde.w * ky, r.yMax };
+            var u = new[] { 0f, borde.x / ancho, 1f - borde.z / ancho, 1f };
+            var v = new[] { 0f, borde.y / alto, 1f - borde.w / alto, 1f };
+            Color32 color = img.color;
+            vh.Clear();
+            for (int j = 0; j < 3; j++)
+                for (int i = 0; i < 3; i++)
+                {
+                    if (x[i + 1] - x[i] <= 0f || y[j + 1] - y[j] <= 0f) continue;
+                    int n = vh.currentVertCount;
+                    vh.AddVert(new Vector3(x[i], y[j]), color, new Vector2(u[i], v[j]));
+                    vh.AddVert(new Vector3(x[i], y[j + 1]), color, new Vector2(u[i], v[j + 1]));
+                    vh.AddVert(new Vector3(x[i + 1], y[j + 1]), color, new Vector2(u[i + 1], v[j + 1]));
+                    vh.AddVert(new Vector3(x[i + 1], y[j]), color, new Vector2(u[i + 1], v[j]));
+                    vh.AddTriangle(n, n + 1, n + 2); vh.AddTriangle(n + 2, n + 3, n);
+                }
+        }
+    }
+
+    // Pinta una palabra de un Text sin meter etiquetas en su texto. Debe agregarse antes que la sombra.
+    public sealed class PalabraDeColor : BaseMeshEffect
+    {
+        public string Palabra;
+        public Color Color;
+
+        public override void ModifyMesh(VertexHelper vh)
+        {
+            var t = graphic as Text;
+            if (!IsActive() || t == null || string.IsNullOrEmpty(Palabra)) return;
+            int desde = t.text.IndexOf(Palabra, System.StringComparison.Ordinal);
+            if (desde < 0) return;
+            // El generador puede no crear cuadros para los espacios: entonces las letras se cuentan sin ellos.
+            if (vh.currentVertCount / 4 < t.text.Length)
+                for (int i = desde - 1; i >= 0; i--) if (char.IsWhiteSpace(t.text[i])) desde--;
+            var vertice = new UIVertex();
+            for (int i = desde * 4; i < (desde + Palabra.Length) * 4 && i < vh.currentVertCount; i++)
+            {
+                vh.PopulateUIVertex(ref vertice, i);
+                vertice.color = Color;
+                vh.SetUIVertex(vertice, i);
+            }
         }
     }
 
