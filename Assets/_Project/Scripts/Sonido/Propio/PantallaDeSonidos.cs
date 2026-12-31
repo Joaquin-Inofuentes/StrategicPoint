@@ -40,6 +40,14 @@ namespace SP.Sonido
         public int Paginas => Mathf.Max(1, (visibles.Count + FilasPorPagina - 1) / FilasPorPagina);
         public string TextoDeFila(int i) => textosDeFila[i].text;
         public string TextoDeVariante(int v) => textosDeVariante[v].text;
+        // En el navegador viaja solo la variante elegida de cada sonido (el build entero no entraba en el tope por archivo de la pagina).
+        static string SinClip =>
+#if UNITY_WEBGL && !UNITY_EDITOR
+            "Esa variante no viaja en la versión de navegador: ahí va solo la elegida. Las 10 están en la versión de escritorio.";
+#else
+            "No hay clip para esa variante";
+#endif
+
 
         public static PantallaDeSonidos Abrir(Transform raiz, Button abridor = null)
         {
@@ -181,7 +189,7 @@ namespace SP.Sonido
             if (Mostrada == null) return null;
             Escuchada = variante;
             UltimoClip = variante == 0 ? SonidosPropios.Anterior(Mostrada.Clave) : SonidosPropios.Variante(Mostrada.Clave, variante);
-            estado.text = UltimoClip == null ? "No hay clip para esa variante" : $"Sonando: {(variante == 0 ? "el anterior" : "v" + variante.ToString("00"))}  ({UltimoClip.length:0.00} s)";
+            estado.text = UltimoClip == null ? SinClip : $"Sonando: {(variante == 0 ? "el anterior" : "v" + variante.ToString("00"))}  ({UltimoClip.length:0.00} s)";
             if (UltimoClip != null && Application.isPlaying && fuente != null)
             {
                 fuente.Stop();
