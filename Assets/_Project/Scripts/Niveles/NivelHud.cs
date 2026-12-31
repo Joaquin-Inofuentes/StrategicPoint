@@ -33,6 +33,7 @@ namespace SP.Niveles
             raiz.transform.SetParent(transform, false);
             var cv = raiz.GetComponent<Canvas>(); cv.renderMode = RenderMode.ScreenSpaceOverlay; cv.sortingOrder = 30;
             var sc = raiz.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1280f, 720f); UiKit.EscaladoSeguro(sc);
+            lienzo = cv; escalador = sc;
             grupo = raiz.GetComponent<CanvasGroup>(); grupo.blocksRaycasts = false; grupo.interactable = false;
 
             var placa = new GameObject("Placa", typeof(RectTransform), typeof(Image));
@@ -70,8 +71,20 @@ namespace SP.Niveles
             return t;
         }
 
+        // sub38: en una pantalla vertical (telefono parado) el cartel a escala de 1280 de ancho queda con letras de 5 px. Ahi el ancho de
+        // referencia baja a 640 (el doble de grande); sigue entrando al lado del minimapa.
+        Canvas lienzo; CanvasScaler escalador;
+        void AjustarAVertical()
+        {
+            if (lienzo == null || escalador == null) return;
+            Vector2 px = lienzo.renderingDisplaySize;
+            float ancho = px.y > px.x ? 640f : 1280f;
+            if (Mathf.Abs(escalador.referenceResolution.x - ancho) > 0.5f) escalador.referenceResolution = new Vector2(ancho, 720f);
+        }
+
         void Update()
         {
+            AjustarAVertical();
             if (director == null || grupo == null) return;
             bool ver = !director.Terminado && director.FaseCruda < director.CantidadDeFases;
             grupo.alpha = !ver ? 0f : UiDeInteraccion.Activa ? UiDeInteraccion.AlfaDelPanel : 1f;

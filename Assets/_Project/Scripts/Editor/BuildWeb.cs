@@ -27,8 +27,10 @@ namespace SP.EditorTools
             int ancho = PlayerSettings.defaultWebScreenWidth, alto = PlayerSettings.defaultWebScreenHeight;
             var simbolos = PlayerSettings.WebGL.debugSymbolMode;
             var ok = false;
+            var apartados = new System.Collections.Generic.List<(string de, string a)>();
             try
             {
+                apartados = ApartarVariantesNoElegidas();
                 PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
                 PlayerSettings.WebGL.decompressionFallback = true;
                 PlayerSettings.WebGL.dataCaching = true;
@@ -57,9 +59,68 @@ namespace SP.EditorTools
                 PlayerSettings.defaultWebScreenWidth = ancho;
                 PlayerSettings.defaultWebScreenHeight = alto;
                 PlayerSettings.WebGL.debugSymbolMode = simbolos;
+                DevolverVariantes(apartados);
                 AssetDatabase.SaveAssets();
             }
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
+        }
+
+        // El banco de sonidos trae 10 variantes de cada uno (2.120 clips). Con todas, el archivo de datos del build paso de 164 a 216 MB
+        // y el tope por archivo de una pagina de juegos HTML es 200 MB. Al navegador viajan solo las variantes elegidas de fabrica
+        // (columna "elegidas" de indice.txt); las demas se apartan a una carpeta que Unity no mira mientras dura el build y vuelven
+        // al terminar. En el juego de navegador, elegir otra variante en GALERIAS > SONIDOS deja el sonido anterior.
+        const string RaizDeSonidos = "Assets/_Project/Resources/Audio/Propio", Apartado = "SonidosFueraDelBuildWeb~";
+
+        static System.Collections.Generic.List<(string de, string a)> ApartarVariantesNoElegidas()
+        {
+            var movidos = new System.Collections.Generic.List<(string de, string a)>();
+            DevolverLoQueQuedo();   // un build cortado pudo dejar variantes apartadas
+            string indice = RaizDeSonidos + "/indice.txt";
+            if (!System.IO.File.Exists(indice)) return movidos;
+            foreach (var cruda in System.IO.File.ReadAllLines(indice))
+            {
+                var linea = cruda.Trim();
+                if (linea.Length == 0 || linea[0] == '#') continue;
+                var p = linea.Split('|');
+                if (p.Length < 3) continue;
+                var elegidas = new System.Collections.Generic.HashSet<int>();
+                foreach (var n in p[2].Split(',')) if (int.TryParse(n.Trim(), out int v)) elegidas.Add(v);
+                for (int v = 1; v <= 10; v++)
+                {
+                    if (elegidas.Contains(v)) continue;
+                    string de = $"{RaizDeSonidos}/{p[0]}/v{v:00}", a = $"{Apartado}/{p[0]}/v{v:00}";
+                    if (!System.IO.Directory.Exists(de)) continue;
+                    System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(a));
+                    System.IO.Directory.Move(de, a);
+                    if (System.IO.File.Exists(de + ".meta")) System.IO.File.Move(de + ".meta", a + ".meta");
+                    movidos.Add((de, a));
+                }
+            }
+            AssetDatabase.Refresh();
+            Debug.Log($"[BuildWeb] Sonidos: {movidos.Count} variantes no elegidas quedan fuera del build de navegador");
+            return movidos;
+        }
+
+        static void DevolverVariantes(System.Collections.Generic.List<(string de, string a)> movidos)
+        {
+            foreach (var (de, a) in movidos)
+            {
+                if (!System.IO.Directory.Exists(a) || System.IO.Directory.Exists(de)) continue;
+                System.IO.Directory.Move(a, de);
+                if (System.IO.File.Exists(a + ".meta")) System.IO.File.Move(a + ".meta", de + ".meta");
+            }
+            if (System.IO.Directory.Exists(Apartado)) System.IO.Directory.Delete(Apartado, true);
+            if (movidos.Count > 0) AssetDatabase.Refresh();
+        }
+
+        static void DevolverLoQueQuedo()
+        {
+            if (!System.IO.Directory.Exists(Apartado)) return;
+            var movidos = new System.Collections.Generic.List<(string de, string a)>();
+            foreach (var clave in System.IO.Directory.GetDirectories(Apartado))
+                foreach (var v in System.IO.Directory.GetDirectories(clave))
+                    movidos.Add(($"{RaizDeSonidos}/{System.IO.Path.GetFileName(clave)}/{System.IO.Path.GetFileName(v)}", v.Replace('\\', '/')));
+            DevolverVariantes(movidos);
         }
     }
 }

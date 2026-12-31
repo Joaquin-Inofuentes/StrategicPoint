@@ -219,9 +219,12 @@ namespace SP.EditorTools
             var panel = Lienzo().Find(PantallaDeModos.NombreDelPanel).GetComponent<PantallaDeModos>();
             var vistos = new HashSet<GameObject>();
             // Fila por fila con las flechas: tienen que pasar por todas las tarjetas sin salir de la pantalla.
-            for (int f = 0; f < 3; f++)
+            // [sub39] La grilla ya no es fija de 4 columnas por 3 filas (cambia con la forma de la pantalla): antes este recorrido en
+            // serpentina tenia el 4 y el 3 escritos; ahora los toma de la pantalla. Mide lo mismo (que las flechas pasen por TODAS las tarjetas).
+            int columnas = PantallaDeModos.Columnas, filas = (panel.Tarjetas.Count + columnas - 1) / columnas;
+            for (int f = 0; f < filas; f++)
             {
-                for (int c = 0; c < PantallaDeModos.Columnas; c++) { vistos.Add(Elegido); Mover(c < 3 && f % 2 == 0 ? MoveDirection.Right : c < 3 ? MoveDirection.Left : MoveDirection.Down); yield return null; }
+                for (int c = 0; c < columnas; c++) { vistos.Add(Elegido); Mover(c < columnas - 1 && f % 2 == 0 ? MoveDirection.Right : c < columnas - 1 ? MoveDirection.Left : MoveDirection.Down); yield return null; }
             }
             Anotar(panel.Tarjetas.All(t => vistos.Contains(t.gameObject)), $"teclado: las flechas llegan a {panel.Tarjetas.Count(t => vistos.Contains(t.gameObject))} de {panel.Tarjetas.Count} tarjetas");
             yield return Tecla(Key.Escape);
@@ -294,6 +297,13 @@ namespace SP.EditorTools
                     case "catastrofes": paso = BotonLlamado(SP.Ambiente.NivelAmbiente.EscenaDeVias); esperada = SP.Ambiente.NivelAmbiente.EscenaDeVias; break;
                     case "cooperativo": paso = BotonLlamado("Salir"); break;
                     case "historia": paso = BotonLlamado("Volver"); break;
+                    // [sub39] LA LIBRETA y GALERIAS se sumaron al catalogo despues de este recorrido y no tenian su caso: fallaban siempre con
+                    // "no aparecio el boton esperado". Ahora se prueban como los demas (no se quita nada de lo que ya se media).
+                    case "libreta": paso = BotonLlamado("Volver"); break;
+                    case "galerias":
+                        if (!SP.Galerias.ListaDeGalerias.Activas) { Anotar(true, "galerias: apagadas en CONTENIDO, la tarjeta no abre nada"); yield break; }
+                        paso = UnityEngine.Object.FindObjectsByType<Button>(FindObjectsInactive.Exclude).FirstOrDefault(b => b.name.StartsWith("Galeria_") && b.IsInteractable());
+                        esperada = SP.Galerias.VisorDeGaleria.Escena; break;
                     case "bestiario": paso = BotonLlamado("VerDesfile"); esperada = SP.Bestiario.DesfileDeBestiario.Escena; break;
                 }
                 if (paso == null) { Anotar(false, modo.Id + ": no aparecio el boton esperado en su ventana"); yield break; }
@@ -322,7 +332,7 @@ namespace SP.EditorTools
                 yield return Volvio(modo, "ENTER en su cartel final");
                 yield break;
             }
-            if (modo.Id == "bestiario" || modo.Id == "catastrofes")
+            if (modo.Id == "bestiario" || modo.Id == "catastrofes" || modo.Id == "galerias")   // el visor de galerias tambien sale con ESC, sin pausa
             {
                 yield return Foto("dentro_" + modo.Id);
                 yield return Tecla(Key.Escape);

@@ -26,15 +26,15 @@ namespace SP.Tutorial.Modos
             }
             return new PrimerosPasos("poligono", "POLIGONO", new[]
             {
-                new Paso("LEE LA FICHA", "ARRIBA A LA DERECHA DICE COMO GANARLE. ESPERA A QUE APAREZCA.", "MOUSE",
+                new Paso("LEÉ LA FICHA", "ARRIBA A LA DERECHA DICE COMO GANARLE. ESPERÁ A QUE APAREZCA.", "MOUSE",
                     () => () => Vivo()),
-                new Paso("TOMA DISTANCIA", "MOVETE Y MIRA COMO SE ACERCA Y COMO AVISA ANTES DE PEGAR.", "W A S D", () =>
+                new Paso("TOMÁ DISTANCIA", "MOVETE Y MIRÁ COMO SE ACERCA Y COMO AVISA ANTES DE PEGAR.", "W A S D", () =>
                 {
                     var antes = a.Supervivientes[0].transform.position;
                     return () => (a.Supervivientes[0].transform.position - antes).magnitude > 3f;
                 }),
-                new Paso("BAJALO", "USA LA RESPUESTA DE LA FICHA.", "LMB", Baja),
-                new Paso("OTRA VEZ", "VUELVE SOLO. PROBA HASTA QUE TE SALGA SIN QUE TE TOQUE.", "LMB", Baja),
+                new Paso("BAJALO", "USÁ LA RESPUESTA DE LA FICHA.", "LMB", Baja),
+                new Paso("OTRA VEZ", "VUELVE SOLO. PROBÁ HASTA QUE TE SALGA SIN QUE TE TOQUE.", "LMB", Baja),
             });
         }
     }

@@ -646,7 +646,10 @@ namespace SP.Presentation
 
             src.transform.position = position;
             grupos[slot] = grupo;
-            src.clip = clip;
+            // sub37: donde el motor no tiene filtros (navegador), lo lejano o tapado suena con el clip ya apagado.
+            AudioClip suena = clip;
+            if (!SP.Sonido.EntornoSonoro.FiltrosNativos && (tapado || corte < SP.Sonido.EntornoSonoro.UmbralDeApagado)) suena = SP.Sonido.EntornoSonoro.Apagado(clip) ?? clip;
+            src.clip = suena;
             src.volume = tapado ? finalVolume * OclusionVolumen : finalVolume;
             UltimoSonidoTapado = tapado;
             // Perfil espacial: se reescribe en cada reproduccion (la voz es del pool y la usa cualquiera).
@@ -664,6 +667,9 @@ namespace SP.Presentation
             src.pitch = tono;   // ANTES de Play(), y con Play(), no PlayOneShot
             src.Play();
             Registrar(clip);
+            // sub37: la cola del lugar donde suena (interior, bajo techo o campo abierto), por una voz aparte.
+            if (channel == SfxChannel.Sfx || channel == SfxChannel.Voice)
+                SP.Sonido.EntornoSonoro.Acompanar(clip, position, src.volume, perfil.min, perfil.max, perfil.rolloff, tono, src.ignoreListenerVolume);
 
             // A pitch alto el clip dura MENOS: se divide. El Max evita
             // dividir por cero si alguna vez llega un pitch degenerado.

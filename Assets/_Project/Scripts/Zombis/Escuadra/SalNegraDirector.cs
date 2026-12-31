@@ -216,7 +216,9 @@ namespace SP.Zombis
         void Sonar(string id)
         {
             var c = id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id);
-            if (c != null) efectos.PlayOneShot(c, 0.8f * SonidosZombi.Volumen);
+            if (c == null) return;
+            efectos.PlayOneShot(c, 0.8f * SonidosZombi.Volumen);
+            SP.Sonido.EntornoSonoro.AcompanarAlOyente(c, 0.8f * SonidosZombi.Volumen);   // sub37: la cola del lugar
         }
 
         AudioSource Fuente(string enBucle)
@@ -295,7 +297,7 @@ namespace SP.Zombis
         // Lo que NivelZombi necesita saber de quien juega: a quien mira y si aprieta [E] (o [V] para soltar y empujar).
         ComandoDeJugador OrdenDeLaPersona()
         {
-            var c = new ComandoDeJugador { Rumbo = Yo.transform.eulerAngles.y, SinLuz = !linternaPrendida };
+            var c = new ComandoDeJugador { Rumbo = Yo.transform.eulerAngles.y, SinLuz = !linternaPrendida, Pulsos = MandoDeForcejeo.Cuenta };
             var teclado = Keyboard.current;
             if (!EnPrimeraPersona) return c;
             c.Usar = KeyBindings.IsPressed(KeyBindings.Interactuar) && Nivel.ParaReanimar(Yo) == null;   // el auxilio es el [E] de la campana
@@ -411,7 +413,9 @@ namespace SP.Zombis
             if (gemido > 0f || alertas == 0) return;
             gemido = Mathf.Max(0.35f, 2.5f - alertas * 0.15f);
             var c = SonidosZombi.Clip("gemido");
-            if (c != null) efectos.PlayOneShot(c, 0.45f * SonidosZombi.Volumen);
+            if (c == null) return;
+            efectos.PlayOneShot(c, 0.45f * SonidosZombi.Volumen);
+            SP.Sonido.EntornoSonoro.AcompanarAlOyente(c, 0.45f * SonidosZombi.Volumen);
         }
     }
 }

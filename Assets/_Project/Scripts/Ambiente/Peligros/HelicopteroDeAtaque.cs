@@ -112,7 +112,7 @@ namespace SP.Ambiente
 
         public override string Aviso(Vector3 p)
         {
-            if (Fase == FaseDelHeli.Cayendo) { var c = p - transform.position; c.y = 0f; return c.magnitude < 8f ? "¡CAE EL HELICOPTERO! CORRE" : null; }
+            if (Fase == FaseDelHeli.Cayendo) { var c = p - transform.position; c.y = 0f; return c.magnitude < 8f ? "¡CAE EL HELICOPTERO! CORRÉ" : null; }
             if (Fase != FaseDelHeli.Fijando && Fase != FaseDelHeli.Rafaga) return null;
             var d = p - Marca; d.y = 0f;
             return d.magnitude < 5f ? "¡EL HELICOPTERO TE MARCA! MOVETE" : null;

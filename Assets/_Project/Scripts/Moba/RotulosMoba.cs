@@ -34,7 +34,7 @@ namespace SP.Moba
         {
             Tabla(101, i => "CONVOY AURORA " + i + "%"), Tabla(101, i => "CONVOY EN EL CRUCE " + i + "%"), Tabla(101, i => "CONVOY CENIZA " + i + "%")
         };
-        public static readonly string[] Muerte = Tabla(151, i => "CAISTE\nVolves en " + i + " s  ·  podes comprar mientras esperas");
+        public static readonly string[] Muerte = Tabla(151, i => "CAISTE\nVolves en " + i + " s  ·  podés comprar mientras esperás");
         public static readonly string[] Volviendo = Tabla(61, i => "Volviendo a la base... " + i / 10 + "." + i % 10);
         // [F1|F2][heroe][nivel]
         public static readonly string[] Companero = Tabla(2 * 8 * 16, i =>

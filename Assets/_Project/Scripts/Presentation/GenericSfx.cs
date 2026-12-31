@@ -53,13 +53,33 @@ namespace SP.Presentation
         // hay real, segui con lo procedural" que necesita el llamador.
         static AudioClip PickReal(string folderKey)
         {
+            var arr = VariantesDe(folderKey);
+            if (arr == null || arr.Length == 0) return null;
+            return arr[AudioDirector.AzarDeSonido.Next(arr.Length)];
+        }
+
+        // sub37: primero el banco propio (Resources/Audio/Propio, eleccion por dato); si esa clave no tiene o el jugador eligio
+        // "el anterior", las grabaciones de Resources/Audio/Sfx de siempre.
+        static AudioClip[] VariantesDe(string folderKey)
+        {
+            var propias = SP.Sonido.SonidosPropios.Vigentes(folderKey);
+            if (propias.Length > 0) return propias;
             if (!realClipsCache.TryGetValue(folderKey, out var arr))
             {
                 arr = Resources.LoadAll<AudioClip>("Audio/Sfx/" + folderKey);
                 realClipsCache[folderKey] = arr;
             }
-            if (arr == null || arr.Length == 0) return null;
-            return arr[AudioDirector.AzarDeSonido.Next(arr.Length)];
+            return arr;
+        }
+
+        // Claves de arma ya armadas ("Shot_Rifle"...): pedirlas no reserva memoria en cada disparo.
+        static readonly Dictionary<int, string> clavesDeArma = new Dictionary<int, string>();
+        static readonly string[] prefijosDeArma = { "Shot_", "Reload_", "Draw_", "Dry_" };
+        static string ClaveDeArma(int que, WeaponKind w)
+        {
+            int k = que * 64 + (int)w;
+            if (!clavesDeArma.TryGetValue(k, out var n)) clavesDeArma[k] = n = prefijosDeArma[que] + w;
+            return n;
         }
 
         // Bug #052: cada sonido se cargaba (Resources.LoadAll + datos de audio) la primera vez que sonaba, en pleno combate.
@@ -70,13 +90,13 @@ namespace SP.Presentation
             foreach (SfxKind k in System.Enum.GetValues(typeof(SfxKind)))
             {
                 if (PickReal(k.ToString()) == null) { AudioDirector.RecorteDe(Get(k)); yield return false; continue; }
-                foreach (var c in realClipsCache[k.ToString()])
+                foreach (var c in VariantesDe(k.ToString()))
                     foreach (var paso in Preparar(c, k == SfxKind.Explosion || k == SfxKind.CannonBody ? k : (SfxKind?)null, k == SfxKind.Shoot)) yield return paso;
             }
             foreach (WeaponKind w in System.Enum.GetValues(typeof(WeaponKind)))
             {
                 if (PickReal("Shot_" + w) == null) { AudioDirector.RecorteDe(GetWeaponShot(w)); yield return false; continue; }
-                foreach (var c in realClipsCache["Shot_" + w])
+                foreach (var c in VariantesDe("Shot_" + w))
                     foreach (var paso in Preparar(c, null, true)) yield return paso;
             }
         }
@@ -97,7 +117,7 @@ namespace SP.Presentation
             bool conGraves = kind == SfxKind.Explosion || kind == SfxKind.CannonBody;
             // #095: el disparo generico (helicoptero, tracers de la cinematica) tambien sale distorsionado como el de las armas.
             bool disparo = kind == SfxKind.Shoot;
-            var real = PickReal(kind.ToString());
+            var real = PickReal(SP.Sonido.SonidosPropios.ClaveDe(kind));
             if (real != null) return conGraves ? ConGraves(kind, real) : disparo ? Distorsionar(real) : real;
 
             if (cache.TryGetValue(kind, out var clip) && clip != null) return clip;
@@ -232,7 +252,7 @@ namespace SP.Presentation
         // WP2 (#095): todos los disparos salen con distorsion horneada (nombre "<clip>_dist", pico <= 0.95).
         public static AudioClip GetWeaponShot(WeaponKind kind)
         {
-            var real = PickReal("Shot_" + kind);
+            var real = PickReal(ClaveDeArma(0, kind));
             if (real != null) return Distorsionar(real);
 
             if (weaponShotCache.TryGetValue(kind, out var clip) && clip != null) return clip;
@@ -273,7 +293,7 @@ namespace SP.Presentation
         // tapa de la caja...). Un .wav bajo Resources/Audio/Sfx/Reload_<Arma>/ tiene prioridad.
         public static AudioClip GetWeaponReload(WeaponKind kind)
         {
-            var real = PickReal("Reload_" + kind);
+            var real = PickReal(ClaveDeArma(1, kind));
             if (real != null) return real;
             if (recargaCache.TryGetValue(kind, out var clip) && clip != null) return clip;
             clip = SfxSintetico.Recarga(kind);
@@ -284,7 +304,7 @@ namespace SP.Presentation
         // Sonido de sacar el arma al cambiarla (1/2/3 o rueda).
         public static AudioClip GetWeaponDraw(WeaponKind kind)
         {
-            var real = PickReal("Draw_" + kind);
+            var real = PickReal(ClaveDeArma(2, kind));
             if (real != null) return real;
             if (desenfundeCache.TryGetValue(kind, out var clip) && clip != null) return clip;
             clip = SfxSintetico.Desenfundar(kind);
@@ -295,7 +315,7 @@ namespace SP.Presentation
         // Gatillo en seco. El .wav real de EmptyClick (si existe) se usa para las armas sin tono propio.
         public static AudioClip GetWeaponDry(WeaponKind kind)
         {
-            var real = PickReal("Dry_" + kind);
+            var real = PickReal(ClaveDeArma(3, kind));
             if (real != null) return real;
             if (vacioCache.TryGetValue(kind, out var clip) && clip != null) return clip;
             clip = SfxSintetico.GatilloVacio(kind);

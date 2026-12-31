@@ -54,6 +54,7 @@ namespace SP.Zombis
             azar = new System.Random(77 + tema[0] * 13 + tema.Length);
             Reservar(arena);
             CartelesDeUnaCara(arena);
+            BuscarTechos(arena);
             Absorber(arena);
             foreach (var p in paredes) Fachada(p, tema);
             for (int i = 0; i < techos.Count; i++) Techo(techos[i], alturas[i]);
@@ -61,7 +62,81 @@ namespace SP.Zombis
             var raiz = new GameObject("Decorado").transform;
             raiz.SetParent(arena, false);
             a.Lienzo.Emitir(raiz);
+            RegistrarTechos();
             Debug.Log($"[Zombis] vestuario {tema}: {a.Lienzo.Piezas} piezas en {a.Lienzo.Dibujos} mallas");
+        }
+
+        // ------------------------------------------------------------ interiores (sub35)
+        // "Si el jugador esta dentro de una casa, ocultar el techo": los techos de estos niveles son chapas sin choque (no las ve ningun rayo), asi
+        // que se REGISTRAN: cada chapa "Techo..." queda con un TechoOcultable cuya zona es la casa de abajo, y el decorado que va encima o cuelga
+        // de ella sale en mallas propias (Lienzo.GrupoDe) que se ocultan a la par. Lo evalua SP.Presentation.ControladorDeInteriores.
+        public const float AltoDeCasa = 4.6f, CuelgaHasta = 0.9f, SobreElTecho = 8f, BordeDelTecho = 0.5f;
+        static readonly List<MeshRenderer> chapas = new List<MeshRenderer>();
+        public static IReadOnlyList<MeshRenderer> Chapas => chapas;
+
+        public static bool EsChapaDeTecho(MeshRenderer r)
+        {
+            if (r == null || !r.enabled || !r.name.StartsWith("Techo", System.StringComparison.Ordinal) || r.name == "TechoDeFondo") return false;
+            if (r.GetComponent<Collider>() != null) return false;   // un techo con choque lo encuentra el rayo del controlador
+            var b = r.bounds;
+            return b.size.y <= 0.6f && b.size.x >= 2f && b.size.z >= 2f;
+        }
+
+        static Transform arenaDeLosTechos;
+        static void BuscarTechos(Transform arena)
+        {
+            arenaDeLosTechos = arena;
+            chapas.Clear();
+            foreach (var r in arena.GetComponentsInChildren<MeshRenderer>(false)) if (EsChapaDeTecho(r)) chapas.Add(r);
+            a.Lienzo.GrupoDe = TechoDelLugar;
+        }
+
+        // 1 + indice de la chapa sobre la que esta (o de la que cuelga) una pieza de decorado; 0 si no es de ningun techo.
+        static int TechoDelLugar(Vector3 p)
+        {
+            for (int i = 0; i < chapas.Count; i++)
+            {
+                var b = chapas[i].bounds;
+                if (p.x < b.min.x + BordeDelTecho || p.x > b.max.x - BordeDelTecho || p.z < b.min.z + BordeDelTecho || p.z > b.max.z - BordeDelTecho) continue;
+                if (p.y >= b.min.y - CuelgaHasta && p.y <= b.max.y + SobreElTecho) return i + 1;
+            }
+            return 0;
+        }
+
+        // Volumen de la casa bajo una chapa: del piso a la cara de abajo, hasta el eje de las paredes (la chapa vuela 0,2 m).
+        public static Bounds ZonaBajo(Bounds chapa)
+        {
+            var z = new Bounds();
+            z.SetMinMax(new Vector3(chapa.min.x + 0.2f, chapa.min.y - AltoDeCasa, chapa.min.z + 0.2f), new Vector3(chapa.max.x - 0.2f, chapa.min.y, chapa.max.z - 0.2f));
+            return z;
+        }
+
+        static void RegistrarTechos()
+        {
+            var piezas = new List<Renderer>();
+            // Piezas sueltas sin choque que el constructor del nivel puso sobre la chapa (faldones de teja, cumbreras): se van con ella.
+            var sueltas = new List<MeshRenderer>();
+            if (chapas.Count > 0)
+                foreach (var r in arenaDeLosTechos.GetComponentsInChildren<MeshRenderer>(false))
+                    if (r.enabled && !chapas.Contains(r) && r.GetComponent<Collider>() == null && r.GetComponentInParent<Rigidbody>() == null && !r.name.StartsWith("Atrezzo_", System.StringComparison.Ordinal)) sueltas.Add(r);
+            for (int i = 0; i < chapas.Count; i++)
+            {
+                piezas.Clear();
+                piezas.Add(chapas[i]);
+                foreach (var par in a.Lienzo.EmitidosPorGrupo) if (par.Key == i + 1) piezas.Add(par.Value);
+                var cb = chapas[i].bounds;
+                foreach (var r in sueltas)
+                {
+                    var b = r.bounds; var c = b.center;
+                    if (c.x < cb.min.x - 0.6f || c.x > cb.max.x + 0.6f || c.z < cb.min.z - 0.6f || c.z > cb.max.z + 0.6f) continue;
+                    if (b.min.y >= cb.min.y - 0.3f && b.min.y <= cb.max.y + SobreElTecho && b.size.x < 40f && b.size.z < 40f) piezas.Add(r);
+                }
+                var t = chapas[i].GetComponent<SP.Presentation.TechoOcultable>();
+                if (t == null) t = chapas[i].gameObject.AddComponent<SP.Presentation.TechoOcultable>();
+                t.Definir(ZonaBajo(chapas[i].bounds), piezas.ToArray());
+                SP.Presentation.TechoOcultable.Registrar(t);
+            }
+            a.Lienzo.GrupoDe = null;
         }
 
         // Carteles, cosas que se usan y puertas: el decorado no los tapa.

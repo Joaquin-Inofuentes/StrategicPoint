@@ -31,15 +31,15 @@ namespace SP.Tutorial.Modos
         {
             PasosDeAmbiente.Caminar(n),
             PasosDeAmbiente.Disparar(n),
-            new Paso("CRUZA LA PRIMERA VIA", "CUANDO SUENE LA ALARMA NO CRUCES: EL TREN MATA.", "W",
+            new Paso("CRUZÁ LA PRIMERA VIA", "CUANDO SUENE LA ALARMA NO CRUCES: EL TREN MATA.", "W",
                 () => () => n.Jugador.transform.position.z > NivelVias.Vias[0] + 4f),
-            new Paso("CORTA LAS BALIZAS", "CUATRO, DOS A CADA LADO, BLINDAN AL HELICOPTERO. MANTENE E AL LADO.", "E",
+            new Paso("CORTÁ LAS BALIZAS", "CUATRO, DOS A CADA LADO, BLINDAN AL HELICOPTERO. MANTENÉ E AL LADO.", "E",
                 () => () => n.Balizas >= 4),
-            new Paso("DERRIBA EL HELICOPTERO", "SIN BLINDAJE, TIRALE.", "LMB",
+            new Paso("DERRIBÁ EL HELICOPTERO", "SIN BLINDAJE, TIRALE.", "LMB",
                 () => () => n.Heli.Derribado),
-            new Paso("ACCIONA LAS AGUJAS", "DOS PALANCAS, UNA A CADA LADO. PARATE AL LADO Y MANTENE E.", "E",
+            new Paso("ACCIONÁ LAS AGUJAS", "DOS PALANCAS, UNA A CADA LADO. PARATE AL LADO Y MANTENÉ E.", "E",
                 () => () => n.Palancas >= 2),
-            new Paso("SOSTEN LA CABINA", "QUEDATE EN EL CUADRO AZUL HASTA QUE ENTRE EL TREN. DESPUES, AL NORTE.", "W A S D",
+            new Paso("SOSTENÉ LA CABINA", "QUEDATE EN EL CUADRO AZUL HASTA QUE ENTRE EL TREN. DESPUES, AL NORTE.", "W A S D",
                 () => () => n.CabinaAsegurada),
         });
     }
@@ -52,9 +52,9 @@ namespace SP.Tutorial.Modos
         public static PrimerosPasos Crear(NivelTemporal n) => new PrimerosPasos("temporal", "TEMPORAL", new[]
         {
             PasosDeAmbiente.Caminar(n),
-            new Paso("CARGA UN BIDON", "PARATE AL LADO Y MANTENE E. HACEN FALTA CINCO.", "E",
+            new Paso("CARGÁ UN BIDON", "PARATE AL LADO Y MANTENÉ E. HACEN FALTA CINCO.", "E",
                 () => () => n.Bidones >= 1),
-            new Paso("BUSCA UN RESGUARDO", "LAS MARCAS AZULES: AHI NO ENTRAN NI EL VIENTO NI EL TORNADO.", "W A S D", () =>
+            new Paso("BUSCÁ UN RESGUARDO", "LAS MARCAS AZULES: AHI NO ENTRAN NI EL VIENTO NI EL TORNADO.", "W A S D", () =>
             {
                 bool adentro = false;
                 return () =>
@@ -63,7 +63,7 @@ namespace SP.Tutorial.Modos
                     return adentro;   // la rafaga termino y la paso adentro
                 };
             }),
-            new Paso("APROVECHA EL OJO", "DESPUES DE VARIAS RAFAGAS EL VIENTO PARA UN RATO: AVANZA AHI.", "W A S D", () =>
+            new Paso("APROVECHÁ EL OJO", "DESPUES DE VARIAS RAFAGAS EL VIENTO PARA UN RATO: AVANZÁ AHI.", "W A S D", () =>
             {
                 Vector3? desde = null;
                 return () =>
@@ -73,11 +73,11 @@ namespace SP.Tutorial.Modos
                     return (n.Jugador.transform.position - desde.Value).magnitude > 6f;
                 };
             }),
-            new Paso("JUNTA LOS CINCO", "LLENA EL GENERADOR CON LOS CINCO BIDONES.", "E",
+            new Paso("JUNTÁ LOS CINCO", "LLENA EL GENERADOR CON LOS CINCO BIDONES.", "E",
                 () => () => n.Bidones >= 5),
-            new Paso("ENCENDE LA BALIZA", "EL GENERADOR ESTA AL NORTE. MANTENE E.", "E",
+            new Paso("ENCENDE LA BALIZA", "EL GENERADOR ESTA AL NORTE. MANTENÉ E.", "E",
                 () => () => n.Encendido),
-            new Paso("SUBITE AL HELICOPTERO", "AGUANTA HASTA QUE ATERRICE Y LLEGA A LA PISTA.", "W A S D",
+            new Paso("SUBITE AL HELICOPTERO", "AGUANTÁ HASTA QUE ATERRICE Y LLEGÁ A LA PISTA.", "W A S D",
                 () => () => n.Estado == EstadoAmbiente.Ganado),
         });
     }

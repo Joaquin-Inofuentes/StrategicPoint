@@ -23,7 +23,43 @@ namespace SP.Horda
 
         static readonly HashSet<Soldier> presas = new HashSet<Soldier>();
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ReiniciarPresas() => presas.Clear();
+        static void ReiniciarPresas() { presas.Clear(); gracia.Clear(); reloj = 0f; cuadroDelReloj = -1; }
+
+        // Forcejeo: la misma regla y la misma vista que en Sal Negra y las arenas (SP.Zombis.ForcejeoDeAgarre). Si la presa es el soldado
+        // que maneja la persona, cuentan sus pulsaciones; si no, forcejea a ritmo de persona. Recien soltado, un instante nadie lo agarra.
+        public SP.Zombis.ForcejeoDeAgarre Forcejeo;
+        public static int Zafadas { get; private set; }
+        static readonly Dictionary<Soldier, float> gracia = new Dictionary<Soldier, float>();
+        static float reloj;
+        static int cuadroDelReloj = -1;
+        // Un solo reloj para la gracia de todos: avanza una vez por cuadro (fuera de Play, con cada paso: ahi los cuadros no corren).
+        static void AvanzarReloj(float dt)
+        {
+            if (Application.isPlaying && Time.frameCount == cuadroDelReloj) return;
+            cuadroDelReloj = Time.frameCount; reloj += dt;
+        }
+        byte pulsoVisto;
+        static bool EnGracia(Soldier s) => gracia.TryGetValue(s, out float hasta) && reloj < hasta;
+        public static bool DeLaPersona(Soldier s) => s != null && s.Brain != null && s.Brain.IsPossessedByPlayer;
+
+        // True: se solto forcejeando.
+        bool Forcejear(float dt)
+        {
+            int n;
+            if (DeLaPersona(Presa))
+            {
+                byte c = SP.Zombis.MandoDeForcejeo.Cuenta;
+                n = unchecked((byte)(c - pulsoVisto)); pulsoVisto = c;
+            }
+            else n = SP.Zombis.ForcejeoDeAgarre.PulsosDeBot(Forcejeo.Tiempo + dt) - SP.Zombis.ForcejeoDeAgarre.PulsosDeBot(Forcejeo.Tiempo);
+            bool libre = Forcejeo.Paso(dt, n);
+            if (DeLaPersona(Presa) && !libre) SP.Zombis.VistaDeForcejeo.Mostrar(Forcejeo.Barra);
+            if (!libre) return false;
+            gracia[Presa] = reloj + SP.Zombis.ForcejeoDeAgarre.Gracia;
+            Zafadas++;
+            Soltar();
+            return true;
+        }
 
         float recargaDeAgarre = 0.4f, llevaAgarrado, mordida, vuelo;
         int vidaAlAgarrar;
@@ -47,7 +83,8 @@ namespace SP.Horda
             if (!Avisando) { Avisar(SfxKind.EnemySpotted, 0.9f); return true; }
             if (!Disparar(AvisoDeAgarre)) return true;
             mira = Blanco;
-            if (Especie == EspecieDeInfectado.Anzuelo) { Agarrar(mira); return true; }
+            // La gracia de recien soltado se mira al agarrar, no al elegir: el aviso se ve igual, pero el cable (o el salto) falla.
+            if (Especie == EspecieDeInfectado.Anzuelo) { if (EnGracia(mira)) recargaDeAgarre = 2f; else Agarrar(mira); return true; }
             if (!NavMesh.SamplePosition(mira.transform.position, out var piso, 2f, NavMesh.AllAreas)) { recargaDeAgarre = 2f; return true; }
             desdeDondeSalta = transform.position; dondeCae = new Vector3(piso.position.x, transform.position.y + piso.position.y - Pies(transform.position).y, piso.position.z);
             vuelo = 0.0001f;
@@ -66,7 +103,7 @@ namespace SP.Horda
             transform.position = Vector3.Lerp(desdeDondeSalta, dondeCae, k) + Vector3.up * (2.2f * 4f * k * (1f - k));
             if (k < 1f) return;
             vuelo = 0f; recargaDeAgarre = 3f;
-            if (mira != null && Sirve(mira) && Plano(mira.transform.position - transform.position) < 1.7f) Agarrar(mira);   // el que se corrio a tiempo, zafo
+            if (mira != null && Sirve(mira) && !EnGracia(mira) && Plano(mira.transform.position - transform.position) < 1.7f) Agarrar(mira);   // el que se corrio a tiempo, zafo
         }
 
         static float Plano(Vector3 v) { v.y = 0f; return v.magnitude; }
@@ -75,6 +112,7 @@ namespace SP.Horda
         {
             if (!Sirve(s)) return;
             Presa = s; presas.Add(s);
+            Forcejeo.Empezar(); pulsoVisto = SP.Zombis.MandoDeForcejeo.Cuenta;
             llevaAgarrado = 0f; mordida = 0.5f; vidaAlAgarrar = Soldado.Health.Current;
             s.Motor.Atado = true;
             if (s.Weapon != null) s.Weapon.Trabada = true;
@@ -95,6 +133,7 @@ namespace SP.Horda
         {
             llevaAgarrado += dt;
             if (!Presa.Health.IsAlive || !Presa.gameObject.activeInHierarchy || Soldado.Health.Current <= vidaAlAgarrar - DanoParaSoltar || llevaAgarrado >= SegundosDeAgarre) { Soltar(); return; }
+            if (Forcejear(dt)) return;
             var d = transform.position - Presa.transform.position; d.y = 0f;
             Mirar(-d, dt, 720f);
             if (d.magnitude > 1.5f && NavMesh.SamplePosition(Pies(Presa.transform.position) + d.normalized * (VelocidadDeArrastre * dt), out var h, 0.6f, NavMesh.AllAreas))

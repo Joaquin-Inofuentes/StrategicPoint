@@ -164,7 +164,7 @@ namespace SP.Core
             yield return Espera(1f);
             float tele = Vector3.Distance(new Vector3(yo.transform.position.x, 0f, yo.transform.position.z), new Vector3(colocado.x, 0f, colocado.z));
             D("retroceso_huida", "teletransporte_m", tele);
-            var tx = TextosActivos("DEBES");
+            var tx = TextosActivos("DEBÉS");
             D("retroceso_huida", "texto_cartel", tx.Count > 0 ? string.Join(" | ", tx) : "ninguno");
             D("retroceso_huida", "cartel_volver", ExisteActivo("CartelVolver"));
             yield return FotoJuego("retroceso_huida");

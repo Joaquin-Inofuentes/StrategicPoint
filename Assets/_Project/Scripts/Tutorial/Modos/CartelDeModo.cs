@@ -126,7 +126,7 @@ namespace SP.Tutorial.Modos
             var p = Tutorial.Actual;
             cabecera.text = p != null ? $"PRIMEROS PASOS · {Tutorial.Nombre}  {Tutorial.Indice + 1}/{Tutorial.Pasos.Count}" : "PRIMEROS PASOS · " + Tutorial.Nombre;
             titulo.text = p != null ? p.Titulo : "¡LISTO!";
-            texto.text = p != null ? p.Texto : "YA SABES LO BASICO. SE PUEDE REPETIR DESDE CONFIGURACIONES.";
+            texto.text = p != null ? p.Texto : "YA SABÉS LO BASICO. SE PUEDE REPETIR DESDE CONFIGURACIONES.";
             destello.color = p != null ? new Color(0.30f, 0.85f, 1f) : new Color(0.30f, 0.86f, 0.46f);
             Anclar(cabecera.rectTransform, 12f, 9f, AnchoUtil, 18f);
             Anclar(titulo.rectTransform, 12f, 28f, AnchoUtil, AltoDeTitulo);

@@ -18,6 +18,9 @@ namespace SP.Sonido
 
         public static AudioClip Clip(SonidoTotal s)
         {
+            // sub37: primero el banco propio (10 variantes por sonido, eleccion por dato); la sintesis de abajo es "el anterior".
+            var propio = SonidosPropios.Clip(SonidosPropios.ClaveDe(s));
+            if (propio != null) return propio;
             if (cache.TryGetValue(s, out var c) && c != null) return c;
             var d = Muestras(s);
             c = AudioClip.Create("tot_" + s, d.Length, 1, Hz, false);

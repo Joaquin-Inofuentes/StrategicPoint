@@ -34,7 +34,7 @@ namespace SP.Zombis
         {
             Donde = () => Bulto.position, Radio = 2.4f, Sostener = SegundosDeTomar,
             Disponible = s => activo() && !Resuelto && puntas.Count < 2 && !puntas.Contains(s),
-            Texto = s => "Mantene [E] para tomar " + que + (puntas.Count == 0 ? " (hacen falta dos)" : ""),
+            Texto = s => "Mantené [E] para tomar " + que + (puntas.Count == 0 ? " (hacen falta dos)" : ""),
             Accion = Tomar
         });
 
@@ -172,7 +172,7 @@ namespace SP.Zombis
                 {
                     Donde = () => Palancas[k].position, Radio = 1.5f, Sostener = SegundosDeCambio,
                     Disponible = s => activo() && !Resuelto,
-                    Texto = s => $"Mantene [E] · cambio {k + 1}: {Nombre(Puesta[k])}" + (Visto[k] ? $" (el poste pide {Nombre(Solucion[k])})" : " (que alguien mire el poste)"),
+                    Texto = s => $"Mantené [E] · cambio {k + 1}: {Nombre(Puesta[k])}" + (Visto[k] ? $" (el poste pide {Nombre(Solucion[k])})" : " (que alguien mire el poste)"),
                     Accion = s => Cambiar(k)
                 });
             }
@@ -307,7 +307,7 @@ namespace SP.Zombis
                 {
                     Donde = () => t.position, Radio = 1.6f, Sostener = SegundosDeTorno,
                     Disponible = s => activo() && !Resuelto && s.EnPie && HayPasaje(s),
-                    Texto = s => "Mantene [E] para mover el torno del montacargas",
+                    Texto = s => "Mantené [E] para mover el torno del montacargas",
                     Accion = Subir
                 });
             }

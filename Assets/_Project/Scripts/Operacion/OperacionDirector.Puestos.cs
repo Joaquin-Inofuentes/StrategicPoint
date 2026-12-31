@@ -172,7 +172,7 @@ namespace SP.Operacion
             }
             var ola = new OleadaDeReserva
             {
-                aviso = $"¡CONTRAATAQUE POR LA PUERTA DEL CUARTEL DE RESERVA DEL PUESTO {p.lado}!\nAGUANTA HASTA QUE EXPLOTE LA CARGA",
+                aviso = $"¡CONTRAATAQUE POR LA PUERTA DEL CUARTEL DE RESERVA DEL PUESTO {p.lado}!\nAGUANTÁ HASTA QUE EXPLOTE LA CARGA",
                 soldados = elegidos.ToArray(),
                 destino = null,
             };

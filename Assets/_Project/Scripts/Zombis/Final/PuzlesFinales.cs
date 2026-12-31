@@ -209,14 +209,14 @@ namespace SP.Zombis
             {
                 Donde = () => bomba.position, Radio = Alcance, Sostener = 999f,
                 Disponible = s => activo() && !Resuelto,
-                Texto = s => $"Mantene [E] para bombear (presión {Mathf.RoundToInt(Presion * 100f)}%)",
+                Texto = s => $"Mantené [E] para bombear (presión {Mathf.RoundToInt(Presion * 100f)}%)",
                 Accion = s => { }
             });
             lista.Add(new Usable
             {
                 Donde = () => rueda.position, Radio = Alcance, Sostener = 999f,
                 Disponible = s => activo() && !Resuelto && Traba < 1f,
-                Texto = s => Presion >= Verde ? $"Mantene [E] para girar la traba ({Mathf.RoundToInt(Traba * 100f)}%)" : "La traba no gira sin presión",
+                Texto = s => Presion >= Verde ? $"Mantené [E] para girar la traba ({Mathf.RoundToInt(Traba * 100f)}%)" : "La traba no gira sin presión",
                 Accion = s => { }
             });
             Mando.Usables(lista, () => activo() && Traba >= 1f);

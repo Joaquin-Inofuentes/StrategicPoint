@@ -21,7 +21,11 @@ namespace SP.Zombis
 
         sealed class Datos { public Vector3[] V, N; public int[] T; }
 
-        readonly Dictionary<(int, int, Superficie, bool), Tanda> tandas = new Dictionary<(int, int, Superficie, bool), Tanda>();
+        readonly Dictionary<(int, int, Superficie, bool, int), Tanda> tandas = new Dictionary<(int, int, Superficie, bool, int), Tanda>();
+        // Interiores (sub35): las piezas que van sobre un techo (vigas, lampara, antena, tanque) salen en mallas aparte, una tanda por techo, para
+        // poder dejar de dibujarlas junto con el cuando el soldado esta adentro. 0 = el decorado comun. Lo decide el lugar de la pieza.
+        public System.Func<Vector3, int> GrupoDe;
+        public readonly List<KeyValuePair<int, MeshRenderer>> EmitidosPorGrupo = new List<KeyValuePair<int, MeshRenderer>>();
         readonly Dictionary<Mesh, Datos> mallas = new Dictionary<Mesh, Datos>();
         readonly Dictionary<int, int> indices = new Dictionary<int, int>();
         readonly List<Color32> colores = new List<Color32>();
@@ -43,7 +47,7 @@ namespace SP.Zombis
         {
             if (!mallas.TryGetValue(malla, out var d)) mallas[malla] = d = new Datos { V = malla.vertices, N = malla.normals, T = malla.triangles };
             var centro = m.MultiplyPoint3x4(Vector3.zero);
-            var clave = (Mathf.FloorToInt(centro.x / Celda), Mathf.FloorToInt(centro.z / Celda), s, sombra);
+            var clave = (Mathf.FloorToInt(centro.x / Celda), Mathf.FloorToInt(centro.z / Celda), s, sombra, GrupoDe != null ? GrupoDe(centro) : 0);
             if (!tandas.TryGetValue(clave, out var t)) tandas[clave] = t = new Tanda();
             int i0 = t.V.Count, k = Indice(color);
             var uv = new Vector2((k % Lado + 0.5f) / Lado, (k / Lado + 0.5f) / Lado);
@@ -75,10 +79,10 @@ namespace SP.Zombis
             var mats = new Dictionary<Superficie, Material>();
             foreach (var par in tandas)
             {
-                var (x, z, s, sombra) = par.Key;
+                var (x, z, s, sombra, grupo) = par.Key;
                 if (!mats.TryGetValue(s, out var mat)) mats[s] = mat = Material(s, paleta);
                 var t = par.Value;
-                var malla = new Mesh { name = $"Atrezzo_{x}_{z}_{s}", indexFormat = IndexFormat.UInt32 };
+                var malla = new Mesh { name = grupo == 0 ? $"Atrezzo_{x}_{z}_{s}" : $"Atrezzo_{x}_{z}_{s}_techo{grupo}", indexFormat = IndexFormat.UInt32 };
                 malla.SetVertices(t.V); malla.SetNormals(t.N); malla.SetUVs(0, t.Uv); malla.SetTriangles(t.T, 0);
                 malla.RecalculateBounds();
                 var go = new GameObject(malla.name);
@@ -87,6 +91,7 @@ namespace SP.Zombis
                 var r = go.AddComponent<MeshRenderer>();
                 r.sharedMaterial = mat;
                 r.shadowCastingMode = sombra ? ShadowCastingMode.On : ShadowCastingMode.Off;
+                if (grupo != 0) EmitidosPorGrupo.Add(new KeyValuePair<int, MeshRenderer>(grupo, r));
             }
         }
 

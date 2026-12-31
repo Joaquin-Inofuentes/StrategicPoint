@@ -31,21 +31,21 @@ namespace SP.UI.Modos
             var olas = SP.Zombis.Olas.MenuDeOlas.Arenas.Select(SP.Zombis.Olas.MenuDeOlas.Escena).ToArray();
             return new[]
             {
-                M("campana", "CAMPANA", "Cumpli las misiones de tu escuadra, nivel por nivel.", null, new Color(0.25f, 0.45f, 0.28f),
+                M("campana", "CAMPAÑA", "Cumplí las misiones de tu escuadra, nivel por nivel.", null, new Color(0.25f, 0.45f, 0.28f),
                     "SC_Tutorial", "SC_Gameplay", "SC_Operacion", "SC_Nivel3", "SC_Nivel4", "SC_Nivel5"),
                 M("libreta", "LA LIBRETA", "Cinco actos y 45 misiones inspiradas en guerras reales.", null, new Color(0.40f, 0.31f, 0.17f), SP.Campana.Libreta.Mapas),
-                M("zombis", "ZOMBIS", "Sobrevivi la noche capitulo a capitulo o aguanta las olas.", "ZombiButton", new Color(0.46f, 0.2f, 0.17f), zombis.Concat(olas).ToArray()),
-                M("cooperativo", "COOPERATIVO", "Arma una sala y juga la campana zombi con otros.", null, new Color(0.45f, 0.28f, 0.2f), zombis[0]),
-                M("bandera", "CAPTURA LA BANDERA", "Roba su bandera y traela a tu base.", null, new Color(0.5f, 0.38f, 0.14f), SP.Estandarte.AjustesDeBandera.Escenas),
-                M("puestos", "CAPTURA DE PUESTOS", "Toma puestos, suma puntos y compra refuerzos.", null, new Color(0.42f, 0.28f, 0.47f), "SC_Dominio", "SC_DominioBruma"),
-                M("moba", "CRUCE DE VIAS", "Elegi un heroe y derriba las torres rivales.", "MobaButton", new Color(0.3f, 0.21f, 0.47f), SP.Moba.JuegoMoba.Escena),
-                M("rts", "ESTRATEGIA RTS", "Construi la base, junta recursos y destrui al rival.", "RtsButton", new Color(0.14f, 0.32f, 0.28f), SP.Rts.RtsDirector.Escena),
-                M("vehiculos", "EN VEHICULO", "Maneja la moto o dispara desde la lancha y el helicoptero.", "SecuenciasButton", new Color(0.17f, 0.29f, 0.39f), SP.Secuencias.Catalogo.Escenas),
-                M("catastrofes", "CATASTROFES", "Escapa de trenes, tornados y huracanes.", "AmbienteButton", new Color(0.13f, 0.3f, 0.37f),
+                M("zombis", "ZOMBIS", "Sobreviví la noche capitulo a capitulo o aguantá las olas.", "ZombiButton", new Color(0.46f, 0.2f, 0.17f), zombis.Concat(olas).ToArray()),
+                M("cooperativo", "COOPERATIVO", "Armá una sala y jugá la campaña zombi con otros.", null, new Color(0.45f, 0.28f, 0.2f), zombis[0]),
+                M("bandera", "CAPTURA LA BANDERA", "Robá su bandera y traela a tu base.", null, new Color(0.5f, 0.38f, 0.14f), SP.Estandarte.AjustesDeBandera.Escenas),
+                M("puestos", "CAPTURA DE PUESTOS", "Tomá puestos, sumá puntos y comprá refuerzos.", null, new Color(0.42f, 0.28f, 0.47f), "SC_Dominio", "SC_DominioBruma"),
+                M("moba", "CRUCE DE VIAS", "Elegí un heroe y derribá las torres rivales.", "MobaButton", new Color(0.3f, 0.21f, 0.47f), SP.Moba.JuegoMoba.Escena),
+                M("rts", "ESTRATEGIA RTS", "Construí la base, juntá recursos y destruí al rival.", "RtsButton", new Color(0.14f, 0.32f, 0.28f), SP.Rts.RtsDirector.Escena),
+                M("vehiculos", "EN VEHICULO", "Manejá la moto o dispará desde la lancha y el helicoptero.", "SecuenciasButton", new Color(0.17f, 0.29f, 0.39f), SP.Secuencias.Catalogo.Escenas),
+                M("catastrofes", "CATASTROFES", "Escapá de trenes, tornados y huracanes.", "AmbienteButton", new Color(0.13f, 0.3f, 0.37f),
                     SP.Ambiente.NivelAmbiente.EscenaDeVias, SP.Ambiente.NivelAmbiente.EscenaDeTemporal),
-                M("historia", "DIARIO DE HISTORIA", "Relee los capitulos y conoce a los personajes.", "DiarioButton", new Color(0.33f, 0.27f, 0.13f)),
-                M("bestiario", "BESTIARIO", "Mira los enemigos y sus trucos antes de enfrentarlos.", null, new Color(0.24f, 0.28f, 0.36f), SP.Bestiario.DesfileDeBestiario.Escena),
-                M("galerias", "GALERIAS", "Recorre y proba efectos, piezas, zombis y animales.", null, new Color(0.34f, 0.24f, 0.42f), SP.Galerias.VisorDeGaleria.Escena),
+                M("historia", "DIARIO DE HISTORIA", "Releé los capitulos y conocé a los personajes.", "DiarioButton", new Color(0.33f, 0.27f, 0.13f)),
+                M("bestiario", "BESTIARIO", "Mirá los enemigos y sus trucos antes de enfrentarlos.", null, new Color(0.24f, 0.28f, 0.36f), SP.Bestiario.DesfileDeBestiario.Escena),
+                M("galerias", "GALERIAS", "Recorré y probá efectos, piezas, zombis y animales.", null, new Color(0.34f, 0.24f, 0.42f), SP.Galerias.VisorDeGaleria.Escena),
             };
         }
 

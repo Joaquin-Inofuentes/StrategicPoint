@@ -92,7 +92,7 @@ namespace SP.Operacion
             SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.HoloOn, 0.8f);
             Pintar(Verde);
             var hud = OperacionHud.Instancia;
-            string msg = porSalvaguarda ? "SALA ASEGURADA · EL RESTO HUYO · YA PODES HACKEAR" : "SALA ASEGURADA · YA PODES HACKEAR LA COMPUTADORA";
+            string msg = porSalvaguarda ? "SALA ASEGURADA · EL RESTO HUYO · YA PODÉS HACKEAR" : "SALA ASEGURADA · YA PODÉS HACKEAR LA COMPUTADORA";
             if (hud != null) hud.Aviso(msg, 3f); else AlertQueue.Push(msg, AlertPriority.Alta, 3f);
             Desbloqueada?.Invoke();
         }
@@ -263,7 +263,7 @@ namespace SP.Operacion
             {
                 if (!PuedeOperar(yo))
                 {
-                    UltimoMensaje = $"SOLO EL {nombreDelRol} PUEDE DESACTIVARLO · APUNTALE Y TOCA [Q] PARA MANDARLO";
+                    UltimoMensaje = $"SOLO EL {nombreDelRol} PUEDE DESACTIVARLO · APUNTALE Y TOCÁ [Q] PARA MANDARLO";
                     // Mientras el cartel rojo de rol (AvisoCentral) esta en pantalla el prompt viejo sobra: decian lo mismo y se encimaban.
                     if (hud != null && SP.Presentation.AvisoCentral.TextoActual == null) hud.Prompt(UltimoMensaje);
                     // Bug #083/#084: apretar [E] con el rol equivocado no hacia nada. Ahora dice que rol hace falta.
@@ -321,7 +321,7 @@ namespace SP.Operacion
             bool pegado = Distancia(Operador) <= radio + 1.2f;
             if (pegado) Avanzar(dt, Operador);
             else if (hud != null) hud.Prompt("EL SOLDADO SE ALEJO DE LA COMPUTADORA: EL PROGRESO ESTA PAUSADO");
-            if (pegado && yo == Operador && hud != null) hud.Prompt($"HACKEANDO · {Mathf.CeilToInt((1f - Progreso01) * DuracionEfectiva)} s · defiende a {Operador.DisplayName} (podes cambiar de soldado con [TAB])", Progreso01);
+            if (pegado && yo == Operador && hud != null) hud.Prompt($"HACKEANDO · {Mathf.CeilToInt((1f - Progreso01) * DuracionEfectiva)} s · defendé a {Operador.DisplayName} (podés cambiar de soldado con [TAB])", Progreso01);
             if (pegado) AccionesEnCurso.Reportar(Operador, "HACKEANDO", transform.position, Progreso01, (1f - Progreso01) * DuracionEfectiva, transform);
         }
 

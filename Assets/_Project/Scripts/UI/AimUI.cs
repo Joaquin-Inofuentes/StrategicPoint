@@ -681,7 +681,8 @@ namespace SP.UI
             {
                 var driver = PlayerInputDriver.Activo;
                 var arma = driver != null && driver.Brain != null && driver.Brain.Current != null ? driver.Brain.Current.Weapon : null;
-                if (arma != null && arma.KnifeCooldownRemaining <= 0f && arma.HayObjetivoDeCuchilloCerca())
+                // Con el arma trabada (agarrado por un zombi, o con un bulto) el cuchillo no sale: no se lo promete. Agarrado, [F] es el forcejeo.
+                if (arma != null && !arma.Trabada && arma.KnifeCooldownRemaining <= 0f && arma.HayObjetivoDeCuchilloCerca())
                 {
                     CurrentPrompt = string.IsNullOrEmpty(CurrentPrompt) ? "[F] CUCHILLO" : CurrentPrompt + " · [F] CUCHILLO";
                     currentAimTint = EnemyTint;

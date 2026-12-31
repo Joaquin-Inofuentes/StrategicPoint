@@ -101,8 +101,8 @@ namespace SP.Ambiente
         public static void PrepararTexto(string s) => Mayus(s);
         // Avisos de los peligros y textos fijos de la pantalla final.
         static readonly string[] Fijos = {
-            "¡TREN! SALI DE LA VIA", "¡EL TORNADO TE ARRASTRA! ALEJATE", "TORNADO CERCA", "EL OJO DEL HURACAN: AVANZA AHORA", "¡VIENE UNA RAFAGA! CUBRITE DETRAS DE UNA PARED", "RAFAGA",
-            "¡CAE EL HELICOPTERO! CORRE", "¡EL HELICOPTERO TE MARCA! MOVETE", "Enter: volver al menu     R: jugar de nuevo", "R: volver a intentar     Esc: menu" };
+            "¡TREN! SALÍ DE LA VIA", "¡EL TORNADO TE ARRASTRA! ALEJATE", "TORNADO CERCA", "EL OJO DEL HURACAN: AVANZÁ AHORA", "¡VIENE UNA RAFAGA! CUBRITE DETRAS DE UNA PARED", "RAFAGA",
+            "¡CAE EL HELICOPTERO! CORRÉ", "¡EL HELICOPTERO TE MARCA! MOVETE", "Enter: volver al menu     R: jugar de nuevo", "R: volver a intentar     Esc: menu" };
 
         // Las tablas de municion y viento se arman al crear el HUD: la primera vez de cada valor no cae en plena partida.
         static void Precalentar()

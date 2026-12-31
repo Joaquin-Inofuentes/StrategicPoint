@@ -41,7 +41,17 @@ public partial class Grabador
         if (menu == null) { Debug.LogError("[BOT] menu: no hay menu principal"); yield break; }
         Log("Menu principal");
         yield return Espera(3f);
-        yield return Tocar(ConNombre(PantallaDeModos.NombreDelBoton), "MODOS", 1f, 3f);
+        // [sub39] El camino del jugador: JUGAR -> "¿Querés jugar el tutorial?" -> NO -> modos con miniatura. Antes se entraba por el boton MODOS
+        // (que sigue estando, como cabecera de los accesos de la pantalla inicial).
+        yield return Tocar(ConNombre("PlayButton"), "JUGAR", 1f, 2f);
+        var pregunta = FindFirstObjectByType<SP.UI.Inicio.PreguntaDeTutorial>();
+        if (pregunta == null) { Debug.LogError("[BOT] menu: JUGAR no abrio la pregunta del tutorial"); yield break; }
+        Log("Pregunta del tutorial: elegido " + (EventSystem.current.currentSelectedGameObject != null ? EventSystem.current.currentSelectedGameObject.name : "nada"));
+        yield return Espera(1.5f);
+        // Con la flecha se pasa de SÍ a NO, como con teclado o mando.
+        ExecuteEvents.Execute(pregunta.Si.gameObject, new AxisEventData(EventSystem.current) { moveDir = MoveDirection.Right }, ExecuteEvents.moveHandler);
+        yield return Espera(1f);
+        yield return Tocar(pregunta.No, "NO (elegir modo)", 0.5f, 3f);
         var pantalla = FindFirstObjectByType<PantallaDeModos>();
         if (pantalla == null) { Debug.LogError("[BOT] menu: no se abrio la pantalla de modos"); yield break; }
         var modos = CatalogoDeModos.Todos;
@@ -60,6 +70,12 @@ public partial class Grabador
             volver.onClick.Invoke();
             yield return Espera(0.6f);
         }
+        yield return Tocar(ConNombre(PantallaDeModos.NombreDeVolver), "VOLVER de modos", 1f, 2f);
+        // [sub39] Un acceso directo de la pantalla inicial (miniatura de ZOMBIS) y vuelta.
+        var acceso = ConNombre("Acceso_zombis");
+        yield return Tocar(acceso, "acceso ZOMBIS de la pantalla inicial", 1f, 3f);
+        var volverDeAcceso = ConTexto("VOLVER") ?? ConNombre("Salir");
+        if (volverDeAcceso != null) { volverDeAcceso.onClick.Invoke(); yield return Espera(1f); }
         yield return Tocar(ConNombre(PantallaDeModos.NombreDeVolver), "VOLVER de modos", 1f, 2f);
         menu.OnConfiguracionesClicked();
         Log("CONFIGURACIONES");

@@ -138,7 +138,7 @@ namespace SP.EditorTools
                 int h0 = t.Health.Current;
                 t.TakeDamage(60, -1);
                 int dBala = h0 - t.Health.Current;
-                W8Ok(ref ok, dBala >= 1 && dBala <= 3 && j.CartelesDeBalas >= 1, sb, $"bala directa: -{dBala} (cartel NECESITAS COHETES: {j.CartelesDeBalas})");
+                W8Ok(ref ok, dBala >= 1 && dBala <= 3 && j.CartelesDeBalas >= 1, sb, $"bala directa: -{dBala} (cartel NECESITÁS COHETES: {j.CartelesDeBalas})");
                 h0 = t.Health.Current;
                 var yoId = W9Yo() != null ? W9Yo().Id : -1;
                 Projectile.ExplodeAt(t.transform.position + Vector3.up * 1.2f, 5.5f, 95, yoId, TeamId.Player, null, 2.5f);

@@ -262,7 +262,7 @@ namespace SP.Zombis
             {
                 Donde = () => Palanca.position, Radio = 1.7f, Sostener = 1f,
                 Disponible = s => Fase == FaseDelNivel.Tablero,
-                Texto = s => "Mantene [E] para bajar la palanca",
+                Texto = s => "Mantené [E] para bajar la palanca",
                 Accion = s => BajarPalanca()
             });
             CrearUsablesComunes();
@@ -303,7 +303,7 @@ namespace SP.Zombis
             {
                 Donde = () => Rescate.position, Sostener = 2f,
                 Disponible = s => HayMuertos(),
-                Texto = s => "Mantene [E] para rescatar a los que faltan",
+                Texto = s => "Mantené [E] para rescatar a los que faltan",
                 Accion = s => Rescatar()
             });
         }
@@ -357,7 +357,7 @@ namespace SP.Zombis
             if (!TableroCorrecto())
             {
                 Sonar("chispa");
-                Avisar("¡Cortocircuito! Mira el esquema de la pared");
+                Avisar("¡Cortocircuito! Mirá el esquema de la pared");
                 Director.Horda(5);
                 return false;
             }

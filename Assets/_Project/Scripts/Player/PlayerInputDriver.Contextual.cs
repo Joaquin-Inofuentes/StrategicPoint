@@ -198,7 +198,7 @@ namespace SP.Player
                             }
                             Avisar("SOS EL ASALTO: ACERCATE Y MANTENÉ [E] QUIETO FRENTE AL MURO"); return "DEMOLER_YO";
                         }
-                        RejectOrder("NECESITAS UN SOLDADO DE ASALTO PARA DEMOLER");
+                        RejectOrder("NECESITÁS UN SOLDADO DE ASALTO PARA DEMOLER");
                         return null;
                     }
                     break;

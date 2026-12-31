@@ -115,7 +115,9 @@ namespace SP.Zombis
 
         void Sonar(AudioClip c, float volumen)
         {
-            if (c != null) efectos.PlayOneShot(c, volumen * SonidosZombi.Volumen);
+            if (c == null) return;
+            efectos.PlayOneShot(c, volumen * SonidosZombi.Volumen);
+            SP.Sonido.EntornoSonoro.AcompanarAlOyente(c, volumen * SonidosZombi.Volumen);   // sub37: la cola del lugar
         }
 
         // Carabina y manos en primera persona.
@@ -275,7 +277,8 @@ namespace SP.Zombis
             {
                 c.Mover = new Vector2((t.dKey.isPressed ? 1f : 0f) - (t.aKey.isPressed ? 1f : 0f), (t.wKey.isPressed ? 1f : 0f) - (t.sKey.isPressed ? 1f : 0f));
                 c.Recargar = t.rKey.isPressed; c.Usar = t.eKey.isPressed; c.Habilidad = t.qKey.isPressed; c.Empujar = t.vKey.isPressed;
-                if (t.fKey.wasPressedThisFrame) linternaPrendida = !linternaPrendida;
+                // Agarrado, la tecla del forcejeo ([F]) no toca la linterna: se usa para soltarse.
+                if (t.fKey.wasPressedThisFrame && !(Yo.AgarradoPor != null && MandoDeForcejeo.Tecla == Key.F)) linternaPrendida = !linternaPrendida;
             }
             if (r != null)
             {
@@ -296,6 +299,7 @@ namespace SP.Zombis
             elevacion = Mathf.Clamp(elevacion + (invertirY ? -mirar.y : mirar.y), -75f, 75f);
             c.Rumbo = rumbo; c.Elevacion = elevacion;
             c.SinLuz = !linternaPrendida;
+            c.Pulsos = MandoDeForcejeo.Cuenta;
             return c;
         }
 

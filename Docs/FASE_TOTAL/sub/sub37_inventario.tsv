@@ -1,0 +1,227 @@
+sonido	familia	estado	elegida(s)	quien lo dispara	nota
+Shot_Rifle	disparo	recreado (10 variantes)	10	AudioDirector, CinematicaDeIntro, CinematicaDeOperacion, CubeFxReactor (+10)	
+Shot_Pistol	disparo	recreado (10 variantes)	10	AudioDirector, CinematicaDeIntro, CinematicaDeOperacion, CubeFxReactor (+10)	
+Shot_Heavy	disparo	recreado (10 variantes)	1	AudioDirector, CinematicaDeIntro, CinematicaDeOperacion, CubeFxReactor (+10)	
+Shot_Smg	disparo	recreado (10 variantes)	3	AudioDirector, CinematicaDeIntro, CinematicaDeOperacion, CubeFxReactor (+10)	
+Shot_Shotgun	disparo	recreado (10 variantes)	2	AudioDirector, CinematicaDeIntro, CinematicaDeOperacion, CubeFxReactor (+10)	
+Shot_Sniper	disparo	recreado (10 variantes)	10	AudioDirector, CinematicaDeIntro, CinematicaDeOperacion, CubeFxReactor (+10)	
+Shot_Minigun	disparo	recreado (10 variantes)	9	AudioDirector, CinematicaDeIntro, CinematicaDeOperacion, CubeFxReactor (+10)	
+Shot_Rocket	disparo	recreado (10 variantes)	1	AudioDirector, CinematicaDeIntro, CinematicaDeOperacion, CubeFxReactor (+10)	
+Shoot	disparo	recreado (10 variantes)	4	EnemigoMula, EnemigoOficial, JuegoMoba, OperacionDirector.Extraer (+1)	
+Reload_Rifle	mecanico	recreado (10 variantes)	4	FrancotiradorEnTorre, JuegoDeOlas, JuegoZombi, SonidosPropios (+1)	
+Draw_Rifle	mecanico	recreado (10 variantes)	6	SonidosPropios, WeaponHolder	
+Dry_Rifle	mecanico	recreado (10 variantes)	2	SonidosPropios, WeaponHolder	
+Reload_Pistol	mecanico	recreado (10 variantes)	1	FrancotiradorEnTorre, JuegoDeOlas, JuegoZombi, SonidosPropios (+1)	
+Draw_Pistol	mecanico	recreado (10 variantes)	1	SonidosPropios, WeaponHolder	
+Dry_Pistol	mecanico	recreado (10 variantes)	6	SonidosPropios, WeaponHolder	
+Reload_Heavy	mecanico	recreado (10 variantes)	2	FrancotiradorEnTorre, JuegoDeOlas, JuegoZombi, SonidosPropios (+1)	
+Draw_Heavy	mecanico	recreado (10 variantes)	9	SonidosPropios, WeaponHolder	
+Dry_Heavy	mecanico	recreado (10 variantes)	3	SonidosPropios, WeaponHolder	
+Reload_Smg	mecanico	recreado (10 variantes)	10	FrancotiradorEnTorre, JuegoDeOlas, JuegoZombi, SonidosPropios (+1)	
+Draw_Smg	mecanico	recreado (10 variantes)	3	SonidosPropios, WeaponHolder	
+Dry_Smg	mecanico	recreado (10 variantes)	3	SonidosPropios, WeaponHolder	
+Reload_Rocket	mecanico	recreado (10 variantes)	1	FrancotiradorEnTorre, JuegoDeOlas, JuegoZombi, SonidosPropios (+1)	
+Draw_Rocket	mecanico	recreado (10 variantes)	2	SonidosPropios, WeaponHolder	
+Dry_Rocket	mecanico	recreado (10 variantes)	7	SonidosPropios, WeaponHolder	
+Reload_Shotgun	mecanico	recreado (10 variantes)	9	FrancotiradorEnTorre, JuegoDeOlas, JuegoZombi, SonidosPropios (+1)	
+Draw_Shotgun	mecanico	recreado (10 variantes)	3	SonidosPropios, WeaponHolder	
+Dry_Shotgun	mecanico	recreado (10 variantes)	8	SonidosPropios, WeaponHolder	
+Reload_Sniper	mecanico	recreado (10 variantes)	1	FrancotiradorEnTorre, JuegoDeOlas, JuegoZombi, SonidosPropios (+1)	
+Draw_Sniper	mecanico	recreado (10 variantes)	6	SonidosPropios, WeaponHolder	
+Dry_Sniper	mecanico	recreado (10 variantes)	2	SonidosPropios, WeaponHolder	
+Reload_Minigun	mecanico	recreado (10 variantes)	9	FrancotiradorEnTorre, JuegoDeOlas, JuegoZombi, SonidosPropios (+1)	
+Draw_Minigun	mecanico	recreado (10 variantes)	5	SonidosPropios, WeaponHolder	
+Dry_Minigun	mecanico	recreado (10 variantes)	3	SonidosPropios, WeaponHolder	
+EmptyClick	mecanico	recreado (10 variantes)	4	CajaDeSuministros, Demolicion, EnemigoOficial, OperacionTerminal (+4)	
+Reload	mecanico	recreado (10 variantes)	3	(nadie lo llama hoy)	
+WeaponSwitch	mecanico	recreado (10 variantes)	8	(nadie lo llama hoy)	
+TurretReloaded	mecanico	recreado (10 variantes)	3	TurretWeapon	
+SeatChange	mecanico	recreado (10 variantes)	7	AnilloDeSubida, OperacionDirector.Extraer, PlayerInputDriver.Radial, PlayerInputDriver.Vehiculo	
+Crouch	mecanico	recreado (10 variantes)	4	(nadie lo llama hoy)	
+CoverTake	mecanico	recreado (10 variantes)	5	AiBrain.Tactica, OrderService	
+CasquilloSuelo	mecanico	recreado (10 variantes)	7	CB06_Casquillos, SonidoDeCampo	
+GrenadePin	mecanico	recreado (10 variantes)	3	PlayerInputDriver	
+MinaArmada	mecanico	recreado (10 variantes)	8	EnemigoZapador, MinaDeZapador	
+MorteroCarga	mecanico	recreado (10 variantes)	6	EnemigoMortero	
+MulaServo	mecanico	recreado (10 variantes)	5	EnemigoMula	
+RejaAbriendo	mecanico	recreado (10 variantes)	1	OperacionDirector.Mansion	
+Explosion	explosion	recreado (10 variantes)	5	CB14_MunicionEnCadena, CB24_Mortero, CaidaConExplosion, CargaExplosiva (+18)	
+CannonBody	explosion	recreado (10 variantes)	7	Demolicion, EmboscadaDeCohetes, HelicopteroEnemigo, OperacionDirector.Final (+2)	
+CannonCrack	disparo	recreado (10 variantes)	5	Demolicion, JuegoMoba, OperacionDirector.Final, TanqueJefe (+2)	
+CanonCola	explosion	recreado (10 variantes)	3	CB11_OndaDeCanon, CB17_EstelaDeCohete, SonidoDeCampo	
+TankFire	explosion	recreado (10 variantes)	1	(nadie lo llama hoy)	
+MorteroSalida	explosion	recreado (10 variantes)	1	AmbienteDeBioma, EnemigoMortero	
+MunicionEstalla	explosion	recreado (10 variantes)	1	CB14_MunicionEnCadena, SonidoDeCampo	
+VoladuraPuente	explosion	recreado (10 variantes)	10	Nivel3_PuenteCortado	
+DestruccionVehiculo	explosion	recreado (10 variantes)	8	EnemigoMula, OperacionAuto.Efectos, Vehicle	
+BombPlant	mecanico	recreado (10 variantes)	5	CargaExplosiva, Demolicion, TanqueJefe	
+BombTick	ui	recreado (10 variantes)	4	CargaExplosiva, Demolicion, EnemigoPesado, Granada	
+MinaPitido	aviso	recreado (10 variantes)	1	EnemigoZapador, MinaDeZapador	
+DronPitido	aviso	recreado (10 variantes)	1	EnemigoDron	
+Hit	impacto	recreado (10 variantes)	10,1,6	AimUI, PerroEnemigo	
+BalaImpacto	impacto	recreado (10 variantes)	9,3,1	Projectile	
+ImpactMetal	impacto	recreado (10 variantes)	9	AmbienteDeBioma, Atropello, EnemigoPesado, Projectile	
+ImpactDirt	impacto	recreado (10 variantes)	10	Projectile, RetiroDeEnemigosCaidos	
+ImpactStone	impacto	recreado (10 variantes)	6	Projectile	
+VehicleHit	impacto	recreado (10 variantes)	1,8,5	ImpactoEnVehiculoView, OperacionDirector.Puestos, Secuencia, VehicleFxReactor	
+ImpactoPesado	impacto	recreado (10 variantes)	10,4,7	EnemigoInfectado, JuegoMoba, OperacionAuto.Efectos, Projectile (+1)	
+ImpactoEscudo	impacto	recreado (10 variantes)	2,1,4	EnemigoEscudero, EnemigoMula	
+ReboteDeBala	impacto	recreado (10 variantes)	4,6,1	CB18_Rebotes	
+BulletWhizz	impacto	recreado (10 variantes)	1,9,7	Projectile	
+VidrioRoto	impacto	recreado (10 variantes)	9,2,5	Luminaria	
+CrujidoDeCarcasa	impacto	recreado (10 variantes)	2,1,10	CB15_CarcasaAlRojo, SonidoDeCampo	
+ChispasDeRoce	impacto	recreado (10 variantes)	1,4,10	CB12_ChispasDeRoce, CB31_Vapor, SonidoDeCampo	
+FogoneroChispa	aviso	recreado (10 variantes)	5	EnemigoFogonero	
+GrenadeBounce	impacto	recreado (10 variantes)	5,3,8	Granada	
+GrenadeThrow	cuerpo	recreado (10 variantes)	7	Granada	
+Chapoteo	cuerpo	recreado (10 variantes)	1	CB08_Charcos, SonidoDeCampo	
+FootstepGrass	paso	recreado (10 variantes)	10,3,2,7	PlayerInputDriver	
+FootstepConcrete	paso	recreado (10 variantes)	9,4,2,1	PlayerInputDriver	
+PasoPesado	paso	recreado (10 variantes)	1,8,7,3	EnemigoPesado	
+PasoDePerro	paso	recreado (10 variantes)	3,6,2,9	PerroEnemigo	
+Jump	cuerpo	recreado (10 variantes)	5	(nadie lo llama hoy)	
+Land	cuerpo	recreado (10 variantes)	5	CinematicaDeRapel, PlayerInputDriver	
+Heartbeat	cuerpo	recreado (10 variantes)	1	LowHealthPulseView	
+KnifeSwing	cuchillo	recreado (10 variantes)	6	CuchilloFx, EnemigoInfectado, JuegoDeOlas, JuegoZombi	
+KnifeHit	cuchillo	recreado (10 variantes)	1	CuchilladaLenta, CuchilloFx, JuegoMoba	
+KnifeBlood	cuchillo	recreado (10 variantes)	4	CuchilloFx	
+Wounded	voz	recreado (10 variantes)	1,6,4	AiBrain.Herido, CubeFxReactor, IndicadorDeCaidos, JuegoDeOlas (+1)	
+Death	voz	recreado (10 variantes)	1	CubeFxReactor	
+OrderBark	voz	recreado (10 variantes)	4,7,6	OperacionDirector.Mando, OrderService	
+Ladrido	voz	recreado (10 variantes)	9,8,5	PerroEnemigo	
+LadridoCorto	voz	recreado (10 variantes)	8	PerroEnemigo	
+GruniidoDePerro	voz	recreado (10 variantes)	1,5,2	PerroEnemigo	
+UiHover	ui	recreado (10 variantes)	5	ButtonSfx, EstiloDeAjustes, PanelAjustesExtra	
+UiClick	ui	recreado (10 variantes)	7	AjustesDeContenido, AjustesDeModos, ButtonSfx, EstiloDeAjustes (+4)	
+Select	ui	recreado (10 variantes)	1	AnuncioDeZonas, OperacionDirector.Mando, PlayerInputDriver.Rts, SenaleticaDeNivel (+1)	
+Order	ui	recreado (10 variantes)	2	OperacionDirector.Mando, OrderService	
+Swap	ui	recreado (10 variantes)	3	AimUI, KillFeedbackDirector, PlayerInputDriver	
+HoloOn	ui	recreado (10 variantes)	3	CoverHologram, Nivel4_RefineriaEnLlamas, OperacionTerminal	
+FollowCall	ui	recreado (10 variantes)	1	AiBrain.Tactica, OrderService, PedidoDeCuracion	
+BoardAll	ui	recreado (10 variantes)	5	OperacionDirector.Extraer, PlayerInputDriver	
+ExitAll	ui	recreado (10 variantes)	9	PlayerInputDriver	
+EnemySpotted	ui	recreado (10 variantes)	1	AiBrain.Tactica, AnuncioDeZonas, EnemigoInfectado, EnemigoInfectado.Agarre (+3)	
+CoverLost	ui	recreado (10 variantes)	7	AiBrain.Tactica	
+TutKey	ui	recreado (10 variantes)	3	CartelDeModo, KeyCapView	
+TutSub	ui	recreado (10 variantes)	2	Demolicion, TutorialManager	
+TutStep	ui	recreado (10 variantes)	6	TutorialManager	
+TutVictory	ui	recreado (10 variantes)	4	VictoriaTutorial	
+RadialOpen	ui	recreado (10 variantes)	1	MenuDeOrdenes	
+RadialTick	ui	recreado (10 variantes)	6	EstiloDeAjustes, MenuDeOrdenes	
+RadialConfirm	ui	recreado (10 variantes)	7	EstiloDeAjustes, OperacionDirector.Huida, OperacionDirector.Jefe, PlayerInputDriver.Contextual (+2)	
+RadialCancel	ui	recreado (10 variantes)	8	PlayerInputDriver, PlayerInputDriver.Radial	
+AmmoPickup	ui	recreado (10 variantes)	1	JuegoDeOlas, JuegoMoba, JuegoZombi, MunicionPickup (+2)	
+CompraHecha	ui	recreado (10 variantes)	7	DominioHud, PilotoDeDominio	
+CompraRechazada	ui	recreado (10 variantes)	3	DominioHud	
+IngresoDeCreditos	ui	recreado (10 variantes)	10	DominioHud	
+HealStart	ui	recreado (10 variantes)	9	PedidoDeCuracion	
+HealDone	ui	recreado (10 variantes)	10	AiBrain.Revivir, CajaDeSuministros, PedidoDeCuracion, PlayerInputDriver (+1)	
+CameraSwoosh	ui	recreado (10 variantes)	9	CinematicaDeRapel, CuchilladaLenta, JuegoMoba, OperacionDirector.Extraer (+1)	
+Logro	fanfarria	recreado (10 variantes)	1	CuchilladaLenta, JuegoMoba, OperacionDirector.Extraer, OperacionDirector.Mansion (+1)	
+ObjetivoCumplido	fanfarria	recreado (10 variantes)	1	JuegoMoba, OperacionDirector, OperacionDirector.Extraer, OperacionDirector.Huida (+3)	
+VictoriaDominio	fanfarria	recreado (10 variantes)	4	DominioHud	
+BanderaCapturada	fanfarria	recreado (10 variantes)	1	DominioHud	
+BanderaPerdida	fanfarria	recreado (10 variantes)	6	DominioHud	
+RefuerzoLlegando	aviso	recreado (10 variantes)	10	CB35_Refuerzos	
+Revive	fanfarria	recreado (10 variantes)	7	FeedbackDeRevivir	
+MotorCamioneta	motor	recreado (10 variantes)	3	SonidosDeOperacion	
+RuedasCamioneta	motor	recreado (10 variantes)	4	OperacionAuto.Efectos	
+Orugas	motor	recreado (10 variantes)	3	SonidosDeOperacion	
+OrugaBarro	motor	recreado (10 variantes)	1	CB03_BarroDeRodadura, SonidoDeCampo	
+OrugaAsfalto	motor	recreado (10 variantes)	9	CB03_BarroDeRodadura	
+EscapeDiesel	motor	recreado (10 variantes)	9	CB10_EscapeDiesel, SonidoDeCampo	
+RotorCercano	motor	recreado (10 variantes)	1	CB16_LavadoDeRotor	
+DronZumbido	motor	recreado (10 variantes)	3	EnemigoDron	
+LanzallamasChorro	motor	recreado (10 variantes)	9	EnemigoFogonero	
+MulaMotor	motor	recreado (10 variantes)	4	EnemigoMula	
+VaporFuga	motor	recreado (10 variantes)	1	AmbienteDeBioma, CB22_HumoTactico, CB31_Vapor, Nivel4_RefineriaEnLlamas	
+SirenaDeBase	aviso	recreado (10 variantes)	3	Nivel5_LaAntena	
+AlarmaIndustrial	aviso	recreado (10 variantes)	1	Nivel4_RefineriaEnLlamas	
+AmbienteDesierto	ambiente	recreado (10 variantes)	3	SonidosDeOperacion	
+AmbienteBosqueLluvia	ambiente	recreado (10 variantes)	6	AmbienteDeBioma	
+AmbienteIndustria	ambiente	recreado (10 variantes)	3	AmbienteDeBioma	
+AmbienteValleViento	ambiente	recreado (10 variantes)	1	AmbienteDeBioma	
+MorteroSilbido	aviso	recreado (10 variantes)	4	CB24_Mortero	
+BengalaSilbido	aviso	recreado (10 variantes)	7	CB25_Bengala	
+Trueno	explosion	recreado (10 variantes)	6	AmbienteDeBioma, CB29_FrenteLejano, CB30_Tormenta	
+RadioOficial	voz	recreado (10 variantes)	1	EnemigoOficial	
+Zombi_gemido	zombi	recreado (10 variantes)	1,9,3	HordaDirector, JuegoDeOlas, JuegoZombi, OlasDirector (+1)	
+Zombi_grito	zombi	recreado (10 variantes)	1	ArenaDeOlas, Familia_GritoDeGuerra, NivelCuenca, NivelDeLaLinea (+2)	
+Zombi_caida	zombi	recreado (10 variantes)	2	Adornos, ArenaDeOlas, Familia_BocaEscopeta, Familia_BocaPistola (+11)	
+Zombi_revienta	zombi	recreado (10 variantes)	7	ArenaDeOlas, NivelCuenca, NivelGaleria, NivelZombi (+1)	
+Zombi_salto	zombi	recreado (10 variantes)	1	ArenaDeOlas, Artropodo, Conducta_Recon, Cuadrupedo (+9)	
+Zombi_reanimar	zombi	recreado (10 variantes)	1,7,9	ArenaDeOlas, NivelZombi, TutorialAutoPlayer, TutorialManager (+1)	
+Zombi_zumbido	motor	recreado (10 variantes)	1	JuegoZombi, ZombiVida	
+Zombi_cable	impacto	recreado (10 variantes)	1,5,4	ArenaDeOlas, Conducta_Ingenieros, Conducta_Irregulares, NivelZombi	
+Zombi_chispa	impacto	recreado (10 variantes)	2,7,6	Familia_ActivarMecanismo, Familia_Antorcha, Familia_ArcoVoltaico, Familia_Bengala (+35)	
+Zombi_energia	aviso	recreado (10 variantes)	9	Familia_BocaEnergia, Familia_EscudosFijos, Familia_Sensores, NivelCompuertas (+6)	
+Zombi_alarma	aviso	recreado (10 variantes)	8	Conducta_Irregulares, Familia_MarcadorPeligro, JuegoZombi, PrecargaMil (+1)	
+Zombi_puerta	mecanico	recreado (10 variantes)	5	Familia_ArcoRuinoso, Familia_BarricadaZombi, Familia_Casilleros, Familia_FachadaLocal (+8)	
+Zombi_clic	mecanico	recreado (10 variantes)	7	ArenaDeOlas, NivelArchivo, NivelCordon, NivelCuenca (+3)	
+Zombi_sirena	aviso	recreado (10 variantes)	7	Familia_PanelesElectricos, Familia_PuertasBlindadas, NivelArchivo, NivelCompuertas (+1)	
+Zombi_viento	ambiente	recreado (10 variantes)	3	ClimaEnModos, Familia_Antorcha, Familia_BrasasViento, Familia_DanoVehiculo (+14)	
+Total_AvisoTornado	aviso	recreado (10 variantes)	6	Enganches	
+Total_AvisoHuracan	aviso	recreado (10 variantes)	10	Enganches	
+Total_AvisoHelicoptero	aviso	recreado (10 variantes)	4	Enganches	
+Total_AvisoEnemigo	aviso	recreado (10 variantes)	7	Enganches, Secuencia	
+Total_AvisoCohete	aviso	recreado (10 variantes)	2	Enganches, Secuencia	
+Total_HabProyectil	ui	recreado (10 variantes)	3	Enganches	
+Total_HabZona	ui	recreado (10 variantes)	3	Enganches	
+Total_HabSalto	ui	recreado (10 variantes)	4	Enganches	
+Total_HabMejora	ui	recreado (10 variantes)	6	Enganches	
+Total_HabZonaPropia	ui	recreado (10 variantes)	1	Enganches	
+Total_HabSobreEnemigo	ui	recreado (10 variantes)	1	Enganches	
+Total_HabCurar	ui	recreado (10 variantes)	1	Enganches	
+Total_HabTorreta	ui	recreado (10 variantes)	10	Enganches	
+Total_HabTrampa	ui	recreado (10 variantes)	4	Enganches	
+Total_HabDefinitiva	ui	recreado (10 variantes)	1	Enganches	
+Total_HabCanje	ui	recreado (10 variantes)	6	Enganches	
+Total_HabBarrera	ui	recreado (10 variantes)	2	Enganches	
+Total_HabTren	ui	recreado (10 variantes)	10	Enganches	
+Total_HabSenuelo	ui	recreado (10 variantes)	7	Enganches	
+Total_HabRevelar	ui	recreado (10 variantes)	1	Enganches	
+Total_MobaRayo	impacto	recreado (10 variantes)	2	Enganches	
+Total_MobaSalto	ui	recreado (10 variantes)	3	Enganches	
+Total_MobaCuracion	ui	recreado (10 variantes)	5	Enganches	
+Total_MobaSubeNivel	fanfarria	recreado (10 variantes)	3	Enganches	
+Total_MobaAnuncio	aviso	recreado (10 variantes)	1	Enganches	
+Total_MobaCompra	ui	recreado (10 variantes)	1	Enganches	
+Total_MobaCaida	fanfarria	recreado (10 variantes)	7	Enganches	
+Total_RtsSeleccion	ui	recreado (10 variantes)	5	Enganches	
+Total_RtsOrden	ui	recreado (10 variantes)	3	Enganches	
+Total_RtsObraLista	ui	recreado (10 variantes)	9	Enganches	
+Total_RtsUnidadLista	ui	recreado (10 variantes)	5	Enganches	
+Total_RtsMejoraLista	fanfarria	recreado (10 variantes)	4	Enganches	
+Total_RtsBaseAtacada	aviso	recreado (10 variantes)	1	Enganches	
+Total_RtsEdificioPerdido	fanfarria	recreado (10 variantes)	2	Enganches	
+Total_RtsRechazo	ui	recreado (10 variantes)	4	Enganches	
+Total_RtsAviso	ui	recreado (10 variantes)	1	Enganches	
+Total_RtsTorreta	disparo	recreado (10 variantes)	1	Enganches	
+Total_BanderaTomada	fanfarria	recreado (10 variantes)	4	BanderaDirector, Enganches	
+Total_BanderaRobada	fanfarria	recreado (10 variantes)	1	BanderaDirector, Enganches	
+Total_BanderaCaida	fanfarria	recreado (10 variantes)	3	BanderaDirector, Enganches	
+Total_BanderaDevuelta	fanfarria	recreado (10 variantes)	4	BanderaDirector, Enganches	
+Total_BanderaCapturada	fanfarria	recreado (10 variantes)	2	BanderaDirector, Enganches	
+Total_BanderaCapturaEnemiga	fanfarria	recreado (10 variantes)	1	BanderaDirector, Enganches	
+Total_PuntoDeControl	ui	recreado (10 variantes)	1	BanderaDirector, Enganches, Secuencia	
+Total_Recalentado	aviso	recreado (10 variantes)	9	Enganches, Secuencia	
+Total_Caida	fanfarria	recreado (10 variantes)	8	Enganches, Secuencia	
+Total_Interaccion	ui	recreado (10 variantes)	3	Enganches	
+Total_Victoria	fanfarria	recreado (10 variantes)	1	BanderaDirector, Enganches, Secuencia	
+Total_Derrota	fanfarria	recreado (10 variantes)	1	BanderaDirector, Enganches	
+Total_LechoCampo	ambiente	recreado (10 variantes)	2	Enganches	
+Total_LechoSala	ambiente	recreado (10 variantes)	7	Enganches	
+Total_MusicaMoba / Total_MusicaCine	musica	sin tocar por tiempo	-	CatalogoTotal, Enganches, SintesisTotal	lazos de 16 s sintetizados (SintesisTotal); 10 variantes de musica no entraban en el plazo
+Musica de campaña (Action, Calm, SA_Accion, SA_Calma, Tension, VictoriaFinal)	musica	sin tocar por tiempo	-	MusicDirector	archivos de Resources/Audio/Music; VictoriaFinal tiene generador propio; el origen de los mp3 no se reviso aca
+Himno de victoria / himno epico	musica	igual que antes	-	MusicDirector, SfxSintetico.Victoria, SfxSintetico.Victoria2	sintesis propia ya existente con pruebas de compases (ChecksBugs065.Wp2, ChecksBugs104)
+Voces del bestiario (llamado, ataque, muerte por enemigo)	voz	igual que antes	-	InfectadoDeBestiario, Infectados.Red, PantallaDeBestiario	parametricas por ficha de enemigo (tono, aspereza, vibrato): son cientos de clips derivados, no un sonido; ahora llevan cola de entorno
+Motores de secuencias (moto, lancha, heli)	motor	sin tocar por tiempo	-	Secuencia	PiezasDeSecuencia.Motor, sintesis propia
+Ambiente de peligros (bocina, campana, tren, viento, tornado, rotor)	ambiente	sin tocar por tiempo	-	ClimaEnModos, NivelAmbiente, PrecargaMil	KitDeAmbiente.Sonido, sintesis propia; la bocina del tren entra en la prueba TOT-AUD-AVISOS
+Radio de historia (chasquido y letras)	voz	sin tocar por tiempo	-	EscenaDeHistoria, RadioDeCampo	SonidoDeRadio, sintesis propia
+Rehen (3 clips)	voz	sin tocar por tiempo	-	Rehen	sintesis propia dentro de Rehen.cs
+Rotor de helicoptero (Resources/Audio/Heli + sintesis)	motor	sin tocar por tiempo	-	Helicoptero, HeliDeDescarga	una grabacion en Resources/Audio/Heli; origen no revisado aca
+Chirrido de orugas y lazo de motor del vehiculo	motor	sin tocar por tiempo	-	VehicleAudioFeedback	usa Resources/Audio/Sfx/OrugasChirrido (grabacion) y un lazo sintetico propio
+Estampido de francotirador, rafaga de helicoptero, agua de fuente, sub-golpe	varios	igual que antes	-	FuentesDeAgua, Helicoptero, SfxSintetico.Francotirador	SfxSintetico, sintesis propia; no pasan por SfxKind
+Tonos de mirilla critica y racha de bajas	ui	igual que antes	-	AimUI, CinematicaDeRapel, CuchilladaLenta, DominioHud (+7)	tonos cuyo pitch es informacion (GenericSfx.PlayOneShot2D)
+Banco Assets/E_VFX/Final/Audio (63 archivos)	varios	sin tocar	-	modulo E_VFX (otro ensamblado)	CC0 segun su archivo de licencias; fuera del alcance de GenericSfx
+Grabaciones de Resources/Audio/Sfx/<Kind> (qubodup, InMotionAudio, greatmganga...)	varios	reemplazadas (quedan como "0 = anterior")	-	GenericSfx.PickReal	no se borraron: son el sonido anterior que la galeria deja volver a elegir

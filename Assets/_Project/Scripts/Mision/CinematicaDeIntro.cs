@@ -189,7 +189,7 @@ namespace SP.Mision
             cartelFinal.color = new Color(1f, 1f, 1f, 0f); cartelFinal.raycastTarget = false;
             var finRt = cartelFinal.rectTransform; finRt.anchorMin = finRt.anchorMax = new Vector2(0.5f, 0.5f);
             finRt.sizeDelta = new Vector2(1500f, 160f);
-            cartelFinal.text = "PRESIONA UNA TECLA O HACE CLICK PARA COMENZAR";
+            cartelFinal.text = "PRESIONÁ UNA TECLA O HACÉ CLICK PARA COMENZAR";
 
             var sigGO = new GameObject("CartelSiguiente", typeof(RectTransform), typeof(Text), typeof(Shadow));
             sigGO.transform.SetParent(lienzo.transform, false);

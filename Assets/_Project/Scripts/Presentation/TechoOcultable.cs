@@ -1,35 +1,47 @@
+using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Rendering;
-using SP.CameraSystem;
 
 namespace SP.Presentation
 {
-    // Bug #289: la sala del centro de datos ahora tiene techo. Para que no tape la vista tactica (RTS, camara cenital) ni una camara de tercera persona que
-    // se aleje por encima del techo, el techo deja de dibujarse (sigue proyectando sombra y con su collider) en esos casos. En FPS y TPS normal se ve entero.
-    // Se evalua cada 0,25 s; no hay GetComponent por cuadro.
+    // TECHO REGISTRADO. Nacio con el bug #289 (el techo de la sala del centro de datos no tiene que tapar la vista tactica) y ahora es la marca
+    // comun de "esto es un techo" para todos los modos: no decide nada por si mismo, lo evalua ControladorDeInteriores (un solo sondeo para todos).
+    //   * Sin zona (como el del centro de datos): se oculta con la vista tactica o con la camara por encima de 8,6 m.
+    //   * Con zona (Definir): se oculta cuando el soldado que maneja el jugador esta dentro de la zona y la camara mira desde arriba del techo.
+    // Ocultar = dejar de dibujarlo (OcultacionDeRenders): el collider y la sombra quedan.
     public sealed class TechoOcultable : MonoBehaviour
     {
-        public const float AlturaDeCamaraParaOcultar = 8.6f;
-        MeshRenderer[] renders;
-        float proximo;
+        public const float AlturaDeCamaraParaOcultar = ReglasDeInteriores.AlturaDeVistaAlta;
+        public static readonly List<TechoOcultable> Todos = new List<TechoOcultable>();
+
+        [SerializeField] bool conZona;
+        [SerializeField] Bounds zona;          // del piso a la cara de abajo del techo, en mundo
+        [SerializeField] Renderer[] piezas;    // si no se dan, los MeshRenderer de este objeto y sus hijos
         public bool Oculto { get; private set; }
+        public bool ConZona => conZona;
+        public Bounds Zona => zona;
+        public Renderer[] Piezas { get { if (piezas == null || piezas.Length == 0) piezas = GetComponentsInChildren<MeshRenderer>(true); return piezas; } }
 
-        void Awake() { renders = GetComponentsInChildren<MeshRenderer>(true); }
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void Reiniciar() { Todos.Clear(); }
 
-        void Update()
+        public void Definir(Bounds zonaInterior, Renderer[] deEsteTecho)
         {
-            if (!Application.isPlaying || Time.unscaledTime < proximo) return;
-            proximo = Time.unscaledTime + 0.25f;
-            if (renders == null || renders.Length == 0) renders = GetComponentsInChildren<MeshRenderer>(true);
-            var rig = CameraRig.Instance;
-            bool rts = rig != null && rig.Mode == ControlMode.Rts;
-            var cam = SP.Core.CamaraPrincipal.Actual;
-            bool arriba = cam != null && cam.transform.position.y > AlturaDeCamaraParaOcultar;
-            bool ocultar = rts || arriba;
+            conZona = true; zona = zonaInterior;
+            if (deEsteTecho != null && deEsteTecho.Length > 0) piezas = deEsteTecho;
+        }
+
+        void OnEnable() { Registrar(this); }
+        void OnDisable() { Olvidar(this); }
+
+        public static void Registrar(TechoOcultable t) { if (t != null && !Todos.Contains(t)) Todos.Add(t); }
+        public static void Olvidar(TechoOcultable t) { if (t == null) return; t.Aplicar(false); Todos.Remove(t); }
+
+        public void Aplicar(bool ocultar)
+        {
             if (ocultar == Oculto) return;
             Oculto = ocultar;
-            var modo = ocultar ? ShadowCastingMode.ShadowsOnly : ShadowCastingMode.On;
-            for (int i = 0; i < renders.Length; i++) if (renders[i] != null) renders[i].shadowCastingMode = modo;
+            var p = Piezas;
+            for (int i = 0; i < p.Length; i++) OcultacionDeRenders.Pedir(p[i], OcultacionDeRenders.PorTechoRegistrado, ocultar);
         }
     }
 }

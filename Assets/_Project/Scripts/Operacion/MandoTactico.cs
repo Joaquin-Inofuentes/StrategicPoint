@@ -128,7 +128,7 @@ namespace SP.Operacion
             if (!ModoDirecto && !enRadio) return "RADIO ABANDONADA: EL RELOJ SE DETUVO";
             if (!ModoDirecto && pasosCompletos < PasosQueBloqueanElReloj) return "UBICA A TU EQUIPO PARA QUE EL HELICOPTERO SE ACERQUE";
             if (algunSectorCaido) return "SECTOR CAIDO: " + TextoDeRecuperar();
-            if (amenazadosSinAliados > 0) return "SECTOR AMENAZADO SIN DEFENSORES: MANDA ALGUIEN";
+            if (amenazadosSinAliados > 0) return "SECTOR AMENAZADO SIN DEFENSORES: MANDÁ ALGUIEN";
             return "";
         }
 

@@ -71,6 +71,7 @@ namespace SP.Bestiario
             s.clip = Clip(f, momento);
             s.volume = volumen * SonidosZombi.Volumen;
             s.Play();
+            SP.Sonido.EntornoSonoro.Acompanar(s.clip, donde, s.volume, s.minDistance, s.maxDistance, s.rolloffMode);
         }
     }
 }

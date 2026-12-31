@@ -51,6 +51,8 @@ namespace SP.Zombis
             var c = new ComandoDeJugador { Rumbo = s.transform.eulerAngles.y };
             var cerebro = s.Cuerpo.Brain;
             s.Cuerpo.Motor.Retenido = false; cerebro.Pasivo = false;
+            // Agarrado, el companero forcejea a ritmo de persona; si justo lo maneja la persona, valen las pulsaciones de ella.
+            c.Pulsos = cerebro.IsPossessedByPlayer ? MandoDeForcejeo.Cuenta : s.PulsosDeBot;
             if (!s.EnPie || s.AgarradoPor != null || cerebro.IsPossessedByPlayer) { conMeta[i] = false; return c; }
             desdeLaOrden[i] += dt;
             var pos = s.transform.position;

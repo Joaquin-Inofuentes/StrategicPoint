@@ -106,7 +106,7 @@ namespace SP.Moba
                     Con(H("Senuelo de lata", FormaDeHabilidad.Senuelo, 22, 45, 8, 0, 0, 0, "Un muneco que torres y tropas atacan."), h => h.Duracion = 3f),
                     Con(H("Apostarse", FormaDeHabilidad.Mejora, 14, 35, 0, 0, 0, 0, "Se planta: mas alcance y dano."), h => { h.Quieto = 2.5f; h.AlcanceExtra = 3f; h.Fuerza = 0.15f; h.Duracion = 2.5f; }),
                     Con(H("Reflector del patio", FormaDeHabilidad.Revelar, 90, 100, 0, 0, 0, 0, "Muestra y marca a los heroes rivales."), h => { h.Duracion = 5f; h.Marca = 3f; }) } },
-            new Heroe { Nombre = "Savia", Rol = "Curadora", Frase = "Volve a ponerte de pie.", Color = new Color(0.2f, 0.85f, 0.62f),
+            new Heroe { Nombre = "Savia", Rol = "Curadora", Frase = "Volvé a ponerte de pie.", Color = new Color(0.2f, 0.85f, 0.62f),
                 Vida = 620, VidaPorNivel = 94, Mana = 460, Ataque = 60, AtaquePorNivel = 3.6f, Alcance = 8.5f, Periodo = 1.2f, Velocidad = 6.15f, Armadura = 20,
                 Compras = new[] { 8, 4, 2, 11, 3, 7, 6 },
                 Habilidades = new[] {

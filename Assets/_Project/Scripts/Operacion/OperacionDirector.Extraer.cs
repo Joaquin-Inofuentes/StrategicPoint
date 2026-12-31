@@ -68,7 +68,7 @@ namespace SP.Operacion
             if (grupo.Count == 0) return;
             CazaDeEnemigos.Marcar(grupo.ToArray());
             TandasDeExtraccion++;
-            if (TandasDeExtraccion == 1) { if (hud != null) hud.Aviso("¡VIENEN MAS Y MAS ENEMIGOS!\nAGUANTA HASTA SUBIR", 2.5f); }
+            if (TandasDeExtraccion == 1) { if (hud != null) hud.Aviso("¡VIENEN MAS Y MAS ENEMIGOS!\nAGUANTÁ HASTA SUBIR", 2.5f); }
             GameLog.Line($"[Operacion] Extraccion: tanda {TandasDeExtraccion} ({grupo.Count} enemigos, vivos {EnemigosDeExtraccionVivos})");
         }
 
@@ -82,15 +82,15 @@ namespace SP.Operacion
             if (HeliAterrizo && !HeliBajando && heli != null && heli.up.y < 0.9995f) heli.rotation = Quaternion.Euler(0f, heli.eulerAngles.y, 0f);
             var yo = Poseido();
             float d = yo != null ? Plano(yo.transform.position, heli.position).magnitude : 999f;
-            if (hud != null) hud.Objetivo(TituloObjetivo(6, "SUBIR AL HELICOPTERO"), $"El helicoptero (con metralleta) aterrizo · {Mathf.RoundToInt(d)} m · acercate y apreta [E]", 0.9f, new Color(0.35f, 1f, 0.5f));
+            if (hud != null) hud.Objetivo(TituloObjetivo(6, "SUBIR AL HELICOPTERO"), $"El helicoptero (con metralleta) aterrizo · {Mathf.RoundToInt(d)} m · acercate y apretá [E]", 0.9f, new Color(0.35f, 1f, 0.5f));
             if (d <= 11f && yo != null && yo.Health.IsAlive)
             {
                 // Bug #255: con companeros caidos no se sube (antes se los levantaba solos): hay que ir a recuperarlos.
                 int caidos = AliadosCaidos();
                 if (caidos > 0)
                 {
-                    if (hud != null) hud.Prompt(caidos == 1 ? "TENES 1 MUERTO · RECUPERALO Y VOLVÉ AQUÍ" : $"TENES {caidos} MUERTOS · RECUPERALOS Y VOLVÉ AQUÍ");
-                    if (OperacionTerminal.EToque() && hud != null) hud.Aviso("TENES MUERTOS\nRECUPERALOS Y VOLVÉ AQUÍ", 2.5f);
+                    if (hud != null) hud.Prompt(caidos == 1 ? "TENÉS 1 MUERTO · RECUPERALO Y VOLVÉ AQUÍ" : $"TENÉS {caidos} MUERTOS · RECUPERALOS Y VOLVÉ AQUÍ");
+                    if (OperacionTerminal.EToque() && hud != null) hud.Aviso("TENÉS MUERTOS\nRECUPERALOS Y VOLVÉ AQUÍ", 2.5f);
                 }
                 else
                 {

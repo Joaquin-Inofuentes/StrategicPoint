@@ -345,6 +345,23 @@ namespace SP.Presentation
             bool ver = IsPaused || (settingsPanel != null && settingsPanel.activeSelf) || (controlsPanel != null && controlsPanel.activeSelf);
             if (ver && velo == null) { velo = SP.UI.UiKit.Velo(transform, "VeloDePausa", 0.72f); velo.transform.SetAsFirstSibling(); }
             if (velo != null && velo.enabled != ver) { velo.enabled = ver; velo.raycastTarget = ver; }
+            AjustarHudAlAnchoDeLaPantalla();
+        }
+
+        // sub38 (pantallas verticales): el HUD escala por el ancho contra un lienzo de 960. En un telefono parado eso deja las fichas
+        // y el objetivo ilegibles (a 360 px de ancho, letras de 7 px), asi que en vertical el ancho de referencia baja a 640: todo el
+        // HUD crece un 50 % y las cuatro esquinas (fichas 255 + arma 215, objetivo 245 + minimapa 195) siguen entrando lado a lado.
+        // Respeta la barra de "Tamano de HUD": solo cambia el ancho de referencia, en la misma proporcion.
+        void AjustarHudAlAnchoDeLaPantalla()
+        {
+            if (HudScaler == null) return;
+            var lienzo = HudScaler.GetComponent<Canvas>();
+            Vector2 px = lienzo != null ? lienzo.renderingDisplaySize : new Vector2(Screen.width, Screen.height);
+            if (px.x < 1f || px.y < 1f) return;
+            var r = HudScaler.referenceResolution;
+            float escala = BaseReferenceResolution.y / Mathf.Max(1f, r.y);   // lo que eligio el jugador en la barra
+            float ancho = SP.Player.DisposicionTactil.AnchoDeHud(px.x, px.y) / escala;
+            if (Mathf.Abs(r.x - ancho) > 0.5f) HudScaler.referenceResolution = new Vector2(ancho, r.y);
         }
 
         void Update()

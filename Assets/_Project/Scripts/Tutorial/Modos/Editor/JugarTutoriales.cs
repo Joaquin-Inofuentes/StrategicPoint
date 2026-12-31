@@ -308,7 +308,7 @@ namespace SP.EditorTools
                 {
                     var m = bot.Mandar(Dt * 0.5f);
                     var titulo = CartelDeModo.Actual.Tutorial.Actual?.Titulo ?? "";
-                    if (titulo == "BUSCA UN RESGUARDO") IrA(n, ref m, sotano);
+                    if (titulo == "BUSCÁ UN RESGUARDO") IrA(n, ref m, sotano);
                     n.Paso(m, Dt * 0.5f);
                 }
             });

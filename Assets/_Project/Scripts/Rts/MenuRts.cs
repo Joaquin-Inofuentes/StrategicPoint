@@ -67,7 +67,7 @@ namespace SP.Rts
             }
 
             Titulo("ESTRATEGIA EN TIEMPO REAL", 40, 210f, 60f).color = new Color(1f, 0.85f, 0.4f);
-            Titulo("Construi tu base, recolecta chatarra y combustible, forma un ejercito y destrui el centro de mando rival.", 18, 160f, 30f);
+            Titulo("Construí tu base, recolectá chatarra y combustible, formá un ejercito y destruí el centro de mando rival.", 18, 160f, 30f);
             var mapas = new Button[RtsMapa.Nombres.Length];
             var dificultades = new Button[RtsAjustes.Dificultades.Length];
             var descripcion = Titulo("", 16, 25f, 26f);

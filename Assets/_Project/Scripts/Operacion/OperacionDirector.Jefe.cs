@@ -224,7 +224,7 @@ namespace SP.Operacion
             else if (!muro && balizaDeMuroPuesta && tanque != null) { balizaDeMuroPuesta = false; PonerBaliza("BLINDADO", ColorDelJefe, tanque.transform.position, tanque.transform, 3f); }
             // Bug #291: el muro ya no lo demuele el ASALTO: lo vuela el hackeo (AbrirSalidaNorte). Mientras siga en pie solo se avisa que se esta abriendo.
             if (hud != null)
-                hud.Objetivo(TituloObjetivo(4, "HUIR EN EL TANQUE"), muro ? "La salida norte se esta abriendo... · despues avanza al patio" : "Sali al patio · el BLINDADO custodia la fuga · cruza la LINEA ROJA cuando estes listo: ahi empieza la pelea", 0f, ColorDelJefe);
+                hud.Objetivo(TituloObjetivo(4, "HUIR EN EL TANQUE"), muro ? "La salida norte se esta abriendo... · despues avanza al patio" : "Salí al patio · el BLINDADO custodia la fuga · cruzá la LINEA ROJA cuando estes listo: ahi empieza la pelea", 0f, ColorDelJefe);
             // R19 (E3): la marca visible de la linea existe desde que cae el muro hasta que arranca la toma.
             if (!muro && !TomaDelJefeActiva && !TomaDelJefeHecha) UmbralDelBlindado.Asegurar(ZParaLaToma);
             if (TomaDelJefeActiva || yo == null || !yo.Health.IsAlive) return;
@@ -293,7 +293,7 @@ namespace SP.Operacion
                 // de la salida, dentro del Centro de Datos, y despues de caer el jefe.
                 if (jefe.FuegoHabilitado && jefe.Situacion == TanqueJefe.Estado.Peleando && frac > 0f) hud.BarraDeJefe(TanqueJefe.NombreDelJefe, frac);
                 else hud.OcultarBarraDeJefe();
-                hud.Objetivo(TituloObjetivo(4, "DERRIBAR AL BLINDADO"), "COHETES o CARGAS del Asalto · esquiva el circulo rojo · recarga en las cajas del patio", 1f - frac, ColorDelJefe);
+                hud.Objetivo(TituloObjetivo(4, "DERRIBAR AL BLINDADO"), "COHETES o CARGAS del Asalto · esquivá el circulo rojo · recargá en las cajas del patio", 1f - frac, ColorDelJefe);
                 var yo = Poseido();
                 if (yo != null && yo.Health.IsAlive)
                 {
@@ -402,7 +402,7 @@ namespace SP.Operacion
             if (cajasDelJefe.Count == 0 && cajasDeCohetes != null)
                 foreach (var t in cajasDeCohetes) if (t != null) { var caja = CajaDeSuministros.Crear(t.position, segundosDeRecargaDeCajas); if (caja != null) caja.UnSoloUso = true; cajasDelJefe.Add(caja); }   // G1 #72: de un solo uso, no reaparecen
             PonerBaliza("BLINDADO", ColorDelJefe, tanque.transform.position, tanque.transform, 3f);
-            Aviso(TanqueJefe.NombreDelJefe + "\nDERRIBALO CON COHETES O CARGAS · RECARGA EN LAS CAJAS");
+            Aviso(TanqueJefe.NombreDelJefe + "\nDERRIBALO CON COHETES O CARGAS · RECARGÁ EN LAS CAJAS");
         }
 
         void AlBajarLaTripulacionDelJefe()
@@ -485,7 +485,7 @@ namespace SP.Operacion
             if (jefe == null || jefe.Vehiculo != tanque) PrepararHuida();
             SaltearJefeYReparacion();
             PonerBaliza("TANQUE", VerdeHuida, tanque.transform.position, tanque.transform, 2.6f);
-            Aviso("BLINDADO REPARADO\nSUBI AL TANQUE CON [E]");
+            Aviso("BLINDADO REPARADO\nSUBÍ AL TANQUE CON [E]");
         }
 
         // Deja hechos el jefe y la reparacion (saltos de prueba, Embarcar() directo, restauraciones): tripulacion enemiga fuera, tanque del jugador.

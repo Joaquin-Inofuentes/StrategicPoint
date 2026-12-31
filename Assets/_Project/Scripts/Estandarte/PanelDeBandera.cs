@@ -31,7 +31,7 @@ namespace SP.Estandarte
             rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one; rt.offsetMin = rt.offsetMax = Vector2.zero;
 
             Texto(panel.transform, font, "CAPTURA LA BANDERA", 34, 0.91f, 860f, Color.white);
-            Texto(panel.transform, font, "Roba su bandera y traela a tu base con la tuya en casa. Si el portador cae, queda en el piso.", 18, 0.84f, 900f, UiKit.TextoSuave);
+            Texto(panel.transform, font, "Robá su bandera y traela a tu base con la tuya en casa. Si el portador cae, queda en el piso.", 18, 0.84f, 900f, UiKit.TextoSuave);
             Opcion(panel, font, 0.74f, () => "MAPA: " + AjustesDeBandera.NombresDeMapa[AjustesDeBandera.Mapa],
                 () => AjustesDeBandera.Mapa = (AjustesDeBandera.Mapa + 1) % AjustesDeBandera.Escenas.Length);
             Opcion(panel, font, 0.645f, () => "CAPTURAS POR RONDA: " + AjustesDeBandera.CapturasPorRonda,

@@ -344,7 +344,7 @@ namespace SP.Operacion
                     // Bug #291: si se llego a Huir sin pasar por el hackeo (partida guardada) la salida se abre igual. Los atajos de prueba (Arrancar) la dejan en
                     // pie: el hackeo la abre con la explosion y las pruebas del tanque y del jefe necesitan el muro como estaba.
                     if (!PartidaGuardada.ModoPrueba || PartidaGuardada.Restaurando) AbrirSalidaNorte(false);
-                    Aviso("DATOS DESCARGADOS\nLA SALIDA NORTE SE ABRIO\nAVANZA AL PATIO: UN BLINDADO ENEMIGO CUSTODIA LA FUGA");
+                    Aviso("DATOS DESCARGADOS\nLA SALIDA NORTE SE ABRIO\nAVANZÁ AL PATIO: UN BLINDADO ENEMIGO CUSTODIA LA FUGA");
                     break;
                 case FaseOperacion.Resistir:
                     if (PuedeUsarLaMansion()) { AbandonarElMando(); IniciarMansion(); break; }   // el asalto a la mansion reemplaza a la defensa de los flancos

@@ -274,21 +274,21 @@ namespace SP.Operacion
                     }
                     ReorientarALosDeLaPlaza(yo);
                     int restan = plazaRestantes + faltan;
-                    if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), $"Plaza: elimina a los enemigos que entran por las calles · {restan} restantes", 0.05f, new Color(1f, 0.55f, 0.25f));
+                    if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), $"Plaza: eliminá a los enemigos que entran por las calles · {restan} restantes", 0.05f, new Color(1f, 0.55f, 0.25f));
                     if (plazaRestantes == 0 && VivosDeLaMansion() + pendientesMansion.Count == 0) AbrirElPorton();   // 'faltan' se calculo antes de spawnear el ultimo
                     break;
                 }
                 case EtapaDeLaMansion.PlantaBaja:
                 {
                     if (!porton) break;
-                    if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), faltan > 0 ? $"Planta baja: limpia el salon · {faltan} enemigos · usa los pilares y el mostrador" : "Planta baja libre: sube por la escalera del noroeste", 0.25f, new Color(1f, 0.55f, 0.25f));
+                    if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), faltan > 0 ? $"Planta baja: limpiá el salon · {faltan} enemigos · usá los pilares y el mostrador" : "Planta baja libre: subí por la escalera del noroeste", 0.25f, new Color(1f, 0.55f, 0.25f));
                     if (G.Dentro(yo.transform.position, 0.5f) && nivel == 0) BalizaDeLaMansion("ESCALERA", new Color(0.35f, 0.8f, 1f), G.EntradaDeTorre(0), 0);
                     if (nivel >= 1) EntrarPrimerPiso();
                     break;
                 }
                 case EtapaDeLaMansion.PrimerPiso:
                 {
-                    if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), faltan > 0 ? $"1.er piso: emboscada · {faltan} enemigos · cada cuarto esconde un grupo" : "1.er piso libre: cruza el pasillo hasta la escalera del sureste", 0.45f, new Color(1f, 0.55f, 0.25f));
+                    if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), faltan > 0 ? $"1.er piso: emboscada · {faltan} enemigos · cada cuarto esconde un grupo" : "1.er piso libre: cruzá el pasillo hasta la escalera del sureste", 0.45f, new Color(1f, 0.55f, 0.25f));
                     if (nivel == 1) BalizaDeLaMansion("ESCALERA", new Color(0.35f, 0.8f, 1f), G.EntradaDeTorre(1), 1);
                     if (nivel >= 2) EntrarSegundoPiso();
                     break;
@@ -300,7 +300,7 @@ namespace SP.Operacion
                     float dCeldas = Plano(yo.transform.position, puertaCeldas).magnitude;
                     if (!MilicianosLiberados)
                     {
-                        if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), faltan > 0 ? $"2.o piso: elimina a la guardia · {faltan} enemigos" : "Llegá a la terminal junto a las celdas del norte y liberá a los milicianos", 0.65f, new Color(1f, 0.55f, 0.25f));
+                        if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), faltan > 0 ? $"2.o piso: eliminá a la guardia · {faltan} enemigos" : "Llegá a la terminal junto a las celdas del norte y liberá a los milicianos", 0.65f, new Color(1f, 0.55f, 0.25f));
                         // Bug #333 ("no puedo interactuar, deberia apretarlo y abrir las carceles"): se abren desde 9 m aunque queden guardias.
                         var posTerminal = PosDeUsoDeLaTerminal;   // #420: la terminal real (contra la pared), no el punto de diseno
                         float dTerminal = Plano(yo.transform.position, posTerminal).magnitude;
@@ -313,7 +313,7 @@ namespace SP.Operacion
                     }
                     else
                     {
-                        if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), "Milicianos liberados: sube a la azotea por la escalera del noreste", 0.78f, new Color(0.45f, 1f, 0.55f));
+                        if (hud != null) hud.Objetivo(TituloObjetivo(5, "TOMAR LA MANSION"), "Milicianos liberados: subí a la azotea por la escalera del noreste", 0.78f, new Color(0.45f, 1f, 0.55f));
                         if (nivel == 2) BalizaDeLaMansion("AZOTEA", new Color(0.35f, 0.8f, 1f), G.EntradaDeTorre(2), 2);
                         if (nivel >= 3) EntrarAzotea();
                     }
@@ -600,7 +600,7 @@ namespace SP.Operacion
             GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.Logro), 0.8f * AudioDirector.GainFor(SfxChannel.Sfx), 1.05f, "Logro");
             GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.ObjetivoCumplido), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1f, "ObjetivoCumplido");
             AlertQueue.Push($"{prisioneros.Count} MILICIANOS LIBERADOS", AlertPriority.Alta, 3.2f);
-            Aviso("MILICIANOS LIBERADOS\nSUBE A LA AZOTEA POR LA ESCALERA NORESTE");
+            Aviso("MILICIANOS LIBERADOS\nSUBÍ A LA AZOTEA POR LA ESCALERA NORESTE");
             prisioneros.Clear();
             SesionLog.Evento("MANSION: milicianos liberados");
         }
@@ -704,7 +704,7 @@ namespace SP.Operacion
             foreach (var s in prisioneros) if (s != null) WorldUiDirector.Revelar(s, 6f);
             segundoIniciado = true;
             ProgramarSpawns(G.EnemigosSegundo, 2, 13f, 25f);
-            Aviso("2.O PISO\nLLEGA A LAS CELDAS DEL NORTE");
+            Aviso("2.O PISO\nLLEGÁ A LAS CELDAS DEL NORTE");
         }
 
         IEnumerator CinematicaDelHelicoptero()
@@ -742,7 +742,7 @@ namespace SP.Operacion
                 LineaHelicoptero, 48f);
             h.LiberarDeLaCinematica();
             tAzotea = 0f;
-            Aviso("DERRIBA AL HELICOPTERO ENEMIGO");
+            Aviso("DERRIBÁ AL HELICOPTERO ENEMIGO");
         }
     }
 }
