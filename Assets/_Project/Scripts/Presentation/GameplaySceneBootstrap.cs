@@ -235,6 +235,7 @@ namespace SP.Presentation
 
         IEnumerator ShowTabHintDelayed()
         {
+            while (SP.Ai.AiBrain.IAPausada) yield return null;   // no encima de la cinematica de apertura
             yield return new WaitForSeconds(3.5f);
             if (PlayerPrefs.GetInt(PrefUsedTab, 0) == 0)
                 ModeToast.Show("[TAB] cambia entre vista en primera persona y vista tactica", 3f);
