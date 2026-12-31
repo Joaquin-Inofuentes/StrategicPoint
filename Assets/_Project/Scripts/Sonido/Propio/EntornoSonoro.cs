@@ -222,12 +222,18 @@ namespace SP.Sonido
         public static int SonadasEn(Entorno e) => cuenta[(int)e];
         public static Entorno UltimoLugar { get; private set; }
 
+        // Afuera solo vuelve el eco de lo que se oye lejos (disparos, explosiones, avisos: alcance de 100 m o mas). Un paso o un
+        // casquillo no rebota en una ladera: medido en la primera grabacion, con todo acompanado salian ~19 colas por segundo.
+        public const float AlcanceConEcoExterior = 100f;
+        public static bool LlevaCola(Entorno lugar, float alcance) => lugar != Entorno.Exterior || alcance >= AlcanceConEcoExterior;
+
         // Para los sonidos sin posicion (modo zombi en primera persona): el lugar es el del oyente.
         public static void AcompanarAlOyente(AudioClip seco, float volumen)
         {
             if (!Activo || !Application.isPlaying) return;
             var cam = SP.Core.CamaraPrincipal.Actual;
-            if (cam != null) Acompanar(seco, cam.transform.position, volumen, 50f, 500f, AudioRolloffMode.Linear);
+            // Alcance corto a proposito: a cielo abierto estos sonidos no llevan eco (ver LlevaCola); bajo techo o adentro, si.
+            if (cam != null) Acompanar(seco, cam.transform.position, volumen, 30f, AlcanceConEcoExterior - 10f, AudioRolloffMode.Linear);
         }
 
         // Lo llama quien reproduce un sonido con posicion (AudioDirector, AudioTotal, voces, zombis): suma la cola del lugar.
@@ -236,6 +242,7 @@ namespace SP.Sonido
             if (!Activo || !Application.isPlaying || seco == null || volumen < VolumenMinimo) return;
             var lugar = De(donde);
             UltimoLugar = lugar;
+            if (!LlevaCola(lugar, max)) return;
             var cola = Cola(seco, lugar);
             if (cola == null) return;
             if (raiz == null)

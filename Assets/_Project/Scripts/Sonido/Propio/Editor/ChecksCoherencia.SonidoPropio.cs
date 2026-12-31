@@ -226,6 +226,11 @@ namespace SP.EditorTools
             if (SonAgudos(cola[Entorno.Exterior], sr) >= SonAgudos(cola[Entorno.Interior], sr)) f.Add("el eco de afuera no llega mas apagado que el de adentro");
             Debug.Log($"[Sonido] colas: caida de 30 dB interior {tI:F2} s, bajo techo {tT:F2} s, exterior {tE:F2} s; agudos interior {SonAgudos(cola[Entorno.Interior], sr):F3}, exterior {SonAgudos(cola[Entorno.Exterior], sr):F3}");
 
+            // Afuera solo llevan eco los sonidos de largo alcance; adentro y bajo techo, todos.
+            if (EntornoSonoro.LlevaCola(Entorno.Exterior, AudioDirector.MaxDistance)) f.Add("un paso a cielo abierto lleva eco lejano");
+            if (!EntornoSonoro.LlevaCola(Entorno.Exterior, PerfilEspacial.Disparo.max) || !EntornoSonoro.LlevaCola(Entorno.Exterior, PerfilEspacial.Explosion.max)) f.Add("un disparo o una explosion afuera no llevan eco");
+            if (!EntornoSonoro.LlevaCola(Entorno.Interior, AudioDirector.MaxDistance) || !EntornoSonoro.LlevaCola(Entorno.BajoTecho, AudioDirector.MaxDistance)) f.Add("un paso bajo techo no lleva cola");
+
             // Con un clip real del banco: una cola por entorno, a media frecuencia, recordada; los largos no llevan.
             var disparo = SonidosPropios.Variante("Shot_Rifle", 1);
             var c1 = EntornoSonoro.Cola(disparo, Entorno.Interior);
