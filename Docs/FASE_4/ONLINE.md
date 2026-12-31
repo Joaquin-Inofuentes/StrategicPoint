@@ -97,6 +97,11 @@ Un mensaje de pocos bytes con un largo de texto inventado hacía que Unity pidie
 ## Sonidos (para el área H)
 Se reemplazan dejando el archivo en `Resources/Audio/Online/`: `invitacion`, `entra`, `sale`, `rechazo`, `empieza`. Mientras no estén suenan otros del juego.
 
+## Portón rápido
+749 comprobaciones de coherencia, 14 rojas: 13 conocidas y `MIL-PRE-COSTO` (2,07 ms contra 2), que la línea base ya describe como dependiente de la máquina. Se corrió antes de los últimos retoques; después se repitieron la suite, F4-I (23 de 23) y los dos guiones con procesos.
+
+La suite queda con **una roja que ya venía en `claude/fase4`**: "Los Transform.Find por nombre no crecen (147 de 143)". Las cuatro de más entraron con 938a4885: dos en `UI/Inicio/Estilo.cs` y dos en `UI/CreditosDeMenu.cs`. No se tocó el tope ni se escondieron.
+
 ## Archivos ajenos tocados
 - `Campana/PantallaDeLibreta.cs`, una línea: con el lobby encima, ESC ya no cierra también la libreta.
 
