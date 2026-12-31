@@ -13,6 +13,10 @@ namespace SP.EditorTools
     {
         const float DtSec = 1f / 30f;
 
+        // Duracion esperada. La lancha: la mitad desde la fase 4 (tramos de 450 m en vez de 900).
+        static float MinimoDe(string id) => id == "lancha" ? 120f : 240f;
+        static float MaximoDe(string id) => id == "lancha" ? 240f : 480f;
+
         static string ConMision<T>(System.Func<T, string> prueba, int semilla = 1234) where T : Secuencia
         {
             var go = new GameObject("Mision");
@@ -60,7 +64,8 @@ namespace SP.EditorTools
             if (s.Caidas > 1) return "demasiado dura para el piloto: " + resumen;
             if (s.PuntoActual != s.PuntosDeControl.Length) return "no paso los puntos de control";
             if (s.Bajas < bajasMinimas) return "casi no hay combate: " + resumen;
-            if (s.Tiempo < 240f || s.Tiempo > 480f) return "duracion fuera de rango: " + resumen;
+            // Fase 4 (pedido D): los tramos de la lancha pasaron a la mitad, asi que su duracion esperada tambien.
+            if (s.Tiempo < MinimoDe(s.Id) || s.Tiempo > MaximoDe(s.Id)) return "duracion fuera de rango: " + resumen;
             return null;
         });
 
@@ -141,7 +146,7 @@ namespace SP.EditorTools
                     s.Paso(c, DtSec);
                 }
                 r = new Corrida { Gana = s.Fase == FaseDeSecuencia.Final, Tiempo = s.Tiempo, Dano = s.DanoRecibido, Caidas = s.Caidas };
-                Debug.Log($"[Secuencias] bot medio {s.Id} semilla {semilla}: gana={r.Gana} tiempo={r.Tiempo:0}s dano={r.Dano:0} caidas={r.Caidas} avance={s.Avance:0}/{s.Meta:0} escolta={s.Escoltado:0}");
+                Debug.Log($"[Secuencias] bot medio {s.Id} semilla {semilla}: gana={r.Gana} tiempo={r.Tiempo:0}s dano={r.Dano:0} caidas={r.Caidas} avance={s.Avance:0}/{s.Meta:0} escolta={s.Escoltado:0} vida={s.Vida:0} bajas={s.Bajas}");
                 return null;
             }, semilla);
             return r;
@@ -180,12 +185,12 @@ namespace SP.EditorTools
             });
         }
 
-        [Coherencia("TOT-SEC-DURACION con el bot medio cada mision dura entre 4 y 8 minutos")]
+        [Coherencia("TOT-SEC-DURACION con el bot medio cada mision dura entre 4 y 8 minutos (la lancha, de tramos a la mitad, entre 2 y 4)")]
         static List<string> SecuenciasDuracion() => DeLasTres((id, c) =>
         {
             float min = c.Min(x => x.Tiempo), max = c.Max(x => x.Tiempo);
             Debug.Log($"[Secuencias] {id} duracion {min:0}-{max:0}s");
-            return min >= 240f && max <= 480f ? null : $"dura {min:0}-{max:0}s";
+            return min >= MinimoDe(id) && max <= MaximoDe(id) ? null : $"dura {min:0}-{max:0}s";
         });
 
         static string SinHacerNada<T>() where T : Secuencia
@@ -515,7 +520,7 @@ namespace SP.EditorTools
             return fallas;
         }
 
-        [Coherencia("TOT-SEC-DURACION-A-FONDO acelerando siempre, cada mision sigue durando entre 4 y 8 minutos y se puede ganar")]
+        [Coherencia("TOT-SEC-DURACION-A-FONDO acelerando siempre, cada mision sigue durando entre 4 y 8 minutos (la lancha entre 2 y 4) y se puede ganar")]
         static List<string> SecuenciasDuracionAFondo()
         {
             var fallas = new List<string>();
@@ -524,7 +529,7 @@ namespace SP.EditorTools
                 var c = Enumerable.Range(100, Semillas).Select(jugar).ToArray();
                 float min = c.Min(x => x.Tiempo), max = c.Max(x => x.Tiempo);
                 Debug.Log($"[Secuencias] {id} a fondo: {min:0}-{max:0}s, gana {c.Count(x => x.Gana)}/{Semillas}, caidas {c.Sum(x => x.Caidas)}");
-                if (min < 240f || max > 480f || c.Any(x => !x.Gana)) fallas.Add($"{id}: dura {min:0}-{max:0}s, gana {c.Count(x => x.Gana)}/{Semillas}");
+                if (min < MinimoDe(id) || max > MaximoDe(id) || c.Any(x => !x.Gana)) fallas.Add($"{id}: dura {min:0}-{max:0}s, gana {c.Count(x => x.Gana)}/{Semillas}");
             }
             return fallas;
         }
