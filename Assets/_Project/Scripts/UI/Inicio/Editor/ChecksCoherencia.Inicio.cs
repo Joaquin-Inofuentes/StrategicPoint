@@ -395,11 +395,18 @@ namespace SP.EditorTools
                             if (ficha == null) { f.Add($"{modo.Id}/{mapa.Id}: no tiene ficha en la pantalla de mapas"); continue; }
                             int hijos = lienzo.childCount;
                             e.Pedido = null; e.Eventos.Clear(); PartidaActual.Olvidar();
+                            // CONTINUAR de zombis (solo se ve si hay partida guardada) retoma el capitulo guardado: esa es su escena y su mapa.
+                            string escenaEsperada = mapa.Escena, mapaEsperado = mapa.Record;
+                            if (modo.Id == "zombis" && mapa.Id == "continuar")
+                            {
+                                int capitulo = SP.Zombis.GuardadoZombi.Leer().capitulo;
+                                escenaEsperada = SP.Zombis.ModoZombi.Escena(capitulo); mapaEsperado = "sal_negra_" + capitulo;
+                            }
                             ficha.Boton.onClick.Invoke();
-                            if (e.Pedido != mapa.Escena) f.Add($"{modo.Id}/{mapa.Id}: tocarlo pidio '{e.Pedido ?? "nada"}' y va directo a {mapa.Escena}");
-                            if (PartidaActual.Modo != modo.Id || PartidaActual.Mapa != mapa.Record) f.Add($"{modo.Id}/{mapa.Id}: la partida quedo como {PartidaActual.Modo}/{PartidaActual.Mapa}");
+                            if (e.Pedido != escenaEsperada) f.Add($"{modo.Id}/{mapa.Id}: tocarlo pidio '{e.Pedido ?? "nada"}' y va directo a {escenaEsperada}");
+                            if (PartidaActual.Modo != modo.Id || PartidaActual.Mapa != mapaEsperado) f.Add($"{modo.Id}/{mapa.Id}: la partida quedo como {PartidaActual.Modo}/{PartidaActual.Mapa}");
                             if (lienzo.childCount != hijos) f.Add($"{modo.Id}/{mapa.Id}: se abrio otra pantalla antes de cargar");
-                            if (!e.Eventos.Contains($"mapa_elegido(modo={modo.Id},mapa={mapa.Record})")) f.Add($"{modo.Id}/{mapa.Id}: no publica mapa_elegido: " + string.Join(" ", e.Eventos));
+                            if (!e.Eventos.Contains($"mapa_elegido(modo={modo.Id},mapa={mapaEsperado})")) f.Add($"{modo.Id}/{mapa.Id}: no publica mapa_elegido: " + string.Join(" ", e.Eventos));
                             // Un segundo toque no carga dos veces.
                             e.Pedido = null;
                             ficha.Boton.onClick.Invoke();
@@ -559,6 +566,8 @@ namespace SP.EditorTools
             foreach (var id in new[] { "cooperativo", "historia", "bestiario", "galerias" })
                 if (CatalogoDeModos.PorId(id) == null || !CatalogoDeModos.PorId(id).EsDeConsulta) f.Add("ya no se llega a la ventana de " + id);
             if (SP.Campana.Libreta.Misiones.Count != CatalogoDeModos.PorId("libreta").Mapas.Length) f.Add("la libreta no lista todas sus misiones");
+            var leer = CatalogoDeModos.PorId("libreta").Opciones.FirstOrDefault(o => o.Id == "leer");
+            if (leer == null || leer.Abierta == null) f.Add("ya no se llega a la libreta en papel (actos y relato de cada mision)");
             var tutorial = CatalogoDeModos.PorId(CatalogoDeModos.IdTutorial);
             if (tutorial == null || tutorial.MapaPorId(CatalogoDeModos.MapaTutorialSimple) == null || tutorial.MapaPorId(CatalogoDeModos.MapaTutorialCompleto) == null) f.Add("faltan el tutorial o el tutorial completo");
 

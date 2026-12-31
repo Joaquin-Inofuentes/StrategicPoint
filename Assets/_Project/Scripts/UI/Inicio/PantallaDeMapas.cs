@@ -32,7 +32,7 @@ namespace SP.UI.Inicio
         readonly List<Button> opciones = new List<Button>();
         readonly List<Text> textosDeOpcion = new List<Text>();
         int porPagina = 1, columnas = 1;
-        bool cargando;
+        bool cargando, ventanaDeOpcion;
 
         public Modo Modo { get; private set; }
         public IReadOnlyList<Ficha> Fichas => fichas;
@@ -240,8 +240,9 @@ namespace SP.UI.Inicio
             string motivo = f.Mapa.MotivoDeBloqueo;
             if (motivo.Length > 0) { ayuda.text = f.Mapa.Nombre + ": " + motivo; ayuda.color = UiKit.Falta; return; }
             cargando = true;
-            MetricasBus.Publicar(EventosDeMetricas.MapaElegido, ("modo", Modo.Id), ("mapa", f.Mapa.Record));
-            if (!CatalogoDeModos.Entrar(Modo, f.Mapa)) { cargando = false; ayuda.text = "No se pudo abrir " + f.Mapa.Nombre; ayuda.color = UiKit.Falta; }
+            if (!CatalogoDeModos.Entrar(Modo, f.Mapa)) { cargando = false; ayuda.text = "No se pudo abrir " + f.Mapa.Nombre; ayuda.color = UiKit.Falta; return; }
+            // El mapa se publica como quedo dicho en PartidaActual (CONTINUAR de zombis lo resuelve al capitulo que retoma).
+            MetricasBus.Publicar(EventosDeMetricas.MapaElegido, ("modo", Modo.Id), ("mapa", PartidaActual.Mapa));
         }
 
         public bool ElegirPorId(string idDeMapa)
@@ -266,6 +267,12 @@ namespace SP.UI.Inicio
             var lienzo = PiezasDeMenu.Lienzo(raiz);
             if ((lienzo - dispuesto).sqrMagnitude > 1f) Disponer(lienzo);
             if (cargando) return;
+            // Una opcion abrio su propia ventana (la libreta en papel): mientras viva, las teclas son de ella; y el cuadro en que se
+            // cierra tampoco cuenta (su ESC no cierra ademas esta pantalla).
+            bool hayVentana = false;
+            foreach (var o in Modo.Opciones) if (o.Abierta != null && o.Abierta()) hayVentana = true;
+            if (hayVentana) { ventanaDeOpcion = true; return; }
+            if (ventanaDeOpcion) { ventanaDeOpcion = false; UiKit.Elegir(opciones.Count > 0 ? opciones[0] : volver); return; }
             if (Atras.Pedido()) { Cerrar(); return; }
             if (Paginas <= 1) return;
             // Paginas con RePag / AvPag o los gatillos de arriba del mando.

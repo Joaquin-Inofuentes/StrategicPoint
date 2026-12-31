@@ -25,7 +25,7 @@ namespace SP.UI.Modos
         Transform contenido;        // todo menos el fondo: se oculta cuando hay una ventana o los mapas encima
         GameObject encima;          // mapas del modo o ventana de un modulo; mientras viva, las tarjetas no se navegan
         bool encimaCierraSola;      // la ventana atiende ESC por su cuenta
-        bool animando;
+        bool animando, cerrando;
         Button ultima, abridor;
         readonly List<Button> tarjetas = new List<Button>();
         readonly List<Text> marcas = new List<Text>();
@@ -68,12 +68,12 @@ namespace SP.UI.Modos
                 p.menu = menu; p.raiz = raiz; p.grupo = go.GetComponent<CanvasGroup>();
                 p.Armar();
             }
-            else if (p.gameObject.activeSelf && p.encima == null && !p.animando) { UiKit.Elegir(p.ultima != null ? p.ultima : p.tarjetas[0]); return p; }
+            else if (p.gameObject.activeSelf && !p.cerrando && p.encima == null && !p.animando) { UiKit.Elegir(p.ultima != null ? p.ultima : p.tarjetas[0]); return p; }
             p.abridor = abridor;
             p.transform.SetAsLastSibling();
             p.grupo.interactable = true;
             p.contenido.gameObject.SetActive(true);
-            p.encima = null; p.animando = false;
+            p.encima = null; p.animando = false; p.cerrando = false;   // si se estaba yendo (fundido de salida), vuelve a entrar
             p.Refrescar();
             p.Disponer(PiezasDeMenu.Lienzo(raiz));
             Transiciones.Aparecer(p.gameObject);
@@ -181,14 +181,15 @@ namespace SP.UI.Modos
         // Un paso atras: a la pantalla inicial.
         public void Cerrar()
         {
-            if (animando || encima != null) return;
+            if (animando || encima != null || cerrando) return;
+            cerrando = true;
             Transiciones.Desaparecer(gameObject);
             UiKit.Elegir(abridor);
         }
 
         void Elegir(Modo modo, Button tarjeta)
         {
-            if (animando || encima != null) return;
+            if (animando || encima != null || cerrando) return;
             if (modo.Id == "galerias" && !SP.Galerias.ListaDeGalerias.Activas) return;   // [sub22] apagadas en CONTENIDO
             ultima = tarjeta;
             GameLog.Line("Se selecciono en MODOS: " + modo.Nombre);
@@ -279,7 +280,7 @@ namespace SP.UI.Modos
         {
             var lienzo = PiezasDeMenu.Lienzo(raiz);
             if ((lienzo - dispuesto).sqrMagnitude > 1f) Disponer(lienzo);
-            if (animando) return;
+            if (animando || cerrando) return;
             if (encima != null)
             {
                 if (encima.activeInHierarchy)

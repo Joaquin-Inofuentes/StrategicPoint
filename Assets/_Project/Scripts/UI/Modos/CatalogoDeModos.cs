@@ -34,6 +34,7 @@ namespace SP.UI.Modos
         public string Id;
         public Func<string> Texto;
         public Action Cambiar;
+        public Func<bool> Abierta;   // la opcion abre una ventana propia: mientras este abierta, la pantalla de mapas no atiende teclas
     }
 
     // Lista unica de modos de la pantalla de seleccion, con sus niveles o mapas. Los ids de modo y de mapa de aca son los que usan
@@ -231,6 +232,19 @@ namespace SP.UI.Modos
             Array.Find(modos, m => m.Id == "campana").Opciones = new[]
             {
                 Op("dificultad", () => "DIFICULTAD DEL NIVEL 1: " + Dificultad.Datos(Dificultad.Actual).Nombre, () => Dificultad.Actual = (NivelDificultad)(((int)Dificultad.Actual + 1) % 3)),
+            };
+            // La libreta en papel (actos, relato de cada mision) se sigue pudiendo leer; empezar una mision desde ahi tambien deja dicha la partida.
+            Array.Find(modos, m => m.Id == "libreta").Opciones = new[]
+            {
+                new Opcion
+                {
+                    Id = "leer", Texto = () => "LEER LA LIBRETA", Abierta = () => SP.Campana.PantallaDeLibreta.Activa != null,
+                    Cambiar = () => SP.Campana.PantallaDeLibreta.Abrir().AlEmpezar = m =>
+                    {
+                        PartidaActual.Elegir("libreta", "mision_" + (m.Numero + 1).ToString("00"));
+                        SP.Campana.MisionActiva.Jugar(m);
+                    },
+                },
             };
             Array.Find(modos, m => m.Id == "puestos").Opciones = new[]
             {
