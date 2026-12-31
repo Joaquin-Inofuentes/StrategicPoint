@@ -13,7 +13,7 @@ namespace SP.Red.Lobby
 
         public NucleoDeLobby(IReloj reloj = null, IdentidadDeCliente yo = null)
         {
-            Lobby = new ControladorDeLobby(reloj ?? new RelojMonotono(), () => Canales.Abrir(), yo ?? IdentidadGuardada.Tomar(), Bus) { AllowInvites = IdentidadGuardada.AllowInvites };
+            Lobby = new ControladorDeLobby(reloj ?? new RelojMonotono(), () => EsPractica ? Canales.Simulada.Conectar() : Canales.Abrir(), yo ?? IdentidadGuardada.Tomar(), Bus) { AllowInvites = IdentidadGuardada.AllowInvites };
             Sala = new SalaDeLobby(Lobby, () => Salas.Servicio, s => Sesion.Abrir(s), Sesion.Cerrar);
         }
 

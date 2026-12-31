@@ -18,6 +18,7 @@ namespace SP.Red.Lobby
 
         readonly Queue<PaqueteDeCanal> entrada = new Queue<PaqueteDeCanal>();
         readonly Dictionary<int, PlayerRef> pares = new Dictionary<int, PlayerRef>();
+        static readonly bool Medir = Array.IndexOf(Environment.GetCommandLineArgs(), "-redmedir") >= 0;
         NetworkRunner runner;
         bool cerrado, dentro;
 
@@ -67,7 +68,11 @@ namespace SP.Red.Lobby
         public void Enviar(int par, byte[] datos)
         {
             if (cerrado || !dentro || runner == null || !runner.IsRunning || !pares.TryGetValue(par, out var p)) return;
-            runner.SendReliableDataToPlayer(p, Clave, datos);
+            // Adelante va mi numero: ver OnReliableDataReceived.
+            var m = new byte[4 + datos.Length];
+            BitConverter.GetBytes(runner.LocalPlayer.PlayerId).CopyTo(m, 0); datos.CopyTo(m, 4);
+            if (Medir) Debug.Log($"[Canal] {runner.LocalPlayer.PlayerId} -> {par} tipo {datos[1]}");
+            runner.SendReliableDataToPlayer(p, Clave, m);
         }
 
         public bool TryRecibir(out PaqueteDeCanal p)
@@ -99,10 +104,15 @@ namespace SP.Red.Lobby
 
         public void OnReliableDataReceived(NetworkRunner r, PlayerRef player, ReliableKey key, ArraySegment<byte> data)
         {
-            if (data.Count > ProtocoloDeLobby.LargoMaximo) return;
-            var copia = new byte[data.Count];
-            Array.Copy(data.Array, data.Offset, copia, 0, data.Count);
-            entrada.Enqueue(new PaqueteDeCanal { Tipo = TipoDeCanal.Datos, De = player.PlayerId, Datos = copia });
+            if (r != runner || data.Count < 6 || data.Count > ProtocoloDeLobby.LargoMaximo + 4) return;
+            int dice = BitConverter.ToInt32(data.Array, data.Offset);
+            if (Medir) Debug.Log($"[Canal] yo {r.LocalPlayer.PlayerId}, segun Fusion de {player.PlayerId}, dice ser {dice}, tipo {data.Array[data.Offset + 5]}");
+            // Medido con Fusion 2.0.12: en modo Shared "player" es el que recibe, no el que manda. Por eso el remitente viaja en el mensaje (y un
+            // cliente modificado podria hacerse pasar por otro: el lobby es para jugar entre conocidos, igual que las partidas).
+            int de = pares.ContainsKey(player.PlayerId) ? player.PlayerId : dice;
+            var copia = new byte[data.Count - 4];
+            Array.Copy(data.Array, data.Offset + 4, copia, 0, copia.Length);
+            entrada.Enqueue(new PaqueteDeCanal { Tipo = TipoDeCanal.Datos, De = de, Datos = copia });
         }
 
         public void OnShutdown(NetworkRunner r, ShutdownReason reason) { if (r == runner && dentro) { dentro = false; Fallar("Se cortó la conexión"); } }
