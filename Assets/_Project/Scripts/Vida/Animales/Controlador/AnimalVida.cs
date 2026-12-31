@@ -60,9 +60,19 @@ namespace SP.Vida.Fauna
             Cuerpo.Posar(SP.Vida.Clips.Quieto, 0f, 0f);
         }
 
-        System.IDisposable oido;
-        void OnEnable() => oido = EventBus.Instance.Subscribe<ShotFiredEvent>(AlDisparo);
-        void OnDisable() { oido?.Dispose(); oido = null; }
+        // Dano en los modos de soldados. La capsula de la fauna de paisaje esta apagada a proposito (ni el apuntado ni la IA la ven), asi que
+        // las balas de Combat/ no la tocan: aca se cruza por cuenta propia el ultimo tiro, el cuchillo y las explosiones, y se usa Health como con
+        // cualquiera. Los zombis sin escuadra siguen por FaunaDeNivel.Tiro (sus supervivientes no son Soldier y no publican estos avisos).
+        public const float AlcanceDeBala = 120f, DanoDeExplosion = 200f, AlcanceDeCuchillo = 2.2f;
+        public const int DanoDeCuchillo = 55;
+        System.IDisposable oido, filo;
+        void OnEnable()
+        {
+            oido = EventBus.Instance.Subscribe<ShotFiredEvent>(AlDisparo);
+            filo = EventBus.Instance.Subscribe<MeleeAttackEvent>(AlCuchillo);
+            Projectile.AlExplotar += AlExplotar;
+        }
+        void OnDisable() { oido?.Dispose(); filo?.Dispose(); oido = filo = null; Projectile.AlExplotar -= AlExplotar; }
 
         void AlDisparo(ShotFiredEvent e)
         {
@@ -70,6 +80,61 @@ namespace SP.Vida.Fauna
             if (quien == null) return;
             var p = quien.transform.position;
             if (SP.Ambiente.Oido.Llega(transform.position, p, OidoDeDisparo)) Estimular(Estimulo.Disparo, p, 1f);
+            var arma = quien.Weapon;
+            if (arma == null) return;
+            var spec = WeaponCatalog.Get(arma.CurrentWeaponKind);
+            if (spec.ExplosionRadius > 0f) return;   // cohetes: lo cobra la explosion
+            if (!Cruza(arma.UltimaBoca, arma.UltimaDireccion, AlcanceDeBala, out var punto) || Tapado(arma.UltimaBoca, punto)) return;
+            origenSusto = p;
+            Vida.TakeDamage(spec.Damage * Mathf.Max(1, spec.Pellets / 2), e.ShooterId);   // de una perdigonada pega la mitad
+        }
+
+        void AlCuchillo(MeleeAttackEvent e)
+        {
+            var quien = ActorRegistry.FindById(e.AttackerId);
+            if (quien == null) return;
+            var desde = quien.transform.position;
+            if (!Cruza(desde, quien.transform.forward, AlcanceDeCuchillo, out _)) return;
+            origenSusto = desde;
+            Vida.TakeDamage(DanoDeCuchillo, e.AttackerId);
+        }
+
+        void AlExplotar(Vector3 punto, float radio, SP.Presentation.TipoDeExplosion tipo)
+        {
+            if (Vida == null || !Vida.IsAlive || radio <= 0f) return;
+            float d = Mathf.Max(0f, Vector3.Distance(punto, transform.TransformPoint(capsula.center)) - capsula.radius);
+            if (d > radio) return;
+            origenSusto = punto;
+            Vida.TakeDamage(Mathf.RoundToInt(DanoDeExplosion * (1f - 0.75f * d / radio)), -1);
+        }
+
+        // El tramo del tiro contra la capsula (aunque este apagada): distancia entre los dos segmentos.
+        public bool Cruza(Vector3 desde, Vector3 direccion, float alcance, out Vector3 punto)
+        {
+            punto = desde;
+            if (Vida == null || !Vida.IsAlive || capsula == null) return false;
+            var centro = transform.TransformPoint(capsula.center);
+            var eje = transform.TransformDirection(capsula.direction == 2 ? Vector3.forward : Vector3.up) * Mathf.Max(0f, capsula.height * 0.5f - capsula.radius);
+            var dir = direccion.normalized;
+            float mejor = float.MaxValue;
+            for (int i = 0; i <= 8; i++)   // nueve puntos del eje alcanzan: el radio es mayor que la separacion
+            {
+                var q = centro + eje * (i / 4f - 1f);
+                float k = Mathf.Clamp(Vector3.Dot(q - desde, dir), 0f, alcance);
+                float d = (desde + dir * k - q).magnitude;
+                if (d < mejor) { mejor = d; punto = desde + dir * k; }
+            }
+            return mejor <= capsula.radius;
+        }
+
+        static readonly RaycastHit[] paredes = new RaycastHit[16];
+        static bool Tapado(Vector3 desde, Vector3 hasta)
+        {
+            var d = hasta - desde;
+            int n = Physics.RaycastNonAlloc(desde, d.normalized, paredes, d.magnitude, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < n; i++)
+                if (paredes[i].collider.GetComponentInParent<AnimalVida>() == null && NavService.BlocksMovement(paredes[i].collider)) return true;
+            return false;
         }
 
         public void Estimular(Estimulo que, Vector3 origen, float intensidad)
