@@ -23,6 +23,7 @@ namespace SP.UI.Lobby
             Ultimo = nombre;
             if (!Application.isPlaying || Application.isBatchMode) return;
             var clip = SP.Core.RecursosCache.Cargar<AudioClip>(Carpeta + nombre);
+            if (clip == null && nombre == Invitacion) clip = SP.Core.RecursosCache.Cargar<AudioClip>("Audio/UI/invitacion");   // el que dejo el area de audio
             if (clip == null) { AudioDirector.PlayUi2D(deRespaldo[nombre], 0.7f); return; }
             if (fuente == null)
             {
