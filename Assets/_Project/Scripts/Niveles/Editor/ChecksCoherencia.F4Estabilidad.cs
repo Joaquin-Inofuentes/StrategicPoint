@@ -133,6 +133,21 @@ namespace SP.EditorTools
             return f;
         }
 
+        // A3: el terreno lejano del Nivel 1 carga (estaba dañado) y se apaga en el navegador y en pantallas tactiles.
+        [Coherencia("F4-A-FONDO")]
+        static List<string> F4Fondo()
+        {
+            var f = new List<string>();
+            if (FondoLejano.SeVe(true, false) || FondoLejano.SeVe(false, true) || !FondoLejano.SeVe(false, false)) f.Add("se apaga donde no corresponde");
+            var escena = UnityEditor.SceneManagement.EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_Gameplay.unity");
+            if (FondoLejano.Aplicar(escena, false) != 1) f.Add("no encuentra el terreno lejano en el Nivel 1");
+            var t = Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include).FirstOrDefault(x => x.name == FondoLejano.Nombre);
+            if (t == null || t.terrainData == null) f.Add("el terreno lejano no tiene datos");
+            else { if (t.enabled) f.Add("no se apago"); if (t.terrainData.treeInstanceCount != 6000) f.Add($"tiene {t.terrainData.treeInstanceCount} arboles"); }
+            UnityEditor.SceneManagement.EditorSceneManager.NewScene(UnityEditor.SceneManagement.NewSceneSetup.EmptyScene);
+            return f;
+        }
+
         // A5: ningun atajo del juego lee Ctrl (el navegador se queda con Ctrl+W, Ctrl+A...). Quedan: borrar palabra al escribir un reporte de
         // bug (edicion de texto, no es un atajo del juego), el cartel de la herramienta de Unity y el dibujo generico de teclas.
         // Rts/ lo cambia el area F: al integrar su rama hay que sacar esa excepcion de aca.
