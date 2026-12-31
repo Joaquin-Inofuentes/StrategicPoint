@@ -122,7 +122,7 @@ namespace SP.Red.Lobby
             if (SoyDuenio && !Red.Lista && !reintentada && Lobby.Conectado)
             {
                 reintentada = true;
-                Lobby.SinCanal = true;
+                Lobby.DejarElCanal();
                 AbrirSala();
                 return;
             }

@@ -326,6 +326,39 @@ namespace SP.EditorTools
             return a.L.Conectado && Lista(a) == "CORA" ? null : "no se recupera: " + Lista(a);
         }
 
+        // Un servicio donde no se puede abrir una sala mientras esta tomado el canal comun (dos conexiones a la vez).
+        sealed class SalasDeAUna : IServicioDeSalas
+        {
+            public RedSimulada Red; public Func<bool> Ocupado; public int Intentos;
+            public bool EsSimulado => true;
+            public ITransporte Unirse(string c) => Red.Unirse(c);
+            public ITransporte Crear() { Intentos++; return Ocupado() ? new NoAbre() : Red.Crear(); }
+            sealed class NoAbre : ITransporte
+            {
+                bool dicho;
+                public bool EsAnfitrion => true; public string Codigo => "AAAAA"; public bool Listo => false;
+                public void Paso(float dt) { } public void Enviar(int par, byte[] d, bool f) { } public void Expulsar(int par) { } public void Cerrar() { }
+                public bool TryRecibir(out Paquete p) { p = new Paquete { Tipo = TipoDePaquete.Fallo, Motivo = "no abre" }; bool hay = !dicho; dicho = true; return hay; }
+            }
+        }
+
+        [Coherencia("F4-I-17 si la sala no abre con el canal comun tomado, se suelta el canal y se prueba una vez mas: queda el codigo; si tampoco, se avisa")]
+        static string LobbyUnaConexion()
+        {
+            var m = new Mesa(); var a = m.Sumar("ANA"); var b = m.Sumar("BETO"); m.Pasar(1);
+            var de = new SalasDeAUna { Red = m.Salas, Ocupado = () => a.L.Conectado };
+            a.S = new SalaDeLobby(a.L, () => de);
+            a.S.Crear(201); m.Pasar(2);
+            if (a.S.Fase != FaseDeSala.Adentro || !a.S.Red.Lista || de.Intentos != 2) return $"no abrio al segundo intento: {a.S.Fase}, {de.Intentos}";
+            if (a.L.Conectado || !a.L.SinCanal || a.L.Lugar != P.IN_ROOM) return "sigue con el canal";
+            b.S.Unirse(a.S.Red.Codigo); m.Pasar(2);
+            var falla = Tiene(a, "ANA", "BETO"); if (falla != null) return falla;
+            a.S.Salir(); m.Pasar(2);
+            if (!a.L.Conectado) return "al cerrar la sala no vuelve al canal";
+            de.Ocupado = () => true; de.Intentos = 0; a.S.Crear(201); m.Pasar(3);
+            return de.Intentos == 2 && a.S.Fase == FaseDeSala.Afuera && a.L.Lugar == P.AVAILABLE && a.S.UltimoAviso == "no abre" ? null : $"si no abre nunca: {de.Intentos} intentos, {a.S.Fase}, '{a.S.UltimoAviso}'";
+        }
+
         [Coherencia("F4-I-16 lo que llega de otra maquina no rompe nada: basura, respuestas ajenas, nombres con etiquetas y codigos inventados")]
         static string LobbyBasura()
         {

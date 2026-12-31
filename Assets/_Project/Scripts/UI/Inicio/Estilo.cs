@@ -22,7 +22,7 @@ namespace SP.UI.Inicio
         public static Sprite Arte(string nombre, float borde = 0f)
         {
             if (cache.TryGetValue(nombre, out var s) && s != null) return s;
-            var t = Resources.Load<Texture2D>("UI/Estilo/" + nombre);
+            var t = SP.Core.RecursosCache.Cargar<Texture2D>("UI/Estilo/" + nombre);
             if (t == null) return null;
             s = Sprite.Create(t, new Rect(0f, 0f, t.width, t.height), new Vector2(0.5f, 0.5f), 100f, 0, SpriteMeshType.FullRect, Vector4.one * borde);
             s.hideFlags = HideFlags.HideAndDontSave;

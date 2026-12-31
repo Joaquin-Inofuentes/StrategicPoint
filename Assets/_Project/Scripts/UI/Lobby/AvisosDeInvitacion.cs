@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.UI;
 using SP.Red.Lobby;
@@ -55,7 +56,7 @@ namespace SP.UI.Lobby
 
         void Sacar(InvitacionEntrante e)
         {
-            var c = carteles.Find(x => x.De == e);
+            var c = carteles.FirstOrDefault(x => x.De == e);
             if (c != null) { c.Saliendo = true; c.Grupo.interactable = c.Grupo.blocksRaycasts = false; }
             Acomodar();
         }

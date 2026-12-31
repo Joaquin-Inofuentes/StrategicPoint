@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Net;
 using System.Net.Sockets;
 
@@ -78,7 +79,7 @@ namespace SP.Red.Lobby
 
         public void Enviar(int par, byte[] datos)
         {
-            var e = enlaces.Find(x => x.Par == par);
+            var e = enlaces.FirstOrDefault(x => x.Par == par);
             if (e == null) return;
             var m = new byte[4 + datos.Length];
             BitConverter.GetBytes(datos.Length).CopyTo(m, 0); datos.CopyTo(m, 4);

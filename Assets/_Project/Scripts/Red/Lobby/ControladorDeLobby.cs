@@ -81,7 +81,8 @@ namespace SP.Red.Lobby
         public bool Inactivo => reloj.Ahora - ultimaActividad > ReglasDeLobby.INACTIVIDAD_SEC;
 
         // El canal cuesta un usuario simultaneo de Photon: solo lo tienen los que pueden ser invitados y el creador de una sala.
-        public bool SinCanal;            // esta sala se maneja solo con el codigo
+        public bool SinCanal { get; private set; }   // esta sala se maneja solo con el codigo
+        public void DejarElCanal() { SinCanal = true; Soltar(); }
         public bool QuiereCanal => !SinCanal && ((Lugar == EstadoDePresencia.AVAILABLE && allowInvites && !Inactivo) || (Lugar == EstadoDePresencia.IN_ROOM && Sala != null && Sala.SoyDuenio));
 
         // ------------------------------------------------------------ canal

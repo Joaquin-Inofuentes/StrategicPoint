@@ -22,7 +22,7 @@ namespace SP.UI.Lobby
         {
             Ultimo = nombre;
             if (!Application.isPlaying || Application.isBatchMode) return;
-            var clip = Resources.Load<AudioClip>(Carpeta + nombre);
+            var clip = SP.Core.RecursosCache.Cargar<AudioClip>(Carpeta + nombre);
             if (clip == null) { AudioDirector.PlayUi2D(deRespaldo[nombre], 0.7f); return; }
             if (fuente == null)
             {

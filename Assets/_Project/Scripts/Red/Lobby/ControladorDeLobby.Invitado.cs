@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace SP.Red.Lobby
 {
@@ -58,7 +59,7 @@ namespace SP.Red.Lobby
 
         void LeerEntrar(int de, int id, string codigo)
         {
-            var e = entrantes.Find(x => x.InviteId == id && x.Par == de && x.Aceptada);
+            var e = entrantes.FirstOrDefault(x => x.InviteId == id && x.Par == de && x.Aceptada);
             if (e == null || CodigoDeSala.Normalizar(codigo).Length != CodigoDeSala.Largo) return;
             entrantes.Remove(e);
             Bus.Publicar(new SeFueLaInvitacion { Invitacion = e, Motivo = "" });
@@ -67,7 +68,7 @@ namespace SP.Red.Lobby
 
         void LeerRetiro(int de, int id, MotivoDeLobby motivo)
         {
-            var e = entrantes.Find(x => x.InviteId == id && x.Par == de);
+            var e = entrantes.FirstOrDefault(x => x.InviteId == id && x.Par == de);
             if (e == null) return;
             Quitar(e, Texto(motivo));
         }
