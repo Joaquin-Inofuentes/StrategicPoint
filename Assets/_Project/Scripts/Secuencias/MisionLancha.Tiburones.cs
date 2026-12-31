@@ -17,9 +17,11 @@ namespace SP.Secuencias
         Blanco NuevoTiburon()
         {
             var t = Piezas.Nodo(raiz, "Tiburon");
-            var cuerpo = PiezasReusadas.Animal(t, "tiburones-01");
-            var luz = Piezas.Bola(t, "Aviso", new Vector3(0f, 3f, 0f), 0.35f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f)).transform;
-            return new Blanco { Tipo = "tiburon", T = t, Centro = new Vector3(0f, 1.1f, 0f), Radio = 1.5f, Vida = 6f, Persistente = true, Mover = MoverTiburon, Dato = new Escualo { Cuerpo = cuerpo, Luz = luz } };
+            var agrandado = Piezas.Nodo(t, "Cuerpo");   // grande a proposito: de lejos lo que se tiene que leer es la aleta
+            var cuerpo = PiezasReusadas.Animal(agrandado, "tiburones-01");
+            agrandado.localScale = Vector3.one * 1.6f;
+            var luz = Piezas.Bola(t, "Aviso", new Vector3(0f, 3.6f, 0f), 0.3f, Piezas.Luz("aviso", new Color(1f, 0.15f, 0.08f), 4f)).transform;
+            return new Blanco { Tipo = "tiburon", T = t, Centro = new Vector3(0f, 1.5f, 0f), Radio = 1.6f, Vida = 6f, Persistente = true, Mover = MoverTiburon, Dato = new Escualo { Cuerpo = cuerpo, Luz = luz } };
         }
 
         // P: etapa (0 ronda, 1 aviso, 2 embestida); Q: tiempo en la etapa; X: linea elegida; Z: distancia adelante; V: ronda.
@@ -37,7 +39,7 @@ namespace SP.Secuencias
         {
             var e = (Escualo)yo.Dato;
             yo.Q += dt;
-            float alto = -1.15f, giro = 180f, picada = 0f;
+            float alto = -1.35f, giro = 180f, picada = 0f;
             if (yo.P == 0f)
             {
                 yo.Z = Mathf.MoveTowards(yo.Z, 30f, 15f * dt);
@@ -55,7 +57,7 @@ namespace SP.Secuencias
             else if (yo.P == 1f)
             {
                 yo.X = Mathf.MoveTowards(yo.X, yo.V.y, 22f * dt);   // se pone en la linea por la que va a venir
-                yo.Z = 28f; alto = -0.8f;
+                yo.Z = 28f; alto = -1.05f;
                 e.Luz.localScale = Vector3.one * (1f + Mathf.PingPong(yo.Edad * 8f, 1f));
                 if (yo.Q >= AvisoDeTiburon * SP.Adaptativa.Adaptacion.Ayuda) { yo.P = 2f; yo.Q = 0f; Embestidas++; }
             }
@@ -63,7 +65,7 @@ namespace SP.Secuencias
             {
                 float k = yo.Q / Embestida;
                 yo.Z = Mathf.Lerp(28f, -9f, k); yo.X = yo.V.y;
-                alto = -0.8f + Mathf.Sin(Mathf.Clamp01(k * 1.15f) * Mathf.PI) * 1.9f;
+                alto = -1.05f + Mathf.Sin(Mathf.Clamp01(k * 1.15f) * Mathf.PI) * 1.9f;
                 picada = Mathf.Lerp(-22f, 30f, k);
                 e.Luz.gameObject.SetActive(k < 0.55f);
                 if (yo.V.x < 100f && yo.Z < 2.5f)
@@ -76,7 +78,7 @@ namespace SP.Secuencias
             }
             yo.T.SetPositionAndRotation(Punto(Avance + yo.Z, yo.X, alto), Quaternion.Euler(picada, giro + RumboDelRio(Avance + yo.Z), 0f));
             e.Cuerpo?.Posar(yo.P == 2f ? SP.Vida.Clips.Atacar : SP.Vida.Clips.Caminar, yo.P == 2f ? yo.Q : yo.Edad, yo.Edad * 5f);
-            if ((int)(yo.Edad * 20f) % 2 == 0) Particula(Punto(Avance + yo.Z + 1.2f, yo.X, 0.05f), 0.25f, 0.8f, 0.45f, Vector3.up * 0.6f, Piezas.Espuma);
+            if ((int)(yo.Edad * 20f) % 2 == 0) Particula(Punto(Avance + yo.Z + 3.4f, yo.X, 0.02f), 0.2f, 0.7f, 0.45f, Vector3.up * 0.6f, Piezas.Espuma);
 
             // Lo que muerde en el camino explota, y la onda es la misma que con un tiro.
             for (int i = 0; i < Blancos.Count; i++)

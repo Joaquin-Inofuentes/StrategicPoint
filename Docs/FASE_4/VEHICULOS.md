@@ -41,3 +41,15 @@ Nuevos en `Secuencias/`: `MisionLancha.{Bombas,Tiburones,Rio}.cs`, `MisionArtill
 Ajeno: `Tutorial/Modos/ModoSecuencias.cs` (textos y pasos). `Secuencia.cs` y `SecuenciaHud.cs` no se tocaron.
 
 Capturas: `capturas/veh_*.jpg`.
+
+## Portón (`porton.sh veh --rapido`)
+Compila; 740 comprobaciones, 15 rojas: 12 conocidas y 3 fuera de la lista. La suite suma otras 2.
+- También fallan en `claude/fase4` sin estos cambios, en esta máquina: `MIL-PRE-COSTO` y `TOT-AMB-COSTO-OLEADA` (tiempos), y en la suite `Resources.Load` en `UI/Inicio/Estilo.cs` y `Transform.Find` (147 de 143).
+- `TOT-HIS-CAMPANA` sí la provoca este cambio: guarda una huella del código de los capítulos, y la lancha y el helicóptero lo son. Hay que correr `JugarCampana` (unos 25 min) con todas las ramas unidas; hacerlo antes no sirve, porque cualquier otra rama vuelve a cambiar la huella.
+
+Después del portón solo cambió el tamaño del tiburón; se repitieron `F4-VEH-*` y `TOT-SEC-*`, todas en verde.
+
+## Sin probar
+- Build WebGL (rendimiento y carga en el navegador).
+- `-secuenciarecorrido` (menú, pausa y resultado con mouse virtual): el archivo no hizo falta tocarlo.
+- La unión con `claude/f4-disparo`.
