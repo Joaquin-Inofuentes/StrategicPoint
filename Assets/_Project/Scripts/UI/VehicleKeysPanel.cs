@@ -146,6 +146,7 @@ namespace SP.UI
 
         public void SetVisible(bool v)
         {
+            v &= !SP.Player.PerfilesEnPantalla.EsTactil;   // con el dedo no hay teclas que guiar
             if (gameObject.activeSelf != v) gameObject.SetActive(v);
         }
 

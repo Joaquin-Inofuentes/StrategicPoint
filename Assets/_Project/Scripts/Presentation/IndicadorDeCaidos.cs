@@ -49,7 +49,7 @@ namespace SP.Presentation
             if (Instancia != null) return Instancia;
             var go = new GameObject("IndicadorDeCaidos", typeof(Canvas), typeof(CanvasScaler));
             var c = go.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 120;
-            var sc = go.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920f, 1080f); sc.matchWidthOrHeight = 0.5f;
+            var sc = go.GetComponent<CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1920f, 1080f));
             Instancia = go.AddComponent<IndicadorDeCaidos>();
             Instancia.lienzo = go.GetComponent<RectTransform>();
             Instancia.fuente = SP.Presentation.FuentesBelicas.Para(0);

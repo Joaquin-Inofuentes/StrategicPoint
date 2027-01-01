@@ -191,7 +191,7 @@ namespace SP.Zombis
         }
 
         protected override void Start()
-        {
+        { SP.Player.PerfilTactil.Sumar(this, "linterna");
             AvisoUnico.Limpiar();   // lo que quedo dicho en el capitulo anterior
             Hud = HudZombi.Crear(camaraDeCine);
             Hud.DejarSoloHistoria();
@@ -355,11 +355,11 @@ namespace SP.Zombis
                 }
             }
             foreach (var s in Nivel.Supervivientes) s.Mostrar(true);
-            Cine.Empezar(guion, final);
+            Cine.Empezar(guion, final); SP.Player.PerfilTactil.Usar(this, "cine");
         }
 
         void AlTerminarCine()
-        {
+        { SP.Player.PerfilTactil.Dejar();
             CopiarAmbiente();
             Parar(false);
             // Aca no se oculta el cuerpo de nadie: la vista a pie va por encima del hombro y al apuntar lo esconde (y lo devuelve) PlayerInputDriver.

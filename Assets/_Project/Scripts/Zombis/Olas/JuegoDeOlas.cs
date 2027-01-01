@@ -52,7 +52,7 @@ namespace SP.Zombis.Olas
             bool automatico = System.Array.IndexOf(args, AutoPartidaOlas.Argumento) >= 0;
             Armar(automatico ? 7 : Sesion.Red != null ? Sesion.Red.Semilla : System.Environment.TickCount & 0x7fffffff);
             if (automatico) gameObject.AddComponent<AutoPartidaOlas>().Iniciar(this, args);
-            else { Cursor.lockState = CursorLockMode.Locked; SP.Presentation.Pausa.Registrar(this); }
+            else { Cursor.lockState = CursorLockMode.Locked; SP.Presentation.Pausa.Registrar(this); SP.Player.PerfilTactil.Usar(this, "zombi"); }
         }
 
         public void Armar(int semilla)

@@ -65,7 +65,7 @@ namespace SP.UI
             var go = new GameObject("MarcaDeImpacto", typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
             if (Application.isPlaying) DontDestroyOnLoad(go);
             var c = go.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 55;
-            var sc = go.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1280, 720); sc.matchWidthOrHeight = 0.5f;
+            var sc = go.GetComponent<CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1280, 720));
             var m = go.AddComponent<MarcaDeImpacto>();
             m.grupo = go.GetComponent<CanvasGroup>(); m.grupo.alpha = 0f; m.grupo.blocksRaycasts = false; m.grupo.interactable = false;
 

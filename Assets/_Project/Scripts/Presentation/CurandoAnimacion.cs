@@ -176,7 +176,7 @@ namespace SP.Presentation
             if (instancia != null) return instancia;
             var go = new GameObject("AvisoCentral", typeof(Canvas), typeof(UnityEngine.UI.CanvasScaler));
             var c = go.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 850;
-            var sc = go.GetComponent<UnityEngine.UI.CanvasScaler>(); sc.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920f, 1080f);
+            var sc = go.GetComponent<UnityEngine.UI.CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1920f, 1080f));
             instancia = go.AddComponent<AvisoCentral>();
             var f = new GameObject("Fondo", typeof(RectTransform), typeof(UnityEngine.UI.Image));
             f.transform.SetParent(go.transform, false);

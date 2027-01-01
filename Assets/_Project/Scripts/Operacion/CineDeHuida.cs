@@ -82,7 +82,7 @@ namespace SP.Operacion
             if (driver != null)
             {
                 if (driver.Rig != null) driver.Rig.ReiniciarZoom();   // R14 (#9): sin zoom de tanque antes de capturar el FOV
-                driver.enabled = false;
+                driver.enabled = false; SP.Player.PerfilTactil.Usar(this, "cine");
                 if (driver.Rig != null) driver.Rig.enabled = false;
             }
             Camara = CamaraPrincipal.Actual;
@@ -118,7 +118,7 @@ namespace SP.Operacion
             RomboVisibilidad.Suprimidos = false;
             if (driver != null)
             {
-                driver.enabled = true;
+                driver.enabled = true; SP.Player.PerfilTactil.Dejar();
                 if (driver.Rig != null) driver.Rig.enabled = true;
             }
             hudGuardado.Devolver();
@@ -158,9 +158,7 @@ namespace SP.Operacion
             cv.renderMode = RenderMode.ScreenSpaceOverlay;
             cv.sortingOrder = 850;
             var sc = lienzo.GetComponent<CanvasScaler>();
-            sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            sc.referenceResolution = new Vector2(1920f, 1080f);
-            sc.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1920f, 1080f));
             var raiz = lienzo.transform;
 
             negro = NuevaImagen(raiz, "Negro", new Color(0f, 0f, 0f, 0f));

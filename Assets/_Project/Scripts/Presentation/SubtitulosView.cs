@@ -58,9 +58,7 @@ namespace SP.Presentation
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 920;
             var cs = go.GetComponent<CanvasScaler>();
-            cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            cs.referenceResolution = new Vector2(1280f, 720f);
-            SP.UI.UiKit.EscaladoSeguro(cs);
+            SP.Core.EscalaDeUi.Aplicar(cs, new Vector2(1280f, 720f));
 
             var caja = new GameObject("Caja", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
             caja.transform.SetParent(go.transform, false);

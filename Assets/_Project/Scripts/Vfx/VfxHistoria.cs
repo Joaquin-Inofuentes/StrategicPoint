@@ -92,9 +92,7 @@ namespace SP.Vfx
             lienzo.renderMode = RenderMode.ScreenSpaceOverlay;
             lienzo.sortingOrder = 1001;   // por encima de la escena (1000)
             var escala = go.AddComponent<CanvasScaler>();
-            escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escala.referenceResolution = new Vector2(1280f, 720f);
-            escala.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(escala, new Vector2(1280f, 720f));
             if (suave == null) suave = Suave();
             for (int i = 0; i < Bandas; i++) { bandas[i] = Pieza("Banda"); bandas[i].sprite = suave; }
             for (int i = 0; i < Motas; i++) motas[i] = Pieza("Mota");

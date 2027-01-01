@@ -31,7 +31,7 @@ namespace SP.Ambiente
             var c = GetComponent<Canvas>();
             c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = camara; c.planeDistance = camara.nearClipPlane + 0.02f; c.sortingOrder = 100;
             var e = GetComponent<CanvasScaler>();
-            e.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; e.referenceResolution = new Vector2(1280f, 720f); e.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(e, new Vector2(1280f, 720f));
             dano = Panel("Dano", new Color(0.7f, 0f, 0f, 0f), Vector2.zero, Vector2.zero);
             velo = Panel("Velo", new Color(0f, 0f, 0f, 0f), Vector2.zero, Vector2.zero);
             foreach (var p in new[] { dano, velo }) { p.rectTransform.anchorMin = Vector2.zero; p.rectTransform.anchorMax = Vector2.one; }

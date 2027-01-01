@@ -63,9 +63,7 @@ namespace SP.UI
             lienzo.renderMode = RenderMode.ScreenSpaceOverlay;
             lienzo.sortingOrder = 60;
             var sc = go.GetComponent<CanvasScaler>();
-            sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            sc.referenceResolution = new Vector2(1920f, 1080f);
-            sc.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1920f, 1080f));
 
             var rp = new GameObject("Panel", typeof(RectTransform), typeof(Image), typeof(VerticalLayoutGroup), typeof(ContentSizeFitter));
             rp.transform.SetParent(go.transform, false);

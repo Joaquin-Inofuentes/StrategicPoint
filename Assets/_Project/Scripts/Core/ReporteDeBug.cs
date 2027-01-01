@@ -199,9 +199,7 @@ namespace SP.Core
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 6500;
             var scaler = raiz.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1280f, 720f);
-            scaler.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(scaler, new Vector2(1280f, 720f));
 
             var velo = Panel(raiz.transform, "Velo", new Color(0f, 0f, 0f, 0.55f));
             Estirar(velo.rectTransform);

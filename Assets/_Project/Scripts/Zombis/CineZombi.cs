@@ -71,7 +71,7 @@ namespace SP.Zombis
             Vector3 pos = Vector3.Lerp(t.Desde, t.Hasta, s);
             camara.transform.SetPositionAndRotation(pos, Quaternion.LookRotation(Vector3.Lerp(t.MiraA, t.MiraB, s) - pos));
             bool primera = !EsFinal && toma == 0;
-            hud.Subtitulo(t.Quien, t.Texto, primera ? HistoriaSalNegra.Titulo + "\n" + nivel.TituloDelCapitulo : "", "Mantené [ESPACIO] para saltar");
+            hud.Subtitulo(t.Quien, t.Texto, primera ? HistoriaSalNegra.Titulo + "\n" + nivel.TituloDelCapitulo : "", SP.Tutorial.TextosTactiles.De("Mantené [ESPACIO] para saltar"));
             hud.Negro(Mathf.Clamp01(1f - Mathf.Min(enToma, t.Segundos - enToma) / 0.4f));
             if (enToma <= 0f) hud.Negro(0f);
         }

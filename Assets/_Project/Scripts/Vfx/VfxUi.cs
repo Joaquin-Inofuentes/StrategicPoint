@@ -29,9 +29,7 @@ namespace SP.Vfx
             Lienzo.renderMode = RenderMode.ScreenSpaceOverlay;
             Lienzo.sortingOrder = 40;
             var escala = gameObject.AddComponent<CanvasScaler>();
-            escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escala.referenceResolution = new Vector2(1920f, 1080f);
-            escala.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(escala, new Vector2(1920f, 1080f));
 
             borde = Imagen("Borde", SpriteDeBorde());
             var r = borde.rectTransform;

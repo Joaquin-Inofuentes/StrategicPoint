@@ -164,7 +164,7 @@ namespace SP.Zombis.Olas
         }
 
         protected override void Start()
-        {
+        { SP.Player.PerfilTactil.Sumar(this, "linterna");
             AvisoUnico.Limpiar();
             Hud = HudDeOlas.Crear(camaraVieja);
             Hud.DejarSoloArena();

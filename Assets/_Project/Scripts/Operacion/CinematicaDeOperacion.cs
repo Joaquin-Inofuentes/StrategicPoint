@@ -121,7 +121,7 @@ namespace SP.Operacion
             if (driver != null)
             {
                 if (driver.Rig != null) driver.Rig.ReiniciarZoom();   // R14 (#9)
-                driver.enabled = false;
+                driver.enabled = false; SP.Player.PerfilTactil.Usar(this, "cine");
                 if (driver.Rig != null) driver.Rig.enabled = false;
             }
             hudGuardado.Guardar(lienzo);
@@ -137,7 +137,7 @@ namespace SP.Operacion
             RomboVisibilidad.Suprimidos = false;
             if (driver != null)
             {
-                driver.enabled = true;
+                driver.enabled = true; SP.Player.PerfilTactil.Dejar();
                 if (driver.Rig != null) { driver.Rig.enabled = true; driver.Rig.ResetPitch(); }   // #53/#54: la mira vuelve nivelada (antes podia arrancar mirando 80 grados al piso con la camara aun en la pose de la cinematica)
             }
             hudGuardado.Devolver();
@@ -233,9 +233,7 @@ namespace SP.Operacion
             cv.renderMode = RenderMode.ScreenSpaceOverlay;
             cv.sortingOrder = 850;       // debajo de la pausa (900) y del texto unico (860): ESC sigue funcionando
             var sc = lienzo.GetComponent<CanvasScaler>();
-            sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            sc.referenceResolution = new Vector2(1920f, 1080f);
-            sc.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1920f, 1080f));
             var raiz = lienzo.transform;
 
             barraArriba = NuevaImagen(raiz, "BarraArriba", Color.black);

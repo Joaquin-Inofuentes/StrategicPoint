@@ -829,7 +829,7 @@ namespace SP.Secuencias
             Armar();
             GameLog.Line("[Secuencia] mision " + Id + " semilla " + Semilla);
             if (Automatico) gameObject.AddComponent<AutoSecuencia>().Iniciar(this);
-            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); SP.Presentation.Pausa.Registrar(this); }
+            else { EmpezarConIntro(); Cursor.lockState = CursorLockMode.Locked; MostrarPrimerosPasos(); SP.Presentation.Pausa.Registrar(this); SP.Player.PerfilTactil.Usar(this, "secuencia"); }
         }
 
         protected virtual void MostrarPrimerosPasos() { }

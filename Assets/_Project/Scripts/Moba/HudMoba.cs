@@ -60,8 +60,7 @@ namespace SP.Moba
             var c = go.GetComponent<Canvas>();
             c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = camara; c.planeDistance = camara.nearClipPlane + 0.3f; c.sortingOrder = 100;
             var e = go.GetComponent<CanvasScaler>();
-            e.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; e.referenceResolution = new Vector2(Ancho, Alto);
-            UiKit.EscaladoSeguro(e);
+            SP.Core.EscalaDeUi.Aplicar(e, new Vector2(Ancho, Alto));
             h.raiz = (RectTransform)go.transform;
             return h;
         }

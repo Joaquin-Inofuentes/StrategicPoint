@@ -58,9 +58,7 @@ namespace SP.Tutorial.Modos
             lienzo.renderMode = RenderMode.ScreenSpaceOverlay;
             lienzo.sortingOrder = 120;
             var escala = GetComponent<CanvasScaler>();
-            escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escala.referenceResolution = new Vector2(1280f, 720f);
-            escala.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(escala, new Vector2(1280f, 720f));
 
             var fondo = new GameObject("Tarjeta", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             fondo.transform.SetParent(transform, false);
@@ -125,8 +123,8 @@ namespace SP.Tutorial.Modos
         {
             var p = Tutorial.Actual;
             cabecera.text = p != null ? $"PRIMEROS PASOS · {Tutorial.Nombre}  {Tutorial.Indice + 1}/{Tutorial.Pasos.Count}" : "PRIMEROS PASOS · " + Tutorial.Nombre;
-            titulo.text = p != null ? p.Titulo : "¡LISTO!";
-            texto.text = p != null ? p.Texto : "YA SABÉS LO BASICO. SE PUEDE REPETIR DESDE CONFIGURACIONES.";
+            titulo.text = p != null ? TextosTactiles.De(p.Titulo) : "¡LISTO!";
+            texto.text = p != null ? TextosTactiles.De(p.Texto) : "YA SABÉS LO BASICO. SE PUEDE REPETIR DESDE CONFIGURACIONES.";
             destello.color = p != null ? new Color(0.30f, 0.85f, 1f) : new Color(0.30f, 0.86f, 0.46f);
             Anclar(cabecera.rectTransform, 12f, 9f, AnchoUtil, 18f);
             Anclar(titulo.rectTransform, 12f, 28f, AnchoUtil, AltoDeTitulo);
@@ -134,7 +132,8 @@ namespace SP.Tutorial.Modos
             float alto = Mathf.Ceil(texto.preferredHeight);
             Anclar(texto.rectTransform, 12f, 56f, AnchoUtil, alto);
             float y = 56f + alto + 8f;
-            bool hay = ArmarTeclas(p != null ? p.Teclas : null);
+            bool hay = ArmarTeclas(p != null ? TextosTactiles.Fichas(p.Teclas) : null);
+            saltar.GetComponentInChildren<Text>(true).text = TextosTactiles.Activo ? "SALTAR" : TextoDeSaltar;
             Anclar(teclas, 12f, y, AnchoUtil, AltoDeTeclas);
             if (hay) y += AltoDeTeclas + 6f;
             saltar.gameObject.SetActive(p != null);

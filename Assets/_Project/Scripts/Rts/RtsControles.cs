@@ -435,7 +435,7 @@ namespace SP.Rts
             float rueda = m.scroll.ReadValue().y;
             if (Mathf.Abs(rueda) > 0.01f) Distancia = Mathf.Clamp(Distancia - Mathf.Sign(rueda) * 4f, 20f, 70f);
             if (m.middleButton.isPressed) { var d = m.delta.ReadValue() * (Distancia / 700f); Foco -= new Vector3(d.x, 0f, d.y); }
-            else if (Application.isFocused && !Application.isEditor && !arrastrando)
+            else if (Application.isFocused && !Application.isEditor && !arrastrando && !SP.Player.PerfilesEnPantalla.EsTactil)
             {
                 float v = Distancia * 1.1f * Time.unscaledDeltaTime;
                 if (p.x <= 2f) Foco.x -= v; else if (p.x >= Screen.width - 3f) Foco.x += v;

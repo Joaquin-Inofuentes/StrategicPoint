@@ -36,7 +36,7 @@ namespace SP.UI.Lobby
             var go = new GameObject("AvisosDeInvitacion", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             go.transform.SetParent(padre, false);
             var c = go.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 850;
-            var s = go.GetComponent<CanvasScaler>(); s.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; s.referenceResolution = PiezasDeMenu.Referencia; s.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            var s = go.GetComponent<CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(s, PiezasDeMenu.Referencia);
             var a = go.AddComponent<AvisosDeInvitacion>();
             a.nucleo = nucleo; a.lienzo = (RectTransform)go.transform;
             nucleo.Bus.Suscribir<LlegoUnaInvitacion>(_ => { SonidosDeLobby.Tocar(SonidosDeLobby.Invitacion); a.Acomodar(); a.Rotular(); });

@@ -157,9 +157,7 @@ namespace SP.Mision
             c.renderMode = RenderMode.ScreenSpaceOverlay;
             c.sortingOrder = 900;
             var sc = lienzo.GetComponent<CanvasScaler>();
-            sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            sc.referenceResolution = new Vector2(1920f, 1080f);
-            sc.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1920f, 1080f));
 
             barraArriba = Rect(lienzo.transform, "BarraArriba", new Vector2(0f, 1f), new Vector2(1f, 1f), Color.black);
             barraAbajo = Rect(lienzo.transform, "BarraAbajo", new Vector2(0f, 0f), new Vector2(1f, 0f), Color.black);
@@ -205,7 +203,7 @@ namespace SP.Mision
             sigRt.pivot = new Vector2(1f, 0f);
             sigRt.anchoredPosition = new Vector2(-40f, 40f);
             sigRt.sizeDelta = new Vector2(600f, 60f);
-            cartelSiguiente.text = "[ESPACIO / CLIC] SIGUIENTE";
+            cartelSiguiente.text = SP.Tutorial.TextosTactiles.De("[ESPACIO / CLIC] SIGUIENTE");
         }
 
         static Image Rect(Transform padre, string nombre, Vector2 aMin, Vector2 aMax, Color color)
@@ -226,7 +224,7 @@ namespace SP.Mision
 
             if (driver != null)
             {
-                driver.enabled = false;
+                driver.enabled = false; SP.Player.PerfilTactil.Usar(this, "cine");
                 if (driver.Rig != null) driver.Rig.enabled = false;
             }
             OcultarHudCompartidoConPausa();
@@ -388,7 +386,7 @@ namespace SP.Mision
             RomboVisibilidad.Suprimidos = false;
             if (driver != null)
             {
-                driver.enabled = true;
+                driver.enabled = true; SP.Player.PerfilTactil.Dejar();
                 if (driver.Rig != null) driver.Rig.enabled = true;
             }
             RestaurarHudOcultado();

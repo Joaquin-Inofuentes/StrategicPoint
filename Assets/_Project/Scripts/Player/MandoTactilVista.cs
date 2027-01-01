@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.UI;
@@ -31,7 +30,7 @@ namespace SP.Player
         bool enVehiculo;
         static bool huboToque;
         static float ultimoToqueReal;
-        static Keyboard tecladoPropio;
+        PerfilesEnPantalla perfiles;
 
         Canvas lienzo;
         RectTransform raiz;
@@ -43,8 +42,6 @@ namespace SP.Player
         readonly List<ToqueTactil> toques = new List<ToqueTactil>();
         readonly HashSet<int> toquesVistos = new HashSet<int>();
         readonly HashSet<int> toquesFugaces = new HashSet<int>();
-        readonly List<RaycastResult> golpes = new List<RaycastResult>();
-        PointerEventData puntero;
 
         static readonly Color ColorFondo = new Color(0.06f, 0.08f, 0.10f, 0.42f), ColorApretado = new Color(1f, 0.82f, 0.22f, 0.62f),
             ColorEncendido = new Color(0.30f, 0.62f, 0.95f, 0.62f), ColorIcono = new Color(1f, 1f, 1f, 0.92f);
@@ -52,7 +49,7 @@ namespace SP.Player
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar()
         {
-            Instancia = null; Forzar = false; huboToque = false; ultimoToqueReal = 0f; DpiDePrueba = 0f; tecladoPropio = null;
+            Instancia = null; Forzar = false; huboToque = false; ultimoToqueReal = 0f; DpiDePrueba = 0f;
             ToquesDePrueba.Clear();
         }
 
@@ -109,8 +106,15 @@ namespace SP.Player
                 tx.horizontalOverflow = HorizontalWrapMode.Overflow; tx.verticalOverflow = VerticalWrapMode.Overflow;
                 rotulos[i] = tx;
             }
+            perfiles = new PerfilesEnPantalla(raiz);
             lienzo.enabled = false;
         }
+
+        // Foco perdido, app en segundo plano: no queda nada apretado.
+        void OnApplicationFocus(bool foco) { if (!foco) SoltarTodo(); }
+        void OnApplicationPause(bool pausa) { if (pausa) SoltarTodo(); }
+
+        void SoltarTodo() { MandoTactil.Soltar(); perfiles?.Soltar(); }
 
         Image Crear(string nombre, Sprite sprite, Color color, Transform padre = null)
         {
@@ -130,9 +134,7 @@ namespace SP.Player
             Vector2 px = lienzo != null ? lienzo.renderingDisplaySize : Vector2.zero;
             if (px.x < 1f || px.y < 1f) px = new Vector2(Screen.width, Screen.height);
             float w = px.x, h = px.y;
-            // El area segura es de la pantalla real; si el lienzo se esta dibujando a otro tamano (capturas) vale el lienzo entero.
-            bool esLaPantalla = Mathf.Abs(w - Screen.width) < 1f && Mathf.Abs(h - Screen.height) < 1f;
-            Rect segura = esLaPantalla ? Screen.safeArea : new Rect(0f, 0f, w, h);
+            Rect segura = SP.Core.EscalaDeUi.ZonaSegura(w, h);
             float dpi = DpiDePrueba > 0f ? DpiDePrueba : Screen.dpi;
             // La escala real del HUD de la partida (su lienzo): con ella se sabe cuanto ocupan las fichas, el arma, el minimapa y el objetivo.
             float hud = 0f;
@@ -152,6 +154,7 @@ namespace SP.Player
                 if (n > 0) soldados = n;
             }
             if (!forzar && Disposicion != null && w == anchoVisto && h == altoVisto && segura == seguraVista && dpi == dpiVisto && Mathf.Abs(hud - hudVisto) < 0.001f && soldados == soldadosVistos) return Disposicion;
+            if (anchoVisto > 0f && (w != anchoVisto || h != altoVisto)) SoltarTodo();   // giro de pantalla
             anchoVisto = w; altoVisto = h; seguraVista = segura; dpiVisto = dpi; hudVisto = hud; soldadosVistos = soldados;
             Disposicion = DisposicionTactil.Calcular(w, h, segura, dpi, hud, soldados);
             Acomodar();
@@ -191,31 +194,43 @@ namespace SP.Player
         {
             LeerDedosReales();
             bool quiere = Forzar || (Touchscreen.current != null && (Application.isMobilePlatform || huboToque));
+            var modo = PerfilTactil.DelModo;
             enVehiculo = false;
-            bool activo = quiere && SeManeja(out enVehiculo);
-            if (!activo)
+            bool aPie = false, tactica = false;
+            if (quiere && modo == null) aPie = SeManeja(out enVehiculo, out tactica);
+            if (quiere && modo != null && Time.timeScale < 0.05f) modo = null;   // en pausa mandan los botones de la interfaz
+            if (!aPie && !tactica && (!quiere || modo == null))
             {
-                if (MandoTactil.Activo || lienzo.enabled) { MandoTactil.Soltar(); MandoTactil.Activo = false; lienzo.enabled = false; }
+                if (MandoTactil.Activo || lienzo.enabled) { SoltarTodo(); MandoTactil.Activo = false; lienzo.enabled = false; }
                 return;
             }
-            // Un telefono no tiene teclado y el jugador corta su Update sin uno: se le da uno vacio (nadie lo apreta).
-            if (Keyboard.current == null && tecladoPropio == null && Application.isPlaying) tecladoPropio = InputSystem.AddDevice<Keyboard>("TecladoDePantallaTactil");
-            MandoTactil.Activo = true;
+            EntradaTactilVirtual.Asegurar();
+            bool campana = aPie && !tactica;
+            if (!campana && MandoTactil.Activo) { MandoTactil.Soltar(); MandoTactil.Activo = false; }
+            if (campana) MandoTactil.Activo = true;
             lienzo.enabled = true;
             var d = Redisponer();
             toques.AddRange(ToquesDePrueba);
-            MandoTactil.Procesar(toques, d, SobreInterfaz, enVehiculo ? MascaraDeVehiculo : MandoTactil.Todos);
-            Pintar();
+            var perfil = modo ?? PerfilTactil.De(tactica ? "tactica" : enVehiculo ? "vehiculo" : "pie");
+            var resto = perfiles.Procesar(perfil, campana ? PerfilTactil.Agregado : null, toques, d, PerfilesEnPantalla.SobreInterfaz);
+            if (campana) MandoTactil.Procesar(resto, d, PerfilesEnPantalla.SobreInterfaz, enVehiculo ? MascaraDeVehiculo : MandoTactil.Todos);
+            // En vehiculo el arrastre tambien apunta la torreta, como el mouse.
+            if (campana && enVehiculo) EntradaTactilVirtual.Girar(MandoTactil.MirarGrados * 7f);
+            EntradaTactilVirtual.Enviar();
+            stickBase.enabled = stickPerilla.enabled = campana || (modo != null && modo.Stick);
+            if (campana) Pintar();
+            else foreach (var f in fondos) f.gameObject.SetActive(false);
         }
 
         // true si el jugador esta manejando a un soldado (a pie) o un vehiculo; en el vehiculo solo valen el stick, USAR (bajarse) y PAUSA.
-        static bool SeManeja(out bool vehiculo)
+        static bool SeManeja(out bool vehiculo, out bool tactica)
         {
-            vehiculo = false;
+            vehiculo = false; tactica = false;
             var drv = PlayerInputDriver.Activo;
             if (drv == null || !drv.enabled || !drv.gameObject.activeInHierarchy || drv.Rig == null || drv.Brain == null || drv.Brain.Current == null) return false;
-            if (drv.Rig.Mode != ControlMode.Fps || drv.IsHandlingDeath) return false;
+            if (drv.IsHandlingDeath) return false;
             vehiculo = drv.CurrentSeat.HasValue;
+            tactica = drv.Rig.Mode != ControlMode.Fps;
             if (drv.PauseRef != null && (drv.PauseRef.IsPaused || drv.PauseRef.IsControlsOverlayOpen)) return false;
             if (drv.Outcome != null && drv.Outcome.IsShowing) return false;
             return true;
@@ -245,27 +260,9 @@ namespace SP.Player
             {
                 // Computadora con pantalla tactil: al volver al teclado o al mouse la capa se va.
                 var kb = Keyboard.current; var m = Mouse.current;
-                if ((kb != null && kb != tecladoPropio && kb.anyKey.wasPressedThisFrame) || (m != null && (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame))) huboToque = false;
+                if (m == EntradaTactilVirtual.Raton) m = null;
+                if ((kb != null && kb != EntradaTactilVirtual.Teclado && kb.anyKey.wasPressedThisFrame) || (m != null && (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame))) huboToque = false;
             }
-        }
-
-        // true si en ese punto hay algo de la interfaz del juego que se toca (un boton, una barra): ese toque es suyo.
-        bool SobreInterfaz(Vector2 pos)
-        {
-            var es = EventSystem.current;
-            if (es == null) return false;
-            if (puntero == null) puntero = new PointerEventData(es);
-            puntero.position = pos;
-            golpes.Clear();
-            es.RaycastAll(puntero, golpes);
-            for (int i = 0; i < golpes.Count; i++)
-            {
-                var go = golpes[i].gameObject;
-                if (go == null) continue;
-                if (ExecuteEvents.GetEventHandler<IPointerClickHandler>(go) != null || ExecuteEvents.GetEventHandler<IPointerDownHandler>(go) != null
-                    || ExecuteEvents.GetEventHandler<IDragHandler>(go) != null) return true;
-            }
-            return false;
         }
 
         void Pintar()
