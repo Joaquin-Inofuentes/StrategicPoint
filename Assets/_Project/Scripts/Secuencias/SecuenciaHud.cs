@@ -75,7 +75,7 @@ namespace SP.Secuencias
             titulo = Texto(cine, 46, new Vector2(0.5f, 0.76f), Vector2.zero, new Vector2(1100f, 70f), new Color(1f, 0.9f, 0.6f));
             quien = Texto(cine, 19, new Vector2(0.5f, 0.127f), Vector2.zero, new Vector2(1000f, 24f), new Color(1f, 0.8f, 0.35f));
             subtitulo = Texto(cine, 22, new Vector2(0.5f, 0.07f), Vector2.zero, new Vector2(1120f, 60f), Color.white);
-            Texto(cine, 15, new Vector2(1f, 0.945f), new Vector2(-190f, 0f), new Vector2(360f, 22f), new Color(1f, 1f, 1f, 0.6f)).text = "Mantené [ESPACIO] para saltar";
+            Texto(cine, 15, new Vector2(1f, 0.945f), new Vector2(-190f, 0f), new Vector2(360f, 22f), new Color(1f, 1f, 1f, 0.6f)).text = SP.Tutorial.TextosTactiles.De("Mantené [ESPACIO] para saltar");
             cine.gameObject.SetActive(false);
         }
 

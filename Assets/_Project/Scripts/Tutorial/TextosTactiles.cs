@@ -101,6 +101,11 @@ namespace SP.Tutorial
             { "¡Vienen enemigos! Apuntá con el mouse", "¡Vienen enemigos! Arrastrá el dedo para apuntar y tocá FUEGO para disparar el cañón." },
             { "Mové el mouse para apuntar el cañón", "Deslizá el dedo hacia los soldados rojos y tocá FUEGO." },
 
+            // ---- avisos de la campana (dicen teclas fuera del tutorial)
+            { "Avanzá con [WASD] y dispará con clic izquierdo", "Avanzá con el stick y dispará con el botón FUEGO" },
+            { "Mantené [ESPACIO] para saltar", "Mantené SALTAR para saltarla" },
+            { "[ESPACIO / CLIC] SIGUIENTE", "TOCÁ SIGUIENTE" },
+
             // ---- primeros pasos de cada modo
             { "CLIC SOBRE UNO, O F1", "MANTENÉ SELECCIONAR Y TOCÁ UNO, O TOCÁ OBRERO." },
             { "CON EL OBRERO ELEGIDO, CLIC DERECHO", "CON EL OBRERO ELEGIDO, TOCÁ UNA VETA DE COMBUSTIBLE." },

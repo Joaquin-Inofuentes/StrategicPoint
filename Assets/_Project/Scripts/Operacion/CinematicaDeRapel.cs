@@ -143,7 +143,7 @@ namespace SP.Operacion
             if (driver != null)
             {
                 if (driver.Rig != null) driver.Rig.ReiniciarZoom();   // R14 (#9)
-                driver.enabled = false;
+                driver.enabled = false; SP.Player.PerfilTactil.Usar(this, "cine");
                 if (driver.Rig != null) driver.Rig.enabled = false;
             }
             hudGuardado.Guardar(lienzo);
@@ -158,7 +158,7 @@ namespace SP.Operacion
             RomboVisibilidad.Suprimidos = false;
             if (driver != null)
             {
-                driver.enabled = true;
+                driver.enabled = true; SP.Player.PerfilTactil.Dejar();
                 if (driver.Rig != null) { driver.Rig.enabled = true; driver.Rig.ResetPitch(); }   // #53/#54: la mira vuelve nivelada (antes podia arrancar mirando 80 grados al piso con la camara aun en la pose de la cinematica)
             }
             hudGuardado.Devolver();

@@ -90,6 +90,8 @@ namespace SP.Player
                     Arma("zombi", A("USAR", LugarTactil.Interactuar, KeyBindings.Interactuar), A("RECARGA", LugarTactil.Recargar, KeyBindings.Recargar),
                         T("SALTAR", LugarTactil.Saltar, Key.Space), T("EMPUJAR", LugarTactil.Cuchillo, Key.V), T("HABILIDAD", LugarTactil.Granada, Key.Q),
                         T("LINTERNA", LugarTactil.Agachar, Key.F)),
+                    // Cinematicas de la campana: pasar de plano o saltarla.
+                    new PerfilTactil { Id = "cine", Botones = new[] { M("SIGUIENTE", LugarTactil.Disparar, MouseButton.Left), T("SALTAR", LugarTactil.Saltar, Key.Space) } },
                     Arma("secuencia", T("SALTAR", LugarTactil.Saltar, Key.Space)),
                     new PerfilTactil
                     {
@@ -118,6 +120,7 @@ namespace SP.Player
         public static PerfilTactil DelModo => duenio != null ? propio : null;
         public static PerfilTactil Agregado => duenioAgregado != null ? agregado : null;
         public static void Usar(Component c, string id) { duenio = c; propio = De(id); Avisar(); }
+        public static void Dejar() { duenio = null; propio = null; }
         public static void Sumar(Component c, string id) { duenioAgregado = c; agregado = De(id); }
         static void Avisar() { if (Application.isPlaying && Touchscreen.current != null) MandoTactilVista.Asegurar(); }
 

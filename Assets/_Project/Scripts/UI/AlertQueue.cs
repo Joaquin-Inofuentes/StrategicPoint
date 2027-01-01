@@ -85,7 +85,8 @@ namespace SP.UI
         }
 
         public static void Push(string message, AlertPriority priority, float seconds)
-            { message = NombresVisibles.Limpiar(message); SP.Sonido.Voz.Dialogo.Decir(message); PushAt(message, priority, seconds, Now()); }
+            {
+            message = SP.Tutorial.TextosTactiles.De(message); message = NombresVisibles.Limpiar(message); SP.Sonido.Voz.Dialogo.Decir(message); PushAt(message, priority, seconds, Now()); }
 
         // Version con reloj explicito. Existe SOLO para poder ejercitar la
         // cola sin escena y sin depender de Time.unscaledTime, que en modo
