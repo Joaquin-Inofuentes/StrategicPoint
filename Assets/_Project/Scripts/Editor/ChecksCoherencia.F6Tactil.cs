@@ -110,8 +110,8 @@ namespace SP.EditorTools
             var malo = new System.Text.RegularExpressions.Regex(@"MOUSE|mouse|[Cc]lic|CLIC|\[[A-Z0-9]\]|\bTAB\b|SHIFT|[Tt]ecla|WASD|W A S D");
             foreach (var v in TextosTactiles.Voces) if (malo.IsMatch(v)) f.Add("texto tactil con teclas: " + v);
             // el tutorial completo: cada frase de sus pasos, ya traducida
-            foreach (var archivo in new[] { "TutorialManager.cs", "TutorialManager.Simple.cs" })
-                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText("Assets/_Project/Scripts/Tutorial/" + archivo), "\"((?:[^\"\\\\]|\\\\.)*)\""))
+            foreach (var archivo in System.IO.Directory.GetFiles("Assets/_Project/Scripts/Tutorial", "TutorialManager*.cs"))
+                foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(System.IO.File.ReadAllText(archivo), "\"((?:[^\"\\\\]|\\\\.)*)\""))
                 {
                     var t = TextosTactiles.Buscar(m.Groups[1].Value);
                     if (m.Groups[1].Value.Length > 12 && malo.IsMatch(m.Groups[1].Value) && malo.IsMatch(t) && m.Groups[1].Value.Contains(" ") && !m.Groups[1].Value.Contains("{") && !m.Groups[1].Value.Contains("Teclas") && !f.Contains("sin traducir: " + t)) f.Add("sin traducir: " + t);

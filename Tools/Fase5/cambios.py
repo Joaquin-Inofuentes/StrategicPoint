@@ -66,6 +66,8 @@ def revisar(base):
                 ahora[t] |= s
     for t in sorted(antes):
         menos, mas = antes[t] - ahora.get(t, set()), ahora.get(t, set()) - antes[t]
+        # Al fusionar un partial desaparece su declaracion sin base; vale si la declaracion con base sigue igual.
+        menos -= {x for x in menos if x.startswith("declara ") and any(y.startswith(x + " : ") for y in ahora.get(t, ()))}
         for signo, s in (("falta", menos), ("sobra", mas)):
             fallas += ["%s %s en %s" % (signo, x, t) for x in sorted(s)]
     mov = contar_movidas(quitadas, puestas)
