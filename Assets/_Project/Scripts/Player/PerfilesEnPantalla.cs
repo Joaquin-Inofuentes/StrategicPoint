@@ -66,7 +66,7 @@ namespace SP.Player
             if (agregado == null) return resto;
             extra.Acomodar(agregado, d);
             // La fila del agregado va un renglon mas abajo que la del perfil.
-            extra.Bajar(2.3f * d.Diametro);
+            extra.Bajar(1.15f * d.Diametro);
             resto = extra.Mando.Procesar(resto, d, sobreInterfaz, Time.unscaledTime);
             extra.Pintar();
             return resto;

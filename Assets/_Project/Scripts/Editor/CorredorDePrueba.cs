@@ -27,6 +27,7 @@ namespace SP.EditorTools
         public static void Lanzar(string escena, string clase, string metodo, string carpeta)
         {
             SessionState.SetString(Clave, clase + "|" + metodo + "|" + carpeta);
+            if (Directory.Exists(Salida)) Directory.Delete(Salida, true);
             EditorSceneManager.OpenScene(escena);
             EditorApplication.isPlaying = true;
         }
