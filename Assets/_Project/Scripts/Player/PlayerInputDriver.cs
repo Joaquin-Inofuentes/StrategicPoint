@@ -137,192 +137,14 @@ namespace SP.Player
         const bool AnillosDeApuntado = false;
         static readonly Color AimRingColor = new Color(0.85f, 0.88f, 0.95f);
 
-        // Cubo pegado a la cámara (no al cuerpo): así se ve en primera
-        // persona el arma equipada apuntando siempre hacia donde mirás,
-        // con su propia forma/color según qué arma tenés en mano.
-        GameObject weaponViewmodel;
-        Renderer weaponViewmodelRenderer;
-
-        // Retroceso visual del arma al disparar: sin esto el viewmodel
-        // queda perfectamente inmovil pase lo que pase, y disparar se
-        // siente como apretar un boton en vez de usar un arma. recoilKick
-        // arranca en 1 en cada disparo y decae hacia 0; el desplazamiento
-        // real se aplica en Z (hacia la camara) en UpdateWeaponViewmodel.
-        float recoilKick;
-        float emptyClickCooldown;
         // MDA: un clic corto dado durante la cadencia o justo al terminar la recarga no se pierde.
         public const float MemoriaDeDisparo = 0.18f;
-        float disparoPedidoHasta;
         IDisposable shotSub;
 
-        void OnShotFiredForRecoil(ShotFiredEvent evt)
-        {
-            if (Brain == null || Brain.Current == null || evt.ShooterId != Brain.Current.Id) return;
-            recoilKick = 1f;
-            // Culatazo real de camara, no solo del cubo del arma: sube la
-            // mira un poco con cada disparo y se recupera sola. La
-            // magnitud depende del arma (Heavy patea mas que Pistol),
-            // igual que ya varia el retroceso del viewmodel via
-            // WeaponCatalog.
-            var spec = WeaponCatalog.Get(Brain.Current.Weapon.CurrentWeaponKind);
-            // El daño ya varia por arma en el catalogo (Heavy pega mas
-            // fuerte que Pistol): un proxy razonable de "cuanto empuja"
-            // sin sumar un campo de recoil nuevo al catalogo.
-            float kickDeg = Mathf.Clamp(spec.Damage * 0.025f, 0.6f, 3f);
-            // Ronda 13 (punto 10): apuntando el retroceso de camara baja a un 40 % (la mira "se planta").
-            kickDeg *= Mathf.Lerp(1f, 0.4f, Brain.Current.Weapon.Apuntado01);
-            Rig.KickRecoil(kickDeg);
-            // Francotirador con la mira puesta: el zoom rebota (se acerca, vuelve hacia atras y adelante y asienta en medio segundo).
-            if (Brain.Current.Weapon.CurrentWeaponKind == WeaponKind.Sniper && Rig.EstaConZoom) Rig.RebotarZoom();
-        }
+        void OnShotFiredForRecoil(ShotFiredEvent evt) => PartesDeAPie.Arma.OnShotFiredForRecoil(evt);
+        void UpdateWeaponViewmodel(WeaponHolder weapon) => PartesDeAPie.Arma.UpdateWeaponViewmodel(weapon);
+        GameObject weaponViewmodel => PartesDeAPie.Arma.weaponViewmodel;
 
-        void UpdateWeaponViewmodel(WeaponHolder weapon)
-        {
-            if (Rig == null || Rig.Cam == null || weapon == null) return;
-
-            if (weaponViewmodel == null)
-            {
-                weaponViewmodel = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                weaponViewmodel.name = "WeaponViewmodel";
-                var col = weaponViewmodel.GetComponent<Collider>();
-                if (col != null) { if (Application.isPlaying) SP.Core.Decorado.SinColision(col); else DestroyImmediate(col); }
-                weaponViewmodel.transform.SetParent(Rig.Cam.transform, false);
-                // Un poco más lejos y más grande que el cubo del cuerpo: tan
-                // cerca de la cámara y tan fino, casi no se veía (se perdía
-                // contra el cielo, muy parecido de color). Corrido del
-                // rincón inferior derecho, que es donde vive el HUD del
-                // arma (le tapaba el viewmodel por encima).
-                weaponViewmodel.transform.localPosition = new Vector3(0.28f, -0.22f, 0.65f);
-                weaponViewmodel.transform.localRotation = Quaternion.identity;
-                weaponViewmodelRenderer = weaponViewmodel.GetComponent<MeshRenderer>();
-                // Unlit a propósito: con el shader Lit, bajo la luz plana de
-                // la escena, un color como el del Rifle (celeste grisáceo)
-                // queda casi idéntico al cielo de fondo y el cubo desaparece
-                // a simple vista aunque esté perfectamente ubicado y activo.
-                // Unlit + oscurecido garantiza contraste sin depender de la
-                // iluminación de la escena.
-                weaponViewmodelRenderer.sharedMaterial = SP.Presentation.SafeMaterial.Create(Color.white);
-
-                // Del plan del usuario: "Al hacer zoom debe poner el arma
-                // adelante de todo".
-                //
-                // El viewmodel cuelga de la camara a 0,65 m y mide 0,22 de
-                // largo, o sea que su cara delantera queda a ~0,76 m. El
-                // jugador puede pegarse a una pared hasta ~0,5 m de la
-                // camara, asi que el arma queda literalmente DENTRO de la
-                // pared: mismo buffer de profundidad que el mundo, la
-                // pared gana, y el arma desaparece. Comprobado con una
-                // captura contra el Muro: la pantalla entera es pared y no
-                // se ve nada del arma.
-                //
-                // Un arma en primera persona no es geometria del mundo: es
-                // parte de la interfaz. Se dibuja SIEMPRE por delante
-                // (ZTest Always) y despues de toda la geometria opaca, que
-                // es lo que hace cualquier shooter y lo que pide el plan.
-                // El shader propio es la parte que de verdad lo arregla.
-                // Probe primero con renderQueue = Overlay sobre URP/Lit y NO
-                // alcanza: la cola cambia el orden de dibujado, no el test
-                // de profundidad, asi que la pared se dibuja antes, escribe
-                // su profundidad y el arma se descarta igual. Y URP/Lit ni
-                // siquiera expone _ZTest (verificado con HasProperty), asi
-                // que forzarlo por material era una llamada que no hacia
-                // nada. Ver Assets/_Project/Shaders/ArmaEnPrimeraPersona.
-                var shaderArma = Shader.Find("SP/ArmaEnPrimeraPersona");
-                if (shaderArma != null)
-                {
-                    var matArma = new Material(shaderArma);
-                    matArma.hideFlags = HideFlags.HideAndDontSave;
-                    // Transparent y no Overlay: con Overlay el arma se
-                    // dibujaba TAMBIEN por encima del HUD y tapaba la barra
-                    // de vida. Alcanza con quedar despues de la geometria
-                    // opaca; el ZTest Always del shader es lo que la saca
-                    // de adentro de la pared.
-                    matArma.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
-                    weaponViewmodelRenderer.sharedMaterial = matArma;
-                }
-            }
-
-            weaponViewmodel.SetActive(true);
-            // Pedido explicito: "hay un cubito a la derecha, quitalo, ya
-            // no debe verse -- ahora el arma esta sobre el soldado". Este
-            // cubo nacio para representar el arma en primera persona
-            // cuando el cuerpo no tenia un arma real colgada de la mano.
-            // Ahora que ArmaEnLaMano cuelga el modelo real del hueso (ver
-            // ArmaEnLaMano.Colgar) y la camara sigue por encima del
-            // hombro (FollowOverShoulder, no un ojo en primera persona
-            // pura), el jugador ya ve el arma real sobre el cuerpo del
-            // soldado -- este segundo cubo de color solido pegado a la
-            // camara quedo como un duplicado sin textura, siempre visible
-            // en la esquina inferior derecha. Se sigue actualizando su
-            // transform (retroceso, encuadre al apuntar) porque
-            // MiraOptica.Asegurar cuelga el tubo de la mira de este mismo
-            // transform -- solo se apaga lo que se DIBUJA de el.
-            if (weaponViewmodelRenderer != null) weaponViewmodelRenderer.enabled = false;
-            var spec = WeaponCatalog.Get(weapon.CurrentWeaponKind);
-            // OJO: escalar spec.VisualScale (pensado para el cuerpo, con
-            // el largo del cañón en Z) de golpe x2/x4 y ubicarlo a solo
-            // 0.55-0.7 de la cámara hacía que la mitad del cubo en Z
-            // quedara DETRÁS del punto focal de la cámara (near clip
-            // 0.3), y ese cruce lo dejaba totalmente fuera del frustum:
-            // por eso no se veía pese a estar activo, bien coloreado y
-            // "dentro de cámara" según todo diagnóstico salvo la
-            // profundidad real. Ancho/alto escalan con el arma pero la
-            // profundidad se cablea fija y chica, y la distancia a la
-            // cámara se aleja lo suficiente como para dejar margen real
-            // delante del near clip.
-            // Primer intento (0.18-0.35 de ancho) resultó gigante: tapaba
-            // media pantalla en las capturas reales del demo. Un arma en
-            // primera persona debe leerse como un detalle en la esquina,
-            // no como una pared — bajado a un rango bien chico.
-            float widthHeight = Mathf.Clamp(spec.VisualScale.x * 1.1f, 0.08f, 0.15f);
-            const float depth = 0.22f;
-            weaponViewmodel.transform.localScale = new Vector3(widthHeight, widthHeight, depth);
-            weaponViewmodelRenderer.sharedMaterial.color = Color.Lerp(spec.Color, Color.black, 0.4f);
-
-            // El retroceso decae rapido (recupera en ~0.12s) y empuja el
-            // arma hacia la camara (Z local mas chico) y un poco hacia
-            // arriba, volviendo sola a su lugar -- un punch, no un lerp
-            // parejo, para que se note el golpe del disparo.
-            recoilKick = Mathf.MoveTowards(recoilKick, 0f, Time.deltaTime * 8f);
-            const float maxKickZ = 0.09f;
-            const float maxKickY = 0.03f;
-
-            // BUG REAL encontrado al medir la optica: apuntando, el arma se
-            // iba FUERA DE PANTALLA. Cuelga en x=0,28 con z=0,65, o sea a
-            // 22 grados del eje; con el FOV de cadera (60 vertical) eso cae
-            // adentro, pero el zoom lo baja a 25 y el medio ancho horizontal
-            // pasa a ~22 grados. Medido: viewport x = 1,88, casi el doble
-            // del borde derecho. El arreglo anterior la puso por delante de
-            // las paredes, pero seguia saliendose del encuadre justo al
-            // apuntar -- y una mira invisible cuando se usa no sirve.
-            //
-            // Apuntando, el arma se centra, que es ademas lo que hace
-            // cualquier shooter: la optica queda sobre el eje de la camara.
-            apuntadoVisual = Mathf.MoveTowards(apuntadoVisual,
-                Rig.EstaConZoom ? 1f : 0f, Time.deltaTime * 8f);
-            var desdeLaCadera = new Vector3(0.28f, -0.22f, 0.65f);
-            // La y de apuntado sube el arma hasta que el tubo de la optica
-            // queda en el centro exacto de la pantalla.
-            var apuntando = new Vector3(0f, -0.135f, 0.62f);
-            var baseDelArma = Vector3.Lerp(desdeLaCadera, apuntando, apuntadoVisual);
-
-            weaponViewmodel.transform.localPosition = new Vector3(
-                baseDelArma.x,
-                baseDelArma.y + maxKickY * recoilKick,
-                baseDelArma.z - maxKickZ * recoilKick);
-
-            // La optica (H1). El zoom que ya existia angosta el FOV de la
-            // camara principal, o sea que acerca TODA la pantalla; una mira
-            // de verdad amplia solo lo que se ve por el tubo. Ver
-            // SP.Presentation.MiraOptica.
-            if (Mira == null) Mira = MiraOptica.Asegurar(Rig.Cam.transform, weaponViewmodel.transform);
-            if (Mira != null)
-            {
-                if (Mira.Forma != weapon.CurrentWeaponKind) Mira.Configurar(weapon.CurrentWeaponKind);
-                Mira.Seguir(Rig.Cam, Rig.FovObjetivo);
-                Mira.Mostrar(false);   // reemplazada por MirillaView (zoom real + reticula nitida)
-            }
-        }
 
         AimResult ultimoResultadoDeMira;
         public AimResult UltimaMira => ultimoResultadoDeMira;
@@ -333,7 +155,7 @@ namespace SP.Player
         // La carga de demolicion del asalto usa el mismo anillo que el revivir.
         public bool DemolicionEnCurso { get; set; }
         public void MostrarProgresoDemolicion(float f01) => MostrarCirculoRevivir(Mathf.Clamp01(f01));
-        public void OcultarProgresoDemolicion() { if (circuloRevivir != null) circuloRevivir.SetVisible(false); }
+        public void OcultarProgresoDemolicion() => PartesDeAPie.Revivir.OcultarCirculo();
 
         // Zoom real y reticula del arma equipada (ver UI/MirillaView).
         bool saltandoAntes;
@@ -353,125 +175,16 @@ namespace SP.Player
         // Granada de mano [G]: se MANTIENE para ver la curva y el radio de la explosion, se SUELTA
         // para lanzarla. El clic derecho o [Esc] la guarda de nuevo sin gastarla.
         // ------------------------------------------------------------------
-        bool granadaApuntando;
-        public bool GranadaApuntando => granadaApuntando;
+        public bool GranadaApuntando => PartesDeAPie.Granada.GranadaApuntando;
         public int GranadasLanzadasPorElJugador { get; private set; }
 
-        Vector3 OrigenDeGranada(Soldier yo) => yo.transform.position + Vector3.up * 0.55f + yo.transform.forward * 0.55f + yo.transform.right * 0.2f;
+        void ActualizarGranada(Keyboard kb, Ray ray, AimResult result) => PartesDeAPie.Granada.ActualizarGranada(kb, ray, result);
 
-        Vector3 PuntoDeGranada(Ray ray, AimResult result, Vector3 origen)
-        {
-            Vector3 punto = result.Type != AimTargetType.None ? result.Point : ray.origin + ray.direction * Granada.AlcanceMaximo;
-            var plano = new Vector3(punto.x - origen.x, 0f, punto.z - origen.z);
-            if (plano.magnitude > Granada.AlcanceMaximo)
-            {
-                plano = plano.normalized * Granada.AlcanceMaximo;
-                punto = new Vector3(origen.x + plano.x, punto.y, origen.z + plano.z);
-            }
-            return punto;
-        }
-
-        void CancelarGranada()
-        {
-            if (!granadaApuntando) return;
-            granadaApuntando = false;
-            TrayectoriaGranadaView.Asegurar().Ocultar();
-        }
-
-        void ActualizarGranada(Keyboard kb, Ray ray, AimResult result)
-        {
-            // Solo en Play: la vista previa crea objetos y en Edit mode (la suite headless) quedarian sueltos.
-            if (!Application.isPlaying) return;
-            var yo = Brain.Current;
-            var vista = TrayectoriaGranadaView.Asegurar();
-            bool bloqueado = TorretaFijaActiva || (OrdenesMenu != null && OrdenesMenu.Abierto) || yo == null || yo.Weapon == null;
-            if (bloqueado) { CancelarGranada(); return; }
-
-            bool apretada = KeyBindings.IsPressed(KeyBindings.Granada);   // tecla o boton GRANADA de la pantalla tactil
-
-            if (!granadaApuntando && KeyBindings.WasPressed(KeyBindings.Granada))
-            {
-                if (yo.Weapon.Granadas <= 0)
-                {
-                    Feedback.Accion(SfxKind.EmptyClick, "SIN GRANADAS", yo.transform.position, Feedback.Warn, aviso: true, pulso: false, volumen: 0.6f);
-                    return;
-                }
-                granadaApuntando = true;
-                Feedback.Accion(SfxKind.GrenadePin, "GRANADA LISTA · SOLTÁ [G] PARA LANZAR", yo.transform.position, Feedback.Warn, aviso: true, pulso: true, volumen: 0.8f);
-            }
-            if (!granadaApuntando) return;
-
-            var mouse = Mouse.current;
-            if (kb.escapeKey.wasPressedThisFrame || (mouse != null && mouse.rightButton.wasPressedThisFrame))
-            {
-                CancelarGranada();
-                Feedback.Accion(SfxKind.RadialCancel, "GRANADA GUARDADA", yo.transform.position, Feedback.Info, aviso: true, pulso: false, volumen: 0.5f);
-                return;
-            }
-
-            var origen = OrigenDeGranada(yo);
-            var v = Granada.VelocidadHacia(origen, PuntoDeGranada(ray, result, origen));
-            vista.Mostrar(origen, v, yo.transform);
-            if (apretada) return;
-
-            // Soltada: se lanza.
-            CancelarGranada();
-            if (!yo.Weapon.ConsumirGranada()) return;
-            Granada.Lanzar(origen, v, yo);
-            GranadasLanzadasPorElJugador++;
-            Feedback.Visual($"GRANADA · QUEDAN {yo.Weapon.Granadas}", yo.transform.position, Feedback.Warn, aviso: true, pulso: false);
-            Rig.KickDirectional(-yo.transform.forward, 0.06f);
-        }
-
-        void ActualizarMirilla(AimResult result)
-        {
-            if (Brain.Current == null || Rig == null) return;
-            var spec = WeaponCatalog.Get(Brain.Current.Weapon.CurrentWeaponKind);
-            Rig.SetZoomFactor(spec.ZoomFactor);
-            var canvasRoot = AimUiRef != null ? AimUiRef.transform.parent : null;
-            var mirilla = MirillaView.Asegurar(canvasRoot);
-            if (mirilla == null) return;
-            // Bug #041: "el engranaje esta bueno pero mejor encima del interactuable, no sobre el cursor: me tapa la vista".
-            // La mira ya NO se reemplaza por el icono grande: queda la del arma, en dorado, y el rombo con engranaje va arriba
-            // del objeto (InteractGearMarker, desde ActualizarPromptContextual).
-            var icono = IconoDeMiraInteractiva(result);
-            var tinte = result.Type == AimTargetType.Enemy ? new Color(1f, 0.32f, 0.26f)
-                      : icono != null ? new Color(1f, 0.82f, 0.15f)
-                      : result.Type == AimTargetType.Ally ? new Color(0.45f, 1f, 0.55f)
-                      : new Color(1f, 1f, 1f, 0.95f);
-            mirilla.Actualizar(Rig.EstaConZoom && Rig.AdsBlend > 0.55f, spec.Reticle, tinte);
-            if (AimUiRef != null)
-            {
-                AimUiRef.SetCrosshairStyle(MirillaView.SpriteDe(spec.Reticle), spec.Reticle == ReticleStyle.Punto ? 23f : 27f);
-                AimUiRef.SetBaseCrosshairHidden(mirilla.Alfa > 0.5f);
-                MiraInteractivaActual = icono != null ? result.Type.ToString() : null;
-            }
-        }
+        void ActualizarMirilla(AimResult result) => PartesDeAPie.Reticula.ActualizarMirilla(result);
 
         // Bug #11: "cuando apunto a un interactuable debe cambiar el cursor". La mira pasa a un icono (engranaje = panel /
         // computadora / arma para recoger, cruz = caido para reanimar, torreta) y vuelve a la cruz del arma al dejar de apuntar.
         public string MiraInteractivaActual { get; private set; }
-        // Tambien son interactuables el vehiculo propio ([E] subir) y el aliado herido con medico disponible ([E] curar).
-        Sprite IconoDeMiraInteractiva(AimResult r)
-        {
-            if (r.Type == AimTargetType.Vehicle && r.Vehicle != null && !r.Vehicle.IsDestroyed && r.Vehicle.Bando == TeamId.Player && !currentSeat.HasValue)
-                return SP.UI.RadialIconFactory.ForCategoria(SP.UI.MenuDeOrdenes.Tanque);
-            if (r.Type == AimTargetType.Ally && r.Soldier != null && Herido(r.Soldier) && PedidoDeCuracion.MedicoDisponible(r.Soldier) != null)
-                return SP.UI.RadialIconFactory.ForCategoria(SP.UI.MenuDeOrdenes.Curar);
-            return IconoDeMiraInteractiva(r.Type);
-        }
-
-        static Sprite IconoDeMiraInteractiva(AimTargetType t)
-        {
-            switch (t)
-            {
-                case AimTargetType.Interactuar: return SP.UI.RadialIconFactory.ForCategoria(SP.UI.MenuDeOrdenes.Interactuar);
-                case AimTargetType.Caido: return SP.UI.RadialIconFactory.ForCategoria(SP.UI.MenuDeOrdenes.Curar);
-                case AimTargetType.Torreta: return SP.UI.RadialIconFactory.ForCategoria(SP.UI.MenuDeOrdenes.Torreta);
-                case AimTargetType.Recoger: return SP.UI.RadialIconFactory.ForCategoria(SP.UI.MenuDeOrdenes.Interactuar);
-                default: return null;
-            }
-        }
 
         // La optica del arma. Publica para que la suite la pueda mirar sin
         // reflexion: es estado observable del arma, no un detalle interno.
@@ -803,7 +516,7 @@ namespace SP.Player
 
             if (Rig.Mode != ControlMode.Fps || currentSeat.HasValue || handlingDeath) EspecialSostenido = false;
             // Revivir (bug #088): si dejo de llamarse UpdateRevivalHold (RTS, asiento, muerte) la animacion no queda pegada.
-            if (animRevivirPor != null && Time.time > reviviendoHasta + 0.05f) DetenerAnimacionDeRevivir();
+            PartesDeAPie.Revivir.CortarSiQuedoPegada();
             if (handlingDeath) return;
 
             if (currentSeat.HasValue)
@@ -1474,400 +1187,51 @@ namespace SP.Player
             UnityEngine.Profiling.Profiler.BeginSample("PID.Habilidad");
             ActualizarHabilidadDeClase(result, ctrlSostenido, moving);
             UnityEngine.Profiling.Profiler.EndSample();
-            if (WeaponStatus != null) WeaponStatus.UpdateFrom(Brain.Current.Weapon);
-            if (AimUiRef != null) AimUiRef.UpdateAmmoWarning(Brain.Current.Weapon);
-            if (AimUiRef != null) AimUiRef.UpdateReloadCircle(Brain.Current.Weapon);
-            if (KeyBindings.WasPressed(KeyBindings.Recargar) || MandoFps.Recargar)
-            {
-                bool yaRecargaba = Brain.Current.Weapon.IsReloading;
-                Brain.Current.Weapon.Reload();
-                if (!yaRecargaba && Brain.Current.Weapon.IsReloading)
-                    Feedback.Visual("RECARGANDO", Brain.Current.transform.position, Feedback.Warn, aviso: false, pulso: false);   // el sonido lo pone WeaponHolder.StartReload
-                else if (!yaRecargaba)
-                {
-                    // Recarga rechazada: antes no pasaba nada y parecia que la tecla no respondia.
-                    var wh = Brain.Current.Weapon;
-                    OrderService.PlayRejectSound();
-                    Feedback.Visual(wh.CurrentAmmo >= wh.MagazineSize ? "CARGADOR LLENO" : "SIN MUNICION DE RESERVA", Brain.Current.transform.position, Feedback.Warn, aviso: false, pulso: false);
-                }
-            }
-            // La vida del poseido vive SOLO en el roster (abajo a la izquierda):
-            // el panel "VIDA" de la esquina derecha repetia el mismo dato.
-            if (PlayerHealth != null) PlayerHealth.gameObject.SetActive(false);
+            var aPie = PartesDeAPie;
+            aPie.Disparo.HudYRecarga();
             UnityEngine.Profiling.Profiler.BeginSample("PID.Viewmodel");
             UpdateWeaponViewmodel(Brain.Current.Weapon);
             UnityEngine.Profiling.Profiler.EndSample();
 
-            // isPressed (no wasPressedThisFrame): antes habia que
-            // clickear una vez por bala incluso con un rifle. Ahora
-            // mantener el boton dispara a la cadencia real del arma
-            // (fireCooldown), que ya es distinta por WeaponKind.
-            // Con dedos en la pantalla el boton del mouse no dispara (hay navegadores que inventan un clic despues de cada toque).
-            bool mouseDispara = mouse != null && !MandoTactil.IgnorarMouse;
-            if (mouseDispara && mouse.leftButton.wasPressedThisFrame) disparoPedidoHasta = Time.time + MemoriaDeDisparo;
-            if (((mouseDispara && mouse.leftButton.isPressed) || MandoFps.Disparar || Time.time < disparoPedidoHasta) && !ReviviendoActivo)
-            {
-                bool emptyBeforeFire = Brain.Current.Weapon.CurrentAmmo <= 0 && !Brain.Current.Weapon.IsReloading;
-                // El mismo punto que ya muestra la mira (result.Point): si
-                // no golpeo nada (apuntando al cielo) se usa un punto lejano
-                // sobre el mismo rayo de camara, nunca Vector3.zero.
-                Vector3 aimPoint = Aim.PuntoDeTiro(ray, Brain.Current);   // el solido real bajo la cruz (no el punto de cobertura ni el cuerpo de un aliado)
-                bool fired = Brain.Fire(aimPoint);
-                if (fired) disparoPedidoHasta = 0f;
-                // Clic seco de gatillo vacio: solo si de verdad no
-                // disparo por falta de municion (no por estar en
-                // cooldown normal entre tiros, que no deberia sonar
-                // como un fallo).
-                if (!fired && emptyBeforeFire && emptyClickCooldown <= 0f)
-                {
-                    emptyClickCooldown = 0.3f;
-                    Brain.Current.Weapon.SonarGatilloVacio();
+            aPie.Disparo.Gatillo(mouse, ray);
 
-                    // Sin municion de verdad (ni cargador ni reservas): aviso
-                    // en pantalla + log, y cambio solo a la primera arma del
-                    // loadout que si tenga con que disparar.
-                    if (Brain.Current.Weapon.SinMunicionTotal)
-                    {
-                        Debug.Log("SIN MUNICION");
-                        Feedback.Visual("SIN MUNICION", Brain.Current.transform.position, Feedback.Bad, aviso: true, pulso: false);
-                        Brain.Current.Weapon.CambiarASiguienteConMunicion();
-                    }
-                }
-            }
-            emptyClickCooldown = Mathf.Max(0f, emptyClickCooldown - Time.deltaTime);
-
-            // BUG REAL: wasPressedThisFrame no "consume" la tecla -- el
-            // mismo apretar de [1]/[2]/[3] para elegir una orden del menu
-            // ([Q] sostenido, ver ResolverGestoDeQ) tambien llegaba ACA en
-            // el mismo frame y re-equipaba el arma correspondiente sin que
-            // el jugador lo pidiera. Mientras el menu esta abierto, estas
-            // teclas son suyas.
-            bool menuDeOrdenesAbierto = OrdenesMenu != null && OrdenesMenu.Abierto;
-            if (!menuDeOrdenesAbierto)
-            {
-                // Las teclas 1/2/3 son las RANURAS del loadout de la clase que se maneja
-                // (asalto: fusil/pistola/lanzacohetes; flanqueador: metralleta/pistola/escopeta...).
-                TickReordenarEscuadra(kb);
-                TickArsenal(kb);
-                if (kb.digit1Key.wasPressedThisFrame) EquipSlot(0);
-                if (kb.digit2Key.wasPressedThisFrame) EquipSlot(1);
-                if (kb.digit3Key.wasPressedThisFrame) EquipSlot(2);
-            }
-
-            // 206: cambiar de arma con la rueda, la convencion del genero.
-            // No colisiona con el zoom RTS por construccion: esta rama solo
-            // se alcanza con Rig.Mode == Fps y sin asiento de vehiculo, y
-            // los dos lectores de rueda para zoom viven en ramas de RTS.
-            if (mouse != null)
-            {
-                float wheel = mouse.scroll.ReadValue().y;
-                if (Mathf.Abs(wheel) > 0.01f) CycleWeapon(wheel > 0f ? +1 : -1);
-            }
-            if (MandoFps.ArmaSiguiente) CycleWeapon(+1);
-            if (MandoFps.ArmaAnterior) CycleWeapon(-1);
-
-            // Pedido explicito: "con V quiero q sea el ataque de cuchillo
-            // rapido". No pasa por Brain.Fire() ni depende del arma a
-            // distancia equipada -- es una accion aparte con su propio
-            // enfriamiento (ver WeaponHolder.TryMelee), asi que funciona
-            // igual sin importar si llevas rifle, pistola o pesada.
-            // G1 (#75, 2026-12-15): "cuando apunto a un aliado y aprieto F cambio a el: quiero que solo sea con Q". [F] es SIEMPRE el cuchillo (tambien con la mira
-            // sobre un aliado o su rombo); cambiar de soldado es solo del toque de [Q] (ResolverGestoDeQ -> POSEER) y de [F1]-[F3]/radial.
-            if (KeyBindings.WasPressed(KeyBindings.AtaqueCuchillo) && !(OrdenesMenu != null && OrdenesMenu.Abierto))
-                Brain.Current.Weapon.TryMelee();
-
+            aPie.Disparo.CambiarDeArmaYCuchillo(kb, mouse);
             UnityEngine.Profiling.Profiler.BeginSample("PID.Granada");
             ActualizarGranada(kb, ray, result);
             UnityEngine.Profiling.Profiler.EndSample();
 
-            if (AtajosDeTecladoHeredados && KeyBindings.WasPressed(KeyBindings.Poseer) && result.Type == AimTargetType.Ally)
-                TryPossess(result.Soldier);
+            aPie.Atajos.Heredados(kb, result);
 
-            // E1: [F] sobre un enemigo manda la orden de atacar a lo
-            // seleccionado -- misma tecla que "poseer" sobre un aliado,
-            // pero AimTargetType ya distingue cual es cual, asi que no hay
-            // ambiguedad en que rama entra.
-            // BUG REAL: si nunca se entro a vista RTS a seleccionar (caso
-            // normal del jugador que arranca poseyendo en FPS), Selection
-            // esta vacia y la orden se perdia en silencio. Sin seleccion
-            // manual, [F] ataca con el soldado que estas manejando.
-            if (AtajosDeTecladoHeredados && KeyBindings.WasPressed(KeyBindings.Poseer) && result.Type == AimTargetType.Enemy)
-            {
-                var attackers = Selection.Selected.Count > 0 ? Selection.Selected : SoloBrainCurrente();
-                OrderService.IssueAttackOrderForSelection(attackers, result.Soldier);
-            }
+            aPie.Atajos.MiraYClicDerecho(kb, mouse, result);
 
-            if (AtajosDeTecladoHeredados && kb.tKey.wasPressedThisFrame)
-            {
-                bool shiftHeld = kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed;
-                // [T] sobre una COBERTURA (el obstaculo o el disco celeste del
-                // piso): el aliado mas cercano va, se agacha y se queda.
-                if (TryResolverCobertura(result, out var puntoCobertura, out var duenoCobertura))
-                    IssueCoverOrderT(puntoCobertura, duenoCobertura);
-                else if (result.Type == AimTargetType.Ground)
-                    IssueGroundOrderT(result.Point, shiftHeld);
-            }
+            if (aPie.Uso.Torreta(result)) return;
 
-            if (AtajosDeTecladoHeredados && kb.gKey.wasPressedThisFrame && result.Type == AimTargetType.Vehicle)
-                GOrderOnVehicle(result.Vehicle);
-
-            // Pedido explicito: "que le pueda decir a mis aliados que me
-            // sigan" -- no necesita apuntar a nada, es sobre TODA la
-            // escuadra viva y activa (no montada en un vehiculo), igual
-            // que el resto de las ordenes de escuadra completa.
-            if (AtajosDeTecladoHeredados && kb.yKey.wasPressedThisFrame && Squad != null)
-                OrderService.IssueFollowOrderForSelection(Squad, Brain.Current);
-
-            // Pedido explicito: teclas dedicadas para subir/bajar del
-            // vehiculo, sin depender de apuntarle (eso ya lo cubre [G]).
-            // [U] sube a UN aliado por apretada -- al mas cercano que
-            // todavia no este ya en camino a montar -- para poder llenar
-            // los asientos de a uno en vez de mandar a toda la escuadra
-            // de un tiron. [I] baja a todos los que esten adentro.
-            if (AtajosDeTecladoHeredados && kb.uKey.wasPressedThisFrame)
-            {
-                var vehicle = FindTheVehicle();
-                if (vehicle != null && !vehicle.IsDestroyed && vehicle.HasAnyRoom)
-                {
-                    var next = FindNextSquadmateToBoard(vehicle);
-                    if (next != null) OrderService.IssueMountOrder(next, vehicle);
-                    else RejectOrder("NO HAY MAS ALIADOS PARA SUBIR");
-                }
-            }
-            if (AtajosDeTecladoHeredados && kb.iKey.wasPressedThisFrame)
-            {
-                var vehicle = FindTheVehicle();
-                if (vehicle != null && vehicle.OccupantCount > 0) DismountAll(vehicle);
-            }
-
-            // Mantener click derecho apretado: zoom de mirilla (no manda la
-            // camioneta hasta que se suelta, eso sigue siendo un click).
-            // Sin mouse ni mando ni pantalla tactil no se toca el zoom (como antes: lo maneja quien lo haya puesto).
-            if (mouse != null) Rig.SetZoomed(mouse.rightButton.isPressed || MandoFps.Apuntar);
-            else if (MandoFps.Conectado || MandoTactil.Activo) Rig.SetZoomed(MandoFps.Apuntar);
-            ActualizarPrecisionAlApuntar();
-
-            // Pedido explicito: click derecho sobre un aliado lo
-            // selecciona (igual que arrastrar el mouse en RTS, pero
-            // apuntando desde primera persona) y un click derecho
-            // posterior sobre el piso lo manda ahi. No pisa el zoom de
-            // mirilla de arriba (ese reacciona a isPressed cada frame,
-            // este es un evento de UN frame) ni la orden a la camioneta:
-            // esa sigue siendo el resultado por defecto si no hay nadie
-            // seleccionado.
-            if (mouse != null && mouse.rightButton.wasPressedThisFrame)
-            {
-                if (result.Type == AimTargetType.Ally)
-                {
-                    bool shiftPressed = kb != null && (kb.leftShiftKey.isPressed || kb.rightShiftKey.isPressed);
-                    if (shiftPressed)
-                    {
-                        Selection.SelectSingle(result.Soldier);
-                        if (ModeToast != null) ModeToast.Show($"{result.Soldier.DisplayName.ToUpperInvariant()} SELECCIONADO", 1f);
-                    }
-                }
-                else if (result.Type == AimTargetType.Ground)
-                {
-                    if (Selection.Selected.Count > 0)
-                    {
-                        OrderService.IssueMoveOrderForSelection(Selection.Selected, result.Point);
-                        Selection.Clear();
-                    }
-                    else
-                        TryIssueVehicleMoveOrder(result.Point);
-                }
-            }
-
-            // Ametralladora fija: [E] la ocupa (apuntandole o parado junto a ella) y [E] la deja.
-            if (TorretaFijaActiva)
-            {
-                if (eToque || KeyBindings.WasPressed(KeyBindings.SubirBajarVehiculo))
-                { if (!BloqueaAtajo("USÁ EL RADIAL: [Q] → TORRETA FIJA → SALIR")) SalirDeTorreta(); }
-                else SetInstructionText("[Mouse] apuntar (arco limitado) · [Click] disparar · [Click der.] mirar por la mira · [R] recargar · [E] salir de la torreta · [TAB] vista RTS");
-                if (TorretaFijaActiva) return;
-            }
-            else if (eToque)
-            {
-                var t = result.Type == AimTargetType.Torreta ? result.Torreta : TorretaFija.MasCercana(Brain.Current.transform.position, TorretaFija.AlcanceDeUso);
-                if (t != null && FindNearestPickup(Brain.Current.transform.position) == null && !(Vehicle != null && Vector3.Distance(Brain.Current.transform.position, Vehicle.transform.position) <= interactRadius))
-                {
-                    if (BloqueaAtajo("USÁ EL RADIAL: [Q] → TORRETA FIJA → USAR")) return;
-                    UsarTorreta(t); return;
-                }
-            }
-
-            // A4: revivir a un caido tiene prioridad sobre subir al vehiculo
-            // o equipar un arma -- si hay un compañero caido al alcance,
-            // sostener [E] es lo unico que [E] hace ese frame.
-            var caidoCercano = FindNearestDownedAlly();
-            if (caidoCercano != null)
-            {
-                UpdateRevivalHold(caidoCercano);
-                return;
-            }
-            DetenerAnimacionDeRevivir();
-            EngranajeDeRevivir.Ocultar();
-            if (circuloRevivir != null && !DemolicionEnCurso) circuloRevivir.SetVisible(false);
-
-            // Interacción por cercanía (no por puntería): subir al vehículo
-            // o equipar un arma tirada en el piso.
-            var nearVehicle = Vehicle != null && !Vehicle.IsDestroyed && Vector3.Distance(Brain.Current.transform.position, Vehicle.transform.position) <= interactRadius
-                ? Vehicle : null;
-            var nearPickup = FindNearestPickup(Brain.Current.transform.position);
-
-            // 201: antes [E] hacia las dos cosas y el vehiculo ganaba
-            // siempre, asi que parado al lado de un vehiculo Y de un arma
-            // tirada, el arma era INALCANZABLE. Ahora [X] es subir/bajar y
-            // [E] queda como interactuar puro, prefiriendo el pickup. [E]
-            // sobre el vehiculo se conserva como alias heredado para no
-            // romper la memoria muscular de golpe.
-            if (KeyBindings.WasPressed(KeyBindings.SubirBajarVehiculo) && nearVehicle != null)
-            {
-                if (!BloqueaAtajo("USÁ EL RADIAL: [Q] → TANQUE → SUBIRME YO")) EnterVehicle(nearVehicle);
-            }
-            else if (eToque)
-            {
-                if (nearPickup != null) nearPickup.EquipOn(Brain.Current.Weapon, Brain.Current.Id);
-                else if (nearVehicle != null && !BloqueaAtajo("USÁ EL RADIAL: [Q] → TANQUE → SUBIRME YO")) EnterVehicle(nearVehicle);
-            }
-
-            var torretaCerca = TorretaFija.MasCercana(Brain.Current.transform.position, TorretaFija.AlcanceDeUso);
-            // Un IInteractable en la mira o pegado al jugador manda sobre el resto del
-            // cartel: es lo que un TAP de [Q] va a disparar (ver TryInteractuarConMira),
-            // asi que el jugador tiene que poder leer ANTES de tocar la tecla que hay
-            // algo interactuable y que hace.
-            // Bug #083/#084: [E] frente a un muro sin poder demolerlo (rol equivocado o indestructible) dice por que.
-            if (nearVehicle == null && nearPickup == null && !(torretaCerca != null && torretaCerca.Libre) && !currentSeat.HasValue)
-                Demolicion.AvisarSiNoSePuede(Brain.Current, result, ray, KeyBindings.WasPressed(KeyBindings.Interactuar));
-            var promptInteraccion = PromptDeInteraccion();
-            var radial = SufijoDelRadial(promptInteraccion != null || nearVehicle != null || (torretaCerca != null && torretaCerca.Libre));
-            SetInstructionText(promptInteraccion != null ? promptInteraccion + radial
-                : nearVehicle != null ? "[E] Subir al vehículo" + radial
-                : nearPickup != null ? $"[E] Equipar {nearPickup.Kind}"
-                : torretaCerca != null && torretaCerca.Libre ? "[E] Usar la ametralladora fija" + radial
-                : BuildFpsInstruction(result));
+            aPie.Uso.Cercania(result, ray);
         }
 
         // La ayuda del radial acompaña al cartel solo las primeras veces (25 s en total por nivel); despues queda la accion sola.
         public const float SegundosConAyudaDelRadial = 25f;
-        float ayudaDelRadialVista;
-        string SufijoDelRadial(bool seMuestra)
-        {
-            if (!seMuestra || ayudaDelRadialVista >= SegundosConAyudaDelRadial) return "";
-            ayudaDelRadialVista += Time.deltaTime;
-            return "  ·  [Q] mantener: radial de órdenes";
-        }
+        string SufijoDelRadial(bool seMuestra) => PartesDeAvisos.Toque.SufijoDelRadial(seMuestra);
 
         // -----------------------------------------------------------
         // A4: mantener [E] TiempoDeRevivir revive a un caido
         // -----------------------------------------------------------
         public const float TiempoDeRevivir = 3.5f;   // MDA 2026-12-26: antes 5 s
-        CirculoDeProgreso circuloRevivir;
 
         // P7 (#120a): candidatos = TODO soldado del bando del poseido caido (escuadra y milicianos), no solo los de "Squad": los milicianos
         // nunca estaban en esa lista, asi que el cartel de revivir salia (la mira detecta AimTargetType.Caido) pero [E] no hacia nada.
         public static bool SoloEscuadraParaRevivir;   // SOLO checks (#120a): reproduce el comportamiento de antes (los milicianos nunca eran candidatos)
-        public Soldier FindNearestDownedAlly()
-        {
-            if (!SoloEscuadraParaRevivir) return Reanimacion.CaidoMasCercano(Brain.Current, interactRadius);
-            return Reanimacion.CaidoMasCercano(Brain.Current, interactRadius, s => Squad != null && Squad.Contains(s));
-        }
-
-        // La decision de "ya se sostuvo lo suficiente" entra como parametro
-        // en vez de leerse aca adentro -- mismo motivo que ResolverGestoDeQ
-        // en E2: asi la suite headless puede probar el revivir en si
-        // (KeyBindings.ForzarInicioDePulsacion + HayPulsacionRegistrada) sin
-        // depender de Keyboard.current, que no existe en Edit mode.
-        public bool TryRevivir(Soldier caido, bool sostenidoLoSuficiente)
-        {
-            if (caido == null || caido.Health == null || caido.Health.IsAlive || !sostenidoLoSuficiente) return false;
-            if (!Reanimacion.Ejecutar(caido)) return false;   // ronda 13: camino unico (vida + cerebro + seleccion)
-            GameLog.Line($"{caido.DisplayName} fue revivido");
-            return true;
-        }
+        public Soldier FindNearestDownedAlly() => PartesDeAPie.Revivir.FindNearestDownedAlly();
+        public bool TryRevivir(Soldier caido, bool sostenidoLoSuficiente) => PartesDeAPie.Revivir.TryRevivir(caido, sostenidoLoSuficiente);
 
         // Bug #088: revivir clava al soldado (sin caminar ni disparar) y lo arrodilla sobre el caido con la animacion de curar.
         // Se activa tras 0,15 s de [E] mantenido, asi un toque suelto de [E] cerca de un caido no te agacha.
         public const float RetardoDeBloqueoAlRevivir = 0.15f;
-        float reviviendoHasta;
-        float mantenidoHasta;   // [E] apretado frente a un caido: el movimiento se traba desde el primer cuadro (la agachada y la animacion esperan el retardo)
-        Soldier animRevivirPor;
-        public bool ReviviendoActivo => Time.time < reviviendoHasta;
-        public bool MovimientoTrabadoPorRevivir => Time.time < mantenidoHasta || ReviviendoActivo;
-        public bool AnimandoRevivir => animRevivirPor != null;
+        public bool ReviviendoActivo => PartesDeAPie.Revivir.ReviviendoActivo_;
+        public bool MovimientoTrabadoPorRevivir => PartesDeAPie.Revivir.MovimientoTrabado;
+        public bool AnimandoRevivir => PartesDeAPie.Revivir.Animando;
 
-        void DetenerAnimacionDeRevivir()
-        {
-            mantenidoHasta = 0f;
-            EngranajeDeRevivir.Ocultar();
-            if (animRevivirPor == null) return;
-            CurandoAnimacion.Terminar(animRevivirPor);
-            animRevivirPor = null;
-            reviviendoHasta = 0f;
-        }
-
-        void UpdateRevivalHold(Soldier caido)
-        {
-            // Ronda 13 (T5): antes de empezar, el texto y la pista son la unica guia; mientras se mantiene [E] queda SOLO el engranaje de la mira.
-            if (!KeyBindings.IsPressed(KeyBindings.Interactuar))
-            {
-                SetInstructionText($"Mantener [E] para revivir a {caido.DisplayName.Substring(caido.DisplayName.LastIndexOf('_') + 1)}");   // "Soldado_2_Kes" -> "Kes"
-                DetenerAnimacionDeRevivir();
-                EngranajeDeRevivir.Ocultar();
-                return;
-            }
-            SetInstructionText("");
-            SP.Operacion.UiDeInteraccion.Marcar();   // R15: el panel de objetivo se apaga mientras se revive
-
-            var yo = Brain.Current;
-            if (animRevivirPor != null && animRevivirPor != yo) DetenerAnimacionDeRevivir();
-            mantenidoHasta = Time.time + 0.15f;
-            if (KeyBindings.HeldSeconds(KeyBindings.Interactuar) >= RetardoDeBloqueoAlRevivir)
-            {
-                reviviendoHasta = Time.time + 0.15f;
-                animRevivirPor = yo;
-                CurandoAnimacion.Tick(yo, caido, Time.deltaTime, orientar: false, sinFx: true);
-            }
-
-            // El medico reanima en TiempoDeReanimarMedico (ActualizarHabilidadMedico lo completa); el resto, en TiempoDeRevivir.
-            float total = yo != null && yo.Role == RoleType.Medic ? TiempoDeReanimarMedico : TiempoDeRevivir;
-            float progreso = KeyBindings.HeldSeconds(KeyBindings.Interactuar) / total;
-            MostrarEngranajeDeRevivir(Mathf.Clamp01(progreso));
-            AccionesEnCurso.Reportar(Brain.Current, "REVIVIENDO", caido.transform.position, progreso, total * (1f - Mathf.Clamp01(progreso)), caido.transform);   // ronda 13 (puntos 2 y 3)
-
-            if (TryRevivir(caido, KeyBindings.IsHeld(KeyBindings.Interactuar, TiempoDeRevivir)))
-            {
-                DetenerAnimacionDeRevivir();
-                EngranajeDeRevivir.Ocultar();
-            }
-        }
-
-        // Ronda 13 (T5): el unico feedback visual del revivir (jugador y medico): un engranaje radial centrado en la mira.
-        void MostrarEngranajeDeRevivir(float progreso01)
-        {
-            var canvasRoot = AimUiRef != null ? AimUiRef.transform.parent : null;
-            EngranajeDeRevivir.Mostrar(canvasRoot, progreso01);
-        }
-
-        static readonly Color RevivirFondo = new Color(0f, 0f, 0f, 0.4f);
-        static readonly Color RevivirRelleno = new Color(0.35f, 0.9f, 0.45f);
-
-        void MostrarCirculoRevivir(float progreso01)
-        {
-            if (circuloRevivir == null)
-            {
-                var canvasRoot = AimUiRef != null ? AimUiRef.transform.parent : null;
-                if (canvasRoot == null) return;
-                circuloRevivir = CirculoDeProgreso.Construir(canvasRoot, 46f, RevivirFondo, RevivirRelleno);
-                circuloRevivir.gameObject.name = "CirculoRevivir";
-                var rt = (RectTransform)circuloRevivir.transform;
-                // Debajo del centro de la pantalla: no tapa la mira.
-                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.32f);
-                rt.anchoredPosition = Vector2.zero;
-            }
-            circuloRevivir.SetVisible(true);
-            circuloRevivir.SetProgreso(progreso01);
-        }
+        void MostrarCirculoRevivir(float progreso01) => PartesDeAPie.Revivir.MostrarCirculoRevivir(progreso01);
 
         // -----------------------------------------------------------
         // [Ctrl]: habilidad especial de la clase que se maneja.
@@ -1885,164 +1249,7 @@ namespace SP.Player
         public const float TiempoDeReanimarMedico = 2f;   // MDA: antes 2,5 s; el especialista sigue siendo el mas rapido (TiempoDeRevivir = 3,5 s)
         public const float CuracionMedicoPorSegundo = 25f;  // mas rapido que el enfermero de IA (PedidoDeCuracion.CuracionPorSegundo = 12)
         public const float TiempoDeEnfoqueMax = 2.5f;       // segundos sosteniendo [Ctrl]+mira hasta la precision maxima
-
-        float medicoAccionSegundos;
-        float enfoqueSostenidoSegundos;
-        float curacionAcumulada;
-        CirculoDeProgreso circuloEnfoque;
-
-        static readonly Color EnfoqueFondo = new Color(0f, 0f, 0f, 0.4f);
-        static readonly Color EnfoqueRelleno = new Color(0.95f, 0.85f, 0.3f);
-
-        void ActualizarHabilidadDeClase(AimResult result, bool ctrlSostenido, bool moviendoseMucho)
-        {
-            if (Brain.Current == null) return;
-
-            switch (Brain.Current.Role)
-            {
-                case RoleType.Medic:
-                    // #271: el medico NO cura ni revive por pasiva al agacharse cerca de alguien: solo con [E] MANTENIDO (accion pedida).
-                    ActualizarHabilidadMedico(result, KeyBindings.IsHeld(KeyBindings.Interactuar, SostenerParaEspecial));
-                    break;
-                case RoleType.Assault:
-                case RoleType.Sniper:
-                    ActualizarEnfoquePrecision(result, ctrlSostenido, moviendoseMucho);
-                    break;
-                default:
-                    // Cualquier otra clase (Flanker, etc.): sin habilidad de
-                    // [Ctrl] todavia -- se asegura que no quede un enfoque
-                    // viejo pegado si el jugador cambio de soldado.
-                    Brain.Current.Weapon.SetEnfoque(0f);
-                    if (circuloEnfoque != null) circuloEnfoque.SetVisible(false);
-                    break;
-            }
-        }
-
-        // --- Medico: curar / reanimar con [Ctrl] ---------------------
-        float ultimoAvisoSinHeridos = -10f;
-        void ActualizarHabilidadMedico(AimResult result, bool ctrlSostenido)
-        {
-            // Prioridad al caido, igual que el [E] generico de arriba: un
-            // companero muerto importa mas que uno solo herido.
-            var caido = result.Type == AimTargetType.Caido ? result.Soldier : FindNearestDownedAlly();
-            if (caido != null)
-            {
-                if (!ctrlSostenido)
-                {
-                    medicoAccionSegundos = 0f;
-                    if (circuloEnfoque != null) circuloEnfoque.SetVisible(false);
-                    return;
-                }
-                // Ronda 13 (T5): cuenta desde que se apreta [E] (como el engranaje de UpdateRevivalHold), no 0,5 s despues.
-                medicoAccionSegundos = Mathf.Max(medicoAccionSegundos + Time.deltaTime, KeyBindings.HeldSeconds(KeyBindings.Interactuar));
-                MostrarEngranajeDeRevivir(Mathf.Clamp01(medicoAccionSegundos / TiempoDeReanimarMedico));
-                AccionesEnCurso.Reportar(Brain.Current, "REVIVIENDO", caido.transform.position, medicoAccionSegundos / TiempoDeReanimarMedico, TiempoDeReanimarMedico - medicoAccionSegundos, caido.transform);   // ronda 13 (puntos 2 y 3)
-                SetInstructionText("");
-                if (medicoAccionSegundos >= TiempoDeReanimarMedico && TryRevivir(caido, true))
-                {
-                    medicoAccionSegundos = 0f;
-                    EngranajeDeRevivir.Ocultar();
-                    Feedback.Visual($"{caido.DisplayName} REANIMADO", caido.transform.position, Feedback.Ok, aviso: true, pulso: true);   // el sonido y los anillos los pone FeedbackDeRevivir (bug #089)
-                }
-                return;
-            }
-
-            // Sin caido a mano: si hay un herido (con vida pero no al
-            // maximo) cerca o en la mira, se lo cura mientras se sostiene
-            // [Ctrl]. En la mira tiene prioridad sobre el mas cercano --
-            // apuntarle a proposito a un herido especifico entre varios.
-            Soldier herido = (result.Type == AimTargetType.Ally && Herido(result.Soldier)) ? result.Soldier : FindNearestWoundedAlly();
-            if (herido != null && ctrlSostenido)
-            {
-                medicoAccionSegundos = 0f;
-                curacionAcumulada += CuracionMedicoPorSegundo * Time.deltaTime;
-                int entero = Mathf.FloorToInt(curacionAcumulada);
-                if (entero > 0)
-                {
-                    herido.Health.Heal(entero);
-                    curacionAcumulada -= entero;
-                }
-                float frac = herido.Health.MaxHealth > 0 ? (float)herido.Health.Current / herido.Health.MaxHealth : 1f;
-                MostrarCirculoEnfoque(Mathf.Clamp01(frac));
-                AccionesEnCurso.Reportar(Brain.Current, "CURANDO", herido.transform.position, frac, (herido.Health.MaxHealth - herido.Health.Current) / CuracionMedicoPorSegundo, herido.transform);   // ronda 13 (puntos 2 y 3)
-                SetInstructionText($"[E mantenido] Curando a {herido.DisplayName}...");
-                if (herido.Health.Current >= herido.Health.MaxHealth)
-                {
-                    if (circuloEnfoque != null) circuloEnfoque.SetVisible(false);
-                    Feedback.Accion(SfxKind.HealDone, $"{herido.DisplayName} CURADO", herido.transform.position, Feedback.Ok, aviso: true, pulso: false, volumen: 0.7f);
-                }
-                return;
-            }
-
-            // Gap de feedback: [E] al apretarse sin nadie herido ni caido cerca no respondia nada.
-            // (ctrlSostenido ya es [E] mantenido, asi que se avisa una vez por mantenida, con 1,5 s de pausa).
-            if (herido == null && ctrlSostenido && Time.time - ultimoAvisoSinHeridos > 1.5f) { ultimoAvisoSinHeridos = Time.time; RejectOrder("NADIE HERIDO CERCA"); }
-            medicoAccionSegundos = 0f;
-            curacionAcumulada = 0f;
-            if (circuloEnfoque != null) circuloEnfoque.SetVisible(false);
-        }
-
-        // Aliado vivo pero no al maximo de vida, mas cercano -- mismo patron que FindNearestDownedAlly.
-        Soldier FindNearestWoundedAlly()
-        {
-            if (Brain.Current == null) return null;
-            Soldier best = null;
-            float bestDist = interactRadius;
-            var yo = Brain.Current;
-            var todos = ActorRegistry.All;
-            for (int i = 0; i < todos.Count; i++)
-            {
-                var s = todos[i];
-                if (s == null || s == yo || s.Team != yo.Team || s.Role == RoleType.Civilian || !s.gameObject.activeInHierarchy || !Herido(s)) continue;   // P7: tambien milicianos
-                float d = Vector3.Distance(yo.transform.position, s.transform.position);
-                if (d <= bestDist) { bestDist = d; best = s; }
-            }
-            return best;
-        }
-
-        // --- Asalto / Explosivos / Francotirador: punteria fina con [Ctrl] ---
-        void ActualizarEnfoquePrecision(AimResult result, bool ctrlSostenido, bool moviendoseMucho)
-        {
-            // "apuntando" = el mismo ADS de siempre (click derecho sostenido, Rig.EstaConZoom).
-            bool apuntando = Rig != null && Rig.EstaConZoom;
-            bool activo = ctrlSostenido && apuntando && !moviendoseMucho;
-
-            enfoqueSostenidoSegundos = activo
-                ? Mathf.Min(TiempoDeEnfoqueMax, enfoqueSostenidoSegundos + Time.deltaTime)
-                : 0f;
-
-            float progreso01 = Mathf.Clamp01(enfoqueSostenidoSegundos / TiempoDeEnfoqueMax);
-            Brain.Current.Weapon.SetEnfoque(progreso01);
-
-            if (activo && progreso01 > 0.01f)
-            {
-                MostrarCirculoEnfoque(progreso01);
-                // Ronda 13 (puntos 2 y 3): el "interactuable" del francotirador / asalto es lo que tiene en la mira.
-                var puntoDeMira = result.Type != AimTargetType.None ? result.Point : Brain.Current.transform.position + Brain.Current.transform.forward * 6f;
-                AccionesEnCurso.Reportar(Brain.Current, "AFINANDO PUNTERIA", puntoDeMira, progreso01, TiempoDeEnfoqueMax - enfoqueSostenidoSegundos, result.HitTransform);
-                SetInstructionText(progreso01 >= 0.999f ? "[E mantenido] Punteria maxima" : "[E mantenido] Afinando la punteria...");
-            }
-            else if (circuloEnfoque != null) circuloEnfoque.SetVisible(false);
-        }
-
-        void MostrarCirculoEnfoque(float progreso01)
-        {
-            if (circuloEnfoque == null)
-            {
-                var canvasRoot = AimUiRef != null ? AimUiRef.transform.parent : null;
-                if (canvasRoot == null) return;
-                circuloEnfoque = CirculoDeProgreso.Construir(canvasRoot, 46f, EnfoqueFondo, EnfoqueRelleno);
-                circuloEnfoque.gameObject.name = "CirculoEnfoque";
-                var rt = (RectTransform)circuloEnfoque.transform;
-                // Mismo anclaje vertical que el circulo de revivir pero del
-                // otro lado del centro, para no superponerse si algun dia
-                // coinciden en pantalla (dos jugadores distintos, replay, etc.).
-                rt.anchorMin = rt.anchorMax = new Vector2(0.5f, 0.24f);
-                rt.anchoredPosition = Vector2.zero;
-            }
-            circuloEnfoque.SetVisible(true);
-            circuloEnfoque.SetProgreso(progreso01);
-        }
+        void ActualizarHabilidadDeClase(AimResult result, bool ctrlSostenido, bool moviendoseMucho) => PartesDeAPie.Habilidad.ActualizarHabilidadDeClase(result, ctrlSostenido, moviendoseMucho);
 
         // Resalta (aclara el color) el aliado o vehículo al que se le está
         // apuntando, y le devuelve su color original apenas se deja de
@@ -2933,29 +2140,7 @@ namespace SP.Player
             return best;
         }
 
-        string BuildFpsInstruction(AimResult result)
-        {
-            // Pedido: "cuando apuntas a un aliado o enemigo te aparece una descripcion: quiero que no este" y "mucha menos UI". Al apuntar a
-            // aliados, enemigos, vehiculos, obstaculos o el piso ya no sale texto; solo lo que cambia lo que hacés (torreta fija, caido).
-            switch (result.Type)
-            {
-                case AimTargetType.Ally:
-                case AimTargetType.Enemy:
-                case AimTargetType.Vehicle:
-                case AimTargetType.Cubrirse:
-                case AimTargetType.Obstacle:
-                case AimTargetType.Ground:
-                    return "";
-                case AimTargetType.Torreta:
-                    return "[E] AMETRALLADORA FIJA";
-                case AimTargetType.Caido:
-                    return "[E] MANTENER 5 s: REANIMAR";
-                default:
-                    // Los atajos basicos solo al arrancar (despues estan en pausa > controles).
-                    // Pulido: sin barra de atajos al arrancar (estan en pausa > controles y el tutorial los ensena).
-                    return "";
-            }
-        }
+        string BuildFpsInstruction(AimResult result) => PartesDeAvisos.Toque.BuildFpsInstruction(result);
 
 
 
@@ -3017,311 +2202,14 @@ namespace SP.Player
         // ------------------------------------------------------------------
         // Contexto del radial: solo lo que se puede hacer con lo que se apunta
         // ------------------------------------------------------------------
-        int PrimeraOpcionVisible(int categoria)
-        {
-            if (OrdenesMenu != null && OrdenesMenu.Abierto && OrdenesMenu.Seleccion == categoria && OrdenesMenu.OpcionesVisibles.Count > 0)
-                return OrdenesMenu.OpcionesVisibles[0];
-            return 0;
-        }
+        int PrimeraOpcionVisible(int categoria) => PartesDeAvisos.Radial.PrimeraOpcionVisible(categoria);
 
-        static bool Herido(Soldier s) => s != null && s.Health != null && s.Health.IsAlive && s.Health.Current < s.Health.MaxHealth;
+        internal static bool Herido(Soldier s) => s != null && s.Health != null && s.Health.IsAlive && s.Health.Current < s.Health.MaxHealth;
 
-        public ContextoRadial ConstruirContextoRadial(AimResult aim)
-        {
-            var c = new ContextoRadial();
+        public ContextoRadial ConstruirContextoRadial(AimResult aim) => PartesDeAvisos.Radial.ConstruirContextoRadial(aim);
 
-            // Pedido explicito: "si apunto al aire y posicion solo sea
-            // seguirme, ir alli y retirada" -- apuntando al piso/aire (nada
-            // interactuable en la mira), Posicion ya no ofrece su abanico
-            // completo de 5 sub-ordenes: solo Siganme y Retirada, que son
-            // las dos que tienen sentido sin apuntar a nada en particular.
-            // Cubrirse queda SIEMPRE visible (no se lo saca de este caso a
-            // proposito): el tutorial ensena "[Q] -> CUBRIRSE -> TODOS"
-            // apuntando justo al piso/las coberturas, y ademas es una orden
-            // tan direccional como Ir alli (no depende de tener un blanco).
-            // Apuntando a algo (aliado/enemigo/vehiculo/etc.) Posicion sigue
-            // completa, ya que ahi si puede hacer falta una formacion.
-            bool apuntaAlVacio = aim.Type == AimTargetType.Ground || aim.Type == AimTargetType.None;
-            c.Mostrar(MenuDeOrdenes.IrAlli, false);
-            c.Mostrar(MenuDeOrdenes.Cubrirse, false);
-            if (apuntaAlVacio)
-                c.Mostrar(MenuDeOrdenes.Posicion, false, 1 /* SIGANME */, 4 /* RETIRADA */);
-            else
-                c.Mostrar(MenuDeOrdenes.Posicion, false);
 
-            var yo = Brain != null ? Brain.Current : null;
-            var curar = new List<int>();
-            var tanque = new List<int>();
-            string apunta = "";
-
-            switch (aim.Type)
-            {
-                case AimTargetType.Enemy:
-                    if (aim.Soldier != null)
-                    {
-                        c.Mostrar(MenuDeOrdenes.Atacar, true);
-                        apunta = $"Enemigo: {aim.Soldier.DisplayName}";
-                    }
-                    break;
-
-                case AimTargetType.Ally:
-                    if (aim.Soldier != null && aim.Soldier != yo)
-                    {
-                        var a = aim.Soldier;
-                        apunta = $"Aliado: {a.DisplayName} ({a.Health.Current}/{a.Health.MaxHealth})";
-                        if (a.Role != RoleType.Civilian)
-                        {
-                            if (Herido(a) && PedidoDeCuracion.MedicoDisponible(a) != null) curar.Add(2);
-                            c.Mostrar(MenuDeOrdenes.Poseer, true, 4);
-                        }
-                        else if (Herido(a) && PedidoDeCuracion.MedicoDisponible(a) != null) curar.Add(2);
-                    }
-                    break;
-
-                case AimTargetType.Caido:
-                    if (aim.Soldier != null)
-                    {
-                        apunta = $"Caido: {aim.Soldier.DisplayName}";
-                        if (PedidoDeCuracion.MedicoDisponible(aim.Soldier) != null) curar.Add(3);
-                    }
-                    break;
-
-                case AimTargetType.Cubrirse:   // un muro que tambien sirve de cobertura se puede demoler igual
-                case AimTargetType.Obstacle:
-                {
-                    var m = Demolicion.MarcadorDeLaMira(aim);
-                    string motivo;
-                    if (m != null && Demolicion.EsDemolible(m, out motivo))
-                    {
-                        var opciones = new List<int>();
-                        bool yoAsalto = SP.Interaction.RolRequerido.Cumple(yo, RoleType.Assault) && yo.Health.IsAlive;
-                        bool aliadoAsalto = false;
-                        foreach (var d in DestinatariosDeOrden()) if (SP.Interaction.RolRequerido.Cumple(d, RoleType.Assault)) { aliadoAsalto = true; break; }
-                        if (aliadoAsalto) opciones.Add(0);
-                        if (yoAsalto) opciones.Add(1);
-                        if (DemoledorAsalto.HayEnCurso) opciones.Add(2);
-                        apunta = "Muro destructible" + (opciones.Count == 0 ? " (necesitás un soldado de ASALTO)" : "");
-                        if (opciones.Count > 0) c.Mostrar(MenuDeOrdenes.Demoler, true, opciones.ToArray());
-                    }
-                    break;
-                }
-
-                case AimTargetType.Vehicle:
-                    if (aim.Vehicle != null && !aim.Vehicle.IsDestroyed && aim.Vehicle.Bando == TeamId.Player)
-                    {
-                        apunta = "Tanque aliado";
-                        if (!currentSeat.HasValue) tanque.Add(3);
-                        if (aim.Vehicle.HasAnyRoom) tanque.Add(0);
-                        if (aim.Vehicle.OccupantCount > 0) tanque.Add(1);
-                        if (aim.Vehicle.Driver != null) tanque.Add(2);
-                    }
-                    break;
-
-                case AimTargetType.Torreta:
-                    if (aim.Torreta != null)
-                    {
-                        apunta = aim.Torreta.Libre ? "Ametralladora fija" : "Ametralladora fija (ocupada)";
-                        if (aim.Torreta.Libre) c.Mostrar(MenuDeOrdenes.Torreta, true, 0, 2);
-                    }
-                    break;
-
-                case AimTargetType.Interactuar:
-                {
-                    var ord = OrdenableEnLaMira(aim);
-                    if (ord != null && !ord.Completo)
-                    {
-                        apunta = $"{ord.NombreParaOrden} ({ord.QuienDebe})";
-                        c.Mostrar(MenuDeOrdenes.Interactuar, true);
-                    }
-                    break;
-                }
-            }
-
-            // Estados propios: no dependen de la mira.
-            if (yo != null && yo.Health != null && yo.Health.Current < yo.Health.MaxHealth * 0.7f)
-            {
-                bool hayQuien = yo.Role == RoleType.Medic ? PedidoDeCuracion.BotiquinListoEn <= 0f : PedidoDeCuracion.MedicoDisponible(yo) != null;
-                if (hayQuien && !curar.Contains(0)) curar.Insert(0, 0);
-            }
-            if (currentSeat.HasValue && Vehicle != null && !Vehicle.IsDestroyed)
-            {
-                tanque.Clear();
-                tanque.Add(4);
-                if (Vehicle.OccupantCount > 1) tanque.Add(1);
-                if (Vehicle.Driver != null) tanque.Add(2);
-                if (Vehicle.HasAnyRoom) tanque.Add(0);
-                if (apunta.Length == 0) apunta = "Vas en el tanque";
-            }
-            if (torretaActual != null)
-            {
-                c.Mostrar(MenuDeOrdenes.Torreta, true, 1);
-                if (apunta.Length == 0) apunta = "En la ametralladora fija";
-            }
-
-            if (curar.Count > 0) c.Mostrar(MenuDeOrdenes.Curar, true, curar.ToArray());
-            if (tanque.Count > 0) c.Mostrar(MenuDeOrdenes.Tanque, true, tanque.ToArray());
-
-            // Pedido explicito: "para la funcion de Q, si estoy con ese
-            // soldado quiero que sea null, o sea que no se pueda
-            // seleccionar" -- si POSEER queda visible con sus opciones
-            // numeradas por soldado (SOLDADO 1/2/3), la que corresponde al
-            // que ya estas controlando no se ofrece como opcion elegible:
-            // se saca del abanico en vez de dejar que se la elija y recien
-            // ahi rechazarla con un cartel.
-            if (c.Visible[MenuDeOrdenes.Poseer])
-            {
-                var visibles = new List<int>();
-                for (int o = 0; o < MenuDeOrdenes.OpcionesDe[MenuDeOrdenes.Poseer].Length; o++)
-                {
-                    if (!c.OpcionVisible[MenuDeOrdenes.Poseer][o]) continue;
-                    if (o < 3 && SoldadoDeEscuadra(o) == yo) continue;
-                    visibles.Add(o);
-                }
-                if (visibles.Count > 0) c.Mostrar(MenuDeOrdenes.Poseer, c.Contextual[MenuDeOrdenes.Poseer], visibles.ToArray());
-            }
-
-            c.Apuntando = apunta;
-            return c;
-        }
-
-        // Pedido explicito: "que no aparezca texto sino arriba un rombo con
-        // imagen de un engranaje para saber que es interactuable -- enemigos,
-        // aliados, todo -- y ese rombo resalte al apuntarle". Ya no escribe
-        // ningun cartel: decide si hay algo interactuable bajo la mira, DONDE
-        // flota el rombo (altura propia por tipo de objetivo) y si hay una
-        // accion lista ahora mismo (destacado = dorado) o es solo informativo
-        // (gris), y se lo pasa a InteractGearMarker.
-        const float AlturaGearSoldado = 3.0f;   // por encima del rombo de equipo (Altura=2.4 en UnitLocatorCylinder)
-        const float AlturaGearVehiculo = 3.6f;
-        const float AlturaGearTorreta = 2.6f;
-        const float AlturaGearObstaculo = 2.0f;
-
-        void ActualizarPromptContextual(AimResult aim)
-        {
-            if (OrdenesMenu != null && OrdenesMenu.Abierto) { InteractGearMarker.Ocultar(); InteractHintView.Ocultar(); return; }
-            var yo = Brain != null ? Brain.Current : null;
-            bool mostrar = false;
-            bool destacado = true;
-            Vector3 ancla = Vector3.zero;
-            // Pedido explicito: "cuando me acerco a un interactuable quiero
-            // abajo un texto que diga aprete E para entrar" -- el rombo con
-            // engranaje resalta EN el objetivo, pero no dice que tecla
-            // apretar ni que hace. Solo se llena cuando "destacado" termina
-            // en true (hay una accion de verdad lista, no solo informativa).
-            string pista = null;
-            // PM2: el cartel lleva el token [E]; KeyBindings.Texto / TeclasEnPantalla lo cambian por la tecla vigente.
-
-            switch (aim.Type)
-            {
-                case AimTargetType.Enemy:
-                    // Antes no ofrecia ningun cartel (se saco el "ATACAR" por
-                    // pedido explicito); ahora SI muestra el rombo -- es lo
-                    // que reemplaza a ese cartel, con imagen de engranaje en
-                    // vez de la palabra "atacar" tapando pantalla.
-                    if (aim.Soldier != null) { mostrar = true; destacado = true; ancla = aim.Soldier.transform.position + Vector3.up * AlturaGearSoldado; }
-                    break;
-                case AimTargetType.Ally:
-                    if (aim.Soldier == null) break;
-                    mostrar = true;
-                    ancla = aim.Soldier.transform.position + Vector3.up * AlturaGearSoldado;
-                    if (aim.Soldier.Role == RoleType.Civilian) destacado = Herido(aim.Soldier) && PedidoDeCuracion.MedicoDisponible(aim.Soldier) != null;
-                    else if (Herido(aim.Soldier) && PedidoDeCuracion.MedicoDisponible(aim.Soldier) != null) destacado = true;
-                    else destacado = false; // simplemente te sigue: interactuable, pero sin accion urgente
-                    if (destacado) pista = "APRETÁ [E] PARA CURAR";
-                    break;
-                case AimTargetType.Caido:
-                    if (aim.Soldier == null) break;
-                    // Ronda 13 (T5): mientras se mantiene [E] queda SOLO el engranaje radial de la mira (sin rombo ni pista). Antes de
-                    // empezar, el rombo y la pista son la unica guia.
-                    if (MovimientoTrabadoPorRevivir) break;
-                    mostrar = true;
-                    ancla = aim.Soldier.transform.position + Vector3.up * AlturaGearSoldado;
-                    destacado = true;   // mantener [E] revive con cualquier clase (UpdateRevivalHold), no solo con medico vivo
-                    pista = "MANTENGA [E] PARA REVIVIR";
-                    break;
-                case AimTargetType.Cubrirse:
-                case AimTargetType.Obstacle:
-                {
-                    var m = Demolicion.MarcadorDeLaMira(aim);
-                    string motivo;
-                    if (m != null && !currentSeat.HasValue && Demolicion.EsDemolible(m, out motivo))   // a bordo de un vehiculo no se demuele
-                    {
-                        bool asalto = SP.Interaction.RolRequerido.Cumple(yo, RoleType.Assault) || DestinatariosDeOrden().Exists(x => SP.Interaction.RolRequerido.Cumple(x, RoleType.Assault));
-                        mostrar = true;
-                        destacado = asalto;
-                        // Pedido explicito: "los rombos siempre son en el
-                        // centro arriba de los interactuables" -- aim.Point
-                        // es el punto RAW del rayo sobre la superficie del
-                        // muro (varia segun donde apuntes, hasta una punta),
-                        // no el centro del objeto. Se centra en los bounds
-                        // reales del collider en vez de eso.
-                        var colObstaculo = m.GetComponent<Collider>();
-                        Vector3 centro = colObstaculo != null ? colObstaculo.bounds.center : m.transform.position;
-                        float tope = colObstaculo != null ? colObstaculo.bounds.max.y : centro.y;
-                        ancla = new Vector3(centro.x, tope + AlturaGearObstaculo, centro.z);
-                        // Demoler NO es [E]: el asalto que manejas agachado ([X]) y quieto 4 s; si lo manda otro, va por el radial [Q].
-                        // "MANTEN [E]" solo cerca del muro (antes salia apuntando a una pared a 100 m, donde demoler es imposible);
-                        // la orden por radial al asalto de la escuadra se ofrece hasta 40 m.
-                        float dMuro = yo != null ? Demolicion.DistanciaA(yo, m) : 999f;
-                        bool yoAsalto = SP.Interaction.RolRequerido.Cumple(yo, RoleType.Assault);
-                        if (destacado && yoAsalto && !SP.Operacion.UiDeInteraccion.ObjetivoCercano && dMuro <= Demolicion.AlcanceMaximo * 2f) pista = "MANTENÉ [E] QUIETO PARA DEMOLER";
-                        else if (destacado && !yoAsalto && dMuro <= 40f) pista = SP.Tutorial.TextosTactiles.De("[Q] MANTENER → DEMOLER");
-                    }
-                    break;
-                }
-                case AimTargetType.Vehicle:
-                    if (aim.Vehicle != null && !aim.Vehicle.IsDestroyed && aim.Vehicle.Bando == TeamId.Player)
-                    {
-                        mostrar = true; destacado = true;
-                        ancla = aim.Vehicle.transform.position + Vector3.up * AlturaGearVehiculo;
-                        pista = "APRETÁ [E] PARA ENTRAR";
-                    }
-                    // Bug #294 ("las marcas en el piso, no en el aire"): un vehiculo DESTRUIDO ya no ofrece ninguna accion; su engranaje informativo flotaba a 3,6 m. Sin marca.
-                    break;
-                case AimTargetType.Torreta:
-                    if (aim.Torreta != null)
-                    {
-                        mostrar = true;
-                        destacado = aim.Torreta.Libre;
-                        ancla = aim.Torreta.transform.position + Vector3.up * AlturaGearTorreta;
-                        if (destacado) pista = "APRETÁ [E] PARA USAR";
-                    }
-                    break;
-                case AimTargetType.Interactuar:
-                {
-                    var ord = OrdenableEnLaMira(aim);
-                    if (ord != null && !ord.Completo)
-                    {
-                        mostrar = true; destacado = true;
-                        ancla = ord.Raiz.position + Vector3.up * 2.6f;
-                        // Bug #083/#084: la pista decia siempre "ENVIAR AL ...", incluso al que SI puede operarlo. Ahora: si el que
-                        // manejas puede, [E]; si no, que rol hace falta y [Q] para mandarlo.
-                        pista = yo != null && ord.PuedeOperar(yo)
-                            ? $"{ord.VerboDeUso}  ·  O [Q] ENVIAR AL {ord.QuienDebe}"
-                            : $"DEBÉS SER {ord.QuienDebe}  ·  [Q] ENVIARLO";
-                    }
-                    else if (aim.HitTransform != null)
-                    {
-                        mostrar = true; destacado = true;
-                        ancla = aim.HitTransform.position + Vector3.up * 2.2f;
-                    }
-                    break;
-                }
-                case AimTargetType.Recoger:
-                    // Bug #041: arma/municion/caja en el piso -- antes solo cambiaba la mira; ahora el rombo va encima del objeto.
-                    // Bug #286 ("esa marca de municion deberia estar arriba y no tener engranaje"): el item ya lleva su propio rombo (InteractableDiamond)
-                    // parado sobre el, asi que aca NO se dibuja el engranaje de la mira; solo queda la pista de texto.
-                    if (aim.HitTransform != null)
-                        pista = "PASÁ POR ENCIMA PARA RECOGER";
-                    break;
-            }
-
-            // #55: una vez subido a la torreta o a un vehiculo el rombo ya no tiene sentido (llegaba a taparte toda la pantalla): se oculta.
-            if (currentSeat.HasValue || torretaActual != null) mostrar = false;
-            if (mostrar) InteractGearMarker.Mostrar(ancla, destacado);
-            else InteractGearMarker.Ocultar();
-            InteractHintView.Mostrar(pista);
-        }
+        void ActualizarPromptContextual(AimResult aim) => PartesDeAvisos.Prompt.ActualizarPromptContextual(aim);
 
         void OnApplicationQuit() => PlayerPrefs.Save();
         void OnApplicationPause(bool pauseStatus)

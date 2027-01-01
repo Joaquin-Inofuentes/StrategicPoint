@@ -3,12 +3,24 @@ parte	reenvios	destinos	detalle
 RadialEjecucion	10	4	Apoyo: OrdenDeCuracion OrdenDeDemolicion; Tanque: OrdenDeTanque; Torreta: OrdenDeTorreta; Tropa: DestinatariosDeOrden EjecutarOrdenDelMenu PuntoApuntadoParaOrdenes SoldadoDeEscuadra DestinatariosPorSub CycleLivingAlly
 VehiculoCuadro	5	3	Asientos: ClearVehicleSeatState ExitVehicle SwitchSeat; Camara: UpdateVehicleCamera; Orden: OrdenDeVehiculoConT
 RtsCuadro	4	3	Grupos: UpdateControlGroups; Seleccion: UpdateDragSelection; Vistas: ActualizarResaltadoDePosesion UpdateFormationPreview
+APieHabilidad	3	1	Revivir: FindNearestDownedAlly TryRevivir MostrarEngranajeDeRevivir
+APieUso	3	1	Revivir: FindNearestDownedAlly DetenerAnimacionDeRevivir UpdateRevivalHold
 VehiculoPuestos	3	2	Camara: UpdateVehicleCamera UpdateVehicleCameraAimed; Punteria: ApuntarConLaCamara
 RadialGesto	2	2	Ejecucion: EjecutarOrdenRadial; Tropa: EjecutarOrdenDelMenu
 RadialTanque	2	1	Tropa: DestinatariosDeOrden PuntoApuntadoParaOrdenes
+AvisoPrompt	1	1	fachada: OrdenableEnLaMira
+AvisoRadial	1	1	fachada: OrdenableEnLaMira
+AvisoToque	1	1	fachada: AccionContextualDeQ
 RadialApoyo	1	1	Tropa: DestinatariosDeOrden
 RadialTorreta	1	1	Tropa: DestinatariosDeOrden
 RtsVistas	1	1	Seleccion: AliadoBajoElRombo
+APieArma	0	0	
+APieAtajos	0	0	
+APieDisparo	0	0	
+APieGranada	0	0	
+APieMira	0	0	
+APieRevivir	0	0	
+AvisoOrdenes	0	0	
 RadialTropa	0	0	
 RtsAtajos	0	0	
 RtsCamara	0	0	
@@ -19,4 +31,4 @@ VehiculoAsientos	0	0
 VehiculoCamara	0	0	
 VehiculoOrden	0	0	
 VehiculoPunteria	0	0	
-total	29		
+total	38		
