@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using UnityEngine;
 using SP.Core;
@@ -44,8 +45,8 @@ namespace SP.Presentation
             bool conTexto = !string.IsNullOrEmpty(texto);
             if (Application.isPlaying)
             {
-                if (enMundo.HasValue) AudioDirector.PlayAt(sonido, enMundo.Value, volumen, 0.7f);
-                else AudioDirector.PlayUi2D(sonido, volumen, 0.7f);
+                if (enMundo.HasValue) Suena.En(sonido, enMundo.Value, volumen, 0.7f);
+                else Suena.Ui(sonido, volumen, 0.7f);
             }
             if (conTexto) GameLog.Line("[FB] " + texto);
         }

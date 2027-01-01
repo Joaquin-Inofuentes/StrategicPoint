@@ -3,8 +3,8 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using SP.Core;
-using SP.Metricas;
 using SP.UI.Modos;
+using SP.Mensajeria;
 
 namespace SP.UI.Inicio
 {
@@ -242,7 +242,7 @@ namespace SP.UI.Inicio
             cargando = true;
             if (!CatalogoDeModos.Entrar(Modo, f.Mapa)) { cargando = false; ayuda.text = "No se pudo abrir " + f.Mapa.Nombre; ayuda.color = UiKit.Falta; return; }
             // El mapa se publica como quedo dicho en PartidaActual (CONTINUAR de zombis lo resuelve al capitulo que retoma).
-            MetricasBus.Publicar(EventosDeMetricas.MapaElegido, ("modo", Modo.Id), ("mapa", PartidaActual.Mapa));
+            Estadisticas.MapaElegido(Modo.Id, PartidaActual.Mapa);
         }
 
         public bool ElegirPorId(string idDeMapa)

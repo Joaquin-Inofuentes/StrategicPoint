@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using SP.Presentation;
+using SP.Mensajeria;
 
 namespace SP.UI.Inicio
 {
@@ -141,7 +142,7 @@ namespace SP.UI.Inicio
 
         // pantalla_vista lleva UN solo parametro, "pantalla": el catalogo de metricas descarta cualquier otro.
         public static void Pantalla(string nombre)
-            => SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.PantallaVista, ("pantalla", nombre));
+            => Estadisticas.PantallaVista(nombre);
 
         public static void Destruir(Object o)
         {

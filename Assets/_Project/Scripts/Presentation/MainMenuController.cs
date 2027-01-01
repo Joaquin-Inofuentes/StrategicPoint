@@ -144,7 +144,7 @@ namespace SP.Presentation
             if (controladorDeAjustes != null)
             {
                 controladorDeAjustes.OnSettingsClicked();
-                SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.PantallaVista, ("pantalla", "configuraciones"));
+                SP.Mensajeria.Estadisticas.PantallaVista("configuraciones");
             }
         }
 
@@ -246,7 +246,7 @@ namespace SP.Presentation
         void Start()
         {
             GameLog.Line("Pantalla de menu cargada");
-            SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.PantallaVista, ("pantalla", "inicio"));
+            SP.Mensajeria.Estadisticas.PantallaVista("inicio");
         }
 
 
@@ -274,8 +274,8 @@ namespace SP.Presentation
         {
             if (actionTaken) return;
             var modo = SP.UI.Modos.CatalogoDeModos.PorId(SP.UI.Modos.CatalogoDeModos.IdTutorial);
-            SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.ModoElegido, ("modo", modo.Id));
-            SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.MapaElegido, ("modo", modo.Id), ("mapa", SP.UI.Modos.CatalogoDeModos.MapaTutorialSimple));
+            SP.Mensajeria.Estadisticas.ModoElegido(modo.Id);
+            SP.Mensajeria.Estadisticas.MapaElegido(modo.Id, SP.UI.Modos.CatalogoDeModos.MapaTutorialSimple);
             actionTaken = SP.UI.Modos.CatalogoDeModos.Entrar(modo, modo.MapaPorId(SP.UI.Modos.CatalogoDeModos.MapaTutorialSimple));
         }
 

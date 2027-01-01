@@ -3,9 +3,9 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using SP.Core;
-using SP.Metricas;
 using SP.Presentation;
 using SP.UI.Inicio;
+using SP.Mensajeria;
 
 namespace SP.UI.Modos
 {
@@ -228,7 +228,7 @@ namespace SP.UI.Modos
             GameLog.Line("Se selecciono en MODOS: " + modo.Nombre);
             CatalogoDeModos.MarcarAbierto(modo.Id);
             Refrescar();
-            MetricasBus.Publicar(EventosDeMetricas.ModoElegido, ("modo", modo.Id));
+            Estadisticas.ModoElegido(modo.Id);
             animando = true;
             grupo.interactable = false;
             AnimacionDeLogro.Mostrar(raiz, modo, () => Despues(modo));

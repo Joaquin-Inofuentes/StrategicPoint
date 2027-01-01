@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using SP.Mensajeria;
 
 namespace SP.Presentation
 {
@@ -151,8 +152,7 @@ namespace SP.Presentation
             SegundosDeCarga = Time.realtimeSinceStartup - inicio;
             int golpes = Boxeo != null ? Boxeo.Modelo.Golpes : 0;
             UltimaDuracion = SegundosDeCarga; UltimosGolpes = golpes; UltimaEscena = destino; CargasCompletadas++;
-            SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.CargaTiempo,
-                ("escena", destino), ("segundos", Mathf.Round(SegundosDeCarga * 100f) / 100f), ("golpes", golpes));
+            Estadisticas.CargaTiempo(destino, Mathf.Round(SegundosDeCarga * 100f) / 100f, golpes);
 
             Terminada = true;
             var lienzo = Lienzo != null ? Lienzo.GetComponentInParent<Canvas>() : null;

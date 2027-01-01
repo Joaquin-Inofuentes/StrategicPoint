@@ -3,8 +3,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 using SP.Core;
 using SP.UI;
-using SP.Metricas;
 using System.Collections.Generic;
+using SP.Mensajeria;
 
 namespace SP.Presentation
 {
@@ -678,7 +678,7 @@ namespace SP.Presentation
             capturadoAntes = false;
             if (Application.isPlaying) SP.UI.UiKit.Elegir(BuscarHijo.Ruta(pausePanel.transform, "ContinueButton"));   // teclado y mando: hay desde donde moverse
             GameLog.Line("Se puso en pausa el juego (" + motivo + ")");
-            MetricasBus.Publicar(EventosDeMetricas.Pausa, ("motivo", motivo), ("abierta", true));
+            Estadisticas.Pausa(motivo, true);
         }
 
         // ---------------------------------------------------------------- fase 3: botones del modo en la pausa comun
@@ -859,7 +859,7 @@ namespace SP.Presentation
             capturadoAntes = false;   // recien cuenta cuando el navegador la concede de nuevo
             GameLog.Line("Se selecciono continuar");
             GameLog.Line("Se saco la pantalla de pausa");
-            MetricasBus.Publicar(EventosDeMetricas.Pausa, ("motivo", Pausa.UltimoMotivo), ("abierta", false));
+            Estadisticas.Pausa(Pausa.UltimoMotivo, false);
         }
 
         public void OnSettingsClicked()
