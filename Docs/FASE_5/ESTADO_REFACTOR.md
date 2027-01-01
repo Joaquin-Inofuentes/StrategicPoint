@@ -1,8 +1,10 @@
 # Estado de la fase 5
 
 ## Hecho: Etapa 0 (cimientos)
-- Base: etiqueta `refactor-base` = 8ccd70045 (código publicado, itch 3015685). La etiqueta quedó solo local: el push de
-  etiquetas da 403 en las sesiones en la nube. Para recrearla: `git tag refactor-base 8ccd70045`.
+- Base: commit 8ccd70045 (código publicado, itch 3015685). No depender de la etiqueta `refactor-base`: no se puede subir
+  desde la nube. En un clon nuevo, antes de ranking.py o verificar.py: `git tag refactor-base 8ccd70045`.
+- Pruebas en la base (portón final de la fase 4): 843 de coherencia y 254 de ChecksTotal. linea_base.tsv dice 765 y 150:
+  quedó vieja y solo sirve de piso.
 - Build publicado: 204,66 MiB, 18 archivos, datos 195.464.732 bytes (en itch.io; no hay copia aparte en el repo).
 - Antes: `Docs/FASE_5/antes/` (metricas.json y rojas_conocidas.txt). No medido: fps, memoria, basura por cuadro,
   carga, build, compilación, tokens.
@@ -12,8 +14,7 @@
 - `Docs/FASE_5/mapa_pruebas.tsv` y `ranking.tsv`. Reglas: `REGLAS_REFACTOR.md`.
 
 ## Sigue
-- Auditoría Fable 1 (reglas y ranking). No empezar la Etapa 1 sin respuesta.
-- Etapa 1: bus de analytics y luego de sonido.
+- El usuario decidió que primero va la fase de celular. La Etapa 1 la retoma otra sesión con estas reglas: bus de analytics y luego de sonido.
 
 ## Pruebas re-apuntadas
 - Ninguna.

@@ -190,7 +190,10 @@ def medir(raiz):
         "busquedas_calientes": suma(calientes),
         "capas_violaciones": suma(capas),
         "duplicacion_pct": duplicacion(codigo),
-        "pruebas": {"coherencia_atributos": len(ids), "linea_base": totales, "rojas_conocidas": rojas, "reapuntadas": 0, "borradas": 0},
+        "pruebas": {"coherencia_atributos": len(ids),
+                    # Lo que corrio el porton final de la fase 4; linea_base.tsv quedo vieja y sus totales son solo el piso del porton.
+                    "porton_final_fase4": {"coherencia": 843, "checks_total": 254, "fuente": "Docs/FASE_4/INFORME.md"},
+                    "linea_base_piso": totales, "rojas_conocidas": rojas, "reapuntadas": 0, "borradas": 0},
         "build_publicado": {"peso_mib": 204.66, "archivos": 18, "datos_bytes": 195464732, "itch_build": 3015685, "codigo": "8ccd70045"},
         "no_medido": ["fps", "memoria del web", "basura por cuadro (solo las rojas conocidas)", "tiempo de carga",
                       "tiempo de build", "tiempo de compilacion", "tokens por etapa"],
