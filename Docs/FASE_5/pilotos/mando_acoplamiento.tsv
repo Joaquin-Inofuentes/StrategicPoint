@@ -1,15 +1,22 @@
 # Reenvios por parte (mover.py --acoplamiento). No cuenta el estado compartido ni los miembros de Contexto.
 parte	reenvios	destinos	detalle
-Ejecucion	10	4	Apoyo: OrdenDeCuracion OrdenDeDemolicion; Tanque: OrdenDeTanque; Torreta: OrdenDeTorreta; Tropa: DestinatariosDeOrden EjecutarOrdenDelMenu PuntoApuntadoParaOrdenes SoldadoDeEscuadra DestinatariosPorSub CycleLivingAlly
-Gesto	2	2	Ejecucion: EjecutarOrdenRadial; Tropa: EjecutarOrdenDelMenu
-Tanque	2	1	Tropa: DestinatariosDeOrden PuntoApuntadoParaOrdenes
-Apoyo	1	1	Tropa: DestinatariosDeOrden
-Torreta	1	1	Tropa: DestinatariosDeOrden
-Tropa	0	0	
+RadialEjecucion	10	4	Apoyo: OrdenDeCuracion OrdenDeDemolicion; Tanque: OrdenDeTanque; Torreta: OrdenDeTorreta; Tropa: DestinatariosDeOrden EjecutarOrdenDelMenu PuntoApuntadoParaOrdenes SoldadoDeEscuadra DestinatariosPorSub CycleLivingAlly
 VehiculoCuadro	5	3	Asientos: ClearVehicleSeatState ExitVehicle SwitchSeat; Camara: UpdateVehicleCamera; Orden: OrdenDeVehiculoConT
+RtsCuadro	4	3	Grupos: UpdateControlGroups; Seleccion: UpdateDragSelection; Vistas: ActualizarResaltadoDePosesion UpdateFormationPreview
 VehiculoPuestos	3	2	Camara: UpdateVehicleCamera UpdateVehicleCameraAimed; Punteria: ApuntarConLaCamara
+RadialGesto	2	2	Ejecucion: EjecutarOrdenRadial; Tropa: EjecutarOrdenDelMenu
+RadialTanque	2	1	Tropa: DestinatariosDeOrden PuntoApuntadoParaOrdenes
+RadialApoyo	1	1	Tropa: DestinatariosDeOrden
+RadialTorreta	1	1	Tropa: DestinatariosDeOrden
+RtsVistas	1	1	Seleccion: AliadoBajoElRombo
+RadialTropa	0	0	
+RtsAtajos	0	0	
+RtsCamara	0	0	
+RtsGrupos	0	0	
+RtsOrdenes	0	0	
+RtsSeleccion	0	0	
 VehiculoAsientos	0	0	
 VehiculoCamara	0	0	
 VehiculoOrden	0	0	
 VehiculoPunteria	0	0	
-total	24		
+total	29		
