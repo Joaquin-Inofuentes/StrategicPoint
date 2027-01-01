@@ -40,7 +40,8 @@ namespace SP.EditorTools
             var registro = GameObject.Find("SesionLog_Indicador");
             if (registro != null && tactilDeLaMedida) registro.GetComponent<Canvas>().enabled = false;
             else if (registro != null) registro.GetComponent<Canvas>().enabled = true;
-            if (AvisoDeGiro.Instancia != null) AvisoDeGiro.Instancia.Refrescar();
+            var aviso = Object.FindFirstObjectByType<AvisoDeGiro>();
+            if (aviso != null) aviso.Refrescar();
         }
 
         public static void Anotar(string pantalla, Camera camara, int ancho, int alto)

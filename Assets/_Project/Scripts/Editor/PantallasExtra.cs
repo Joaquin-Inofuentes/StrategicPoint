@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Linq;
+using System.Reflection;
 using UnityEngine;
 using UnityEngine.UI;
 using SP.Historia;
@@ -15,6 +16,14 @@ namespace SP.EditorTools
     // Las pantallas que no estaban en el recorrido: modos, mapas, lobby, historia, diario y el HUD de cada modo.
     public static class PantallasExtra
     {
+        internal static void Llamar(object o, string metodo, params object[] args)
+        {
+            if (o == null) { Debug.LogWarning("[CapturasUi] sin objeto para " + metodo); return; }
+            var m = o.GetType().GetMethods(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).FirstOrDefault(x => x.Name == metodo && x.GetParameters().Length == args.Length);
+            if (m == null) { Debug.LogWarning("[CapturasUi] sin metodo " + metodo); return; }
+            m.Invoke(o, args);
+        }
+
         public static IEnumerator Todo()
         {
             yield return Fotos.Cargar("SC_MainMenu", 1.5f);

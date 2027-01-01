@@ -210,20 +210,6 @@ namespace SP.EditorTools
             Debug.Log("[CapturasUi] " + nombre);
         }
 
-        static void Llamar(object o, string metodo, params object[] args)
-        {
-            if (o == null) { Debug.LogWarning("[CapturasUi] sin objeto para " + metodo); return; }
-            var m = o.GetType().GetMethods(Priv).FirstOrDefault(x => x.Name == metodo && x.GetParameters().Length == args.Length);
-            if (m == null) { Debug.LogWarning("[CapturasUi] sin metodo " + metodo); return; }
-            m.Invoke(o, args);
-        }
-
-        static void Activar(object o, string campo, bool activo)
-        {
-            var go = o?.GetType().GetField(campo, Priv)?.GetValue(o) as GameObject;
-            if (go != null) go.SetActive(activo);
-        }
-
         // ------------------------------------------------------------ recorrido
         static IEnumerator Todo()
         {
@@ -383,7 +369,7 @@ namespace SP.EditorTools
             hud.Refrescar();
             yield return Foto("dominio_tienda_con_creditos");
             hud.AbrirTienda(false);
-            Llamar(hud, "AlTerminar", SP.Combat.TeamId.Player, SP.Dominio.MotivoDeFin.Meta);
+            PantallasExtra.Llamar(hud, "AlTerminar", SP.Combat.TeamId.Player, SP.Dominio.MotivoDeFin.Meta);
             yield return Segundos(1f);
             yield return Foto("dominio_resultado");
         }
