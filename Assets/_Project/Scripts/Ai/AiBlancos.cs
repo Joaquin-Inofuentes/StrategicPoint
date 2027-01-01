@@ -3,7 +3,6 @@ using SP.Actors;
 using SP.Combat;
 using SP.Core;
 using System.Collections.Generic;
-using SP.Efectos;
 using static SP.Ai.AiBrain;
 
 namespace SP.Ai
@@ -112,9 +111,9 @@ namespace SP.Ai
 
         internal Soldier MejorObjetivoVisible()
         {
-            float vision = EffectiveVisionRange * InfluenciaDeCampo.VisionEfectiva;
+            float vision = EffectiveVisionRange * SP.Efectos.InfluenciaDeCampo.VisionEfectiva;
             // D6: a quien esta bajo una bengala o un reflector se lo ve un 40% mas lejos.
-            float extraPorLuz = InfluenciaDeCampo.Hay(TipoDeInfluencia.Luz) ? InfluenciaDeCampo.FactorDeDeteccionConLuz : 1f;
+            float extraPorLuz = SP.Efectos.InfluenciaDeCampo.Hay(SP.Efectos.TipoDeInfluencia.Luz) ? SP.Efectos.InfluenciaDeCampo.FactorDeDeteccionConLuz : 1f;
             var equipo = self.Team;
             // BUG REAL ("perdes porque murio el rehen sin haber hecho nada raro"): el civil (Role ==
             // Civilian) es un no-combatiente Pasivo -- no ve enemigos ni devuelve fuego (ver
@@ -139,10 +138,10 @@ namespace SP.Ai
                 if (!s.gameObject.activeInHierarchy) continue;   // el soldado montado esta inactivo: al tanque lo ataca TickAtaqueAVehiculo, no se lo "ve" en el punto donde subio
                 float dist = Vector3.Distance(self.transform.position, s.transform.position);
                 // De noche un enemigo ve a distancia completa solo a quien esta iluminado (ver IluminacionTactica).
-                bool alumbrado = extraPorLuz > 1f && InfluenciaDeCampo.Consultar(TipoDeInfluencia.Luz, s.transform.position);
+                bool alumbrado = extraPorLuz > 1f && SP.Efectos.InfluenciaDeCampo.Consultar(SP.Efectos.TipoDeInfluencia.Luz, s.transform.position);
                 if (extraPorLuz > 1f && !alumbrado && dist > vision * AlcanceExtendido) continue;
                 // El fuego tambien ilumina: quien esta junto a el no se beneficia de la oscuridad.
-                if (Bandos.ComoRival(equipo) && !alumbrado && !InfluenciaDeCampo.Consultar(TipoDeInfluencia.Fuego, s.transform.position)
+                if (Bandos.ComoRival(equipo) && !alumbrado && !SP.Efectos.InfluenciaDeCampo.Consultar(SP.Efectos.TipoDeInfluencia.Fuego, s.transform.position)
                     && dist > IluminacionTactica.VisionContra(s.transform.position, vision)) continue;
                 // Vegetacion alta y crater: agachado adentro cuesta mas verlo (salvo que acabe de disparar o este encima).
                 if (!alumbrado && dist > 2.5f) { float oculto = OcultacionDe(s); if (oculto < 1f && dist > vision * oculto) continue; }

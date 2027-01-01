@@ -1,7 +1,6 @@
 using UnityEngine;
 using SP.Actors;
 using SP.Combat;
-using SP.Presentation;
 
 namespace SP.Ai
 {
@@ -129,7 +128,7 @@ namespace SP.Ai
                     if (progresoCuracion >= SP.Player.PedidoDeCuracion.SegundosDeReanimar)
                     {
                         SP.Player.Reanimacion.Ejecutar(targetCuracion);
-                        Feedback.Visual("¡" + targetCuracion.DisplayName.ToUpperInvariant() + " DE VUELTA!", targetCuracion.transform.position, Feedback.Ok, aviso: true, pulso: true);   // el sonido y los anillos los pone FeedbackDeRevivir (bug #089)
+                        SP.Presentation.Feedback.Visual("¡" + targetCuracion.DisplayName.ToUpperInvariant() + " DE VUELTA!", targetCuracion.transform.position, SP.Presentation.Feedback.Ok, aviso: true, pulso: true);   // el sonido y los anillos los pone FeedbackDeRevivir (bug #089)
                         CancelarCuracionLocal();
                     }
                 }
@@ -147,7 +146,7 @@ namespace SP.Ai
                     
                     if (targetCuracion.Health.Current >= targetCuracion.Health.MaxHealth)
                     {
-                        Feedback.Accion(SfxKind.HealDone, "¡" + targetCuracion.DisplayName.ToUpperInvariant() + " CURADO!", targetCuracion.transform.position, Feedback.Ok, aviso: true, pulso: true, volumen: 0.8f);
+                        SP.Presentation.Feedback.Accion(SP.Presentation.SfxKind.HealDone, "¡" + targetCuracion.DisplayName.ToUpperInvariant() + " CURADO!", targetCuracion.transform.position, SP.Presentation.Feedback.Ok, aviso: true, pulso: true, volumen: 0.8f);
                         CancelarCuracionLocal();
                     }
                 }
