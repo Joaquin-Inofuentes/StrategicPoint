@@ -251,7 +251,7 @@ namespace SP.Operacion
         // Fin de un objetivo: el "flash" de un tajo (como cortar un zapallo) + campana de ping.
         static void SonarObjetivoCumplido()
         {
-            SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.ObjetivoCumplido), 0.85f * AudioDirector.GainFor(SfxChannel.Sfx), 1f, "ObjetivoCumplido");
+            SP.Mensajeria.Suena.Aviso2D(SfxKind.ObjetivoCumplido, 0.85f, 1f, "ObjetivoCumplido");
         }
 
         static List<Soldier> Escuadra(bool soloVivos = true)

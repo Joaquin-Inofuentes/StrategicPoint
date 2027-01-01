@@ -33,11 +33,16 @@ namespace SP.Mensajeria
         { Kind = kind; Volumen = volumen; Prioridad = prioridad; DeVoz = deVoz; }
     }
 
-    // Un 2D con tono propio, en un AudioSource temporal.
+    // Un 2D con tono propio, en un AudioSource temporal. O trae el clip, o trae el SfxKind y el canal arma el clip
+    // (ConMezcla: ademas multiplica el volumen por el del canal de efectos).
     public readonly struct TonoSuelto
     {
         public readonly AudioClip Clip; public readonly float Volumen, Tono; public readonly string Nombre;
-        public TonoSuelto(AudioClip clip, float volumen, float tono, string nombre) { Clip = clip; Volumen = volumen; Tono = tono; Nombre = nombre; }
+        public readonly SfxKind Kind; public readonly bool PorTipo, ConMezcla;
+        public TonoSuelto(AudioClip clip, float volumen, float tono, string nombre)
+        { Clip = clip; Volumen = volumen; Tono = tono; Nombre = nombre; Kind = default; PorTipo = false; ConMezcla = false; }
+        public TonoSuelto(SfxKind kind, float volumen, float tono, string nombre, bool conMezcla)
+        { Clip = null; Volumen = volumen; Tono = tono; Nombre = nombre; Kind = kind; PorTipo = true; ConMezcla = conMezcla; }
     }
 
     public readonly struct SonidoDelRepertorio
@@ -123,6 +128,8 @@ namespace SP.Mensajeria
         public static bool Ui(SfxKind kind, float volume, float priority = 1f) => Pedir(new SonidoPlano(kind, volume, priority, false));
         public static bool Voz(SfxKind kind, float volume, float priority = 1f) => Pedir(new SonidoPlano(kind, volume, priority, true));
         public static void Tono2D(AudioClip clip, float volume, float pitch, string name = "OneShotTone") => Pedir(new TonoSuelto(clip, volume, pitch, name));
+        public static void Tono2D(SfxKind kind, float volume, float pitch, string name) => Pedir(new TonoSuelto(kind, volume, pitch, name, false));
+        public static void Aviso2D(SfxKind kind, float volume, float pitch, string name) => Pedir(new TonoSuelto(kind, volume, pitch, name, true));
         public static void Total(SonidoTotal s, float volumen = 0.8f) => Pedir(new SonidoDelRepertorio(s, default, volumen, 0f, false));
         public static void TotalEn(SonidoTotal s, Vector3 donde, float volumen = 0.8f, float alcance = 120f)
             => Pedir(new SonidoDelRepertorio(s, donde, volumen, alcance, true));

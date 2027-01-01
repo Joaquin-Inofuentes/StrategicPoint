@@ -61,7 +61,12 @@ namespace SP.Sonido
             Suena.Resultado(e.DeVoz ? AudioDirector.PlayVoice2D(e.Kind, e.Volumen, e.Prioridad) : AudioDirector.PlayUi2D(e.Kind, e.Volumen, e.Prioridad));
         }
 
-        static void Tono(TonoSuelto e) { Suena.Atendido(); GenericSfx.PlayOneShot2D(e.Clip, e.Volumen, e.Tono, e.Nombre); }
+        static void Tono(TonoSuelto e)
+        {
+            Suena.Atendido();
+            var clip = e.PorTipo ? GenericSfx.Get(e.Kind) : e.Clip;
+            GenericSfx.PlayOneShot2D(clip, e.ConMezcla ? e.Volumen * AudioDirector.GainFor(SfxChannel.Sfx) : e.Volumen, e.Tono, e.Nombre);
+        }
 
         static void Repertorio(SonidoDelRepertorio e)
         {

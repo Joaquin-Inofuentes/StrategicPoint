@@ -510,7 +510,7 @@ namespace SP.UI
             // PlayOneShot: no captura el pitch, lo lee en vivo cada frame
             // -- por eso hace falta un AudioSource propio y no basta con
             // subirle el pitch a uno compartido.
-            if (isCritical) SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.Hit), 0.5f, 1.7f, "CritTone");
+            if (isCritical) SP.Mensajeria.Suena.Tono2D(SfxKind.Hit, 0.5f, 1.7f, "CritTone");
             if (isKill)
             {
                 // Este si migra: no depende del pitch. Antes era un

@@ -631,7 +631,7 @@ namespace SP.Operacion
                 if (!cuerdasSonaron && Tiempo >= InicioDeCuerdas)
                 {
                     cuerdasSonaron = true;
-                    SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.CameraSwoosh), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1.15f, "RapelSoga");
+                    SP.Mensajeria.Suena.Aviso2D(SfxKind.CameraSwoosh, 0.7f, 1.15f, "RapelSoga");
                 }
                 ActualizarRapelistas(Tiempo);
                 PonerCamara(Tiempo);

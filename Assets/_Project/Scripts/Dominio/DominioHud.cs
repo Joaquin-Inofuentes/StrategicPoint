@@ -164,7 +164,7 @@ namespace SP.Dominio
         void Sonar(SfxKind kind, float volumen)
         {
             UltimoSonido = kind;
-            if (Application.isPlaying) SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(kind), volumen, 1f, "Dominio");
+            if (Application.isPlaying) SP.Mensajeria.Suena.Tono2D(kind, volumen, 1f, "Dominio");
         }
 
         public void Avisar(string texto)

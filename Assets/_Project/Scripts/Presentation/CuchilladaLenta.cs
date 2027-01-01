@@ -49,12 +49,12 @@ namespace SP.Presentation
             float previa = Time.timeScale;
             SP.Core.RelojDeJuego.PedirEscala(Escala);
             Suena.En(SfxKind.KnifeHit, donde, 1f, 0.55f);   // el desgarro: el golpe de cuchillo grave y lento
-            Suena.Tono2D(GenericSfx.Get(SfxKind.Explosion), 0.18f * AudioDirector.GainFor(SfxChannel.Sfx), 0.5f, "Desgarro");
+            Suena.Aviso2D(SfxKind.Explosion, 0.18f, 0.5f, "Desgarro");
             yield return new WaitForSecondsRealtime(SegundosReales);
             Terminar();
             // Vuelve a la realidad: barrido y logro.
-            Suena.Tono2D(GenericSfx.Get(SfxKind.CameraSwoosh), 0.8f * AudioDirector.GainFor(SfxChannel.Sfx), 1.25f, "Fiush");
-            Suena.Tono2D(GenericSfx.Get(SfxKind.Logro), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1.12f, "Logro");
+            Suena.Aviso2D(SfxKind.CameraSwoosh, 0.8f, 1.25f, "Fiush");
+            Suena.Aviso2D(SfxKind.Logro, 0.7f, 1.12f, "Logro");
             UltimoLogro = "LOGRO · CUCHILLADA LETAL";
             SP.UI.AvisoUnico.Mostrar(UltimoLogro, 2.2f, new Color(1f, 0.85f, 0.25f), SP.UI.AvisoUnico.PrioridadAlta);
             if (previa <= 0.001f) yield break;

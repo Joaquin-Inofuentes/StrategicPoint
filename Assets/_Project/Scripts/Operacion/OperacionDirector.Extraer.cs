@@ -165,7 +165,7 @@ namespace SP.Operacion
             // Pedido: "mejora la animacion del final cuando me subo, que suene mejor". Cada soldado que sube suena (asiento +
             // golpe de puerta, un poco mas agudo cada uno), al despegar hay un barrido de camara con el rotor a fondo y al
             // terminar una fanfarria de logro + objetivo cumplido.
-            SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.BoardAll), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1f, "BoardAll");
+            SP.Mensajeria.Suena.Aviso2D(SfxKind.BoardAll, 0.7f, 1f, "BoardAll");
             float t = 0f;
             bool despego = false;
             int subidos = 0;
@@ -225,7 +225,7 @@ namespace SP.Operacion
                 {
                     if (!despego)
                     {
-                        SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.CameraSwoosh), 0.8f * AudioDirector.GainFor(SfxChannel.Sfx), 0.8f, "CameraSwoosh");
+                        SP.Mensajeria.Suena.Aviso2D(SfxKind.CameraSwoosh, 0.8f, 0.8f, "CameraSwoosh");
                         // Bug #093: himno de victoria y salvataje, con fade de entrada largo (6 s; la musica de combate baja a 0 en 4 s).
                         MusicDirector.TocarVictoria();
                         if (hud != null) hud.Aviso(pasajeros.Count > 0 ? "¡DESPEGAMOS! HAY QUIEN NO LLEGO" : "¡DESPEGANDO! EXTRACCION EXITOSA", 3f);
@@ -264,8 +264,8 @@ namespace SP.Operacion
                     if (ScriptHeli != null) ScriptHeli.ApagarSonido();
                     TerminarEmbarque();
                     Ganar();
-                    SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.ObjetivoCumplido), 0.8f * AudioDirector.GainFor(SfxChannel.Sfx), 1f, "ObjetivoCumplido");
-                    SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.Logro), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1.12f, "Logro");
+                    SP.Mensajeria.Suena.Aviso2D(SfxKind.ObjetivoCumplido, 0.8f, 1f, "ObjetivoCumplido");
+                    SP.Mensajeria.Suena.Aviso2D(SfxKind.Logro, 0.7f, 1.12f, "Logro");
                 }
                 // La toma sigue (en camara lenta, bajo la pantalla de resultado) hasta que se va el helicoptero o pasan 45 s reales.
                 if (ganado)

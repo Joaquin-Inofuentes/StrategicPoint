@@ -560,7 +560,7 @@ namespace SP.Operacion
         {
             liberandoMilicianos = true;
             AbrirLaReja();   // t = 0: la reja empieza a hundirse (1,3 s)
-            SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.RejaAbriendo), 0.85f * AudioDirector.GainFor(SfxChannel.Sfx), 1f, "RejaAbriendo");
+            SP.Mensajeria.Suena.Aviso2D(SfxKind.RejaAbriendo, 0.85f, 1f, "RejaAbriendo");
             float n2 = G.Nivel(2);
             var c0 = new Vector3(312f, n2 + 2.6f, 273.5f); var c1 = new Vector3(309f, n2 + 2.2f, 275.5f);
             var m0 = new Vector3(306f, n2 + 1.3f, 281f); var m1 = new Vector3(302f, n2 + 1.1f, 282f);
@@ -597,8 +597,8 @@ namespace SP.Operacion
             // Bug #338: liberados no seguian al jugador (quedaban parados en las celdas). Ahora salen siguiendolo, y suena un logro.
             var lider = Poseido();
             if (lider != null) foreach (var s in prisioneros) if (s != null && s.Brain != null) OrderService.IssueFollowOrder(s, lider, default, 0f, true);
-            SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.Logro), 0.8f * AudioDirector.GainFor(SfxChannel.Sfx), 1.05f, "Logro");
-            SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.ObjetivoCumplido), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1f, "ObjetivoCumplido");
+            SP.Mensajeria.Suena.Aviso2D(SfxKind.Logro, 0.8f, 1.05f, "Logro");
+            SP.Mensajeria.Suena.Aviso2D(SfxKind.ObjetivoCumplido, 0.7f, 1f, "ObjetivoCumplido");
             AlertQueue.Push($"{prisioneros.Count} MILICIANOS LIBERADOS", AlertPriority.Alta, 3.2f);
             Aviso("MILICIANOS LIBERADOS\nSUBÍ A LA AZOTEA POR LA ESCALERA NORESTE");
             prisioneros.Clear();
