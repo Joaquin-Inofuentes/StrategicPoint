@@ -54,7 +54,7 @@ namespace SP.EditorTools
                 Application.runInBackground = true;
                 InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
                 InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-                limite = Time.realtimeSinceStartup + 1500f;
+                limite = Time.realtimeSinceStartup + 4000f;
                 rutina = Aplanar(Recorrer());
             }
             GrabadorDeJuego.Cuadro();

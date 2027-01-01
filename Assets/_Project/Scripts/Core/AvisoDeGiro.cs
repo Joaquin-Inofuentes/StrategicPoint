@@ -7,18 +7,15 @@ namespace SP.Core
     public class AvisoDeGiro : MonoBehaviour
     {
         public const string Nombre = "SP_AvisoDeGiro";
-        public static AvisoDeGiro Instancia { get; private set; }
         public Canvas Lienzo { get; private set; }
         public bool Visible => Lienzo != null && Lienzo.enabled;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Crear()
         {
-            if (Instancia != null) return;
             var go = new GameObject(Nombre, typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             DontDestroyOnLoad(go);
-            Instancia = go.AddComponent<AvisoDeGiro>();
-            Instancia.Armar();
+            go.AddComponent<AvisoDeGiro>().Armar();
         }
 
         void Armar()

@@ -33,8 +33,15 @@ namespace SP.Core
         static void AlCargar(Scene s, LoadSceneMode m) => Adoptar();
         public static void Adoptar()
         {
-            foreach (var e in Object.FindObjectsByType<CanvasScaler>(FindObjectsInactive.Include))
-                if (e.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize) Aplicar(e, e.referenceResolution);
+            // Solo las raices de las escenas abiertas: los lienzos que crea el codigo ya llaman a Aplicar.
+            for (int i = 0; i < SceneManager.sceneCount; i++)
+            {
+                var escena = SceneManager.GetSceneAt(i);
+                if (!escena.isLoaded) continue;
+                foreach (var raiz in escena.GetRootGameObjects())
+                    foreach (var e in raiz.GetComponentsInChildren<CanvasScaler>(true))
+                        if (e.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize) Aplicar(e, e.referenceResolution);
+            }
         }
 
         // Celular o tableta siempre; computadora con pantalla tactil, desde el primer toque.

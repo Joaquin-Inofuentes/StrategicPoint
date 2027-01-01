@@ -46,10 +46,11 @@ namespace SP.EditorTools
             if (!Pedido) return;
             Terminar();
             DedosDePrueba.SinFotos = true;
+            SP.Player.PerfilesEnPantalla.RelojDelJuego = true;
             Time.captureDeltaTime = 1f / PorSegundo;
             actual = new GrabadorDeJuego(Path.Combine(Raiz, nombre));
-            AudioRenderer.Start();
-            Debug.Log($"[Grabador] {nombre} pantalla {Screen.width}x{Screen.height}");
+            bool suena = AudioRenderer.Start();
+            Debug.Log($"[Grabador] {nombre} audio {suena} {AudioSettings.driverCapabilities} pantalla {Screen.width}x{Screen.height}");
         }
 
         // Una vez por vuelta del que maneja los dedos; guarda a lo sumo una foto por cuadro del juego.

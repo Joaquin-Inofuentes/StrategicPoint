@@ -65,7 +65,7 @@ namespace SP.EditorTools
                 Application.runInBackground = true;
                 InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
                 InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-                limite = Time.realtimeSinceStartup + 1500f;
+                limite = Time.realtimeSinceStartup + (GrabadorDeJuego.Pedido ? 4000f : 1500f);
                 MandoTactilVista.Forzar = true;
                 SP.Core.EscalaDeUi.TactilDePrueba = true;
                 rutina = Aplanar(Jugar());

@@ -14,7 +14,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Checks
         [InitializeOnLoadMethod]
         private static void Instalar()
         {
-            if (!Application.isBatchMode)
+            if (!Application.isBatchMode || !string.IsNullOrEmpty(System.Environment.GetEnvironmentVariable("SP_VIDEO")))   // el grabador de video necesita el sonido
             {
                 return;
             }

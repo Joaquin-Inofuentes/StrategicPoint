@@ -23,10 +23,10 @@ namespace SP.Core
         // Igual con la letra: se recuerda como estaba cada texto para volver al girar o al dejar de ser tactil.
         struct Estado
         {
-            public int Cuerpo, Min, Max; public bool Ajusta; public VerticalWrapMode Corte;
-            public static Estado De(Text t) => new Estado { Cuerpo = t.fontSize, Min = t.resizeTextMinSize, Max = t.resizeTextMaxSize, Ajusta = t.resizeTextForBestFit, Corte = t.verticalOverflow };
-            public bool Igual(Estado o) => Cuerpo == o.Cuerpo && Min == o.Min && Max == o.Max && Ajusta == o.Ajusta && Corte == o.Corte;
-            public void En(Text t) { t.fontSize = Cuerpo; t.resizeTextMinSize = Min; t.resizeTextMaxSize = Max; t.resizeTextForBestFit = Ajusta; t.verticalOverflow = Corte; }
+            public int Cuerpo, Min, Max; public bool Ajusta; public VerticalWrapMode Corte; public HorizontalWrapMode Renglon;
+            public static Estado De(Text t) => new Estado { Cuerpo = t.fontSize, Min = t.resizeTextMinSize, Max = t.resizeTextMaxSize, Ajusta = t.resizeTextForBestFit, Corte = t.verticalOverflow, Renglon = t.horizontalOverflow };
+            public bool Igual(Estado o) => Cuerpo == o.Cuerpo && Min == o.Min && Max == o.Max && Ajusta == o.Ajusta && Corte == o.Corte && Renglon == o.Renglon;
+            public void En(Text t) { t.fontSize = Cuerpo; t.resizeTextMinSize = Min; t.resizeTextMaxSize = Max; t.resizeTextForBestFit = Ajusta; t.verticalOverflow = Corte; t.horizontalOverflow = Renglon; }
         }
         readonly Dictionary<Text, (Estado original, Estado puesto)> letras = new Dictionary<Text, (Estado, Estado)>();
         bool aplicado;
@@ -90,6 +90,7 @@ namespace SP.Core
                 {
                     // Mejor que sobresalga a que desaparezca: la prueba de pantallas marca lo que ya no entra.
                     q.Cuerpo = min; q.Ajusta = false; q.Corte = VerticalWrapMode.Overflow;
+                    if (t.text.IndexOf(' ') < 0 && t.text.IndexOf('\n') < 0) q.Renglon = HorizontalWrapMode.Overflow;   // una palabra no se parte
                 }
                 if (!q.Igual(ahora)) q.En(t);
                 l.puesto = q;
@@ -106,7 +107,9 @@ namespace SP.Core
                 var g = b.targetGraphic;
                 if (g == null) continue;
                 var r = g.rectTransform.rect;
-                float dx = Mathf.Max(0f, (min - r.width) * 0.5f), dy = Mathf.Max(0f, (min - r.height) * 0.5f);
+                // El margen va en unidades del boton: si un padre lo agranda o achica (zoom de un panel), se descuenta.
+                float k = Mathf.Max(0.05f, Mathf.Abs(g.rectTransform.lossyScale.x / Mathf.Max(0.0001f, lienzo.transform.lossyScale.x)));
+                float dx = Mathf.Max(0f, (min / k - r.width) * 0.5f), dy = Mathf.Max(0f, (min / k - r.height) * 0.5f);
                 g.raycastPadding = new Vector4(-dx, -dy, -dx, -dy);
             }
         }
