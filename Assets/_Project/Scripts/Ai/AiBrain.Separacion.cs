@@ -29,7 +29,7 @@ namespace SP.Ai
 
         public int EmpujesDeSeparacion { get; private set; }
         float tUltimaSeparacion = -99f;   // la logica de cobertura no lo tironea de vuelta a su punto mientras se esta separando de un companero
-        bool SeparandoseDeUnCompanero => Time.time - tUltimaSeparacion < 0.25f;
+        internal bool SeparandoseDeUnCompanero => Time.time - tUltimaSeparacion < 0.25f;
 
         void TickSeparacion(float dt)
         {

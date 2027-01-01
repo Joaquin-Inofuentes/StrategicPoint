@@ -44,19 +44,19 @@ namespace SP.Ai
         public const float AmpliacionDeAtaque = 2.7f;
         public const float FactorDeAlcanceEscopeta = 0.35f;
 
-        static bool Humanizada => Dificultad.Activa;
+        internal static bool Humanizada => Dificultad.Activa;
 
         float reaccionRestante;
-        bool reaccionPendiente;
-        int rafagaRestante;
-        float pausaRestante;
-        float correrHerido;
-        bool disparandoHerido;
+        internal bool reaccionPendiente;
+        internal int rafagaRestante;
+        internal float pausaRestante;
+        internal float correrHerido;
+        internal bool disparandoHerido;
 
         public bool Herido => self != null && self.Health != null && self.Health.IsAlive
                               && self.Health.Current < self.Health.MaxHealth * FraccionDeHerido;
 
-        float DispersionMinima => !Humanizada ? 0f : (Bandos.ComoRival(self.Team) ? DispersionMinEnemigo / SP.Adaptativa.Adaptacion.Punteria : DispersionMinAliado);
+        internal float DispersionMinima => !Humanizada ? 0f : (Bandos.ComoRival(self.Team) ? DispersionMinEnemigo / SP.Adaptativa.Adaptacion.Punteria : DispersionMinAliado);
 
         void ArmarReaccion()
         {
@@ -68,7 +68,7 @@ namespace SP.Ai
         }
 
         // Un tick de gatillo. Devuelve true si salio un tiro.
-        bool DispararConRafagas(Vector3 direccion, float dt)
+        internal bool DispararConRafagas(Vector3 direccion, float dt)
         {
             if (!Humanizada) return self.Weapon.TryFire(self.transform.position, direccion);
 
@@ -93,31 +93,5 @@ namespace SP.Ai
             return true;
         }
 
-        // Herido y corriendo a cubrirse: 0,9 s corriendo, y despues se frena, gira hacia el blanco y le tira una rafaga corta.
-        // Devuelve true si este tick lo uso para disparar (no camina).
-        bool FuegoDeCoberturaHerido(float dt)
-        {
-            if (!Humanizada || !Herido || target == null || !target.Health.IsAlive) { disparandoHerido = false; correrHerido = 0f; return false; }
-            if (!disparandoHerido)
-            {
-                correrHerido += dt;
-                if (correrHerido < 0.9f || !TieneLineaDeTiro(target)) return false;
-                disparandoHerido = true;
-                rafagaRestante = Random.Range(2, 4);
-                pausaRestante = 0f;
-                reaccionPendiente = false;
-            }
-            self.Motor.LookTowards(target.transform.position, dt);
-            self.Weapon.Tick(dt);
-            var muzzle = self.Weapon.Muzzle;
-            Vector3 origen = muzzle != null ? muzzle.position : self.transform.position;
-            Vector3 dir = target.transform.position - origen;
-            Vector3 plano = target.transform.position - self.transform.position; plano.y = 0f;
-            bool apunta = plano.sqrMagnitude < 0.0001f || Vector3.Angle(self.transform.forward, plano) <= aimToleranceDeg;
-            if (apunta && dir.sqrMagnitude > 0.0001f && self.Weapon.TryFire(self.transform.position, dir.normalized, DispersionMinima * 1.5f))
-                rafagaRestante--;
-            if (rafagaRestante <= 0) { disparandoHerido = false; correrHerido = 0f; }
-            return true;
-        }
     }
 }

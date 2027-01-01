@@ -28,10 +28,12 @@ namespace SP.Ai
     public partial class AiBrain : MonoBehaviour
     {
         [SerializeField] float visionRange = 10f;
+        internal float VisionRange => visionRange;
         [SerializeField] float attackRange = 6f;
         [SerializeField] float alertRadius = 30f;
         public const float RadioDeOidoEnemigo = 48f;   // bug #235
         [SerializeField] float arriveThreshold = 0.6f;
+        internal float ArriveThreshold => arriveThreshold;
 
         // Tolerancia de apuntado antes de disparar en Attack (ver el gate
         // en el case Attack de Tick()): mas floja que los 4 grados del
@@ -39,22 +41,25 @@ namespace SP.Ai
         // apuntando a ojo no es tan mecanicamente preciso, y una
         // tolerancia muy ajustada haria el combate humano se sienta lento.
         [SerializeField] float aimToleranceDeg = 15f;
+        internal float AimToleranceDeg => aimToleranceDeg;
 
         // Modificadores de la postura Defensiva. En Libre no se leen: el
         // multiplicador efectivo es la constante 1f y la correa ni se
         // consulta (StanceAllowsPursuit sale por el return de arriba).
         [SerializeField] float defensiveVisionMultiplier = 0.6f;
         [SerializeField] float defensiveLeashRadius = 8f;
+        internal float DefensiveLeashRadius => defensiveLeashRadius;
 
         // Item 224: cada cuantos ticks se rehace la consulta de sensado.
         // Con 1 el codigo queda literalmente en el comportamiento previo
         // (una consulta por tick); con 2 o 3 se reparte la carga.
         [SerializeField] int senseIntervalTicks = 3;
+        internal int IntervaloDeSensado => senseIntervalTicks;
 
         // Tarea 2: tiempo maximo que persigue/ataca sin linea de tiro antes de
         // abandonar el target y volver a su patrulla u orden previa.
         [SerializeField] float tiempoMaximoSinVisibilidad = 5f;
-        float segundosSinLineaDeTiro;
+        internal float segundosSinLineaDeTiro;
 
         // WP4 (#080): histeresis de Attack. No sale a Chase hasta pasar este tiempo SIN linea de tiro, y no reinicia la reaccion si vuelve
         // al mismo blanco antes de ReinicioDeReaccionSegundos.
@@ -64,7 +69,7 @@ namespace SP.Ai
         public const float HisteresisDeAlcance = 1.08f;
         float sinLineaEnAttack, tSalidaDeAttack = -99f;
         int ultimoBlancoAttackId = -1;
-        float relojAgachado; bool agachadoVeAlBlanco = true;
+        internal float relojAgachado; internal bool agachadoVeAlBlanco = true;
 
         // El NavMeshAgent es SOLO el planificador de ruta: updatePosition y
         // updateRotation quedan apagados y quien mueve el transform sigue
@@ -75,19 +80,19 @@ namespace SP.Ai
         // NavMesh -- todos quedaban enterrados -- y ademas peleaba con
         // Motor.Move/LookTowards de Attack/Follow/cobertura, que movian el
         // mismo transform por otro lado (tirones, animacion rota).
-        NavMeshAgent agent;
-        Vector3 agentDestino;
-        bool agentTieneDestino;
+        internal NavMeshAgent agent;
+        internal Vector3 agentDestino;
+        internal bool agentTieneDestino;
         int agentNavVersion;   // version de NavMeshViva con la que el agent planeo su ruta (si cambia, se replanifica)
 
         float relojDeCadaver;
-        Soldier self;
-        Soldier target;
+        internal Soldier self;
+        internal Soldier target;
         Vector3 orderDestination;
-        bool hasOrder;
-        bool orderIsAttack;
+        internal bool hasOrder;
+        internal bool orderIsAttack;
         bool bootstrapped;
-        Vehicle mountTarget;
+        internal Vehicle mountTarget;
         IDisposable damageSub;
         IDisposable shotSub;
 
@@ -135,19 +140,19 @@ namespace SP.Ai
         // el prefab podria arrancar a un soldado en algo que no sea Libre
         // sin que nadie lo haya pedido. El default del campo es el default
         // del enum, asi que cualquier soldado nace en Libre.
-        CombatStance stance = CombatStance.Libre;
+        internal CombatStance stance = CombatStance.Libre;
 
         // "Puesto" de la postura Defensiva: el punto del que no se aleja.
         // Se fija al nacer y se re-ancla cuando le ponen Defensiva, porque
         // el origen que importa es donde estaba parado cuando le dieron la
         // orden, no donde spawneo diez minutos antes.
-        Vector3 homePosition;
+        internal Vector3 homePosition;
 
         // --- Cache del sensado repartido en el tiempo (item 224) ---
-        Soldier sensedTarget;   // ultimo resultado de la consulta
-        int tickCount;          // ticks simulados por ESTE cerebro
-        int lastSenseTick;      // tick en que se calculo sensedTarget
-        bool forceSense = true; // primer tick: sensar si o si
+        internal Soldier sensedTarget;   // ultimo resultado de la consulta
+        internal int tickCount;          // ticks simulados por ESTE cerebro
+        internal int lastSenseTick;      // tick en que se calculo sensedTarget
+        internal bool forceSense = true; // primer tick: sensar si o si
 
         // [SerializeField] NO es decorativo aca: la ruta se asigna por
         // codigo al construir la escena (HeadlessTestRunner.SetPatrolRoute)
@@ -248,7 +253,7 @@ namespace SP.Ai
             }
         }
 
-        void EnsureAgent()
+        internal void EnsureAgent()
         {
             if (agent == null) agent = GetComponent<NavMeshAgent>();
             // Bugs #043/#046: con el default (100 iteraciones de A* por frame para TODOS los agentes) las rutas largas de 40+
@@ -286,7 +291,7 @@ namespace SP.Ai
             return Mathf.Max(0f, t.position.y - abajo);
         }
 
-        bool AgentActivo => agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh;
+        internal bool AgentActivo => agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh;
 
         // Los ajustes van ANTES y DESPUES de habilitar: si updatePosition
         // quedara en true aunque sea un frame, el agent apoya el pivote en
@@ -310,7 +315,7 @@ namespace SP.Ai
         // caminaba hacia una esquina que no era la suya, empujando de costado contra una barrera para siempre. Ahora, si la
         // diferencia pasa de 1,5 m, se hace Warp (que si reubica el agent) y se descarta la ruta vieja.
         const float DesfaseMaximoDelAgente = 1.5f;
-        void SincronizarAgente()
+        internal void SincronizarAgente()
         {
             if (!AgentActivo) return;
             Vector3 pies = transform.position - Vector3.up * agent.baseOffset;
@@ -520,7 +525,7 @@ namespace SP.Ai
             shotSub?.Dispose();
         }
 
-        void SetState(AiState next)
+        internal void SetState(AiState next)
         {
             if (State == next) return;
             if (next == AiState.Attack && self != null) relojTactico = Mathf.Min(relojTactico, 0.05f + (self.Id % 10) * 0.03f);   // #227: al empezar a tirar decide su cobertura enseguida, escalonado por Id (no todos en el mismo frame)
