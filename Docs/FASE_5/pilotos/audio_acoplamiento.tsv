@@ -1,0 +1,7 @@
+# Reenvios privados por archivo (los que genera mover.py). No cuenta los miembros publicos de la fachada ni el estado compartido.
+parte	reenvios	destinos	detalle
+GenericSfxCatalogo	7	1	GenericSfxSintesis: GenerateMetallic GenerateNoiseBurst GenerateWhizz GenerateSwoosh GenerateArpegio GenerateSweep GenerateTone
+AudioDirector	4	3	AudioDirectorPiscina: ReapExpired CountIdle; AudioDirectorVoces: GrupoDe; piscina: StopAllVoices
+GenericSfx	4	3	GenericSfxCatalogo: Generate; GenericSfxHorneado: Distorsionar ConGraves; GenericSfxSintesis: GenerateTone
+AudioDirectorVoces	3	2	oyente: Ocluido DistanceToListener; piscina: EnsureVoices
+total	18		

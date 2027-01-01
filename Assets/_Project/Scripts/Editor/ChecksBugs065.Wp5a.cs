@@ -416,7 +416,7 @@ namespace SP.EditorTools
                 foreach (var f in Directory.GetFiles(Path.Combine(Application.dataPath, "_Project", "Scripts"), "*.cs", SearchOption.AllDirectories))
                 {
                     string n = Path.GetFileName(f);
-                    if (n == "FeedbackDeRevivir.cs" || n == "GenericSfx.cs" || n.StartsWith("ChecksBugs065") || n.StartsWith("HeadlessTestRunner")) continue;   // la suite headless solo comprueba que el clip no sea mudo
+                    if (n == "FeedbackDeRevivir.cs" || n == "GenericSfx.cs" || n == "GenericSfxCatalogo.cs" || n.StartsWith("ChecksBugs065") || n.StartsWith("HeadlessTestRunner")) continue;   // la suite headless solo comprueba que el clip no sea mudo
                     if (File.ReadAllText(f).Contains("SfxKind.Revive")) otros.Add(n);
                 }
                 bool unico = otros.Count == 0;

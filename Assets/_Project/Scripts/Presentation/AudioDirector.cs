@@ -1,4 +1,5 @@
 using UnityEngine;
+using static SP.Presentation.AudioDirectorReloj;
 
 namespace SP.Presentation
 {
@@ -104,88 +105,16 @@ namespace SP.Presentation
     public class AudioDirector : MonoBehaviour
     {
         // ------------------------------------------------------------------
-        // Item 186: canales
+        // Item 186: canales (AudioDirectorGanancia)
         // ------------------------------------------------------------------
 
-        const string PrefSfx = "sp_volume_sfx";
-        const string PrefUi = "sp_volume_ui";
-        // El backlog solo nombra efectos e interfaz; ambiente sigue la misma
-        // convencion para que el dia que haya un slider no haya que migrar
-        // ninguna clave ya persistida.
-        const string PrefAmbient = "sp_volume_ambient";
-        const string PrefVoice = "sp_volume_voice";
-        // PM2: la musica tiene su propio canal (antes compartia 'Ambient' con el viento y las fuentes).
-        const string PrefMusic = "sp_volume_music";
-        const string PrefVolume = "sp_volume";
-
-        // Cache perezoso: PlayerPrefs.GetFloat es una lectura nativa y esto
-        // se consulta en CADA sonido reproducido. Es float? y no float para
-        // poder distinguir "todavia no lo lei" de "el usuario lo dejo en 0".
-        // Un estatico con respaldo en PlayerPrefs, ademas, es el unico
-        // patron de este proyecto que sobrevive al domain reload sin que
-        // nadie tenga que recablear una referencia (ver CameraFxSettings).
-        static readonly float?[] gainCache = new float?[5];
-        static float? masterGainCache;
-
-        static string PrefKeyFor(SfxChannel c)
-        {
-            switch (c)
-            {
-                case SfxChannel.Ui: return PrefUi;
-                case SfxChannel.Ambient: return PrefAmbient;
-                case SfxChannel.Voice: return PrefVoice;
-                case SfxChannel.Music: return PrefMusic;
-                default: return PrefSfx;
-            }
-        }
-
-        public static float GainFor(SfxChannel c)
-        {
-            if (masterGainCache == null) masterGainCache = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefVolume, 1f));
-            int i = (int)c;
-            if (i < 0 || i >= gainCache.Length) return masterGainCache.Value;
-            if (gainCache[i] == null) gainCache[i] = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefKeyFor(c), 1f));
-            return gainCache[i].Value * masterGainCache.Value;
-        }
-
-        // PM2: el valor del slider de un canal SIN el maestro (GainFor ya lo multiplica; mostrar eso en el slider lo dejaba corrido).
-        public static float ChannelSetting(SfxChannel c)
-        {
-            int i = (int)c;
-            if (i < 0 || i >= gainCache.Length) return 1f;
-            if (gainCache[i] == null) gainCache[i] = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefKeyFor(c), 1f));
-            return gainCache[i].Value;
-        }
-
-        public static float MasterSetting()
-        {
-            if (masterGainCache == null) masterGainCache = Mathf.Clamp01(PlayerPrefs.GetFloat(PrefVolume, 1f));
-            return masterGainCache.Value;
-        }
-
-        public static void SetGain(SfxChannel c, float v)
-        {
-            int i = (int)c;
-            if (i < 0 || i >= gainCache.Length) return;
-            v = Mathf.Clamp01(v);
-            gainCache[i] = v;
-            PlayerPrefs.SetFloat(PrefKeyFor(c), v);
-            PlayerPrefs.Save();
-        }
-
-        public static void SetMasterGain(float v)
-        {
-            v = Mathf.Clamp01(v);
-            masterGainCache = v;
-            PlayerPrefs.SetFloat(PrefVolume, v);
-            PlayerPrefs.Save();
-        }
-
-        public static void InvalidateGainCache()
-        {
-            for (int i = 0; i < gainCache.Length; i++) gainCache[i] = null;
-            masterGainCache = null;
-        }
+        public static float GainFor(SfxChannel c) => AudioDirectorGanancia.GainFor(c);
+        // PM2: el valor del slider de un canal SIN el maestro.
+        public static float ChannelSetting(SfxChannel c) => AudioDirectorGanancia.ChannelSetting(c);
+        public static float MasterSetting() => AudioDirectorGanancia.MasterSetting();
+        public static void SetGain(SfxChannel c, float v) => AudioDirectorGanancia.SetGain(c, v);
+        public static void SetMasterGain(float v) => AudioDirectorGanancia.SetMasterGain(v);
+        public static void InvalidateGainCache() => AudioDirectorGanancia.InvalidateGainCache();
 
         // ------------------------------------------------------------------
         // 2026-11-27: nivelacion de picos. Los clips del juego vienen de muchas fuentes y su sonoridad (RMS) va de -8 dB (obus)
@@ -196,51 +125,10 @@ namespace SP.Presentation
 
         public const float RmsReferenciaDb = -15f;   // los disparos y explosiones medios andan entre -15 y -19 dB
         public const float RecorteMinimo = 0.4f;     // como mucho -8 dB
-        static readonly System.Collections.Generic.Dictionary<AudioClip, float> recortes = new System.Collections.Generic.Dictionary<AudioClip, float>();
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ReiniciarRecortes() { recortes.Clear(); }
-
-        // Funcion pura (se prueba sin audio): cuanto hay que multiplicar el volumen de un clip de esa sonoridad.
-        public static float RecorteParaRms(float rmsDb)
-        {
-            if (float.IsNaN(rmsDb) || rmsDb <= RmsReferenciaDb) return 1f;
-            return Mathf.Clamp(Mathf.Pow(10f, (RmsReferenciaDb - rmsDb) / 20f), RecorteMinimo, 1f);
-        }
-
-        // De un clip que queda comprimido en memoria no se pueden leer muestras: GetData tira un error de consola en cada intento.
-        public static bool SePuedeLeer(AudioClip clip) => clip != null && clip.loadType == AudioClipLoadType.DecompressOnLoad;
-
-        public static float RecorteDe(AudioClip clip)
-        {
-            if (clip == null) return 1f;
-            if (recortes.TryGetValue(clip, out var r)) return r;
-            r = 1f;
-            try
-            {
-                if (clip.loadState != AudioDataLoadState.Loaded) { if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData(); return 1f; }
-                // Un clip largo (musica, ambiente) no pasa por aca: se mide como mucho 6 s, de sobra para un disparo o un rotor.
-                int n = Mathf.Min(clip.samples, clip.frequency * 6);
-                // Un clip de Resources con preload apagado llega 'Unloaded': GetData no puede leerlo todavia. Se lo manda cargar y NO se
-                // cachea el 1 provisorio (se mide en la proxima reproduccion); cachearlo lo dejaria sin nivelar para siempre.
-                if (clip.loadState == AudioDataLoadState.Unloaded) { clip.LoadAudioData(); return 1f; }
-                if (clip.loadState == AudioDataLoadState.Loading) return 1f;
-                if (n > 0 && SePuedeLeer(clip) && clip.loadState == AudioDataLoadState.Loaded)
-                {
-                    var datos = new float[clip.samples * clip.channels];
-                    if (clip.GetData(datos, 0))
-                    {
-                        int total = n * clip.channels; double suma = 0;
-                        for (int i = 0; i < total; i++) suma += datos[i] * datos[i];
-                        double rms = System.Math.Sqrt(suma / total);
-                        r = RecorteParaRms(20f * Mathf.Log10((float)System.Math.Max(rms, 1e-9)));
-                    }
-                }
-            }
-            catch (System.Exception) { r = 1f; }
-            recortes[clip] = r;
-            return r;
-        }
+        public static float RecorteParaRms(float rmsDb) => AudioDirectorNivel.RecorteParaRms(rmsDb);
+        public static bool SePuedeLeer(AudioClip clip) => AudioDirectorNivel.SePuedeLeer(clip);
+        public static float RecorteDe(AudioClip clip) => AudioDirectorNivel.RecorteDe(clip);
 
         // ------------------------------------------------------------------
         // Items 187 y 193: atenuacion por distancia y audio posicional
@@ -252,47 +140,10 @@ namespace SP.Presentation
         public const float CutoffNear = 22000f; // tope del filtro = filtro apagado
         public const float CutoffFar = 900f;    // lejos solo llegan los graves
 
-        // Misma curva que AudioRolloffMode.Linear con esos min/max, pero
-        // como funcion PURA: el motor atenua el sonido REAL por su cuenta,
-        // y esto se usa para decidir a quien vale la pena darle una voz.
-        // Sin esto habria que preguntarle el volumen al motor, que no lo
-        // expone, o medir el audio, que exige hardware y Play mode.
-        public static float Attenuation(float distance)
-        {
-            if (distance <= MinDistance) return 1f;
-            if (distance >= MaxDistance) return 0f;
-            return 1f - (distance - MinDistance) / (MaxDistance - MinDistance);
-        }
-
-        // Atenuacion segun el perfil de la voz (lineal o logaritmica; 0 pasado el maximo del perfil).
-        public static float Attenuation(float distance, PerfilEspacial p)
-        {
-            if (distance >= p.max) return 0f;
-            if (distance <= p.min) return 1f;
-            if (p.rolloff == AudioRolloffMode.Logarithmic) return p.min / distance;
-            return 1f - (distance - p.min) / (p.max - p.min);
-        }
-
-        // Igual que CutoffFor(distance) pero con el maximo del perfil (una explosion de 220 m no se apaga a los 90).
-        public static float CutoffFor(float distance, float max)
-        {
-            float k = Mathf.Clamp01(distance / Mathf.Max(1f, max));
-            return Mathf.Lerp(CutoffNear, CutoffFar, Mathf.Sqrt(k));
-        }
-
-        // El aire se come los agudos antes que los graves: un disparo lejano
-        // no es "el mismo disparo mas bajito", es un sonido mas opaco. Sin
-        // esto la distancia se lee mal aunque el volumen sea correcto.
-        //
-        // Estrictamente decreciente en todo [0, MaxDistance] a proposito: una
-        // meseta plana cerca del oyente haria que un test de monotonia con
-        // dos muestras vecinas viera dos valores iguales. La raiz da mas
-        // resolucion cerca, que es donde el oido nota la diferencia.
-        public static float CutoffFor(float distance)
-        {
-            float k = Mathf.Clamp01(distance / MaxDistance);
-            return Mathf.Lerp(CutoffNear, CutoffFar, Mathf.Sqrt(k));
-        }
+        public static float Attenuation(float distance) => AudioDirectorCurvas.Attenuation(distance);
+        public static float Attenuation(float distance, PerfilEspacial p) => AudioDirectorCurvas.Attenuation(distance, p);
+        public static float CutoffFor(float distance, float max) => AudioDirectorCurvas.CutoffFor(distance, max);
+        public static float CutoffFor(float distance) => AudioDirectorCurvas.CutoffFor(distance);
 
         // ------------------------------------------------------------------
         // Item 191: variacion de tono por instancia
@@ -321,48 +172,8 @@ namespace SP.Presentation
         // A1 (auditoria): margen fijo de -3 dB en el canal Sfx (la suma de 24 voces recortaba) y tope de voces por tipo.
         public const float MargenDeSfx = 0.708f;
         public const int TopeDeExplosiones = 3, TopeDeCanones = 2, TopeDeDisparos = 6, TopeDeImpactos = 4;
-        enum GrupoDeVoz { Libre, Explosion, Canon, Disparo, Impacto }
-        readonly GrupoDeVoz[] grupos = new GrupoDeVoz[Voice3DBudget];
-        GrupoDeVoz grupoPedido;
+        internal enum GrupoDeVoz { Libre, Explosion, Canon, Disparo, Impacto }
 
-        static GrupoDeVoz GrupoDe(SfxKind kind)
-        {
-            switch (kind)
-            {
-                case SfxKind.Explosion:
-                case SfxKind.ImpactoPesado:
-                case SfxKind.DestruccionVehiculo: return GrupoDeVoz.Explosion;
-                case SfxKind.CannonBody:
-                case SfxKind.TankFire: return GrupoDeVoz.Canon;
-                case SfxKind.ImpactMetal:
-                case SfxKind.ImpactDirt:
-                case SfxKind.ImpactStone:
-                case SfxKind.BalaImpacto:
-                case SfxKind.Hit: return GrupoDeVoz.Impacto;
-                case SfxKind.Shoot:
-                case SfxKind.CannonCrack: return GrupoDeVoz.Disparo;
-                default: return GrupoDeVoz.Libre;
-            }
-        }
-
-        static int TopeDe(GrupoDeVoz g)
-            => g == GrupoDeVoz.Explosion ? TopeDeExplosiones : g == GrupoDeVoz.Canon ? TopeDeCanones : g == GrupoDeVoz.Disparo ? TopeDeDisparos
-             : g == GrupoDeVoz.Impacto ? TopeDeImpactos : Voice3DBudget;
-
-        // Con el tipo lleno se pisa la menos audible DE ESE TIPO; si la nueva se oye menos, no suena (-1). -2: hay lugar en el tipo.
-        int VictimaDelGrupo(GrupoDeVoz g, float audibility, float now)
-        {
-            if (g == GrupoDeVoz.Libre) return -2;
-            int n = 0, peor = -1;
-            for (int i = 0; i < Voice3DBudget; i++)
-            {
-                if (grupos[i] != g || IsIdle(voices3D[i], now)) continue;
-                n++;
-                if (peor < 0 || voices3D[i].Audibility < voices3D[peor].Audibility) peor = i;
-            }
-            if (n < TopeDe(g)) return -2;
-            return audibility > voices3D[peor].Audibility ? peor : -1;
-        }
         public const int Voice2DBudget = 6;
 
         // Una voz esta disponible si nunca se uso o si su clip ya termino.
@@ -370,7 +181,7 @@ namespace SP.Presentation
         // lanzada en el instante cero (ExpiresAt sin fijar todavia, o un
         // "ahora" de cero) se leeria como vencida y se la podria pisar en el
         // mismo frame en que empezo a sonar.
-        static bool IsIdle(VoiceState v, float now) => v.Free || v.ExpiresAt < now;
+        internal static bool IsIdle(VoiceState v, float now) => v.Free || v.ExpiresAt < now;
 
         // Devuelve el indice de voz a usar, o -1 si el sonido hay que
         // descartarlo. Reglas, en orden:
@@ -412,26 +223,19 @@ namespace SP.Presentation
 
         public static AudioDirector Instance { get; private set; }
 
-        const string Voice3DPrefix = "Voice_";
-        const string Voice2DPrefix = "UiVoice_";
+        // Las partes se arman al primer uso: tras un domain reload el campo vuelve a null y se rearma solo.
+        AudioDirectorPartes partes;
+        AudioDirectorPartes P => partes ?? (partes = new AudioDirectorPartes(this));
+        AudioDirectorEstado e => P.Estado;
+        AudioDirectorPiscina piscina => P.Piscina;
 
-        AudioSource[] sources3D;
-        AudioLowPassFilter[] filters3D;
-        VoiceState[] voices3D;
-
-        AudioSource[] sources2D;
-        VoiceState[] voices2D;
-
-        Transform listenerTf;
-        bool poolReady;
-
-        public int DroppedCount { get; private set; }
+        public int DroppedCount { get; internal set; }
 
         // Ultimos sonidos que de verdad sonaron (nombre del clip), del mas viejo al mas nuevo. Sirve para
         // comprobar sin oido que una accion emite SU sonido (tests y capturas): "reproducido" y no solo "pedido".
         public static readonly System.Collections.Generic.List<string> Historial = new System.Collections.Generic.List<string>();
         public static int TotalReproducidos { get; private set; }
-        static void Registrar(AudioClip clip)
+        internal static void Registrar(AudioClip clip)
         {
             TotalReproducidos++;
             Historial.Add(clip.name);
@@ -443,6 +247,11 @@ namespace SP.Presentation
                 if (Historial[i] == nombreDeClip) return true;
             return false;
         }
+
+        static void ReapExpired(VoiceState[] voices, float now) => AudioDirectorPiscina.ReapExpired(voices, now);
+        void StopAllVoices() => piscina.StopAllVoices();
+        static int CountIdle(VoiceState[] voices, int budget, float now) => AudioDirectorPiscina.CountIdle(voices, budget, now);
+        static GrupoDeVoz GrupoDe(SfxKind kind) => AudioDirectorVoces.GrupoDe(kind);
 
         void OnEnable()
         {
@@ -460,124 +269,8 @@ namespace SP.Presentation
             StopAllVoices();
         }
 
-        // Idempotente: busca cada hijo por nombre antes de crearlo, asi
-        // llamarlo diez veces deja exactamente 24 + 6 hijos. Es publico para
-        // que el constructor de escena pueda forzar el armado en Edit mode,
-        // donde OnEnable no corre (esta clase no es [ExecuteAlways]).
-        public void EnsureVoices()
-        {
-            // Camino rapido: esto se llama en CADA sonido reproducido. El
-            // flag es un campo privado, o sea que vuelve a false solo tras
-            // un domain reload -- justo cuando hay que rearmar. Igual se
-            // revisa la ultima fuente por si alguien destruyo un hijo.
-            if (poolReady && sources3D != null && sources3D.Length == Voice3DBudget
-                && sources3D[Voice3DBudget - 1] != null) return;
-            poolReady = false;
-
-            voices3D = EnsureStates(voices3D, Voice3DBudget);
-            voices2D = EnsureStates(voices2D, Voice2DBudget);
-            if (sources3D == null || sources3D.Length != Voice3DBudget) sources3D = new AudioSource[Voice3DBudget];
-            if (filters3D == null || filters3D.Length != Voice3DBudget) filters3D = new AudioLowPassFilter[Voice3DBudget];
-            if (sources2D == null || sources2D.Length != Voice2DBudget) sources2D = new AudioSource[Voice2DBudget];
-
-            for (int i = 0; i < Voice3DBudget; i++)
-            {
-                if (sources3D[i] != null && filters3D[i] != null) continue;
-
-                var tf = EnsureChild(Voice3DPrefix + i);
-                var src = tf.GetComponent<AudioSource>();
-                if (src == null) src = tf.gameObject.AddComponent<AudioSource>();
-
-                src.playOnAwake = false;
-                src.loop = false;
-                // Item 193: panorama real. Sin spatialBlend en 1 el sonido
-                // sale centrado y no se puede saber de donde te disparan,
-                // que es la mitad de la informacion de un tiroteo.
-                src.spatialBlend = 1f;
-                // Item 187: la curva la aplica el motor, no nosotros.
-                src.rolloffMode = AudioRolloffMode.Linear;
-                src.minDistance = MinDistance;
-                src.maxDistance = MaxDistance;
-                // Doppler en cero: desafina el clip segun la velocidad
-                // relativa y nos pisaria el pitch del item 191, que es
-                // justamente el que queremos controlar nosotros.
-                src.dopplerLevel = 0f;
-
-                // El filtro tiene que vivir en el MISMO GameObject que el
-                // AudioSource: los filtros de audio de Unity procesan la
-                // cadena de su propio objeto.
-                var lp = tf.GetComponent<AudioLowPassFilter>();
-                if (lp == null) lp = tf.gameObject.AddComponent<AudioLowPassFilter>();
-                lp.cutoffFrequency = CutoffNear;
-
-                sources3D[i] = src;
-                filters3D[i] = lp;
-            }
-
-            for (int i = 0; i < Voice2DBudget; i++)
-            {
-                if (sources2D[i] != null) continue;
-
-                var tf = EnsureChild(Voice2DPrefix + i);
-                var src = tf.GetComponent<AudioSource>();
-                if (src == null) src = tf.gameObject.AddComponent<AudioSource>();
-
-                src.playOnAwake = false;
-                src.loop = false;
-                src.ignoreListenerPause = true;   // los clics de menu suenan aunque el juego este en pausa
-                // Interfaz: 2D puro y SIN filtro. Un clic de menu que se
-                // escucha mas opaco porque el jugador camino diez metros
-                // seria un error, no un efecto.
-                src.spatialBlend = 0f;
-                src.dopplerLevel = 0f;
-
-                sources2D[i] = src;
-            }
-
-            poolReady = true;
-        }
-
-        static VoiceState[] EnsureStates(VoiceState[] existing, int count)
-        {
-            if (existing != null && existing.Length == count) return existing;
-            var states = new VoiceState[count];
-            // default(VoiceState).Free es FALSE: sin este bucle un array
-            // recien creado se leeria como "24 voces ocupadas" y
-            // ActiveVoiceCount mentiria desde el primer frame.
-            for (int i = 0; i < count; i++) states[i].Free = true;
-            return states;
-        }
-
-        Transform EnsureChild(string childName)
-        {
-            var tf = transform.Find(childName);
-            if (tf != null) return tf;
-            var go = new GameObject(childName);
-            go.transform.SetParent(transform, false);
-            return go.transform;
-        }
-
-        // ------------------------------------------------------------------
-        // Reloj
-        // ------------------------------------------------------------------
-
-        // NO es Time.time (la pausa y la camara lenta paran o estiran timeScale y el audio no lo sigue) ni unscaledTime a secas:
-        // en la grabacion cuadro a cuadro el juego corre mas lento que el reloj real y el audio avanza captureDeltaTime por cuadro.
-        // Las voces 3D se frenan con AudioListener.pause; las 2D (ignoreListenerPause) siguen.
-        static float relojDeMundo, relojDeInterfaz;
-        static int cuadroDelReloj = -1;
-
-        static void AvanzarReloj()
-        {
-            if (cuadroDelReloj == Time.frameCount) return;
-            cuadroDelReloj = Time.frameCount;
-            float dt = Time.captureFramerate > 0 ? Time.captureDeltaTime : Time.unscaledDeltaTime;
-            relojDeInterfaz += dt;
-            if (!AudioListener.pause) relojDeMundo += dt;
-        }
-
-        static float Now { get { AvanzarReloj(); return relojDeMundo; } }
-        static float NowUi { get { AvanzarReloj(); return relojDeInterfaz; } }
+        // Publico: el constructor de escena arma el pool en Edit mode, donde OnEnable no corre.
+        public void EnsureVoices() => P.Piscina.EnsureVoices();
 
         // ------------------------------------------------------------------
         // Reproduccion
@@ -585,13 +278,13 @@ namespace SP.Presentation
 
         public void Play(SfxKind kind, Vector3 position, float volume, float priority)
         {
-            grupoPedido = GrupoDe(kind);
+            e.grupoPedido = GrupoDe(kind);
             PlayClip(GenericSfx.Get(kind), position, volume, priority, SfxChannel.Sfx, PerfilEspacial.Para(kind));
         }
 
         public void Play(SfxKind kind, Vector3 position, float volume)
         {
-            grupoPedido = GrupoDe(kind);
+            e.grupoPedido = GrupoDe(kind);
             PlayClip(GenericSfx.Get(kind), position, volume, 1f, SfxChannel.Sfx, PerfilEspacial.Para(kind));
         }
 
@@ -608,125 +301,14 @@ namespace SP.Presentation
 
         // pitch <= 0 = variacion aleatoria de siempre (item 191); > 0 = tono pedido (la racha de bajas sube de tono).
         public bool PlayClip(AudioClip clip, Vector3 position, float volume, float priority, SfxChannel channel, PerfilEspacial perfil, float pitch = 0f)
-        {
-            // La suite headless corre en Edit mode: nada que reproduzca
-            // audio puede ejecutarse ahi.
-            if (!Application.isPlaying) return false;
-            if (clip == null) return false;
-            if (perfil.plano) return PlayFlat(clip, channel, volume, priority, pitch);
-            if (channel == SfxChannel.Sfx) Subtitulos.Anunciar(clip, position);
-
-            EnsureVoices();
-
-            var grupo = grupoPedido != GrupoDeVoz.Libre ? grupoPedido
-                      : perfil.max == PerfilEspacial.Disparo.max && perfil.min == PerfilEspacial.Disparo.min ? GrupoDeVoz.Disparo : GrupoDeVoz.Libre;
-            grupoPedido = GrupoDeVoz.Libre;
-            float finalVolume = Mathf.Clamp01(volume * GainFor(channel) * RecorteDe(clip)) * (channel == SfxChannel.Sfx ? MargenDeSfx : 1f);
-            // Canal en silencio: se sale ANTES de tocar el pool. Ocupar una
-            // voz con algo que nadie va a oir seria robarsela a un sonido
-            // audible. No cuenta como descarte por falta de voz.
-            if (finalVolume <= 0f) return false;
-
-            float distance = DistanceToListener(position);
-            float audibility = volume * Attenuation(distance, perfil) * Mathf.Max(0f, priority);
-            if (audibility <= 0f) return false;   // ya esta fuera de rango
-
-            float now = Now;
-            int delGrupo = VictimaDelGrupo(grupo, audibility, now);
-            int slot = delGrupo == -2 ? SelectVictim(voices3D, audibility, now) : delGrupo;
-            if (slot < 0)
-            {
-                DroppedCount++;
-                return false;
-            }
-
-            var src = sources3D[slot];
-            if (src == null) { DroppedCount++; return false; }
-
-            var lp = filters3D[slot];
-            bool tapado = Ocluido(position);
-            float corte = CutoffFor(distance, perfil.max);
-            if (lp != null) lp.cutoffFrequency = tapado ? Mathf.Min(corte, OclusionCorte) : corte;
-
-            src.transform.position = position;
-            grupos[slot] = grupo;
-            // sub37: donde el motor no tiene filtros (navegador), lo lejano o tapado suena con el clip ya apagado.
-            AudioClip suena = clip;
-            if (!SP.Sonido.EntornoSonoro.FiltrosNativos && (tapado || corte < SP.Sonido.EntornoSonoro.UmbralDeApagado)) suena = SP.Sonido.EntornoSonoro.Apagado(clip) ?? clip;
-            src.clip = suena;
-            src.volume = tapado ? finalVolume * OclusionVolumen : finalVolume;
-            UltimoSonidoTapado = tapado;
-            // Perfil espacial: se reescribe en cada reproduccion (la voz es del pool y la usa cualquiera).
-            src.spatialBlend = 1f;
-            src.ignoreListenerVolume = !LeAfectaLaSordera(channel) || (perfil.max == PerfilEspacial.Voz.max && perfil.min == PerfilEspacial.Voz.min);
-            src.rolloffMode = perfil.rolloff;
-            src.minDistance = perfil.min;
-            src.maxDistance = perfil.max;
-            // Pista para la virtualizacion propia del motor, que es
-            // independiente de la nuestra: en Unity 0 es la MAXIMA prioridad
-            // y 255 la minima, por eso va invertido.
-            src.priority = Mathf.Clamp(255 - Mathf.RoundToInt(Mathf.Clamp01(priority) * 255f), 0, 255);
-
-            float tono = pitch > 0f ? pitch : NextPitch();
-            src.pitch = tono;   // ANTES de Play(), y con Play(), no PlayOneShot
-            src.Play();
-            Registrar(clip);
-            // sub37: la cola del lugar donde suena (interior, bajo techo o campo abierto), por una voz aparte.
-            if (channel == SfxChannel.Sfx || channel == SfxChannel.Voice)
-                SP.Sonido.EntornoSonoro.Acompanar(clip, position, src.volume, perfil.min, perfil.max, perfil.rolloff, tono, src.ignoreListenerVolume);
-
-            // A pitch alto el clip dura MENOS: se divide. El Max evita
-            // dividir por cero si alguna vez llega un pitch degenerado.
-            voices3D[slot].Free = false;
-            voices3D[slot].Audibility = audibility;
-            voices3D[slot].ExpiresAt = now + SfxDuracion.De(clip, 2f) / Mathf.Max(0.01f, tono);
-            return true;
-        }
+            => P.Voces.PlayClip(clip, position, volume, priority, channel, perfil, pitch);
 
         // La sordera baja AudioListener.volume: la interfaz y las voces no la sufren (ignoreListenerVolume).
         public static bool LeAfectaLaSordera(SfxChannel c) => c != SfxChannel.Ui && c != SfxChannel.Voice;
 
-        // Voz 2D: interfaz y ambiente. Sin posicion, sin filtro y sin
-        // atenuacion, asi que la audibilidad es solo volumen por prioridad.
+        // Voz 2D: interfaz y ambiente, sin posicion, filtro ni atenuacion.
         public bool PlayFlat(AudioClip clip, SfxChannel channel, float volume, float priority, float pitch = 0f)
-        {
-            if (!Application.isPlaying) return false;
-            if (clip == null) return false;
-
-            EnsureVoices();
-
-            float finalVolume = Mathf.Clamp01(volume * GainFor(channel) * RecorteDe(clip)) * (channel == SfxChannel.Sfx ? MargenDeSfx : 1f);
-            if (finalVolume <= 0f) return false;
-
-            float audibility = volume * Mathf.Max(0f, priority);
-            if (audibility <= 0f) return false;
-
-            float now = NowUi;
-            int slot = SelectVictim(voices2D, audibility, now);
-            if (slot < 0)
-            {
-                DroppedCount++;
-                return false;
-            }
-
-            var src = sources2D[slot];
-            if (src == null) { DroppedCount++; return false; }
-
-            src.clip = clip;
-            src.volume = finalVolume;
-            src.ignoreListenerVolume = !LeAfectaLaSordera(channel);
-            src.priority = Mathf.Clamp(255 - Mathf.RoundToInt(Mathf.Clamp01(priority) * 255f), 0, 255);
-
-            float tono = pitch > 0f ? pitch : NextPitch();
-            src.pitch = tono;
-            src.Play();
-            Registrar(clip);
-
-            voices2D[slot].Free = false;
-            voices2D[slot].Audibility = audibility;
-            voices2D[slot].ExpiresAt = now + SfxDuracion.De(clip, 2f) / Mathf.Max(0.01f, tono);
-            return true;
-        }
+            => P.Voces.PlayFlat(clip, channel, volume, priority, pitch);
 
         public bool PlayUi(SfxKind kind, float volume, float priority)
             => PlayFlat(GenericSfx.Get(kind), SfxChannel.Ui, volume, priority);
@@ -751,9 +333,9 @@ namespace SP.Presentation
 
         bool PlayDeTipo(SfxKind kind, Vector3 position, float volume, float priority, PerfilEspacial perfil, float pitch)
         {
-            grupoPedido = GrupoDe(kind);
+            e.grupoPedido = GrupoDe(kind);
             bool sono = PlayClip(GenericSfx.Get(kind), position, volume, priority, SfxChannel.Sfx, perfil, pitch);
-            grupoPedido = GrupoDeVoz.Libre;
+            e.grupoPedido = GrupoDeVoz.Libre;
             return sono;
         }
 
@@ -777,42 +359,8 @@ namespace SP.Presentation
         // Oclusion: un muro entre vos y la fuente apaga los agudos y baja el volumen (el reverb por ambiente queda fuera).
         public const float OclusionCorte = 1400f;
         public const float OclusionVolumen = 0.65f;
-        public bool UltimoSonidoTapado { get; private set; }
-        readonly RaycastHit[] golpesOclusion = new RaycastHit[6];
-        public bool Ocluido(Vector3 position)
-        {
-            var l = ResolveListener();
-            if (l == null) return false;
-            var desde = l.position; var hacia = position;
-            var d = hacia - desde; float dist = d.magnitude;
-            if (dist < 4f) return false;   // pegado: nada se interpone
-            int n = Physics.RaycastNonAlloc(desde, d / dist, golpesOclusion, dist - 0.5f, ~0, QueryTriggerInteraction.Ignore);
-            for (int i = 0; i < n; i++)
-            {
-                var c = golpesOclusion[i].collider;
-                if (c == null || c.attachedRigidbody != null) continue;            // vehiculos, escombros
-                if (c.GetComponentInParent<SP.Actors.Soldier>() != null) continue;  // los cuerpos no tapan el sonido
-                return true;
-            }
-            return false;
-        }
-
-        float DistanceToListener(Vector3 position) => DistanceOrUnknown(ResolveListener(), position);
-
-        Transform ResolveListener()
-        {
-            if (listenerTf != null) return listenerTf;
-            // El AudioListener vive en la camara principal (CamaraPrincipal.Actual, con cache). Sin camara no se barre
-            // la escena buscando un listener: seria un barrido por disparo con cincuenta soldados.
-            var cam = SP.Core.CamaraPrincipal.Actual;
-            if (cam != null)
-            {
-                listenerTf = cam.transform;
-                LimitadorDeMezcla.PonerEn(cam.gameObject);
-                return listenerTf;
-            }
-            return listenerTf;
-        }
+        public bool UltimoSonidoTapado { get; internal set; }
+        public bool Ocluido(Vector3 position) => P.Oyente.Ocluido(position);
 
         // ------------------------------------------------------------------
         // Un solo Update para todo el audio del juego
@@ -825,40 +373,8 @@ namespace SP.Presentation
         void Update()
         {
             float now = Now;
-            ReapExpired(voices3D, now);
-            ReapExpired(voices2D, NowUi);
-        }
-
-        static void ReapExpired(VoiceState[] voices, float now)
-        {
-            if (voices == null) return;
-            for (int i = 0; i < voices.Length; i++)
-            {
-                if (voices[i].Free || !IsIdle(voices[i], now)) continue;
-                voices[i].Free = true;
-                voices[i].Audibility = 0f;
-            }
-        }
-
-        void StopAllVoices()
-        {
-            SilenceAll(sources3D, voices3D);
-            SilenceAll(sources2D, voices2D);
-        }
-
-        static void SilenceAll(AudioSource[] sources, VoiceState[] voices)
-        {
-            if (sources == null) return;
-            for (int i = 0; i < sources.Length; i++)
-            {
-                if (sources[i] != null) sources[i].Stop();
-                if (voices != null && i < voices.Length)
-                {
-                    voices[i].Free = true;
-                    voices[i].Audibility = 0f;
-                    voices[i].ExpiresAt = 0f;
-                }
-            }
+            ReapExpired(e.voices3D, now);
+            ReapExpired(e.voices2D, NowUi);
         }
 
         // ------------------------------------------------------------------
@@ -869,26 +385,11 @@ namespace SP.Presentation
         // ActiveVoiceCount es siempre VoiceCount.
         public int VoiceCount => Voice3DBudget + Voice2DBudget;
 
-        public int FreeVoiceCount => CountIdle(voices3D, Voice3DBudget, Now) + CountIdle(voices2D, Voice2DBudget, NowUi);
+        public int FreeVoiceCount => CountIdle(e.voices3D, Voice3DBudget, Now) + CountIdle(e.voices2D, Voice2DBudget, NowUi);
         public int ActiveVoiceCount => VoiceCount - FreeVoiceCount;
 
-        public int Active3DVoiceCount => Voice3DBudget - CountIdle(voices3D, Voice3DBudget, Now);
-        public int Active2DVoiceCount => Voice2DBudget - CountIdle(voices2D, Voice2DBudget, NowUi);
-
-        static int CountIdle(VoiceState[] voices, int budget, float now)
-        {
-            // Pool todavia sin armar (Edit mode, o antes del primer
-            // OnEnable): estan todas libres. Devolver cero haria que
-            // ActiveVoiceCount informara 30 voces sonando sin que exista una
-            // sola fuente.
-            if (voices == null) return budget;
-            int n = 0;
-            // Una voz vencida cuenta como libre aunque Update todavia no la
-            // haya cosechado, o el conteo dependeria del orden de ejecucion.
-            for (int i = 0; i < voices.Length; i++)
-                if (IsIdle(voices[i], now)) n++;
-            return n;
-        }
+        public int Active3DVoiceCount => Voice3DBudget - CountIdle(e.voices3D, Voice3DBudget, Now);
+        public int Active2DVoiceCount => Voice2DBudget - CountIdle(e.voices2D, Voice2DBudget, NowUi);
 
         public void ResetStats() => DroppedCount = 0;
     }

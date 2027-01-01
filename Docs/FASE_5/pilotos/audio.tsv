@@ -1,0 +1,24 @@
+# Plan de division de AudioDirector y GenericSfx. Lo lee Tools/Fase5/mover.py (numeros de linea del commit "base").
+# nombre	origen	desde	hasta	destino	sustituciones
+base	5d848d6f4
+estado	Assets/_Project/Scripts/Presentation/AudioDirectorEstado.cs
+ganancia	Assets/_Project/Scripts/Presentation/AudioDirector.cs	110	188	Assets/_Project/Scripts/Presentation/AudioDirectorGanancia.cs	public static -> internal static;;@internal
+nivel	Assets/_Project/Scripts/Presentation/AudioDirector.cs	199	243	Assets/_Project/Scripts/Presentation/AudioDirectorNivel.cs	public static -> internal static
+curvas	Assets/_Project/Scripts/Presentation/AudioDirector.cs	255	295	Assets/_Project/Scripts/Presentation/AudioDirectorCurvas.cs	public static -> internal static
+reloj	Assets/_Project/Scripts/Presentation/AudioDirector.cs	564	580	Assets/_Project/Scripts/Presentation/AudioDirectorReloj.cs	@internal
+armado	Assets/_Project/Scripts/Presentation/AudioDirector.cs	463	558	Assets/_Project/Scripts/Presentation/AudioDirectorPiscina.cs	public void EnsureVoices -> internal void EnsureVoices
+cosecha	Assets/_Project/Scripts/Presentation/AudioDirector.cs	832	862	Assets/_Project/Scripts/Presentation/AudioDirectorPiscina.cs	@internal
+conteo	Assets/_Project/Scripts/Presentation/AudioDirector.cs	878	891	Assets/_Project/Scripts/Presentation/AudioDirectorPiscina.cs	@internal
+oclusion	Assets/_Project/Scripts/Presentation/AudioDirector.cs	781	798	Assets/_Project/Scripts/Presentation/AudioDirectorOyente.cs	public bool Ocluido -> internal bool Ocluido
+oyente	Assets/_Project/Scripts/Presentation/AudioDirector.cs	800	815	Assets/_Project/Scripts/Presentation/AudioDirectorOyente.cs	@internal
+grupo	Assets/_Project/Scripts/Presentation/AudioDirector.cs	328	346	Assets/_Project/Scripts/Presentation/AudioDirectorVoces.cs	@internal
+victima	Assets/_Project/Scripts/Presentation/AudioDirector.cs	348	365	Assets/_Project/Scripts/Presentation/AudioDirectorVoces.cs
+reproducir	Assets/_Project/Scripts/Presentation/AudioDirector.cs	609	684	Assets/_Project/Scripts/Presentation/AudioDirectorVoces.cs	public bool PlayClip -> internal bool PlayClip
+plano	Assets/_Project/Scripts/Presentation/AudioDirector.cs	689	729	Assets/_Project/Scripts/Presentation/AudioDirectorVoces.cs	public bool PlayFlat -> internal bool PlayFlat
+caches	Assets/_Project/Scripts/Presentation/GenericSfx.cs	134	135	Assets/_Project/Scripts/Presentation/GenericSfxHorneado.cs
+horneado	Assets/_Project/Scripts/Presentation/GenericSfx.cs	145	247	Assets/_Project/Scripts/Presentation/GenericSfxHorneado.cs	@internal
+generar	Assets/_Project/Scripts/Presentation/GenericSfx.cs	353	493	Assets/_Project/Scripts/Presentation/GenericSfxCatalogo.cs	@internal
+chapa	Assets/_Project/Scripts/Presentation/GenericSfx.cs	495	516	Assets/_Project/Scripts/Presentation/GenericSfxCatalogo.cs	@internal
+materiales	Assets/_Project/Scripts/Presentation/GenericSfx.cs	547	559	Assets/_Project/Scripts/Presentation/GenericSfxCatalogo.cs	@internal
+metalico	Assets/_Project/Scripts/Presentation/GenericSfx.cs	518	545	Assets/_Project/Scripts/Presentation/GenericSfxSintesis.cs	@internal
+generadores	Assets/_Project/Scripts/Presentation/GenericSfx.cs	561	761	Assets/_Project/Scripts/Presentation/GenericSfxSintesis.cs	@internal
