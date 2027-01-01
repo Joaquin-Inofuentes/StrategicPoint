@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.UI;
@@ -31,9 +30,7 @@ namespace SP.Player
         bool enVehiculo;
         static bool huboToque;
         static float ultimoToqueReal;
-        CapaDePerfil capa, capaExtra;
-        // true mientras la capa tactil manda (en cualquier modo): los textos y voces dicen el control tactil.
-        public static bool EsTactil => Forzar || MandoTactil.Activo || (Instancia != null && Instancia.Visible) || Application.isMobilePlatform;
+        PerfilesEnPantalla perfiles;
 
         Canvas lienzo;
         RectTransform raiz;
@@ -45,8 +42,6 @@ namespace SP.Player
         readonly List<ToqueTactil> toques = new List<ToqueTactil>();
         readonly HashSet<int> toquesVistos = new HashSet<int>();
         readonly HashSet<int> toquesFugaces = new HashSet<int>();
-        readonly List<RaycastResult> golpes = new List<RaycastResult>();
-        PointerEventData puntero;
 
         static readonly Color ColorFondo = new Color(0.06f, 0.08f, 0.10f, 0.42f), ColorApretado = new Color(1f, 0.82f, 0.22f, 0.62f),
             ColorEncendido = new Color(0.30f, 0.62f, 0.95f, 0.62f), ColorIcono = new Color(1f, 1f, 1f, 0.92f);
@@ -111,8 +106,7 @@ namespace SP.Player
                 tx.horizontalOverflow = HorizontalWrapMode.Overflow; tx.verticalOverflow = VerticalWrapMode.Overflow;
                 rotulos[i] = tx;
             }
-            capa = new CapaDePerfil(raiz, "Perfil");
-            capaExtra = new CapaDePerfil(raiz, "PerfilExtra");
+            perfiles = new PerfilesEnPantalla(raiz);
             lienzo.enabled = false;
         }
 
@@ -120,24 +114,7 @@ namespace SP.Player
         void OnApplicationFocus(bool foco) { if (!foco) SoltarTodo(); }
         void OnApplicationPause(bool pausa) { if (pausa) SoltarTodo(); }
 
-        // Donde esta (en pantalla) el boton de perfil con ese rotulo, si se esta mostrando.
-        public Vector2? CentroDe(string rotulo)
-        {
-            foreach (var c in new[] { capa, capaExtra })
-            {
-                var p = c != null ? c.Mando.Perfil : null;
-                for (int i = 0; p != null && Visible && i < p.Botones.Length; i++)
-                    if (p.Botones[i].Rotulo == rotulo) return c.Mando.Centro[i];
-            }
-            return null;
-        }
-
-        public void SoltarTodo()
-        {
-            MandoTactil.Soltar();
-            if (capa != null) { capa.Mando.Soltar(); capaExtra.Mando.Soltar(); }
-            EntradaTactilVirtual.Soltar();
-        }
+        void SoltarTodo() { MandoTactil.Soltar(); perfiles?.Soltar(); }
 
         Image Crear(string nombre, Sprite sprite, Color color, Transform padre = null)
         {
@@ -237,34 +214,14 @@ namespace SP.Player
             var d = Redisponer();
             toques.AddRange(ToquesDePrueba);
             var perfil = modo ?? PerfilTactil.De(tactica ? "tactica" : enVehiculo ? "vehiculo" : "pie");
-            IList<ToqueTactil> resto = toques;
-            capa.Mostrar(true);
-            capa.Acomodar(perfil, d);
-            resto = capa.Mando.Procesar(toques, d, SobreInterfaz, Time.unscaledTime);
-            var extra = campana ? PerfilTactil.Agregado : null;
-            capaExtra.Mostrar(extra != null);
-            if (extra != null)
-            {
-                capaExtra.Acomodar(extra, d);
-                // La fila del agregado va un renglon mas abajo que la del perfil.
-                for (int i = 0; i < capaExtra.Mando.Centro.Length; i++) capaExtra.Mando.Centro[i].y -= 2.3f * d.Diametro;
-                foreach (Transform t in raiz.Find("PerfilExtra")) ((RectTransform)t).anchoredPosition = capaExtra.Mando.Centro[t.GetSiblingIndex()];
-                resto = capaExtra.Mando.Procesar(resto, d, SobreInterfaz, Time.unscaledTime);
-                capaExtra.Pintar();
-            }
-            if (campana) MandoTactil.Procesar(resto, d, SobreInterfaz, enVehiculo ? MascaraDeVehiculo : MandoTactil.Todos);
+            var resto = perfiles.Procesar(perfil, campana ? PerfilTactil.Agregado : null, toques, d, PerfilesEnPantalla.SobreInterfaz);
+            if (campana) MandoTactil.Procesar(resto, d, PerfilesEnPantalla.SobreInterfaz, enVehiculo ? MascaraDeVehiculo : MandoTactil.Todos);
             // En vehiculo el arrastre tambien apunta la torreta, como el mouse.
             if (campana && enVehiculo) EntradaTactilVirtual.Girar(MandoTactil.MirarGrados * 7f);
             EntradaTactilVirtual.Enviar();
-            capa.Pintar();
-            VerBotonesDeMando(campana);
+            stickBase.enabled = stickPerilla.enabled = campana || (modo != null && modo.Stick);
             if (campana) Pintar();
-        }
-
-        void VerBotonesDeMando(bool si)
-        {
-            stickBase.enabled = stickPerilla.enabled = si || (PerfilTactil.DelModo != null && PerfilTactil.DelModo.Stick);
-            if (!si) foreach (var f in fondos) f.gameObject.SetActive(false);
+            else foreach (var f in fondos) f.gameObject.SetActive(false);
         }
 
         // true si el jugador esta manejando a un soldado (a pie) o un vehiculo; en el vehiculo solo valen el stick, USAR (bajarse) y PAUSA.
@@ -308,25 +265,6 @@ namespace SP.Player
                 if (m == EntradaTactilVirtual.Raton) m = null;
                 if ((kb != null && kb != EntradaTactilVirtual.Teclado && kb.anyKey.wasPressedThisFrame) || (m != null && (m.leftButton.wasPressedThisFrame || m.rightButton.wasPressedThisFrame))) huboToque = false;
             }
-        }
-
-        // true si en ese punto hay algo de la interfaz del juego que se toca (un boton, una barra): ese toque es suyo.
-        bool SobreInterfaz(Vector2 pos)
-        {
-            var es = EventSystem.current;
-            if (es == null) return false;
-            if (puntero == null) puntero = new PointerEventData(es);
-            puntero.position = pos;
-            golpes.Clear();
-            es.RaycastAll(puntero, golpes);
-            for (int i = 0; i < golpes.Count; i++)
-            {
-                var go = golpes[i].gameObject;
-                if (go == null) continue;
-                if (ExecuteEvents.GetEventHandler<IPointerClickHandler>(go) != null || ExecuteEvents.GetEventHandler<IPointerDownHandler>(go) != null
-                    || ExecuteEvents.GetEventHandler<IDragHandler>(go) != null) return true;
-            }
-            return false;
         }
 
         void Pintar()

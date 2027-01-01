@@ -10,7 +10,7 @@ namespace SP.Tutorial
     {
         // Pruebas: fuerza la respuesta. null = segun el dispositivo.
         public static bool? Forzado;
-        public static bool Activo => Forzado ?? SP.Player.MandoTactilVista.EsTactil;
+        public static bool Activo => Forzado ?? SP.Player.PerfilesEnPantalla.EsTactil;
 
         public static string De(string texto) => Activo ? Buscar(texto) : texto;
 
@@ -21,6 +21,18 @@ namespace SP.Tutorial
             foreach (var f in Tabla)
                 if ((mejor == null || f.Key.Length > mejor.Length) && texto.StartsWith(f.Key, StringComparison.Ordinal)) { mejor = f.Key; valor = f.Value; }
             return valor ?? texto;
+        }
+
+        public static string Cabecera(int indice, int total) => Activo ? $"{indice + 1} / {total}" : $"{indice + 1} / {total}   ·   [F8] SALTAR";
+
+        // Con el dedo el panel va arriba a la izquierda del centro (a la derecha estan los botones) y sin agrandar; en computadora, 20 % mas grande.
+        public static void UbicarPanel(UnityEngine.RectTransform panel, UnityEngine.Vector2 enComputadora, float k)
+        {
+            bool dedo = Activo;
+            if (!dedo) k *= 1.2f;
+            var ancla = new UnityEngine.Vector2(dedo ? 0f : 1f, 1f);
+            if (panel.pivot != ancla) { panel.anchorMin = panel.anchorMax = panel.pivot = ancla; panel.anchoredPosition = dedo ? new UnityEngine.Vector2(200f, -6f) : enComputadora; }
+            panel.localScale = new UnityEngine.Vector3(k, k, 1f);
         }
 
         // Fichas de teclas: "Tab RMB" -> "VISTA TOCÁ".

@@ -9,6 +9,9 @@ namespace SP.Tutorial.Modos
     {
         public static void Iniciar(RtsControles c)
         {
+            // Con el dedo: perfil de Estrategia; el toque es clic izquierdo si hay una orden u obra armada o nada elegido.
+            SP.Player.PerfilTactil.Usar(c, "estrategia");
+            SP.Player.MandoDePerfil.ToqueEsIzquierdo = () => c != null && (c.Modo != ModoDeClic.Normal || (c.Seleccion.Count == 0 && c.Edificio == null));
             if (c.Director.GetComponent<RtsAuto>() != null) return;   // IA contra IA: nadie a quien ensenar
             Enganche.Mostrar(c, Crear(c.Director, c), Esquina.ArribaDerecha, 46f, () => !c.Director.Terminada && !c.Arbol && !c.Pausado);
         }

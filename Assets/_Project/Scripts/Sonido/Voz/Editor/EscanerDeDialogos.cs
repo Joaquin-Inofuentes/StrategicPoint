@@ -145,8 +145,7 @@ namespace SP.EditorTools
                 if (c.Radio != null) foreach (var a in c.Radio) Uno(G, a.Linea.Quien.ToString(), a.Linea.Texto, null, true);
                 if (!string.IsNullOrEmpty(c.Diario)) Uno(G, "Doc", c.Diario);
             }
-            foreach (var p in SP.Historia.GuionDeCampana.Personajes) Uno(G, "Narrador", p.Ficha);
-            foreach (var t in SP.Tutorial.TextosTactiles.Voces) Uno("Tutorial/TextosTactiles.cs", "Instructor", t, null, true);
+            foreach (var p in SP.Historia.GuionDeCampana.Personajes) Uno(G, "Narrador", p.Ficha); foreach (var t in SP.Tutorial.TextosTactiles.Voces) Uno("Tutorial/TextosTactiles.cs", "Instructor", t, null, true);
 
             const string Q = "\"((?:[^\"\\\\]|\\\\.)*)\"";
             foreach (var par in fuentes)

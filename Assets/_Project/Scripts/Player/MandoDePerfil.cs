@@ -96,8 +96,25 @@ namespace SP.Player
                 }
                 if (dedo.Rol == Rol.Boton && dedo.Boton < Apretado.Length) Apretado[dedo.Boton] = true;
             }
+            int mundo = Repartir(toques, d, mm, out var a, out var b);
+            if (Perfil.Gestos) Camara(toques, mundo, a, b, mm);
+            foreach (var id in idos) Levantar(id, ahora, mm);
+            Toque();
+            for (int i = 0; i < Apretado.Length; i++)
+            {
+                if (!Apretado[i]) continue;
+                var bt = Perfil.Botones[i];
+                if (bt.Raton.HasValue) EntradaTactilVirtual.Boton(bt.Raton.Value);
+                else if (bt.Tecla != null) EntradaTactilVirtual.Tecla(bt.Tecla());
+            }
+            return libres;
+        }
+
+        // Lo que hace cada dedo segun su rol; devuelve cuantos hay sobre el mundo (y donde estan los dos primeros).
+        int Repartir(IList<ToqueTactil> toques, DisposicionTactil d, float mm, out Vector2 a, out Vector2 b)
+        {
             bool sel = Perfil.Gestos && Seleccionando();
-            int mundo = 0; Vector2 a = default, b = default;
+            int mundo = 0; a = default; b = default;
             for (int n = 0; n < toques.Count; n++)
             {
                 var t = toques[n];
@@ -131,17 +148,7 @@ namespace SP.Player
                 dedos[t.Id] = dedo;
                 if (dedo.Rol != Rol.Boton && !Perfil.Gestos && !Perfil.Stick && !Perfil.Mirar) libres.Add(t);
             }
-            if (Perfil.Gestos) Camara(toques, mundo, a, b, mm);
-            foreach (var id in idos) Levantar(id, ahora, mm);
-            Toque();
-            for (int i = 0; i < Apretado.Length; i++)
-            {
-                if (!Apretado[i]) continue;
-                var bt = Perfil.Botones[i];
-                if (bt.Raton.HasValue) EntradaTactilVirtual.Boton(bt.Raton.Value);
-                else if (bt.Tecla != null) EntradaTactilVirtual.Tecla(bt.Tecla());
-            }
-            return libres;
+            return mundo;
         }
 
         void Direccion(Vector2 v, float umbral)

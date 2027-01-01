@@ -62,11 +62,6 @@ namespace SP.Rts
             Hud = gameObject.AddComponent<RtsHud>();
             Hud.Iniciar(this);
             if (LeerEntrada) SP.Tutorial.Modos.ModoRts.Iniciar(this);
-            if (LeerEntrada)
-            {
-                SP.Player.PerfilTactil.Usar(this, "estrategia");
-                SP.Player.MandoDePerfil.ToqueEsIzquierdo = () => this != null && (Modo != ModoDeClic.Normal || (Seleccion.Count == 0 && Edificio == null));
-            }
             SP.Presentation.Pausa.Registrar(this);
         }
 
@@ -80,7 +75,6 @@ namespace SP.Rts
         void OnDestroy()
         {
             SP.Presentation.RomboVisibilidad.Suprimidos = false;
-            SP.Player.MandoDePerfil.ToqueEsIzquierdo = null;
             if (SP.Presentation.IndicadorDeCaidos.Instancia != null) SP.Presentation.IndicadorDeCaidos.Instancia.gameObject.SetActive(true);
             SP.Presentation.Pausa.Quitar(this);
             if (Pausado) SP.Core.RelojDeJuego.PedirEscala(1f);
@@ -441,7 +435,7 @@ namespace SP.Rts
             float rueda = m.scroll.ReadValue().y;
             if (Mathf.Abs(rueda) > 0.01f) Distancia = Mathf.Clamp(Distancia - Mathf.Sign(rueda) * 4f, 20f, 70f);
             if (m.middleButton.isPressed) { var d = m.delta.ReadValue() * (Distancia / 700f); Foco -= new Vector3(d.x, 0f, d.y); }
-            else if (Application.isFocused && !Application.isEditor && !arrastrando && !SP.Player.MandoTactilVista.EsTactil)
+            else if (Application.isFocused && !Application.isEditor && !arrastrando && !SP.Player.PerfilesEnPantalla.EsTactil)
             {
                 float v = Distancia * 1.1f * Time.unscaledDeltaTime;
                 if (p.x <= 2f) Foco.x -= v; else if (p.x >= Screen.width - 3f) Foco.x += v;
