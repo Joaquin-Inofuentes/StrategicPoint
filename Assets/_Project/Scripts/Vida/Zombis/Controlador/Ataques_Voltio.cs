@@ -33,7 +33,7 @@ namespace SP.Vida.Plaga
         public override float Enfriamiento => 9f;
         public override bool NecesitaLinea => false;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCono(Pos, Plano(blanco - Pos).normalized, Alcance, Angulo, Aviso, new Color(0.6f, 0.95f, 1f));
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCono(Pos, Plano(blanco - Pos).normalized, Alcance, Angulo, Aviso, new Color(0.6f, 0.95f, 1f));
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -94,7 +94,7 @@ namespace SP.Vida.Plaga
         public override float Enfriamiento => 10f;
         public override bool SigueApuntando => true;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Suelo(blanco), 3.5f, Aviso, new Color(0.6f, 0.95f, 1f));
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Suelo(blanco), 3.5f, Aviso, new Color(0.6f, 0.95f, 1f));
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -140,7 +140,7 @@ namespace SP.Vida.Plaga
         public override float Enfriamiento => 6f;
         public override bool SigueApuntando => true;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Pos, Alcance, Aviso, new Color(0.45f, 0.62f, 1f));
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Pos, Alcance, Aviso, new Color(0.45f, 0.62f, 1f));
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -151,7 +151,7 @@ namespace SP.Vida.Plaga
             while (v != null)
             {
                 Vector3 hasta = v.transform.position + Vector3.up * 0.2f;
-                SP.Vfx.Vfx.Rayo(desde, hasta, new Color(0.55f, 0.75f, 1f), 0.14f, 0.45f);
+                SP.Mensajeria.Dibuja.Zona.Rayo(desde, hasta, new Color(0.55f, 0.75f, 1f), 0.14f, 0.45f);
                 cadena.Add(v);
                 Danar(v, cadena.Count == 1 ? Dano : Dano * 2 / 3);
                 Poner(v, EstadoV.MiraSacudida, 1.5f);
@@ -187,7 +187,7 @@ namespace SP.Vida.Plaga
         public override float Enfriamiento => 14f;
         public override bool NecesitaLinea => false;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Pos, Radio, Aviso, new Color(0.45f, 0.62f, 1f));
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Pos, Radio, Aviso, new Color(0.45f, 0.62f, 1f));
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -196,7 +196,7 @@ namespace SP.Vida.Plaga
                 Forma = Forma.Anillo, Aspecto = Aspecto.Onda, Pos = Pos, Radio = Radio, Ancho = 1.2f, Vida = 0.9f, Dano = Dano,
                 Estado = EstadoV.HudApagado, EstadoSegundos = 5f, Color = new Color(0.45f, 0.62f, 1f)
             });
-            SP.Vfx.Vfx.Explosion(Pos + Vector3.up, 0.6f);
+            SP.Mensajeria.Dibuja.Zona.Explosion(Pos + Vector3.up, 0.6f);
         }
     }
 
@@ -225,7 +225,7 @@ namespace SP.Vida.Plaga
 
         public override void AlHerido(int dano) { carga = Mathf.Max(0f, carga - dano / 250f); frenado = 0.6f; }
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Pos, 3.5f + 2.5f * carga, Aviso, new Color(0.45f, 0.62f, 1f));
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Pos, 3.5f + 2.5f * carga, Aviso, new Color(0.45f, 0.62f, 1f));
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -236,7 +236,7 @@ namespace SP.Vida.Plaga
                 Estado = EstadoV.ArmaTrabada, EstadoSegundos = 2f + 2f * carga, Color = new Color(0.55f, 0.75f, 1f)
             });
             for (int i = 0; i < 6; i++)
-                SP.Vfx.Vfx.Rayo(Pos + Vector3.up, Pos + Quaternion.Euler(0f, i * 60f, 0f) * new Vector3(0f, 0.1f, radio), new Color(0.55f, 0.75f, 1f), 0.1f, 0.3f);
+                SP.Mensajeria.Dibuja.Zona.Rayo(Pos + Vector3.up, Pos + Quaternion.Euler(0f, i * 60f, 0f) * new Vector3(0f, 0.1f, radio), new Color(0.55f, 0.75f, 1f), 0.1f, 0.3f);
             carga = 0f;
         }
 

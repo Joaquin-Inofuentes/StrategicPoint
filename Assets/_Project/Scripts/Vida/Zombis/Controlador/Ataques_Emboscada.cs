@@ -84,7 +84,7 @@ namespace SP.Vida.Plaga
                     Pos = punto, Radio = Radio, Demora = Brotar - Fijar, Vida = 0.35f, Dano = Dano, Estado = EstadoV.Derribado, EstadoSegundos = 1.2f,
                     Aspecto = Aspecto.Bloques, Color = Tierra
                 });
-                SP.Vfx.Vfx.AvisoCircular(punto, Radio, Brotar - Fijar, Tierra);
+                SP.Mensajeria.Dibuja.Zona.AvisoCircular(punto, Radio, Brotar - Fijar, Tierra);
             }
             if (fijado && !salio)
             {
@@ -93,7 +93,7 @@ namespace SP.Vida.Plaga
                 {
                     salio = true;
                     Enterrado(false);
-                    SP.Vfx.Vfx.Explosion(punto + Vector3.up * 0.2f, 0.7f);
+                    SP.Mensajeria.Dibuja.Zona.Explosion(punto + Vector3.up * 0.2f, 0.7f);
                 }
             }
             if (salio)
@@ -154,7 +154,7 @@ namespace SP.Vida.Plaga
                 Pos = Suelo(blanco), Radio = Radio, Demora = Demora, Vida = Vuelo + 0.1f, Dano = Dano,
                 Estado2 = EstadoV.Derribado, EstadoSegundos = 1.6f, Aspecto = Aspecto.Onda, Color = Agua
             });
-            SP.Vfx.Vfx.AvisoCircular(zona.Pos, Radio, Demora, Agua);
+            SP.Mensajeria.Dibuja.Zona.AvisoCircular(zona.Pos, Radio, Demora, Agua);
             var chorro = Chorro(zona);
             zona.AlAlcanzar = (z, v) => lanzados.Add(v);
             zona.AlPasar = (z, dt, objetivos) =>
@@ -194,7 +194,7 @@ namespace SP.Vida.Plaga
         public override float Aviso => 0.9f;
         public override float Enfriamiento => 9f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Suelo(blanco), Gatillo, Aviso, Ambar);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Suelo(blanco), Gatillo, Aviso, Ambar);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -312,7 +312,7 @@ namespace SP.Vida.Plaga
                 Poner(v, EstadoV.Lento, 2.5f, 0.55f);
                 Poner(v, EstadoV.Sangrado, 3f, 2f);
             }
-            SP.Vfx.Vfx.AvisoLinea(Pos, plano, Plano(blanco - Pos).magnitude, 0.25f, Fogonazo, Sangre);
+            SP.Mensajeria.Dibuja.Zona.AvisoLinea(Pos, plano, Plano(blanco - Pos).magnitude, 0.25f, Fogonazo, Sangre);
             if (linea != null) { linea.enabled = true; linea.widthMultiplier = 0.11f; linea.SetPosition(0, desde); linea.SetPosition(1, Vision.Libre(desde, blanco) ? fin : blanco); fogonazo = Fogonazo; }
         }
 

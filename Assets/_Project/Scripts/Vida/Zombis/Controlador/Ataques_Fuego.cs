@@ -49,7 +49,7 @@ namespace SP.Vida.Plaga
         public override float Aviso => 1f;
         public override float Enfriamiento => 8f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCono(Pos, Plano(blanco - Pos).normalized, Alcance, 45f, Aviso, Fuego.Naranja);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCono(Pos, Plano(blanco - Pos).normalized, Alcance, 45f, Aviso, Fuego.Naranja);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -105,7 +105,7 @@ namespace SP.Vida.Plaga
         public override float Enfriamiento => 6f;
         public override float FactorDeVelocidad => carga > 0f ? 2.2f : 1f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoLinea(Pos, Plano(blanco - Pos).normalized, DistPlana(blanco, Pos), 1.2f, Aviso, Fuego.Amarillo);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoLinea(Pos, Plano(blanco - Pos).normalized, DistPlana(blanco, Pos), 1.2f, Aviso, Fuego.Amarillo);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -130,7 +130,7 @@ namespace SP.Vida.Plaga
                 carga = 0f;
                 Danar(presa, Dano);
                 Poner(presa, EstadoV.Quemado, 4f, Dano * 0.5f);
-                SP.Vfx.Vfx.Explosion(Pos + Vector3.up, 0.6f);
+                SP.Mensajeria.Dibuja.Zona.Explosion(Pos + Vector3.up, 0.6f);
                 return false;
             }
             Yo.Caminar(presa.transform.position, dt);
@@ -163,7 +163,7 @@ namespace SP.Vida.Plaga
         public override float Aviso => 1.3f;
         public override float Enfriamiento => 11f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Suelo(blanco), Radio, Aviso, Fuego.Naranja);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Suelo(blanco), Radio, Aviso, Fuego.Naranja);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -200,7 +200,7 @@ namespace SP.Vida.Plaga
         public override float Aviso => 1.1f;
         public override float Enfriamiento => 13f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Largo, Ancho, Aviso, Fuego.Amarillo);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Largo, Ancho, Aviso, Fuego.Amarillo);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -238,7 +238,7 @@ namespace SP.Vida.Plaga
         public override float Aviso => 1.2f;
         public override float Enfriamiento => 9f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Velocidad * Segundos, 1.8f, Aviso, Fuego.Naranja);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Velocidad * Segundos, 1.8f, Aviso, Fuego.Naranja);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -270,7 +270,7 @@ namespace SP.Vida.Plaga
                 resto += 0.3f;
                 Zona(new Zona { Aspecto = Aspecto.Fuego, Pos = z.Pos, Radio = 0.8f, Demora = 0.15f, Vida = 4f, DanoPorSegundo = Dano * 0.5f, Estado = EstadoV.Quemado, EstadoMag = 3f, EstadoSegundos = 1.5f, Color = Fuego.Naranja });
             };
-            SP.Vfx.Vfx.Explosion(Boca, 0.5f);
+            SP.Mensajeria.Dibuja.Zona.Explosion(Boca, 0.5f);
         }
     }
 }
