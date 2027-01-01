@@ -1,0 +1,9 @@
+# Reenvios por parte (mover.py --acoplamiento). No cuenta el estado compartido ni los miembros de Contexto.
+parte	reenvios	destinos	detalle
+Ejecucion	10	4	Apoyo: OrdenDeCuracion OrdenDeDemolicion; Tanque: OrdenDeTanque; Torreta: OrdenDeTorreta; Tropa: DestinatariosDeOrden EjecutarOrdenDelMenu PuntoApuntadoParaOrdenes SoldadoDeEscuadra DestinatariosPorSub CycleLivingAlly
+Gesto	2	2	Ejecucion: EjecutarOrdenRadial; Tropa: EjecutarOrdenDelMenu
+Tanque	2	1	Tropa: DestinatariosDeOrden PuntoApuntadoParaOrdenes
+Apoyo	1	1	Tropa: DestinatariosDeOrden
+Torreta	1	1	Tropa: DestinatariosDeOrden
+Tropa	0	0	
+total	16		
