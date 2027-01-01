@@ -14,6 +14,13 @@
 - Abrir Unity reescribe UniversalRenderPipelineGlobalSettings.asset: devolverlo con `git checkout` (la guardia lo marca).
 - `Docs/FASE_5/mapa_pruebas.tsv` y `ranking.tsv`. Reglas: `REGLAS_REFACTOR.md`.
 
+## Hecho: Etapa 1 (canales de analytics y audio, rama claude/f5-bus)
+- Catálogos en `Scripts/Mensajeria/` (`Suena.*` y `Estadisticas.*`); un suscriptor por canal:
+  `Sonido/Canal/SuscriptorDeAudio.cs` y `Metricas/SuscriptorDeAnalytics.cs`.
+- Directas: audio 242 → 5 (quedan en `Tutorial/`, lo tiene otra sesión); analytics 12 → 0.
+- Código nuevo: pedir sonidos y métricas solo por esas dos fachadas.
+- Pendiente: `GenericSfx.Get` y `AudioDirector.GainFor` siguen usándose fuera del canal para armar clip y volumen.
+
 ## Sigue
 - El usuario decidió que primero va la fase de celular. La Etapa 1 la retoma otra sesión con estas reglas: bus de analytics y luego de sonido.
 
