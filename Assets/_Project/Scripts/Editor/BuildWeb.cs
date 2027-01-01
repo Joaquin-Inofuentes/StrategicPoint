@@ -141,4 +141,12 @@ namespace SP.EditorTools
             DevolverVariantes(movidos);
         }
     }
+
+    // WebGL2 no ejecuta sombreadores de computo: no viajan en el build del navegador (los del paquete de inferencia pesan 9 MB y nadie los usa).
+    sealed class SinComputoEnWeb : IPreprocessComputeShaders
+    {
+        public int callbackOrder => int.MaxValue;
+        public void OnProcessComputeShader(ComputeShader shader, string nucleo, System.Collections.Generic.IList<UnityEditor.Rendering.ShaderCompilerData> variantes)
+        { if (EditorUserBuildSettings.activeBuildTarget == BuildTarget.WebGL) variantes.Clear(); }
+    }
 }
