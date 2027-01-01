@@ -26,7 +26,6 @@ namespace SP.EditorTools
             var recorte = PlayerSettings.GetManagedStrippingLevel(NamedBuildTarget.WebGL);
             int ancho = PlayerSettings.defaultWebScreenWidth, alto = PlayerSettings.defaultWebScreenHeight;
             var simbolos = PlayerSettings.WebGL.debugSymbolMode;
-            bool basuraPorPartes = PlayerSettings.gcIncremental;
             bool bloquesPropios = PlayerSettings.GetOverrideShaderChunkSettingsForPlatform(BuildTarget.WebGL);
             int bloqueMb = PlayerSettings.GetShaderChunkSizeInMBForPlatform(BuildTarget.WebGL), bloques = PlayerSettings.GetShaderChunkCountForPlatform(BuildTarget.WebGL);
             var ok = false;
@@ -39,9 +38,6 @@ namespace SP.EditorTools
                 PlayerSettings.WebGL.dataCaching = true;
                 // "-trazas": errores con la linea exacta (mas pesado y lento; solo para investigar).
                 PlayerSettings.WebGL.exceptionSupport = System.Array.IndexOf(args, "-trazas") >= 0 ? WebGLExceptionSupport.FullWithStacktrace : WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
-                // El recolector por partes liberaba en el navegador memoria todavia en uso: la tabla de SonidosPropios aparecia rota al
-                // disparar. Ver Docs/FASE_5/ESTADO_REFACTOR.md.
-                PlayerSettings.gcIncremental = false;
                 PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Minimal);
                 PlayerSettings.defaultWebScreenWidth = 1280;
                 PlayerSettings.defaultWebScreenHeight = 720;
@@ -73,7 +69,6 @@ namespace SP.EditorTools
                 PlayerSettings.defaultWebScreenWidth = ancho;
                 PlayerSettings.defaultWebScreenHeight = alto;
                 PlayerSettings.WebGL.debugSymbolMode = simbolos;
-                PlayerSettings.gcIncremental = basuraPorPartes;
                 PlayerSettings.SetShaderChunkSizeInMBForPlatform(BuildTarget.WebGL, bloqueMb);
                 PlayerSettings.SetShaderChunkCountForPlatform(BuildTarget.WebGL, bloques);
                 PlayerSettings.SetOverrideShaderChunkSettingsForPlatform(BuildTarget.WebGL, bloquesPropios);
