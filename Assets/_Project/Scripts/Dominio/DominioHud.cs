@@ -489,9 +489,9 @@ namespace SP.Dominio
             UiKit.Redondear(caja.GetComponent<Image>());
             creditos = Texto(caja, "", 19, Vector2.one * 0.5f, Vector2.zero, new Vector2(372f, 26f));
             creditos.color = PaletaDeCampo.Objetivo;
-            var linea = Panel(Raiz, "Aviso", new Vector2(0.5f, 1f), new Vector2(0f, -116f), new Vector2(560f, 28f));
+            var linea = Panel(Raiz, "Aviso", new Vector2(0.5f, 1f), new Vector2(0f, -116f), new Vector2(760f, 28f));
             linea.GetComponent<Image>().color = Color.clear;
-            aviso = Texto(linea, "", 21, Vector2.one * 0.5f, Vector2.zero, new Vector2(556f, 28f));
+            aviso = Texto(linea, "", 21, Vector2.one * 0.5f, Vector2.zero, new Vector2(756f, 28f));
             aviso.gameObject.AddComponent<Outline>().effectColor = new Color(0f, 0f, 0f, 0.9f);
             restoDeAviso = 0f;
             var guia = Panel(Raiz, "Objetivo", new Vector2(0.5f, 1f), new Vector2(0f, -144f), new Vector2(420f, 24f));

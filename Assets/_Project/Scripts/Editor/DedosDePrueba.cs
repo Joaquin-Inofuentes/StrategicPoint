@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -15,6 +16,7 @@ using SP.Combat;
 using SP.Player;
 using SP.CameraSystem;
 using SP.Tutorial;
+using SP.UI;
 
 namespace SP.EditorTools
 {
@@ -140,5 +142,15 @@ namespace SP.EditorTools
             mundo.Release(); ui.Release();
             yield return Cuadros(3);
         }
+
+        // Ayudas de las corridas completas.
+        public static IEnumerator Real(float s) { float t = Time.realtimeSinceStartup + s; while (Time.realtimeSinceStartup < t) yield return null; }
+        public static Vector2 Cursor_(MenuDeOrdenes m) => (Vector2)typeof(MenuDeOrdenes).GetField("virtualPos", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(m);
+        public static Soldier[] Soldados(TeamId bando) => UnityEngine.Object.FindObjectsByType<Soldier>(FindObjectsInactive.Exclude)
+            .Where(s => s.Team == bando && s != PlayerInputDriver.Activo.Brain.Current).OrderBy(s => (s.transform.position - PlayerInputDriver.Activo.Brain.Current.transform.position).sqrMagnitude).ToArray();
+        public static Soldier Herido() => Soldados(TeamId.Player).Where(s => s.Health.IsAlive && s.Health.Current < s.Health.MaxHealth).FirstOrDefault();
+        public static Soldier Caido() => Soldados(TeamId.Player).FirstOrDefault(s => !s.Health.IsAlive);
+        public static Soldier Aliado() => Soldados(TeamId.Player).FirstOrDefault(s => s.Health.IsAlive);
+        public static Soldier Enemigo() => Soldados(TeamId.Enemy).FirstOrDefault(s => s.Health.IsAlive);
     }
 }

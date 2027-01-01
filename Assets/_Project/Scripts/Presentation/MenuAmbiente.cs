@@ -22,7 +22,8 @@ namespace SP.Presentation
         AudioSource musica;
 
         // La pantalla del menu, mientras exista: la mira MusicaDeUsuario para poner menu o selector.
-        public static MenuAmbiente Actual => actual;
+        public static bool EnPantalla => actual != null;
+        public static bool SelectorAbierto => actual != null && actual.HaySelector();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Iniciar()

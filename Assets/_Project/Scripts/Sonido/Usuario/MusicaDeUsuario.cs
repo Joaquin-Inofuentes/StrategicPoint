@@ -122,13 +122,13 @@ namespace SP.Sonido
         void Mirar()
         {
             var historia = SP.Historia.EscenaDeHistoria.Activa;
-            var menu = MenuAmbiente.Actual;
+            bool menu = MenuAmbiente.EnPantalla;
             ahora.Introduccion = historia != null && historia.Momento == SP.Historia.Momento.Antes
                 || SP.Operacion.CinematicaDeOperacion.IntroActiva
                 || momento == MomentoDeSecuencia.Intro;
             ahora.Secuencia = momento == MomentoDeSecuencia.Jugando;
-            ahora.Menu = menu != null;
-            ahora.Selector = menu != null && menu.HaySelector();
+            ahora.Menu = menu;
+            ahora.Selector = MenuAmbiente.SelectorAbierto;
             // Sin calma propia, la mision la sigue sonando MusicDirector.
             ahora.Mision = MusicDirector.EnMision && Hay(Pista.Calma);
         }
