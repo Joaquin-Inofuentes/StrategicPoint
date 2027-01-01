@@ -227,10 +227,10 @@
   "SP.Ambiente.NivelAmbiente": 379,
   "SP.Bestiario.CuerpoDeBestiario": 769,
   "SP.Bestiario.InfectadoDeBestiario": 703,
-  "SP.CameraSystem.CameraRig": 1117,
+  "SP.CameraSystem.CameraRig": 394,
   "SP.Campana.DirectorDeMision": 365,
   "SP.Combat.Health": 309,
-  "SP.Combat.Projectile": 1339,
+  "SP.Combat.Projectile": 321,
   "SP.Combat.WeaponHolder": 1063,
   "SP.Core.BancoDeRafagas": 378,
   "SP.Core.CapturasDeBuild": 1932,
@@ -442,7 +442,7 @@
   "SP.Zombis.VestuarioZombi": 920
  },
  "minimos": {
-  "coherencia_atributos": 823
+  "coherencia_atributos": 825
  },
  "parciales": {
   "DaVinci.VFXFinal.Game.UI.OptionsPanelView": 2,
@@ -592,7 +592,14 @@
    "Assets/_Project/Scripts/Ai/WorldSimulationDriver.cs": 3,
    "Assets/_Project/Scripts/Combat/Granada.cs": 2,
    "Assets/_Project/Scripts/Combat/Health.cs": 2,
-   "Assets/_Project/Scripts/Combat/Projectile.cs": 32,
+   "Assets/_Project/Scripts/Combat/Projectile.cs": 1,
+   "Assets/_Project/Scripts/Combat/ProjectileContexto.cs": 1,
+   "Assets/_Project/Scripts/Combat/ProjectileEfectosExplosion.cs": 2,
+   "Assets/_Project/Scripts/Combat/ProjectileExplosion.cs": 3,
+   "Assets/_Project/Scripts/Combat/ProjectileMundo.cs": 2,
+   "Assets/_Project/Scripts/Combat/ProjectileSoldados.cs": 2,
+   "Assets/_Project/Scripts/Combat/ProjectileTrazadora.cs": 1,
+   "Assets/_Project/Scripts/Combat/ProjectileVuelo.cs": 1,
    "Assets/_Project/Scripts/Combat/WeaponHolder.cs": 21,
    "Assets/_Project/Scripts/Combat/WeaponPickup.cs": 1,
    "Assets/_Project/Scripts/Core/AyudaDebugger.cs": 1,
@@ -654,7 +661,8 @@
    "Assets/_Project/Scripts/Campana/PobladorDeMision.cs": 1,
    "Assets/_Project/Scripts/Combat/Granada.cs": 2,
    "Assets/_Project/Scripts/Combat/Health.cs": 5,
-   "Assets/_Project/Scripts/Combat/Projectile.cs": 4,
+   "Assets/_Project/Scripts/Combat/ProjectileExplosion.cs": 3,
+   "Assets/_Project/Scripts/Combat/ProjectileVuelo.cs": 1,
    "Assets/_Project/Scripts/Core/CapturasDeBuild.Lista.cs": 1,
    "Assets/_Project/Scripts/Core/CapturasDeBuild.cs": 1,
    "Assets/_Project/Scripts/Core/Dificultad.cs": 1,
@@ -754,7 +762,10 @@
   },
   "directas_vfx": {
    "Assets/_Project/Scripts/Combat/Granada.cs": 1,
-   "Assets/_Project/Scripts/Combat/Projectile.cs": 5,
+   "Assets/_Project/Scripts/Combat/ProjectileEfectosExplosion.cs": 1,
+   "Assets/_Project/Scripts/Combat/ProjectileMundo.cs": 2,
+   "Assets/_Project/Scripts/Combat/ProjectileSoldados.cs": 1,
+   "Assets/_Project/Scripts/Combat/ProjectileVuelo.cs": 1,
    "Assets/_Project/Scripts/Enemigos/EnemigoDron.cs": 2,
    "Assets/_Project/Scripts/Enemigos/EnemigoFogonero.cs": 1,
    "Assets/_Project/Scripts/Enemigos/EnemigoMula.cs": 1,
@@ -926,7 +937,7 @@
  "topes": {
   "busquedas": 146,
   "busquedas_calientes": 4,
-  "capas_violaciones": 207,
+  "capas_violaciones": 188,
   "directas_analytics": 0,
   "directas_audio": 0,
   "directas_red": 567,
@@ -935,6 +946,6 @@
   "singletons": 85,
   "tipo_maximo": 8672,
   "tipos_mas_de_300": 220,
-  "tipos_mas_de_600": 55
+  "tipos_mas_de_600": 53
  }
 }

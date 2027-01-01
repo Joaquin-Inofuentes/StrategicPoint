@@ -1,0 +1,8 @@
+# Reenvios por parte (mover.py --acoplamiento). No cuenta el estado compartido ni los miembros de Contexto.
+parte	reenvios	destinos	detalle
+Cuadro	3	2	Paneo: AnimarZoom; Vista: PisoRtsBajoElFoco RtsCameraPositionFor
+Seguimiento	3	2	Cuadro: QuitarOffsetPrevio; Transicion: BlendEased BlendLookThenFrame
+Paneo	2	1	Vista: RtsCameraPositionFor AcotarAlMapa
+Vista	1	1	Transicion: CancelTransition
+Transicion	0	0	
+total	9		
