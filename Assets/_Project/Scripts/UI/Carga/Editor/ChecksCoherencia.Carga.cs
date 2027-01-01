@@ -295,9 +295,9 @@ namespace SP.EditorTools
             foreach (var ruta in CargaDirectaPermitida.Keys) if (!vistos.Contains(ruta)) f.Add(ruta + ": figura en la lista de permitidos y ya no carga escenas (sacarlo de la lista)");
             // El cargador y la pantalla de carga cambian de escena con fundido.
             if (!File.ReadAllText("Assets/_Project/Scripts/Core/SceneLoader.cs").Contains("Transiciones.CambiarDeEscena(")) f.Add("SceneLoader no cambia de escena por Transiciones");
-            string carga = File.ReadAllText("Assets/_Project/Scripts/Presentation/LoadingScreenController.cs");
+            string carga = File.ReadAllText("Assets/_Project/Scripts/Presentation/LoadingScreenController.cs"), medida = File.ReadAllText("Assets/_Project/Scripts/Metricas/SuscriptorDeAnalytics.cs");
             if (!carga.Contains("Transiciones.CambiarDeEscena(")) f.Add("la pantalla de carga no entra por Transiciones");
-            if (!carga.Contains("EventosDeMetricas.CargaTiempo") || !carga.Contains("\"escena\"") || !carga.Contains("\"segundos\"") || !carga.Contains("\"golpes\"")) f.Add("la pantalla de carga no publica carga_tiempo con escena, segundos y golpes");
+            if (!carga.Contains("Estadisticas.CargaTiempo(") || !medida.Contains("EventosDeMetricas.CargaTiempo") || !medida.Contains("\"escena\"") || !medida.Contains("\"segundos\"") || !medida.Contains("\"golpes\"")) f.Add("la pantalla de carga no publica carga_tiempo con escena, segundos y golpes");
             // Toda escena de los modos esta en el build (si no, la carga no la podria abrir) y la de carga tambien.
             var enBuild = new HashSet<string>(UnityEditor.EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => Path.GetFileNameWithoutExtension(s.path)));
             if (!enBuild.Contains(SP.Core.SceneLoader.EscenaDeCarga)) f.Add("SC_Loading no esta en el build");

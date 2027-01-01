@@ -25,7 +25,8 @@
 - El usuario decidió que primero va la fase de celular. La Etapa 1 la retoma otra sesión con estas reglas: bus de analytics y luego de sonido.
 
 ## Pruebas re-apuntadas
-- Ninguna.
+- TOT-CARGA-POR-LA-CARGA: carga_tiempo y sus datos se buscan ahora en `Metricas/SuscriptorDeAnalytics.cs` (antes en
+  `LoadingScreenController.cs`, donde se exige la llamada `Estadisticas.CargaTiempo`).
 
 ## Lista difícil
 - Vacía.
