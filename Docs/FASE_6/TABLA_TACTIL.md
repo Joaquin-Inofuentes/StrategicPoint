@@ -19,13 +19,4 @@ No se probó en un celular real.
 | Tutorial básico | 10/10 pasos (`JugarTutorialTactil`) | | | |
 | Tutorial completo | 30/36 pasos (`JugarTutorialCompletoTactil`) | | | |
 
-## Lo que falta o no se pudo
-
-1. Bandera: al final de la prueba el soldado había muerto y la capa estaba oculta durante el cambio de cuerpo.
-2. MOBA: el toque en `1`/`ATACAR` no tiene una medida de efecto en la prueba.
-3. Tutorial completo, seis pasos que no salieron (en otras corridas `seguir` y `formaciones` sí pasan: la prueba es inestable ahí):
-   seguir (TODOS QUIETOS), formaciones, demoler (la carga de 4 s), bomba del aliado, ráfaga en la torreta fija, subir aliados al tanque.
-   No está determinado si es la prueba o el control.
-4. Polígono: usa los controles de olas; no se recorrió aparte.
-5. Guardar grupos con `G` + número no tiene equivalente táctil. En vehículo se oculta el panel de tripulación.
-6. Pantalla vertical sin probar (la parte U muestra el aviso de girar).
+Lo que falta: [PENDIENTES_TACTIL.md](PENDIENTES_TACTIL.md).
