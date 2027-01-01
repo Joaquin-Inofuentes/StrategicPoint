@@ -162,7 +162,7 @@ namespace SP.Tutorial
             ObstacleMarker.Derrumbado += AlDerrumbarObstaculo;
             if (driver != null) driver.OrdenRadialEjecutada += AlOrdenRadial;
 
-            DefinirPasos();
+            DefinirPasos(); if (!ModoSimple) SP.Player.PerfilTactil.Sumar(this, "tutorial");
             // R17 2.13: en modo simple quedan solo los pasos de IdsSimples (el orden original se conserva).
             if (ModoSimple) pasos.RemoveAll(paso0 => !IdsSimples.Contains(paso0.Id));
             // R19 (punto 3): el simple v2 cambia gestos y textos de 4 pasos e inserta canon_simple (ver TutorialManager.Simple.cs).
@@ -612,7 +612,7 @@ namespace SP.Tutorial
                 Evaluar = () =>
                 {
                     if (driver.Rig.Mode == ControlMode.Fps && !driver.Rig.IsTransitioning) f.vueltaAFps = true;
-                    if (f.vueltaAFps && Cursor.lockState == CursorLockMode.Locked) f.mouseCapturado = true;
+                    if (f.vueltaAFps && (Cursor.lockState == CursorLockMode.Locked || TextosTactiles.Activo)) f.mouseCapturado = true;   // con el dedo no hay mouse que capturar
                 },
             });
             // 9 -------------------------------------------------------

@@ -11,6 +11,7 @@ namespace SP.Player
     public sealed class MandoDePerfil
     {
         public const float MilimetrosDeArrastre = 3f, MilimetrosPorPasoDeZoom = 7f, SegundosDeToque = 0.45f;
+        const int IdDeArrastre = 100000;
         enum Rol { Ignorado, Boton, Stick, Mirar, Cuadro, Mundo, Camara }
         struct Dedo { public Rol Rol; public int Boton; public Vector2 Origen, Anterior; public float Desde; }
 
@@ -36,12 +37,15 @@ namespace SP.Player
             float r = d.Diametro * 0.5f, paso = d.Diametro * 1.12f, m = d.Diametro * 0.18f;
             // La fila de arriba: desde la pausa hacia la izquierda; si no entra antes del objetivo, baja un renglon.
             float x = d.Centro[(int)BotonTactil.Pausa].x - paso, y = d.Centro[(int)BotonTactil.Pausa].y - p.BajarFila * d.Diametro;
+            // En Captura de puestos el marcador ocupa el centro de arriba: la fila sale del borde izquierdo.
+            bool porIzquierda = SP.Dominio.DominioDirector.Activo != null;
+            if (porIzquierda) { x = d.Segura.xMin + m + r; y = d.Segura.yMax - m - r; paso = -paso; }
             for (int i = 0; i < n; i++)
             {
                 var l = p.Botones[i].Lugar;
                 if (l == LugarTactil.Fila)
                 {
-                    if (x - r < d.Objetivo.xMax) { x = d.Centro[(int)BotonTactil.Pausa].x; y -= paso; }
+                    if (!porIzquierda && x - r < d.Objetivo.xMax) { x = d.Centro[(int)BotonTactil.Pausa].x; y -= paso; }
                     Centro[i] = new Vector2(x, y); Radio[i] = r; x -= paso;
                 }
                 else if (l == LugarTactil.Seleccionar)
@@ -105,7 +109,7 @@ namespace SP.Player
                 if (!Apretado[i]) continue;
                 var bt = Perfil.Botones[i];
                 if (bt.Raton.HasValue) EntradaTactilVirtual.Boton(bt.Raton.Value);
-                else if (bt.Tecla != null) EntradaTactilVirtual.Tecla(bt.Tecla());
+                if (bt.Tecla != null) EntradaTactilVirtual.Tecla(bt.Tecla());
             }
             return libres;
         }
@@ -124,6 +128,8 @@ namespace SP.Player
                 switch (dedo.Rol)
                 {
                     case Rol.Boton:   // con el pulgar en FUEGO se sigue apuntando
+                        // Arrastrar desde ÓRDENES elige en el radial: se entrega como un dedo de mirar (en el centro, lejos de los botones).
+                        if (Perfil.Botones[dedo.Boton].Arrastra) libres.Add(new ToqueTactil(t.Id + IdDeArrastre, new Vector2(d.Ancho * 0.5f, d.Alto * 0.6f) + total));
                         if (Perfil.Mirar && Perfil.Botones[dedo.Boton].Lugar == LugarTactil.Disparar) EntradaTactilVirtual.Girar(paso / mm * 7f);
                         break;
                     case Rol.Stick:

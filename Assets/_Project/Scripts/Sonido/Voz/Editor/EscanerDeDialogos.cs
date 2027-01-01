@@ -160,7 +160,7 @@ namespace SP.EditorTools
                     Uno(a, "Aldana", Cruda(m.Groups[3].Value), "Cine/" + m.Groups[1].Value, true, Seg(m.Groups[2].Value));
                 if (a.StartsWith("Tutorial/"))
                 {
-                    foreach (Match m in Regex.Matches(s, @"(?<![\w.])S\(\s*" + Q + @",\s*" + Q + @",\s*" + Q)) { Uno(a, "Instructor", Cruda(m.Groups[2].Value), null, true); Uno(a, "Instructor", Cruda(m.Groups[3].Value), null, true); }
+                    foreach (Match m in Regex.Matches(s, @"(?<![\w.])S\(\s*" + Q + @",\s*" + Q + @",\s*" + Q)) for (int g = 2; g <= 3; g++) { var t = Cruda(m.Groups[g].Value); Uno(a, "Instructor", t, null, true); var d = SP.Tutorial.TextosTactiles.Buscar(t); if (d != t) Uno(a, "Instructor", d, null, true); }
                     foreach (Match m in Regex.Matches(s, @"MensajeVivo\s*=\s*\(\)\s*=>\s*" + Q)) Uno(a, "Instructor", Cruda(m.Groups[1].Value), null, true);
                 }
                 foreach (Match m in Regex.Matches(s, @"string TextoDePista => (?=\$)"))

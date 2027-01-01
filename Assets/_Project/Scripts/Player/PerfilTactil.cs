@@ -16,8 +16,11 @@ namespace SP.Player
         public LugarTactil Lugar;
         public Func<Key> Tecla;          // la tecla que publica (puede ser la reasignada)
         public MouseButton? Raton;       // o el boton del mouse
+        public bool Arrastra;            // arrastrar desde el boton mueve el puntero (elegir en el radial sin levantar el dedo)
         public static BotonDePerfil T(string r, LugarTactil l, Key k) => new BotonDePerfil { Rotulo = r, Lugar = l, Tecla = () => k };
         public static BotonDePerfil A(string r, LugarTactil l, string accion) => new BotonDePerfil { Rotulo = r, Lugar = l, Tecla = () => KeyBindings.Get(accion) };
+        public static BotonDePerfil R(LugarTactil l) { var b = A("ÓRDENES", l, KeyBindings.CiclarPosesion); b.Arrastra = true; return b; }
+        public static BotonDePerfil Con(string r, LugarTactil l, Key k, MouseButton b) => new BotonDePerfil { Rotulo = r, Lugar = l, Tecla = () => k, Raton = b };
         public static BotonDePerfil M(string r, LugarTactil l, MouseButton b) => new BotonDePerfil { Rotulo = r, Lugar = l, Raton = b };
     }
 
@@ -57,7 +60,10 @@ namespace SP.Player
                 var lista = new[]
                 {
                     // Campana a pie: se suman a los botones de MandoTactil.
-                    new PerfilTactil { Id = "pie", Botones = new[] { A("VISTA", F, KeyBindings.AlternarVista), A("ÓRDENES", F, KeyBindings.CiclarPosesion) } },
+                    new PerfilTactil { Id = "pie", Botones = new[] { A("VISTA", F, KeyBindings.AlternarVista), BotonDePerfil.R(F),
+                        BotonDePerfil.Con("ELEGIR", F, Key.LeftShift, MouseButton.Right), M("ENVIAR", F, MouseButton.Right), A("COBERTURAS", F, KeyBindings.VerTactico) } },
+                    // Lo que solo pide el tutorial completo.
+                    new PerfilTactil { Id = "tutorial", Botones = new[] { T("DIOS", F, Key.F4) } },
                     // Campana en vehiculo: manejar sale del stick (MandoFps); aca va todo lo demas.
                     new PerfilTactil
                     {
@@ -67,7 +73,7 @@ namespace SP.Player
                             M("FUEGO", LugarTactil.Disparar, MouseButton.Left), M("MIRA", LugarTactil.Apuntar, MouseButton.Right),
                             A("MUNICIÓN", LugarTactil.Recargar, KeyBindings.Recargar), A("FRENO", LugarTactil.Saltar, KeyBindings.Frenar),
                             T("MANEJAR", F, Key.Digit1), T("CAÑÓN", F, Key.Digit2), T("METRALLA", F, Key.Digit3), T("PASAJERO", F, Key.Digit4),
-                            A("VISTA", F, KeyBindings.AlternarVista), A("ÓRDENES", F, KeyBindings.CiclarPosesion),
+                            A("VISTA", F, KeyBindings.AlternarVista), BotonDePerfil.R(F),
                         }
                     },
                     new PerfilTactil
@@ -76,7 +82,7 @@ namespace SP.Player
                         Botones = new[]
                         {
                             T("SELECCIONAR", LugarTactil.Seleccionar, Key.None), T("PAUSA", LugarTactil.Pausa, Key.Escape),
-                            A("VISTA", F, KeyBindings.AlternarVista), A("ÓRDENES", F, KeyBindings.CiclarPosesion), A("CANCELAR", F, KeyBindings.CancelarOrden),
+                            A("VISTA", F, KeyBindings.AlternarVista), BotonDePerfil.R(F), A("CANCELAR", F, KeyBindings.CancelarOrden),
                         }
                     },
                     new PerfilTactil
@@ -105,7 +111,7 @@ namespace SP.Player
                         }
                     },
                     // Sal Negra y olas con escuadra: encima de los controles de a pie.
-                    new PerfilTactil { Id = "linterna", Botones = new[] { T("EMPUJAR", F, Key.V), T("LINTERNA", F, Key.N), A("ÓRDENES", F, KeyBindings.CiclarPosesion) } },
+                    new PerfilTactil { Id = "linterna", Botones = new[] { T("EMPUJAR", F, Key.V), T("LINTERNA", F, Key.N), BotonDePerfil.R(F) } },
                 };
                 foreach (var p in lista) tabla[p.Id] = p;
                 return tabla;
