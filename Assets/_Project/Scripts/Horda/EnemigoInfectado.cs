@@ -191,7 +191,7 @@ namespace SP.Horda
                 if (KitDeEnemigo.LineaLibre(centro, s.transform.position, transform)) s.Health.TakeDamage(Ficha.Dano, -1);
             }
             if (!Application.isPlaying) return;
-            SP.Vfx.Vfx.Explosion(centro, 0.8f);
+            SP.Mensajeria.Dibuja.Zona.Explosion(centro, 0.8f);
             SP.Mensajeria.Suena.En(SfxKind.ImpactoPesado, centro, 1f, 0.8f);
         }
 

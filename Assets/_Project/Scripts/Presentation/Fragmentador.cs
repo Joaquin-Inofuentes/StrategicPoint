@@ -468,8 +468,8 @@ namespace SP.Presentation
             // Polvo del derrumbe: una nube en el centro y dos voluta en la base.
             float pol = Mathf.Clamp(diametro * 0.9f, 0.8f, 3.5f);
             var polvo = new Color(0.62f, 0.58f, 0.52f, 0.7f);
-            SpriteFx.Lanzar("smoke_04", centro, polvo, pol * 0.5f, pol * 1.7f, 1.4f, Random.Range(-25f, 25f), Vector3.up * 0.6f, 0.5f, 1);
-            SpriteFx.Lanzar("smoke_02", centro + Vector3.down * tam.y * 0.4f, polvo, pol * 0.4f, pol * 1.4f, 1.1f, Random.Range(-25f, 25f), Vector3.up * 0.3f, 0.5f, 1);
+            SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_04", centro, polvo, pol * 0.5f, pol * 1.7f, 1.4f, Random.Range(-25f, 25f), Vector3.up * 0.6f, 0.5f, 1);
+            SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_02", centro + Vector3.down * tam.y * 0.4f, polvo, pol * 0.4f, pol * 1.4f, 1.1f, Random.Range(-25f, 25f), Vector3.up * 0.3f, 0.5f, 1);
             SP.Core.PerfSec.F(S_FragPolvo, tpo);
             if (lote.Siguiente >= cajas.Count) libres.Push(cajas);
             return n;

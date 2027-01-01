@@ -265,8 +265,8 @@ namespace SP.Operacion
         void FogonazoDeBoca()
         {
             var boca = canon != null && canon.Muzzle != null ? canon.Muzzle.position : transform.position + Vector3.up * 2f;
-            ImpactFx.Spawn(boca, new Color(1f, 0.75f, 0.35f), 0.9f, 0.14f);
-            ImpactFx.SpawnMuzzleBlast(boca, canon != null ? canon.transform.forward : transform.forward, 1.9f, new Color(1f, 0.55f, 0.2f, 1f));
+            SP.Mensajeria.Dibuja.Choque.Spawn(boca, new Color(1f, 0.75f, 0.35f), 0.9f, 0.14f);
+            SP.Mensajeria.Dibuja.Choque.SpawnMuzzleBlast(boca, canon != null ? canon.transform.forward : transform.forward, 1.9f, new Color(1f, 0.55f, 0.2f, 1f));
             MuzzleLightPool.Flash(boca, new Color(1f, 0.75f, 0.35f));
             SP.Mensajeria.Suena.En(SfxKind.CannonBody, boca, 1f, 0.95f);
             SP.Mensajeria.Suena.En(SfxKind.CannonCrack, boca, 0.3f, 0.9f);
@@ -280,7 +280,7 @@ namespace SP.Operacion
             // El obus cae sobre el circulo (centro = punto del aviso). La explosion perdona a los enemigos y reparte con caida hacia el borde.
             Projectile.ExplodeAt(PuntoDeImpacto + Vector3.up * 0.4f, RadioDelCanon, DanoDelCanon, -3, TeamId.Enemy, Vehiculo);
             // #275: "una gran explosion": bola de fuego de 1,6 veces el radio del dano, un segundo golpe de luz y sacudida fuerte.
-            ImpactFx.SpawnExplosion(PuntoDeImpacto + Vector3.up * 0.8f, RadioDelCanon * FactorVisualDeLaExplosion, false);
+            SP.Mensajeria.Dibuja.Choque.SpawnExplosion(PuntoDeImpacto + Vector3.up * 0.8f, RadioDelCanon * FactorVisualDeLaExplosion, false);
             MuzzleLightPool.Flash(PuntoDeImpacto + Vector3.up * 2f, new Color(1f, 0.6f, 0.25f));
             anillo = null;
         }
@@ -306,7 +306,7 @@ namespace SP.Operacion
                 dir = (dir + UnityEngine.Random.insideUnitSphere * 0.045f).normalized;
                 pool.Spawn(origen, dir, -3, TeamId.Enemy, DanoDeMetralla, new Color(1f, 0.4f, 0.2f));
                 MuzzleLightPool.Flash(origen, new Color(1f, 0.6f, 0.3f), 4f, 7f);
-                ImpactFx.SpawnMuzzleBlast(origen, dir, 0.9f, new Color(1f, 0.45f, 0.2f, 1f));
+                SP.Mensajeria.Dibuja.Choque.SpawnMuzzleBlast(origen, dir, 0.9f, new Color(1f, 0.45f, 0.2f, 1f));
                 BalasDeMetralla++;
                 if ((BalasDeMetralla & 1) == 0) SP.Mensajeria.Suena.ClipEn(GenericSfx.GetWeaponShot(WeaponKind.Heavy), origen, 0.7f, 0.8f, PerfilEspacial.Disparo);
             }
@@ -355,7 +355,7 @@ namespace SP.Operacion
         {
             mechaAdosada = -1f;
             var centro = transform.position + Vector3.up * 1.2f;
-            ImpactFx.SpawnExplosion(centro, 6f, false);
+            SP.Mensajeria.Dibuja.Choque.SpawnExplosion(centro, 6f, false);
             SP.Mensajeria.Suena.En(SfxKind.Explosion, centro, 1f, 1f, PerfilEspacial.Explosion);
             // Cuenta como explosion: pasa el filtro del jefe. La escuadra no se lastima (la carga es suya).
             Vehicle.DanoDeExplosionEnCurso = true; cargaEnCurso = true;
@@ -385,8 +385,8 @@ namespace SP.Operacion
             {
                 proximoHumo = Time.time + 0.2f;
                 var p = transform.position + Vector3.up * 2.2f + new Vector3(UnityEngine.Random.Range(-0.7f, 0.7f), 0f, UnityEngine.Random.Range(-0.9f, 0.9f));
-                SpriteFx.Lanzar("smoke_04", p, new Color(0.12f, 0.11f, 0.11f, 0.85f), 1.0f, 4.2f, 3.0f, UnityEngine.Random.Range(-25f, 25f), Vector3.up * UnityEngine.Random.Range(1.8f, 3.0f), 0.3f, 2);
-                if (UnityEngine.Random.value < 0.35f) SpriteFx.Lanzar("fire_02", p, new Color(1f, 0.5f, 0.15f, 0.9f), 0.5f, 1.1f, 0.45f, UnityEngine.Random.Range(-50f, 50f), Vector3.up * 0.8f, 0.5f, 3);
+                SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_04", p, new Color(0.12f, 0.11f, 0.11f, 0.85f), 1.0f, 4.2f, 3.0f, UnityEngine.Random.Range(-25f, 25f), Vector3.up * UnityEngine.Random.Range(1.8f, 3.0f), 0.3f, 2);
+                if (UnityEngine.Random.value < 0.35f) SP.Mensajeria.Dibuja.Sprites.Lanzar("fire_02", p, new Color(1f, 0.5f, 0.15f, 0.9f), 0.5f, 1.1f, 0.45f, UnityEngine.Random.Range(-50f, 50f), Vector3.up * 0.8f, 0.5f, 3);
             }
             if (!TripulacionBajo && Time.time - rendidoDesde >= SegundosAntesDeBajarLaTripulacion) BajarTripulacion();
         }

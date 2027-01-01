@@ -456,7 +456,7 @@ namespace SP.Tropa.Tipos
                     {
                         if (carro != null) carro.TakeDamage(EstocadaAlCasco, Yo.Id, Yo.transform.position); else presa.Health.TakeDamage(Estocada, Yo.Id);
                         ObrasDeTropa.Crear("estocada", Yo, donde, 1f, 20f);
-                        if (Application.isPlaying) SP.Vfx.Vfx.Explosion(donde, 1f);
+                        if (Application.isPlaying) SP.Mensajeria.Dibuja.Zona.Explosion(donde, 1f);
                         listo = Reloj + 20f; lanzado = false; carga = esperando = 0f;
                     }
                     return true;

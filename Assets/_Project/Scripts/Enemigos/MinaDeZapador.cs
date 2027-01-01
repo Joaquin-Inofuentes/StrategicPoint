@@ -178,7 +178,7 @@ namespace SP.Enemigos
             finally { Vehicle.DanoDeExplosionEnCurso = previo; }
             if (!Application.isPlaying) return;
             Suena.En(SfxKind.Explosion, punto, 1f, 1.1f);
-            ImpactFx.SpawnExplosion(centro, radio);
+            Dibuja.Choque.SpawnExplosion(centro, radio);
         }
     }
 }

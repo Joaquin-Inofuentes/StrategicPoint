@@ -1,6 +1,7 @@
 using UnityEngine;
 using SP.Core;
 using SP.Presentation;
+using SP.Mensajeria;
 using static SP.Combat.Projectile;
 
 namespace SP.Combat
@@ -132,7 +133,7 @@ namespace SP.Combat
                 AvisarImpacto(puntoReal, normalReal, transform.forward, colImpacto, ownerTeam);
                 EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Vehicle, puntoReal));
                 PlayImpactSfx(EnvironmentHitKind.Vehicle, puntoReal, 0.55f);
-                ImpactFx.SpawnArmorSparks(puntoReal, normalReal);
+                Dibuja.Choque.SpawnArmorSparks(puntoReal, normalReal);
                 EstiloDeFuego.DibujarImpacto(puntoReal, normalReal, SP.Efectos.SuperficieDeCampo.Metal, Arma);
                 Expire();
                 return true;
@@ -162,7 +163,7 @@ namespace SP.Combat
             AvisarImpacto(puntoReal, normalReal, transform.forward, colImpacto, ownerTeam);
             EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, clase, puntoReal));
             PlayImpactSfx(clase, puntoReal, 0.5f);
-            if (esDeVehiculoEnemigo) ImpactFx.SpawnImpactoDeMetralla(puntoReal, normalReal);   // bug #187
+            if (esDeVehiculoEnemigo) Dibuja.Choque.SpawnImpactoDeMetralla(puntoReal, normalReal);   // bug #187
             else ImpactCubes.Spawn(puntoReal, normalReal,
                 marca != null ? ImpactSurface.Obstacle : ImpactSurface.Ground, damage);
             if (colImpacto != null) EstiloDeFuego.DibujarImpacto(puntoReal, normalReal, EstiloDeFuego.SuperficieEn(puntoReal, colImpacto), Arma);

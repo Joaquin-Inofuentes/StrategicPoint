@@ -1,6 +1,7 @@
 using System.Collections;
 using UnityEngine;
 using SP.Presentation;
+using SP.Mensajeria;
 
 namespace SP.Operacion
 {
@@ -71,8 +72,8 @@ namespace SP.Operacion
         {
             Abriendo = true;
             var centro = transform.position;
-            ImpactFx.SpawnExplosion(centro + Vector3.up * 1.5f, 4f, false);
-            ImpactFx.SpawnShockwaveRing(centro, 7f);
+            Dibuja.Choque.SpawnExplosion(centro + Vector3.up * 1.5f, 4f, false);
+            Dibuja.Choque.SpawnShockwaveRing(centro, 7f);
             ApagarCerradura();
             float t = 0f;
             bool humo = false;
@@ -85,7 +86,7 @@ namespace SP.Operacion
                 {
                     humo = true;
                     for (int i = 0; i < 8; i++)
-                        ImpactFx.Spawn(centro + new Vector3(Random.Range(-6f, 6f), Random.Range(0.5f, 3.5f), Random.Range(-1f, 1f)), new Color(0.35f, 0.33f, 0.3f), 1.6f, 1.2f);
+                        Dibuja.Choque.Spawn(centro + new Vector3(Random.Range(-6f, 6f), Random.Range(0.5f, 3.5f), Random.Range(-1f, 1f)), new Color(0.35f, 0.33f, 0.3f), 1.6f, 1.2f);
                 }
                 yield return null;
             }

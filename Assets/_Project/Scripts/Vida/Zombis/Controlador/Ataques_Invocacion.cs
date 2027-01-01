@@ -99,7 +99,7 @@ namespace SP.Vida.Plaga
         public override float Aviso => 1f;
         public override float Enfriamiento => 12f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Pos, Radio, Aviso, Ambar);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Pos, Radio, Aviso, Ambar);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -233,7 +233,7 @@ namespace SP.Vida.Plaga
         public override float Aviso => 1.3f;
         public override float Enfriamiento => 9f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Plano(blanco - Pos).magnitude, 1.6f, Aviso, Violeta);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Plano(blanco - Pos).magnitude, 1.6f, Aviso, Violeta);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -337,7 +337,7 @@ namespace SP.Vida.Plaga
         public override float Aviso => 1f;
         public override float Enfriamiento => 7f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Suelo(blanco), Impacto, Aviso + Vuelo, Brasa);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Suelo(blanco), Impacto, Aviso + Vuelo, Brasa);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -394,7 +394,7 @@ namespace SP.Vida.Plaga
         public override float Aviso => 1f;
         public override float Enfriamiento => 11f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Suelo(blanco), Radio, Aviso, Sal);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Suelo(blanco), Radio, Aviso, Sal);
 
         public override void Iniciar(Vector3 blanco)
         {

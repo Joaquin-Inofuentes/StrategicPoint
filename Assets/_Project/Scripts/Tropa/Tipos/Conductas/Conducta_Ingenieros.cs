@@ -221,7 +221,7 @@ namespace SP.Tropa.Tipos
                     if (!Vivo_(s) || s.Team == o.Bando || Obraje.Lejania(s.transform.position, o.Pos) > Gatillo) continue;
                     ObrasDeTropa.Explotar(o, o.Pos + Vector3.up * 0.3f, 2.2f, 90);
                     var huella = ObrasDeTropa.Crear("mina_estallada", null, o.Pos, 2.2f, 60f); huella.Duenio = o.Duenio; huella.Bando = o.Bando;
-                    if (Application.isPlaying) SP.Vfx.Vfx.Explosion(o.Pos, 1.2f);
+                    if (Application.isPlaying) SP.Mensajeria.Dibuja.Zona.Explosion(o.Pos, 1.2f);
                     ObrasDeTropa.Retirar(o);
                     return;
                 }
@@ -468,7 +468,7 @@ namespace SP.Tropa.Tipos
             ObrasDeTropa.Explotar(Yo, p + Vector3.up * 0.5f, Radio, 100);
             if (muro != null && !muro.Terminada && Obraje.Lejania(muro.Pos, p) <= Radio) ObrasDeTropa.Retirar(muro);
             ObrasDeTropa.Crear("explosion_mecha", Yo, p, Radio, 40f);
-            if (Application.isPlaying) SP.Vfx.Vfx.Explosion(p + Vector3.up * 0.5f, 2.2f);
+            if (Application.isPlaying) SP.Mensajeria.Dibuja.Zona.Explosion(p + Vector3.up * 0.5f, 2.2f);
             ObrasDeTropa.Retirar(carga);
             Recoger();
             muro = null; proxima = Reloj + 6f;
@@ -706,7 +706,7 @@ namespace SP.Tropa.Tipos
         public override void AlMorir()
         {
             ObrasDeTropa.Explotar(Yo, Yo.transform.position, 3f, 40);
-            if (Application.isPlaying) SP.Vfx.Vfx.Explosion(Yo.transform.position, 1.6f);
+            if (Application.isPlaying) SP.Mensajeria.Dibuja.Zona.Explosion(Yo.transform.position, 1.6f);
         }
 
         // Estrechamiento: un punto del camino hacia el enemigo con pared a los dos lados. Gana el mas cercano al enemigo.

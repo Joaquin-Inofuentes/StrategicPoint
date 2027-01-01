@@ -69,7 +69,7 @@ namespace SP.Operacion
             if (Time.time >= proximoHumo)
             {
                 proximoHumo = Time.time + 0.05f;
-                SpriteFx.Lanzar("smoke_04", pos, new Color(0.8f, 0.78f, 0.74f, 0.7f), 0.35f, 1.1f, 0.5f, Random.Range(-30f, 30f), Vector3.up * 0.4f, 0.3f, 2);
+                Dibuja.Sprites.Lanzar("smoke_04", pos, new Color(0.8f, 0.78f, 0.74f, 0.7f), 0.35f, 1.1f, 0.5f, Random.Range(-30f, 30f), Vector3.up * 0.4f, 0.3f, 2);
             }
             if (k >= 1f) Impactar();
         }
@@ -80,7 +80,7 @@ namespace SP.Operacion
             if (explota)
             {
                 var p = hasta + Vector3.up * 0.4f;
-                ImpactFx.SpawnExplosion(hasta + Vector3.up * 0.3f, Mathf.Max(2.5f, radio * 0.8f), false);
+                Dibuja.Choque.SpawnExplosion(hasta + Vector3.up * 0.3f, Mathf.Max(2.5f, radio * 0.8f), false);
                 Suena.En(SfxKind.Explosion, p, 0.9f, 1.1f, PerfilEspacial.Explosion);
                 Projectile.ExplodeAt(p, radio, dano, -3, TeamId.Enemy, null, 1f, tipo: SP.Presentation.TipoDeExplosion.Cohete);
             }

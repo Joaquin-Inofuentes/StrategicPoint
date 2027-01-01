@@ -3,6 +3,7 @@ using UnityEngine;
 using SP.Actors;
 using SP.Combat;
 using SP.Presentation;
+using SP.Mensajeria;
 
 namespace SP.Player
 {
@@ -173,8 +174,8 @@ namespace SP.Player
             if (faltabaMunicion) texto += "  MUNICION";
             Feedback.Accion(SfxKind.HealDone, texto, basePos, Feedback.Ok, aviso: true, pulso: true, volumen: 0.7f);
             // #84 (15/12): "al recoger ese botiquin que suelte particulas": estallido verde de curacion + destellos blancos.
-            SP.Presentation.SparkleBurstFx.Spawn(basePos + Vector3.up * 0.9f, new Color(0.45f, 1f, 0.6f), 1f, 3f, 36, 2.2f);
-            SP.Presentation.SparkleBurstFx.Spawn(basePos + Vector3.up * 1.3f, new Color(1f, 1f, 1f), 0.6f, 2f, 16, 1.6f);
+            Dibuja.Brillo.Spawn(basePos + Vector3.up * 0.9f, new Color(0.45f, 1f, 0.6f), 1f, 3f, 36, 2.2f);
+            Dibuja.Brillo.Spawn(basePos + Vector3.up * 1.3f, new Color(1f, 1f, 1f), 0.6f, 2f, 16, 1.6f);
             if (UnSoloUso) { AgotadasParaSiempre++; gameObject.SetActive(false); }   // se apaga entera (caja y rombo): no reaparece
         }
 

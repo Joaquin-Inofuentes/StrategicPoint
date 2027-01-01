@@ -60,7 +60,7 @@ namespace SP.Vehicles
 
             // Bug #072: bola de fuego 1,5 veces mas grande (4 a 6 m) y, en el tanque, tres explosiones escalonadas con chapas volando. La
             // camioneta ya hace las suyas (OperacionAuto.Estallidos) y su crater, asi que aca no lo repite.
-            SP.Presentation.ImpactFx.SpawnExplosion(transform.position + Vector3.up, 6f, !EsAutonomo);
+            SP.Mensajeria.Dibuja.Choque.SpawnExplosion(transform.position + Vector3.up, 6f, !EsAutonomo);
             if (Application.isPlaying && !EsAutonomo)
             {
                 SP.Presentation.DestruccionDeVehiculo.Chapas(transform.position + Vector3.up * 1.2f, UnityEngine.Random.Range(8, 11), 11f);
@@ -85,7 +85,7 @@ namespace SP.Vehicles
             {
                 yield return new WaitForSeconds(esperas[i]);
                 var p = centro + new Vector3(UnityEngine.Random.Range(-1.4f, 1.4f), UnityEngine.Random.Range(0.1f, 0.9f), UnityEngine.Random.Range(-1.8f, 1.8f));
-                SP.Presentation.ImpactFx.SpawnExplosion(p, radios[i], false);
+                SP.Mensajeria.Dibuja.Choque.SpawnExplosion(p, radios[i], false);
                 SP.Mensajeria.Suena.En(SP.Presentation.SfxKind.Explosion, p, 0.8f, 0.9f);
             }
         }

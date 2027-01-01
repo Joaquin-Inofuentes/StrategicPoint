@@ -361,7 +361,7 @@ namespace SP.Operacion
             Pintar(Verde);
             ActualizarVisual();
             // R15 (feedback de las computadoras): al terminar, un estallido de chispas verdes sobre el panel.
-            if (Application.isPlaying) SP.Presentation.SparkleBurstFx.Spawn(transform.position + Vector3.up * 1.2f, Verde, 1f, 3f, 40);
+            if (Application.isPlaying) SP.Mensajeria.Dibuja.Brillo.Spawn(transform.position + Vector3.up * 1.2f, Verde, 1f, 3f, 40);
             Completado?.Invoke(this);
         }
 

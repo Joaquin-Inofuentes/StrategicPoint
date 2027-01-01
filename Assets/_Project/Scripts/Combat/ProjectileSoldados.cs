@@ -1,6 +1,7 @@
 using UnityEngine;
 using SP.Core;
 using SP.Presentation;
+using SP.Mensajeria;
 using static SP.Combat.Projectile;
 
 namespace SP.Combat
@@ -118,7 +119,7 @@ namespace SP.Combat
                 dir.y = Mathf.Abs(dir.y) * 0.8f + 0.4f;
                 DebrisPool.Spawn(punto, dir.normalized * Random.Range(1.5f, 4.5f), ColorSangre, Random.Range(0.05f, 0.09f), Random.Range(1.2f, 2f));
             }
-            ImpactFx.Spawn(punto, Color.white, 0.9f, 0.18f);
+            Dibuja.Choque.Spawn(punto, Color.white, 0.9f, 0.18f);
             SP.Mensajeria.Suena.En(SfxKind.ImpactoPesado, punto, 0.9f, 1f, PerfilEspacial.Disparo, 1.5f);
         }
 

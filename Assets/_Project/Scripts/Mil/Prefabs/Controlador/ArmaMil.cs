@@ -83,7 +83,7 @@ namespace SP.Mil.Piezas.Controlador
                     var p = pool.Spawn(origen, d, TiradorId, Equipo, Datos.Dano, null, Datos.Radio, Datos.Gravedad, null, Datos.Velocidad);
                     if (p != null) vuelos.Add(new Vuelo { bala = p, instancia = p.InstanciaId, origen = origen });
                 }
-                if (Application.isPlaying) SP.Vfx.Vfx.Impacto(SP.Vfx.SuperficieVfx.Energia, origen, dir, 0.25f);
+                if (Application.isPlaying) SP.Mensajeria.Dibuja.Zona.Impacto(SP.Vfx.SuperficieVfx.Energia, origen, dir, 0.25f);
             }
             Municion--; Disparos++;
             Vista.Disparo();
@@ -112,7 +112,7 @@ namespace SP.Mil.Piezas.Controlador
             foreach (var s in ActorRegistry.All)
                 if (s != null && s.Health != null && s.Health.IsAlive && s.gameObject.activeInHierarchy && (s.transform.position - puntoDeMina).sqrMagnitude <= radio * radio) blancos.Add(s);
             foreach (var s in blancos) s.Health.TakeDamage(Datos.Dano, TiradorId);
-            if (Application.isPlaying) SP.Vfx.Vfx.Explosion(puntoDeMina, radio / 4f);
+            if (Application.isPlaying) SP.Mensajeria.Dibuja.Zona.Explosion(puntoDeMina, radio / 4f);
         }
 
         void Update() { if (Application.isPlaying) Tick(Time.deltaTime); }
