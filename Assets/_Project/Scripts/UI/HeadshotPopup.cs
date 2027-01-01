@@ -30,9 +30,7 @@ namespace SP.UI
             canvas.sortingOrder = 60;
             canvas.enabled = false;   // se muestra en el texto unico de abajo al centro
             var escalador = go.AddComponent<CanvasScaler>();
-            escalador.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escalador.referenceResolution = new Vector2(1280f, 720f);
-            escalador.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(escalador, new Vector2(1280f, 720f));
             var p = go.AddComponent<HeadshotPopup>();
 
             var t = new GameObject("Texto").AddComponent<Text>();

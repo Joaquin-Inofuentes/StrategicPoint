@@ -290,7 +290,7 @@ namespace SP.Core
                 if (SesionLog.Instancia != null) go.transform.SetParent(SesionLog.Instancia.transform, false);
                 else DontDestroyOnLoad(go);
                 var cv = go.GetComponent<Canvas>(); cv.renderMode = RenderMode.ScreenSpaceOverlay; cv.sortingOrder = 5950;
-                var cs = go.GetComponent<CanvasScaler>(); cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; cs.referenceResolution = new Vector2(1280f, 720f);
+                var cs = go.GetComponent<CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(cs, new Vector2(1280f, 720f));
                 var panel = new GameObject("Panel", typeof(RectTransform), typeof(Image));
                 panel.transform.SetParent(go.transform, false);
                 var img = panel.GetComponent<Image>(); img.color = new Color(0.04f, 0.05f, 0.08f, 0.82f); img.raycastTarget = false;

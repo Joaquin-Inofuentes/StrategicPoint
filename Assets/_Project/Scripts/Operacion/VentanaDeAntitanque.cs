@@ -43,7 +43,7 @@ namespace SP.Operacion
             {
                 var go = new GameObject("VentanaDeAntitanque", typeof(Canvas), typeof(CanvasScaler));
                 var c = go.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 840;
-                var sc = go.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1920f, 1080f);
+                var sc = go.GetComponent<CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1920f, 1080f));
                 Actual = go.AddComponent<VentanaDeAntitanque>();
                 Actual.Construir(go.transform);
             }

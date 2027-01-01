@@ -150,10 +150,7 @@ namespace SP.UI
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 3500;
             var cs = cgo.GetComponent<CanvasScaler>();
-            cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            cs.referenceResolution = new Vector2(1280f, 720f);
-            cs.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            cs.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(cs, new Vector2(1280f, 720f));
 
             var pgo = new GameObject("Ayuda", typeof(RectTransform), typeof(CanvasGroup), typeof(Image));
             pgo.transform.SetParent(cgo.transform, false);

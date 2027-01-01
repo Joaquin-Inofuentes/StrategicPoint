@@ -141,9 +141,7 @@ namespace SP.UI
             c.renderMode = RenderMode.ScreenSpaceOverlay;
             c.sortingOrder = 860;
             var sc = gameObject.AddComponent<CanvasScaler>();
-            sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            sc.referenceResolution = new Vector2(1920f, 1080f);
-            sc.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1920f, 1080f));
 
             var cajaGo = new GameObject("Caja", typeof(RectTransform), typeof(Image), typeof(CanvasGroup));
             cajaGo.transform.SetParent(transform, false);

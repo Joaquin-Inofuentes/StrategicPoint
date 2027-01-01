@@ -59,7 +59,7 @@ namespace SP.UI
             var go = new GameObject("HudDeTanqueSimple"); DontDestroyOnLoad(go);
             var h = go.AddComponent<HudDeTanqueSimple>(); Instancia = h;
             var canvas = go.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 60;
-            var scaler = go.AddComponent<CanvasScaler>(); scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; scaler.referenceResolution = new Vector2(1920f, 1080f); scaler.matchWidthOrHeight = 0.5f;
+            var scaler = go.AddComponent<CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(scaler, new Vector2(1920f, 1080f));
             h.raiz = new GameObject("Raiz", typeof(RectTransform)); h.raiz.transform.SetParent(go.transform, false);
             var rt = (RectTransform)h.raiz.transform; rt.anchorMin = new Vector2(0.5f, 0f); rt.anchorMax = new Vector2(0.5f, 0f); rt.pivot = new Vector2(0.5f, 0f);
             rt.anchoredPosition = new Vector2(0f, 26f); rt.sizeDelta = new Vector2(AnchoDeBarra, 64f);

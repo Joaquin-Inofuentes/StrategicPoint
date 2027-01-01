@@ -33,9 +33,7 @@ namespace SP.UI
             canvas.sortingOrder = 58;
             canvas.enabled = false;   // el cartel va al texto unico de abajo al centro (AvisoUnico)
             var sc = go.AddComponent<CanvasScaler>();
-            sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            sc.referenceResolution = new Vector2(1920f, 1080f);
-            sc.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1920f, 1080f));
             var c = go.AddComponent<CartelDeRacha>();
             c.titulo = NuevoTexto(go.transform, "Titulo", 64, new Vector2(0f, 300f), new Vector2(1400f, 110f));
             c.furia = NuevoTexto(go.transform, "Furia", 30, new Vector2(0f, 222f), new Vector2(1400f, 50f));

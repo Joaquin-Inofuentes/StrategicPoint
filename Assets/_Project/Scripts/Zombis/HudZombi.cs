@@ -39,9 +39,7 @@ namespace SP.Zombis
             lienzo.planeDistance = camara.nearClipPlane + 0.02f;
             lienzo.sortingOrder = 100;
             var escala = GetComponent<CanvasScaler>();
-            escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escala.referenceResolution = new Vector2(1280f, 720f);
-            escala.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(escala, new Vector2(1280f, 720f));
             raiz = (RectTransform)transform;
 
             dano = Panel(raiz, "Dano", new Color(0.6f, 0f, 0f, 0f), Vector2.zero, Vector2.one);

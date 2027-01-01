@@ -158,9 +158,7 @@ namespace SP.Operacion
             cv.renderMode = RenderMode.ScreenSpaceOverlay;
             cv.sortingOrder = 850;
             var sc = lienzo.GetComponent<CanvasScaler>();
-            sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            sc.referenceResolution = new Vector2(1920f, 1080f);
-            sc.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1920f, 1080f));
             var raiz = lienzo.transform;
 
             negro = NuevaImagen(raiz, "Negro", new Color(0f, 0f, 0f, 0f));

@@ -660,7 +660,7 @@ namespace SP.Core
                 var go = new GameObject("SesionLog_Indicador", typeof(Canvas), typeof(CanvasScaler));
                 go.transform.SetParent(transform, false);
                 var c = go.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = 5900;
-                var sc = go.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1280f, 720f);
+                var sc = go.GetComponent<CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1280f, 720f));
                 indicador = NuevoTexto(go.transform, "Texto", SP.Presentation.FuentesBelicas.Para(12), 12, FontStyle.Bold, new Color(1f, 0.82f, 0.25f, 0.75f), Vector2.zero, new Vector2(260f, 18f));
                 indicador.alignment = TextAnchor.LowerLeft;
                 indicador.raycastTarget = false;
@@ -794,8 +794,7 @@ namespace SP.Core
                 canvas.renderMode = RenderMode.ScreenSpaceOverlay;
                 canvas.sortingOrder = 6000;
                 var scaler = cartel.AddComponent<CanvasScaler>();
-                scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-                scaler.referenceResolution = new Vector2(1280f, 720f);
+                SP.Core.EscalaDeUi.Aplicar(scaler, new Vector2(1280f, 720f));
                 var panel = new GameObject("Panel"); panel.transform.SetParent(cartel.transform, false);
                 var img = panel.AddComponent<Image>(); img.color = new Color(0.05f, 0.05f, 0.08f, 0.88f);
                 var rt = img.rectTransform; rt.anchorMin = new Vector2(0.5f, 0.82f); rt.anchorMax = new Vector2(0.5f, 0.82f); rt.sizeDelta = new Vector2(860f, 120f);

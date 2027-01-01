@@ -39,9 +39,7 @@ namespace SP.Zombis.Olas
             lienzo.planeDistance = camara.nearClipPlane + 0.02f;
             lienzo.sortingOrder = 100;
             var escala = GetComponent<CanvasScaler>();
-            escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escala.referenceResolution = new Vector2(1280f, 720f);
-            escala.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(escala, new Vector2(1280f, 720f));
             raiz = (RectTransform)transform;
             var centro = new Vector2(0.5f, 0.5f);
 

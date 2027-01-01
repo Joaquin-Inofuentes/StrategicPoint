@@ -157,9 +157,7 @@ namespace SP.Mision
             c.renderMode = RenderMode.ScreenSpaceOverlay;
             c.sortingOrder = 900;
             var sc = lienzo.GetComponent<CanvasScaler>();
-            sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            sc.referenceResolution = new Vector2(1920f, 1080f);
-            sc.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1920f, 1080f));
 
             barraArriba = Rect(lienzo.transform, "BarraArriba", new Vector2(0f, 1f), new Vector2(1f, 1f), Color.black);
             barraAbajo = Rect(lienzo.transform, "BarraAbajo", new Vector2(0f, 0f), new Vector2(1f, 0f), Color.black);

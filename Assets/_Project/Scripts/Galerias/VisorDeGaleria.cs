@@ -240,9 +240,7 @@ namespace SP.Galerias
             go.transform.SetParent(transform, false);
             var canvas = go.GetComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 500;   // por encima de las barras flotantes del juego
             var escalado = go.GetComponent<CanvasScaler>();
-            escalado.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escalado.referenceResolution = new Vector2(960f, 540f);
-            UiKit.EscaladoSeguro(escalado);
+            SP.Core.EscalaDeUi.Aplicar(escalado, new Vector2(960f, 540f));
             if (EventSystem.current == null)
             {
                 var es = new GameObject("EventosDeGaleria", typeof(EventSystem), typeof(InputSystemUIInputModule));

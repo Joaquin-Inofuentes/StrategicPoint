@@ -74,7 +74,7 @@ namespace SP.Ambiente
             var go = new GameObject("CartelDeTormenta", typeof(RectTransform), typeof(Canvas), typeof(CanvasScaler));
             go.transform.SetParent(padre, false);
             var c = go.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceCamera; c.sortingOrder = 90;
-            var e = go.GetComponent<CanvasScaler>(); e.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; e.referenceResolution = new Vector2(1280f, 720f); e.matchWidthOrHeight = 0.5f;
+            var e = go.GetComponent<CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(e, new Vector2(1280f, 720f));
             var t = new GameObject("Texto", typeof(RectTransform), typeof(Text), typeof(Outline)).GetComponent<Text>();
             t.transform.SetParent(go.transform, false);
             t.font = SP.Presentation.FuentesBelicas.Para(0); t.fontSize = 28; t.alignment = TextAnchor.MiddleCenter; t.raycastTarget = false;

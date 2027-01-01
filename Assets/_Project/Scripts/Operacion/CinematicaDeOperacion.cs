@@ -233,9 +233,7 @@ namespace SP.Operacion
             cv.renderMode = RenderMode.ScreenSpaceOverlay;
             cv.sortingOrder = 850;       // debajo de la pausa (900) y del texto unico (860): ESC sigue funcionando
             var sc = lienzo.GetComponent<CanvasScaler>();
-            sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            sc.referenceResolution = new Vector2(1920f, 1080f);
-            sc.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1920f, 1080f));
             var raiz = lienzo.transform;
 
             barraArriba = NuevaImagen(raiz, "BarraArriba", Color.black);

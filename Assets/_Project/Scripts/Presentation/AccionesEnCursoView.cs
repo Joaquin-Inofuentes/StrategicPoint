@@ -112,9 +112,7 @@ namespace SP.Presentation
             hud.renderMode = RenderMode.ScreenSpaceOverlay;
             hud.sortingOrder = 40;
             var cs = go.GetComponent<CanvasScaler>();
-            cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            cs.referenceResolution = new Vector2(1280f, 720f);
-            cs.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(cs, new Vector2(1280f, 720f));
 
             var panel = new GameObject("EstadoDeAccion", typeof(RectTransform));
             panel.transform.SetParent(go.transform, false);

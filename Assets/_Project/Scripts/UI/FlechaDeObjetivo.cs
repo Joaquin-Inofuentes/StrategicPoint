@@ -32,9 +32,7 @@ namespace SP.UI
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 40;
             var escalador = go.GetComponent<CanvasScaler>();
-            escalador.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escalador.referenceResolution = new Vector2(1280f, 720f);
-            escalador.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(escalador, new Vector2(1280f, 720f));
             var f = go.AddComponent<FlechaDeObjetivo>();
             f.Objetivo = objetivo; f.Nombre = nombre; f.ColorFlecha = color;
             f.lienzo = (RectTransform)go.transform;

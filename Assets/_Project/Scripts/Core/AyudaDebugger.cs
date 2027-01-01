@@ -59,9 +59,7 @@ namespace SP.Core
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 32000;
             var escalador = cartel.GetComponent<CanvasScaler>();
-            escalador.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escalador.referenceResolution = new Vector2(1280f, 720f);
-            escalador.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(escalador, new Vector2(1280f, 720f));
 
             var fondo = new GameObject("Fondo", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             fondo.transform.SetParent(cartel.transform, false);

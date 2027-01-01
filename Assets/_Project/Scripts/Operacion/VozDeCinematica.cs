@@ -83,7 +83,7 @@ namespace SP.Operacion
                 Object.DontDestroyOnLoad(go);
                 var canvas = go.AddComponent<Canvas>(); canvas.renderMode = RenderMode.ScreenSpaceOverlay; canvas.sortingOrder = 950;
                 var sc = go.AddComponent<UnityEngine.UI.CanvasScaler>();
-                sc.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(960f, 540f); sc.matchWidthOrHeight = 0.5f;
+                SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(960f, 540f));
                 var v = go.AddComponent<DialogoView>();
                 var fuente = SP.Presentation.FuentesBelicas.Para(0);
 
