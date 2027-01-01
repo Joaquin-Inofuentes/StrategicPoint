@@ -31,6 +31,50 @@ namespace SP.EditorTools
             return f;
         }
 
+        [Coherencia("F4-H-MUSICA cada tema con sus tres partes, ver o perseguir no trae la accion, alternancia y salidas")]
+        static List<string> F4HMusica()
+        {
+            var f = new List<string>();
+            foreach (Pista p in System.Enum.GetValues(typeof(Pista)))
+            {
+                int n = MusicaDeUsuario.Cantidad(p);
+                if (n == 0 && p != Pista.Selector) f.Add("sin tema: " + p);
+                for (int i = 0; i < n; i++)
+                {
+                    var t = MusicaDeUsuario.Tema(p, i);
+                    if (t.Intro == null || t.Loop == null || t.Final == null) f.Add($"{p} {i + 1}: falta una parte");
+                }
+            }
+            foreach (var viejo in new[] { "Calm", "Action", "SA_Calma", "SA_Accion" })
+                if (F4HHayClip("Audio/Music/" + viejo)) f.Add("la musica vieja sigue en el build: " + viejo);
+
+            var pedidos = new List<MusicaPedidaEvent>();
+            var c = new ControladorDeMusica(p => p == Pista.Selector ? 0 : p == Pista.Calma ? 2 : 1, pedidos.Add);
+            var mision = new MomentoDeMusica { Mision = true };
+            float reloj = 0f;
+            c.Paso(new MomentoDeMusica { Menu = true }, reloj);
+            c.Paso(new MomentoDeMusica { Menu = true, Selector = true }, reloj);
+            if (pedidos.Count != 1 || pedidos[0].Ranura != Pista.Menu) f.Add("el selector sin tema propio tenia que seguir con el del menu");
+            c.Paso(mision, reloj);
+            if (pedidos.Last().Ranura != Pista.Calma || pedidos.Last().Tema != 0) f.Add("en la mision sin golpes va la calma 1");
+            c.Combate.Golpe(1f); c.Combate.Golpe(20f); c.Combate.Golpe(21f); c.Paso(mision, 21f);
+            if (pedidos.Last().Ranura != Pista.Calma) f.Add("golpes sueltos no son combate");
+            c.Combate.Golpe(22f); c.Paso(mision, 22f);
+            if (pedidos.Last().Ranura != Pista.Accion || pedidos.Last().Salida != Salida.Cruce) f.Add("tres golpes seguidos tenian que traer la accion");
+            c.Paso(mision, 36f);
+            if (pedidos.Last().Ranura != Pista.Accion) f.Add("la accion se fue antes del minimo");
+            c.Paso(mision, 38f);
+            var vuelta = pedidos.Last();
+            if (vuelta.Ranura != Pista.Calma || vuelta.Tema != 1 || vuelta.Salida != Salida.EsperarFinal) f.Add("al terminar el combate: calma 2 despues del final de la accion");
+            mision.CombateForzado = true; c.Paso(mision, 40f);
+            if (pedidos.Last().Ranura != Pista.Accion) f.Add("la emboscada fuerza la accion");
+            c.Paso(new MomentoDeMusica { Introduccion = true, Menu = true }, 41f);
+            if (pedidos.Last().Ranura != Pista.Introduccion) f.Add("la introduccion gana");
+            c.Paso(default, 42f);
+            if (pedidos.Last().Ranura != null || pedidos.Last().Salida != Salida.ConFinal) f.Add("al salir tiene que sonar el final");
+            return f;
+        }
+
         static bool F4HHayClip(string ruta) => Resources.Load<AudioClip>(ruta) != null;
 
         [Coherencia("F4-H-DIALOGOS todo texto que se dice tiene voz y ninguna quedo vieja respecto de su texto")]

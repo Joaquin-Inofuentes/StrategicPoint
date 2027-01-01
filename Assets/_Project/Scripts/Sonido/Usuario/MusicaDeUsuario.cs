@@ -6,14 +6,14 @@ namespace SP.Sonido
 {
     public enum Pista { Introduccion, Accion, Calma, Menu, Selector }
 
-    // Fase 4 (H): los cinco temas que manda el usuario. Cada uno es un archivo de Resources/Audio/Usuario con el nombre de la pista
-    // (cualquier extension que Unity importe). Si falta, sigue sonando lo de antes. Hoja: Resources/Audio/Usuario/LEEME.md.
-    // Menu y selector los cruza MenuAmbiente; calma y accion, MusicDirector. Este objeto (uno solo, sobrevive a las escenas)
-    // pone la introduccion, la accion de las secuencias (que no usan MusicDirector) y apaga con fundido lo que quedo del menu.
+    // Los temas del usuario, en Resources/Audio/Usuario (hoja: LEEME.md de esa carpeta, Docs/MUSICA.md). Cada ranura admite
+    // varios temas numerados de tres partes (menu1-intro, menu1-loop, menu1-final) que se alternan, o un solo archivo con el
+    // nombre de la ranura, en lazo. Este objeto (uno solo, sobrevive a las escenas) mira en que anda el juego y escucha los
+    // golpes del bus; ControladorDeMusica decide y VistaDeMusica reproduce.
     public sealed class MusicaDeUsuario : MonoBehaviour
     {
         public const string Carpeta = "Audio/Usuario/";
-        public const float SegundosDeFundido = 1.5f, Volumen = 0.35f, CadaCuanto = 0.25f;
+        public const float SegundosDeFundido = 1.5f, Volumen = 0.5f, CadaCuanto = 0.25f;
 
         public static string Nombre(Pista p)
         {
@@ -27,8 +27,30 @@ namespace SP.Sonido
             }
         }
 
-        public static AudioClip Clip(Pista p) => RecursosCache.Cargar<AudioClip>(Carpeta + Nombre(p));
-        public static bool Hay(Pista p) => Clip(p) != null;
+        static readonly int[] cantidades = { -1, -1, -1, -1, -1 };
+
+        static AudioClip Cargar(string nombre) => RecursosCache.Cargar<AudioClip>(Carpeta + nombre);
+
+        // Cuantos temas tiene la ranura. El archivo suelto (menu.ogg) gana: es el unico.
+        public static int Cantidad(Pista p)
+        {
+            int i = (int)p;
+            if (cantidades[i] >= 0) return cantidades[i];
+            int n = 0;
+            if (Cargar(Nombre(p)) != null) n = 1;
+            else while (Cargar(Nombre(p) + (n + 1) + "-loop") != null) n++;
+            return cantidades[i] = n;
+        }
+
+        public static TemaDeMusica Tema(Pista p, int indice)
+        {
+            var suelto = Cargar(Nombre(p));
+            if (suelto != null) return new TemaDeMusica(null, suelto, null);
+            var b = Nombre(p) + (indice + 1) + "-";
+            return new TemaDeMusica(Cargar(b + "intro"), Cargar(b + "loop"), Cargar(b + "final"));
+        }
+
+        public static bool Hay(Pista p) => Cantidad(p) > 0;
 
         // Paso de un fundido lineal; puro para probarlo sin audio.
         public static float Fundido(float actual, float objetivo, float dt) => Mathf.MoveTowards(actual, objetivo, dt / SegundosDeFundido);
@@ -47,86 +69,77 @@ namespace SP.Sonido
         public static void Cinematica(bool si) => momento = Siguiente(momento, si);
 
         static MusicaDeUsuario actual;
-        AudioSource intro, accion, despedida;
-        float pesoIntro, pesoAccion, proximaMirada;
-        bool hayIntro, haySecuencia;
+        ControladorDeMusica controlador;
+        System.IDisposable golpes;
+        MomentoDeMusica ahora;
+        float proximaMirada;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar()
         {
             actual = null; momento = MomentoDeSecuencia.Ninguno;
+            for (int i = 0; i < cantidades.Length; i++) cantidades[i] = -1;
             UnityEngine.SceneManagement.SceneManager.sceneLoaded -= AlCargar;
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargar;
         }
 
-        static void AlCargar(UnityEngine.SceneManagement.Scene escena, UnityEngine.SceneManagement.LoadSceneMode modo) => momento = MomentoDeSecuencia.Ninguno;
+        static void AlCargar(UnityEngine.SceneManagement.Scene escena, UnityEngine.SceneManagement.LoadSceneMode modo)
+        {
+            momento = MomentoDeSecuencia.Ninguno;
+            if (actual != null) actual.controlador.Combate.Olvidar();
+        }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-        static void Iniciar() => Asegurar();
-
-        static MusicaDeUsuario Asegurar()
+        static void Iniciar()
         {
-            if (actual != null || !Application.isPlaying) return actual;
+            if (actual != null || !Application.isPlaying) return;
             var go = new GameObject("MusicaDeUsuario");
             DontDestroyOnLoad(go);
-            return actual = go.AddComponent<MusicaDeUsuario>();
+            go.AddComponent<VistaDeMusica>();
+            actual = go.AddComponent<MusicaDeUsuario>();
         }
 
-        AudioSource Fuente(string nombre)
-        {
-            var g = new GameObject(nombre);
-            g.transform.SetParent(transform, false);
-            var a = g.AddComponent<AudioSource>();
-            a.playOnAwake = false; a.loop = true; a.spatialBlend = 0f; a.ignoreListenerPause = true; a.volume = 0f;
-            return a;
-        }
+        void Awake() => controlador = new ControladorDeMusica(Cantidad, e => EventBus.Instance.Publish(e));
+        void OnEnable() => golpes = EventBus.Instance.Subscribe<DamageTakenEvent>(AlRecibirDanio);
+        void OnDisable() => golpes?.Dispose();
 
-        // Sigue un tema que su dueño esta por destruir y lo baja de a poco (menu -> carga).
-        public static void Despedir(AudioClip clip, float segundo, float volumen)
+        // Un golpe de combate: entre bandos distintos, con el jugador de un lado y cerca de la camara.
+        void AlRecibirDanio(DamageTakenEvent e)
         {
-            var yo = Asegurar();
-            if (yo == null || clip == null || volumen <= 0f) return;
-            if (yo.despedida == null) yo.despedida = yo.Fuente("Despedida");
-            yo.despedida.clip = clip;
-            yo.despedida.time = Mathf.Clamp(segundo, 0f, Mathf.Max(0f, SfxDuracion.De(clip, 0f) - 0.1f));
-            yo.despedida.volume = volumen;
-            yo.despedida.Play();
+            if (e.Amount <= 0) return;
+            var victima = ActorRegistry.FindById(e.TargetId);
+            var atacante = ActorRegistry.FindById(e.AttackerId);
+            if (victima == null || atacante == null || victima.Team == atacante.Team) return;
+            if (victima.Team != SP.Combat.TeamId.Player && atacante.Team != SP.Combat.TeamId.Player) return;
+            var cam = CamaraPrincipal.Actual;
+            if (cam == null) return;
+            var pos = cam.transform.position;
+            float alcance = MusicDirector.AlcanceDeCombate;
+            if (Vector3.Distance(victima.transform.position, pos) <= alcance || Vector3.Distance(atacante.transform.position, pos) <= alcance)
+                controlador.Combate.Golpe(Time.time);
         }
 
         void Mirar()
         {
             var historia = SP.Historia.EscenaDeHistoria.Activa;
-            hayIntro = historia != null && historia.Momento == SP.Historia.Momento.Antes
+            var menu = MenuAmbiente.Actual;
+            ahora.Introduccion = historia != null && historia.Momento == SP.Historia.Momento.Antes
                 || SP.Operacion.CinematicaDeOperacion.IntroActiva
                 || momento == MomentoDeSecuencia.Intro;
-            haySecuencia = momento == MomentoDeSecuencia.Jugando;
+            ahora.Secuencia = momento == MomentoDeSecuencia.Jugando;
+            ahora.Menu = menu != null;
+            ahora.Selector = menu != null && menu.HaySelector();
+            // Sin calma propia, la mision la sigue sonando MusicDirector.
+            ahora.Mision = MusicDirector.EnMision && Hay(Pista.Calma);
         }
 
         void Update()
         {
-            if (Time.unscaledTime >= proximaMirada) { proximaMirada = Time.unscaledTime + CadaCuanto; Mirar(); }
-            float dt = Time.unscaledDeltaTime;
-            var pedida = Pedida(hayIntro, haySecuencia);
-            Mezclar(ref intro, ref pesoIntro, Pista.Introduccion, pedida == Pista.Introduccion, dt);
-            Mezclar(ref accion, ref pesoAccion, Pista.Accion, pedida == Pista.Accion, dt);
-            // Con la introduccion sonando, la calma y la accion del nivel quedan debajo.
-            MusicDirector.PonerFactorDeFondo(1f - pesoIntro);
-            if (despedida != null && despedida.isPlaying)
-            {
-                despedida.volume = Mathf.MoveTowards(despedida.volume, 0f, dt * Volumen / SegundosDeFundido);
-                if (despedida.volume <= 0f) despedida.Stop();
-            }
-        }
-
-        void Mezclar(ref AudioSource fuente, ref float peso, Pista pista, bool suena, float dt)
-        {
-            var clip = suena || fuente != null ? Clip(pista) : null;
-            if (clip == null) return;
-            peso = Fundido(peso, suena ? 1f : 0f, dt);
-            if (fuente == null) { fuente = Fuente(Nombre(pista)); fuente.clip = clip; }
-            fuente.volume = peso * Volumen * AudioDirector.GainFor(SfxChannel.Music);
-            if (peso > 0f && !fuente.isPlaying) fuente.Play();
-            else if (peso <= 0f && fuente.isPlaying) fuente.Stop();
+            if (Time.unscaledTime < proximaMirada) return;
+            proximaMirada = Time.unscaledTime + CadaCuanto;
+            Mirar();
+            ahora.CombateForzado = MusicDirector.CombateForzado;
+            controlador.Paso(ahora, Time.time);
         }
     }
 }
