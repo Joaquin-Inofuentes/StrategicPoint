@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -62,7 +63,7 @@ namespace SP.Presentation
             if (pedido && !cuenta && Sonando(tipo) < TopePorTipo)
             {
                 Contar(true);
-                fuente.Play();
+                Suena.Arrancar(fuente);
             }
             peso = Mathf.MoveTowards(peso, pedido && cuenta ? 1f : 0f, Time.deltaTime / Fundido);
             fuente.volume = peso * volumen * AudioDirector.MargenDeSfx * AudioDirector.GainFor(SfxChannel.Sfx) * AudioDirector.RecorteDe(fuente.clip);

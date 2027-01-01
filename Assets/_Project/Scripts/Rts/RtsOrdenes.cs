@@ -400,7 +400,7 @@ namespace SP.Rts
             var lateral = Vector3.Cross(Vector3.up, d.normalized);
             var u = CrearUnidad(e.Bando, tipo, e.Posicion + d.normalized * (e.Radio + 2f) + lateral * UnityEngine.Random.Range(-1.5f, 1.5f));
             if (u == null) return;
-            if (e.Bando == Vista) SP.Sonido.SonidosDeRts.UnidadLista();
+            if (e.Bando == Vista) SP.Mensajeria.Suena.Rts.UnidadLista();
             if (tipo == TipoDeUnidad.Obrero) Recolectar(u, VetaCercana(e.Reunion, TipoDeRecurso.Chatarra, 14f) ?? VetaCercana(u.Posicion, null));
             else Ordenar(u, Orden.AtacarMover, e.Reunion + new Vector3(UnityEngine.Random.Range(-3f, 3f), 0f, UnityEngine.Random.Range(-3f, 3f)));
         }
@@ -416,7 +416,7 @@ namespace SP.Rts
             e.RelojDeDisparo = RtsCatalogo.CadenciaDeTorreta;
             var boca = e.Cabezal.position + e.Cabezal.forward * 2.1f;
             var hacia = (o.Posicion + Vector3.up * 0.2f - boca).normalized;
-            SP.Sonido.SonidosDeRts.Torreta(boca);
+            SP.Mensajeria.Suena.Rts.Torreta(boca);
             Anotar(boca, o.Posicion + Vector3.up * 0.2f, e.Bando, false);
             Pool.Spawn(boca, hacia, -1, e.Bando, Mathf.RoundToInt(RtsCatalogo.DanoDeTorreta * (o.Soldado != null ? 1f : 0.6f)));
         }

@@ -176,7 +176,7 @@ namespace SP.Rts
             LeerUnidades(r);
             if (!fin || Terminada) return;
             Terminada = true; Ganador = gano; MotivoDeFin = motivo;
-            SP.Sonido.SonidosDeRts.Fin(gano == Vista);
+            SP.Mensajeria.Suena.Rts.Fin(gano == Vista);
             MedirFin();
         }
 
@@ -263,7 +263,7 @@ namespace SP.Rts
                 if (tipo == TipoDeUnidad.Obrero) VestirDeObrero(s);
             }
             Vestir(u);
-            if (u.Bando == Vista && Tiempo > 3f) SP.Sonido.SonidosDeRts.UnidadLista();
+            if (u.Bando == Vista && Tiempo > 3f) SP.Mensajeria.Suena.Rts.UnidadLista();
             return u;
         }
 

@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections;
 using UnityEngine;
 using SP.Core;
@@ -99,7 +100,7 @@ namespace SP.Presentation
                 SpriteFx.Lanzar("smoke_02", centro + Random.insideUnitSphere * 0.15f, new Color(0.38f, 0.37f, 0.36f, 0.7f), 0.5f, Random.Range(1.6f, 2.4f), Random.Range(1.2f, 1.8f), Random.Range(-40f, 40f), Vector3.up * Random.Range(0.8f, 1.5f), 1.2f, 1);
 
             // Vidrio roto + chisporroteo.
-            AudioDirector.PlayAt(SfxKind.VidrioRoto, centro, 1f, 1f, PerfilEspacial.Disparo);
+            Suena.En(SfxKind.VidrioRoto, centro, 1f, 1f, PerfilEspacial.Disparo);
 
             // Parpadeo de la lampara agonizando (luz cosmetica de 0,4 s).
             if (isActiveAndEnabled) StartCoroutine(Parpadeo(boca, lightComponent));

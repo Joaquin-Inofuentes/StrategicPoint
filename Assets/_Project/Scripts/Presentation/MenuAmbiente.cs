@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.SceneManagement;
@@ -113,7 +114,7 @@ namespace SP.Presentation
                 musica = m.AddComponent<AudioSource>();
                 musica.clip = clip; musica.loop = true; musica.spatialBlend = 0f; musica.playOnAwake = false;
                 musica.volume = 0f;   // entra con fundido desde Mezclar
-                musica.Play();
+                Suena.Arrancar(musica);
             }
             Animar(0f);
         }

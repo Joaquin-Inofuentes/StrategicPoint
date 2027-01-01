@@ -232,7 +232,7 @@ namespace SP.Presentation
             // aplastar con el casco) y el colapso por disparos comparten
             // este mismo camino, asi que un solo sonido cubre los dos
             // origenes sin duplicar codigo.
-            SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.Explosion, transform.position, 0.55f);
+            SP.Mensajeria.Suena.En(SP.Presentation.SfxKind.Explosion, transform.position, 0.55f);
             SP.Core.PerfSec.F(S_CoAudio, tC); tC = SP.Core.PerfSec.T();
             // Se parte en trozos reales con fisica (Fragmentador); si no se pudo (fuera de Play), quedan los cubitos de antes.
             var origen = ultimoGolpe ?? (transform.position + Vector3.up * baseScale.y * 0.5f);

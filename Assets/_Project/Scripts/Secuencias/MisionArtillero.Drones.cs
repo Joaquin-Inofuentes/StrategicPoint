@@ -121,7 +121,7 @@ namespace SP.Secuencias
             else if (yo.Q == 1f)
             {
                 yo.X += dt;
-                if (yo.X >= 0f && yo.X - dt < 0f) { Hud.Cartel("¡SE TIRA! CORRETE", 1.2f); SP.Sonido.SonidosDeSecuencia.AvisoEnemigo(true, yo.Posicion); }
+                if (yo.X >= 0f && yo.X - dt < 0f) { Hud.Cartel("¡SE TIRA! CORRETE", 1.2f); SP.Mensajeria.Suena.Secuencia.AvisoEnemigo(true, yo.Posicion); }
                 if (yo.X >= EsperaDeSuicida * SP.Adaptativa.Adaptacion.Ayuda) { yo.Q = 2f; yo.X = 0f; yo.Apunte = Esquiva; yo.Proyectil = true; yo.V += Esquiva3 * 0.3f; }
             }
             if (yo.Q < 2f)
