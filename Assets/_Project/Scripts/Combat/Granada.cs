@@ -270,7 +270,7 @@ namespace SP.Combat
                     if (-vn > 2.2f && sinRebote <= 0f)
                     {
                         Suena.En(SfxKind.GrenadeBounce, hit.point, Mathf.Clamp01(-vn / 8f) * 0.8f + 0.2f, 0.75f);
-                        ImpactFx.Spawn(hit.point, new Color(1f, 0.9f, 0.6f), 0.18f, 0.12f);
+                        Dibuja.Choque.Spawn(hit.point, new Color(1f, 0.9f, 0.6f), 0.18f, 0.12f);
                         sinRebote = 0.08f;
                     }
                     velocidad = tangente * 0.72f - normalV * Rebote;

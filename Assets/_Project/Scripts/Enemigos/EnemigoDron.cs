@@ -216,7 +216,7 @@ namespace SP.Enemigos
             InfluenciaDeCampo.Explosion(centro, RadioDeExplosion);
             if (Application.isPlaying)
             {
-                ImpactFx.SpawnExplosion(centro, RadioDeExplosion * 0.7f, centro.y - suelo < 1.5f);
+                SP.Mensajeria.Dibuja.Choque.SpawnExplosion(centro, RadioDeExplosion * 0.7f, centro.y - suelo < 1.5f);
                 SP.Mensajeria.Suena.En(SfxKind.Explosion, centro, 0.8f, 1f);
             }
             if (Modelo != null) Modelo.gameObject.SetActive(false);
@@ -287,7 +287,7 @@ namespace SP.Enemigos
             if (Application.isPlaying && Reloj >= proximoHumo)
             {
                 proximoHumo = Reloj + 0.06f;
-                SpriteFx.Lanzar("smoke_02", transform.position, new Color(0.18f, 0.17f, 0.17f, 0.75f), 0.25f, 1.1f, 1f, 40f, Vector3.up * 0.6f, 1f, 1);
+                SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_02", transform.position, new Color(0.18f, 0.17f, 0.17f, 0.75f), 0.25f, 1.1f, 1f, 40f, Vector3.up * 0.6f, 1f, 1);
             }
             // el pivote baja hasta que el fuselaje toca el piso
             if (AnimacionProcedural.CaidaEnEspiral(transform, ref caidaVertical, TiempoMuerto, suelo - SoldierMotor.PivoteSobrePiso + 0.2f, dt))

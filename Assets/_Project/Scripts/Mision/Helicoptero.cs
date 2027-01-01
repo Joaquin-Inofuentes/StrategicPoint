@@ -566,9 +566,9 @@ namespace SP.Mision
             UltimoOrigenDeDisparo = boca; UltimoPivoteQueDisparo = p;
             DisparosHechos++; e.cuenta++;
             // Fogonazo (como OperacionAuto.EfectoDeDisparo), luz, estampido de ametralladora pesada y casquillo.
-            SpriteFx.Lanzar("muzzle_01", boca + dir * 0.25f, new Color(1f, 0.82f, 0.45f, 1f), 0.55f, 0.85f, 0.06f, Random.Range(0f, 360f), default, 0f, 6);
+            SP.Mensajeria.Dibuja.Sprites.Lanzar("muzzle_01", boca + dir * 0.25f, new Color(1f, 0.82f, 0.45f, 1f), 0.55f, 0.85f, 0.06f, Random.Range(0f, 360f), default, 0f, 6);
             if (e.cuenta % 3 == 0)
-                SpriteFx.Lanzar("smoke_02", boca + dir * 0.4f, new Color(0.6f, 0.58f, 0.55f, 0.35f), 0.25f, 0.9f, 0.45f, Random.Range(-40f, 40f), dir * 1.5f + Vector3.up * 0.4f, 2.5f, 1);
+                SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_02", boca + dir * 0.4f, new Color(0.6f, 0.58f, 0.55f, 0.35f), 0.25f, 0.9f, 0.45f, Random.Range(-40f, 40f), dir * 1.5f + Vector3.up * 0.4f, 2.5f, 1);
             MuzzleLightPool.Flash(boca, new Color(1f, 0.8f, 0.4f), 6f, 10f);
             // Bug #297: el sonido ya no va por bala (16 escopetazos por segundo): suena una vez por rafaga (SonarRafaga, al empezarla).
             CasquillosDeMetralleta.Expulsar(boca - dir * 0.5f + Vector3.up * 0.1f, p.transform.right * 0.6f + p.transform.up * 0.3f + transform.right * p.lado);

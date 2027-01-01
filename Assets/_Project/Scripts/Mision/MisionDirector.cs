@@ -767,7 +767,7 @@ namespace SP.Mision
             // en vez de un ParticleSystem nuevo: mismo criterio "fisica
             // simple" que ya usa el resto del juego para este tipo de aviso.
             var puntoDeLlegada = PosicionDelJugador();
-            ImpactFx.Spawn(puntoDeLlegada + Vector3.up, DiamondGizmo.ColorObjetivo, 1.1f, 0.4f);
+            SP.Mensajeria.Dibuja.Choque.Spawn(puntoDeLlegada + Vector3.up, DiamondGizmo.ColorObjetivo, 1.1f, 0.4f);
             for (int i = 0; i < 10; i++)
             {
                 var dir = (Random.insideUnitSphere + Vector3.up * 1.6f).normalized;
@@ -899,7 +899,7 @@ namespace SP.Mision
             // momento no tenia ningun efecto visual, solo el texto de
             // AlertQueue de abajo. Estallido blanco-verdoso ("a salvo") en
             // el punto del civil.
-            SparkleBurstFx.Spawn(Civil.transform.position + Vector3.up * 1f, new Color(0.55f, 1f, 0.65f), 1f, 2.6f, 30, 3f);
+            SP.Mensajeria.Dibuja.Brillo.Spawn(Civil.transform.position + Vector3.up * 1f, new Color(0.55f, 1f, 0.65f), 1f, 2.6f, 30, 3f);
             // Pedido explicito: "que aparezca como otro mas... quiero ver su
             // vida e icono abajo a la izquierda porque es nuevo" -- el
             // roster solo se arma al activarse (RosterView.OnEnable), asi

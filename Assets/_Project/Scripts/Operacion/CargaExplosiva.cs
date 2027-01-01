@@ -413,8 +413,8 @@ namespace SP.Operacion
 
             // 1) el estallido: dano a los enemigos del radio (la escuadra no se lastima: el objetivo es aguantar, no morir de la propia carga).
             SP.Mensajeria.Suena.En(SfxKind.Explosion, centro, 1f, 1f, PerfilEspacial.Explosion);
-            ImpactFx.SpawnExplosion(centro, 7f, true);
-            ImpactFx.SpawnShockwaveRing(new Vector3(centro.x, 0.3f, centro.z), new Color(1f, 0.75f, 0.4f), RadioDeExplosion, 0.9f);
+            SP.Mensajeria.Dibuja.Choque.SpawnExplosion(centro, 7f, true);
+            SP.Mensajeria.Dibuja.Choque.SpawnShockwaveRing(new Vector3(centro.x, 0.3f, centro.z), new Color(1f, 0.75f, 0.4f), RadioDeExplosion, 0.9f);
             Projectile.ExplodeAt(centro, RadioDeExplosion, DanoDeExplosion, dueno, TeamId.Player, tipo: SP.Presentation.TipoDeExplosion.Demolicion);
 
             // 2) el bunker colapsa: sus muros (ObstacleMarker) se parten en trozos con fisica; lo demas (parapetos, rotulos) se apaga.
@@ -426,7 +426,7 @@ namespace SP.Operacion
                 {
                     if (hijo == null || !hijo.gameObject.activeSelf) continue;
                     if (hijo.GetComponentInChildren<ObstacleMarker>(true) != null) continue;
-                    ImpactFx.SpawnExplosion(hijo.position + Vector3.up * 0.5f, 2.2f, false);
+                    SP.Mensajeria.Dibuja.Choque.SpawnExplosion(hijo.position + Vector3.up * 0.5f, 2.2f, false);
                     hijo.gameObject.SetActive(false);
                 }
             }

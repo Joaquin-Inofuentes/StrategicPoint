@@ -360,7 +360,7 @@ namespace SP.Enemigos
             KitDeEnemigo.Iluminar(faro, ColorDeAviso(Acento), 0f);
             if (!Application.isPlaying) return;
             var p = transform.position;
-            ImpactFx.SpawnExplosion(p, 1.8f, false);
+            SP.Mensajeria.Dibuja.Choque.SpawnExplosion(p, 1.8f, false);
             ChispasDeMetal.Spawn(p + Vector3.up * 0.3f, Vector3.up, 24);
             SP.Mensajeria.Suena.En(SfxKind.DestruccionVehiculo, p, 0.8f, 1.2f);
         }

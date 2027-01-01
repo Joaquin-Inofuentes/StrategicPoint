@@ -21,24 +21,33 @@ USO = "using SP.Mensajeria;"
 
 
 def convertir(texto):
+    # Un tipo de mas de 300 lineas no puede crecer: ahi (y donde ya se escribia el nombre completo) va SP.Mensajeria.Dibuja sin using.
+    tiene = bool(re.search(r"^\s*%s" % re.escape(USO), texto, re.M))
+    chico = texto.count("\n") <= 290 and not re.search(r"\bpartial\s+class\b", texto)
     # Los huecos (comentarios y cadenas) se copian tal cual.
-    partes, fin, total = [], 0, 0
+    partes, fin, total, cortos = [], 0, 0, 0
     for hueco in list(m.LEXICO.finditer(texto)) + [None]:
         codigo = texto[fin:hueco.start() if hueco else len(texto)]
         for patron, nuevo in PATRONES:
-            codigo, n = patron.subn(nuevo, codigo)
-            total += n
+            def cambiar(c):
+                nonlocal total, cortos
+                total += 1
+                if not tiene and (c.group(0).startswith("SP.") or not chico):
+                    return "SP.Mensajeria." + c.expand(nuevo)
+                cortos += 1
+                return c.expand(nuevo)
+            codigo = patron.sub(cambiar, codigo)
         partes.append(codigo)
         if hueco:
             partes.append(hueco.group(0))
             fin = hueco.end()
     texto = "".join(partes)
-    if total and not re.search(r"^\s*%s" % re.escape(USO), texto, re.M):
+    if cortos and not tiene:
         usos = list(re.finditer(r"^using [\w.]+;[^\n]*?(\r?\n)", texto, re.M))
         if usos:
             texto = texto[:usos[-1].end()] + USO + usos[-1].group(1) + texto[usos[-1].end():]
         else:
-            bom = "﻿" if texto.startswith("﻿") else ""
+            bom = "\ufeff" if texto.startswith("\ufeff") else ""
             texto = bom + USO + ("\r\n" if "\r\n" in texto else "\n") + texto[len(bom):]
     return texto, total
 
