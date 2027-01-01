@@ -1,44 +1,37 @@
-﻿using UnityEngine;
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using SP.Actors;
 using SP.Ai;
 using SP.CameraSystem;
+using SP.Combat;
+using SP.Core;
 using SP.Operacion;
+using SP.Player;
+using SP.Presentation;
 using SP.Vehicles;
+using static SP.Tutorial.TutorialManager;
 
 namespace SP.Tutorial
 {
-    // Ronda 19 (Docs/PLAN_R19_v2.md, punto 3, tareas A2-A4): tutorial SIMPLE v2. Ocho pasos de UN gesto cada uno:
-    //   camara · wasd · disparar · cambiar · rts · entrar_tanque · canon_simple · victoria
-    // Reglas: mensaje de cada sub-paso <= 110 caracteres, <= 13 sub-pasos en total, ayuda a los 8 s, ningun paso exige el radial
-    // (el radial sigue andando), cada paso tiene marca en el mundo. Solo corre con ModoSimple: el completo (R8) no cambia ni un texto,
-    // porque las variantes REEMPLAZAN Subs/AlEntrar/Evaluar/AlSalir de los pasos ya definidos en DefinirPasos y los textos del
-    // completo siguen literales en TutorialManager.cs (sin claves huerfanas en LocTextos).
-    public partial class TutorialManager
+    // Ronda 19 (Docs/PLAN_R19_v2.md, punto 3): tutorial SIMPLE v2. Solo corre con ModoSimple: las variantes REEMPLAZAN
+    // Subs/AlEntrar/Evaluar/AlSalir de los pasos ya definidos; el completo no cambia ni un texto.
+    sealed class TutorialManagerVariantesSimples : TutorialManagerOlas
     {
-        // A3: radio REAL con el que el radial sube al tanque en el completo (el texto del paso dice "a menos de 7 m"); en el simple el
-        // anillo usa driver.RadioDeInteraccion, que es el radio del [E] generico de esta escena.
-        public const float RadioDelRadialAlTanque = 7f;
-        public const string CartelDelTanqueCompleto = "USÁ [Q] → TANQUE";
+        internal TutorialManagerVariantesSimples(TutorialManager m) : base(m) { }
 
-        bool olaCanonLanzada, seleccionSimpleHecha;
-        public bool OlaDelCanonLanzada => olaCanonLanzada;
-        // Para los checks (Bug994e/f/l): la lista de pasos armada y la baliza del tanque.
-        public System.Collections.Generic.IReadOnlyList<Paso> Pasos => pasos;
-        public bool AnilloDeLaBalizaDelTanqueVisible => balizaTanque != null && balizaTanque.AnilloVisible;
-        public bool HayBalizaDelTanque => balizaTanque != null;
-
-        Paso PasoPorId(string id)
+        internal void AplicarVariantesSimples()
         {
-            // (un bucle y no List.Find: el contador de Transform.Find por nombre de la suite no distingue el de las listas)
-            foreach (var p0 in pasos) if (p0.Id == id) return p0;
-            return null;
+            SimpleCamara(); SimpleDisparar(); SimpleCambiar(); SimpleCuchillo(); SimpleReanimar();
+            SimpleRts(); SimpleEntrarTanque(); SimpleCanon(); SimpleVictoria();
+            TutorialLog.Escribir("[INICIO]", $"Modo simple v2: {pasos.Count} pasos (esperados {PasosSimples}), {SubPasosTotales()} sub-pasos, ayuda a los {SegundosParaAyudaSimple:0} s");
         }
 
-        void AplicarVariantesSimples()
+        void SimpleCamara()
         {
             var f = Flags;
-            var naranja = new Color(1f, 0.66f, 0.25f);
-
             // 1 camara: un solo sub-paso (antes 2): mirar a los costados y arriba/abajo.
             var camara = PasoPorId("camara");
             if (camara != null)
@@ -47,7 +40,11 @@ namespace SP.Tutorial
                     S("Mirá alrededor con el MOUSE", "Mové el MOUSE: mirá a los costados y después arriba y abajo.", "Si la cámara no gira, hacé clic dentro de la ventana del juego.",
                       () => f.camaraHorizontal && f.camaraVertical, v => { f.camaraHorizontal = v; f.camaraVertical = v; }),
                 };
+        }
 
+        void SimpleDisparar()
+        {
+            var f = Flags;
             // 3 disparar: solo el enemigo quieto (sin pared ni caja).
             // (la ayuda de apuntado una vez esta en ApuntarUnaVezA, al final de la clase parcial)
             var disparar = PasoPorId("disparar");
@@ -65,7 +62,11 @@ namespace SP.Tutorial
                     ApuntarUnaVezA(objDummy);   // #81 (15/12): al entrar al paso la mira apunta SOLA al enemigo, una unica vez
                 };
             }
+        }
 
+        void SimpleCambiar()
+        {
+            var f = Flags;
             // 4 cambiar: la tecla directa [C] (CambioDeAliado) o el radial; la condicion es la misma (Brain.Current != soldadoInicial).
             var cambiar = PasoPorId("cambiar");
             if (cambiar != null)
@@ -78,7 +79,11 @@ namespace SP.Tutorial
                       "Tocá C una vez, sin mantenerla. Tus aliados tienen la columna celeste.", () => f.cambioDeSoldado, v => f.cambioDeSoldado = v),
                 };
             }
+        }
 
+        void SimpleCuchillo()
+        {
+            var f = Flags;
             // 4b cuchillo (2026-12-14, pedido del usuario): un solo gesto, [F] contra el enemigo de practica, con la ayuda animada (solo la tecla como texto).
             var cuchillo = PasoPorId("cuchillo");
             if (cuchillo != null)
@@ -92,7 +97,11 @@ namespace SP.Tutorial
                 cuchillo.AlEntrar = () => { SP.UI.AyudasContextuales.Mostrar("tutorial_cuchillo", true); entrarC?.Invoke(); };
                 cuchillo.AlSalir = () => { salirC?.Invoke(); SP.UI.AyudasContextuales.Ocultar("tutorial_cuchillo", false); };
             }
+        }
 
+        void SimpleReanimar()
+        {
+            var f = Flags;
             // 7b revivir (2026-12-14, pedido del usuario): un aliado cae, se mantiene [E] junto a el. Tambien vale el radial (Q -> REANIMAR).
             var reanimar = PasoPorId("reanimar");
             if (reanimar != null)
@@ -108,7 +117,11 @@ namespace SP.Tutorial
                 reanimar.AlEntrar = () => { SP.UI.AyudasContextuales.Mostrar("revivir", true); entrarR?.Invoke(); };
                 reanimar.AlSalir = () => { salirR?.Invoke(); SP.UI.AyudasContextuales.Ocultar("revivir", false); };
             }
+        }
 
+        void SimpleRts()
+        {
+            var f = Flags;
             // 5 rts: TAB, clic derecho en el circulo (los 2 aliados quedan seleccionados solos) y TAB de vuelta (absorbe el paso fps).
             var rts = PasoPorId("rts");
             if (rts != null)
@@ -145,7 +158,11 @@ namespace SP.Tutorial
                     if (driver != null && driver.Rig != null && driver.Rig.Mode == ControlMode.Rts) driver.Rig.SetMode(ControlMode.Fps);
                 };
             }
+        }
 
+        void SimpleEntrarTanque()
+        {
+            var f = Flags;
             // 6 entrar_tanque: con [E] (SoloRadial = false) y el anillo del piso con el radio verdadero de esta escena.
             var entrar = PasoPorId("entrar_tanque");
             if (entrar != null)
@@ -172,18 +189,22 @@ namespace SP.Tutorial
                     if (balizaTanque != null) { balizaTanque.Quitar(); balizaTanque = null; }
                 };
             }
+        }
 
+        void SimpleCanon()
+        {
             // 7 canon_simple (nuevo, reemplaza a mira_tanque): [2] al canon y derribar 3. Sentarse en el canon ES el disparador de la ola.
             int iVictoria = pasos.FindIndex(p0 => p0.Id == "victoria");
             if (PasoPorId("canon_simple") == null)
                 pasos.Insert(iVictoria >= 0 ? iVictoria : pasos.Count, CrearPasoCanonSimple(naranja));
+        }
 
+        void SimpleVictoria()
+        {
             // 8 victoria: mensaje corto (el largo del completo sigue en DefinirPasos).
             var victoriaPaso = PasoPorId("victoria");
             if (victoriaPaso != null)
                 victoriaPaso.MensajeVivo = () => "¡Tutorial completado! Ya sabés moverte, disparar, dar órdenes y usar el tanque.";
-
-            TutorialLog.Escribir("[INICIO]", $"Modo simple v2: {pasos.Count} pasos (esperados {PasosSimples}), {SubPasosTotales()} sub-pasos, ayuda a los {SegundosParaAyudaSimple:0} s");
         }
 
         Paso CrearPasoCanonSimple(Color acento)
@@ -221,20 +242,6 @@ namespace SP.Tutorial
             };
         }
 
-        void AquietarOlaRestante()
-        {
-            int n = 0;
-            for (int i = olaViva.Count - 1; i >= 0; i--)
-            {
-                var s = olaViva[i];
-                if (s == null || s.Health == null || !s.Health.IsAlive) continue;
-                if (s.Brain != null) { s.Brain.Stance = CombatStance.AltoElFuego; s.Brain.Pasivo = true; s.Brain.CancelOrder(); }
-                n++;
-            }
-            olaViva.Clear();
-            if (n > 0) TutorialLog.Escribir("[EVENTO]", $"   {n} enemigo(s) de la ola quedan quietos (fin del paso del canon)");
-        }
-
         int SubPasosTotales()
         {
             int n = 0;
@@ -242,50 +249,11 @@ namespace SP.Tutorial
             return n;
         }
 
-        // Para los checks (Bug994e): enemigos vivos de la ola A.
-        public int EnemigosVivosDeLaOla()
+        Paso PasoPorId(string id)
         {
-            int n = 0;
-            foreach (var s in olaViva) if (s != null && s.Health != null && s.Health.IsAlive && idsOlaA.Contains(s.Id)) n++;
-            return n;
-        }
-
-        Transform EnemigoVivoDeLaOla()
-        {
-            foreach (var s in olaViva) if (s != null && s.Health != null && s.Health.IsAlive) return s.transform;
+            // (un bucle y no List.Find: el contador de Transform.Find por nombre de la suite no distingue el de las listas)
+            foreach (var p0 in pasos) if (p0.Id == id) return p0;
             return null;
-        }
-
-        // A3: anillo de subida en el piso del tanque (singleton de la Operacion; en el tutorial no hay director que lo apague cada cuadro).
-        void MostrarAnilloDelTanque(float radioDeUso, string cartel)
-        {
-            if (driver == null || driver.Vehicle == null) return;
-            AnilloDeSubida.Mostrar(driver.Vehicle.transform, radioDeUso, cartel);
-            if (balizaTanque != null) balizaTanque.OcultarAnillo();
-        }
-
-        // #81 (15/12): "quiero que aqui la mira apunte al enemigo de manera automatica, solo una vez". Gira el cuerpo del jugador (yaw) y sube/baja la camara (pitch)
-        // hasta dejar el punto de mira sobre el pecho del blanco. Una sola vez por entrada al paso (es la AYUDA inicial; despues manda el mouse).
-        public static float UltimoErrorDeMiraGrados { get; private set; } = -1f;
-        void ApuntarUnaVezA(Transform blanco)
-        {
-            if (blanco == null || driver == null || driver.Brain == null || driver.Brain.Current == null || driver.Rig == null) return;
-            var yo = driver.Brain.Current.transform;
-            var ojo = yo.position + Vector3.up * 0.7f;   // el pivote del soldado esta a 0,8 m de los pies: los ojos quedan ~0,7 m arriba
-            var meta = blanco.position + Vector3.up * 0.4f;
-            var d = meta - ojo;
-            float yawObjetivo = Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg;
-            driver.Brain.RotateYaw(Mathf.DeltaAngle(yo.eulerAngles.y, yawObjetivo));
-            float horiz = new Vector2(d.x, d.z).magnitude;
-            float pitchObjetivo = Mathf.Atan2(d.y, Mathf.Max(0.1f, horiz)) * Mathf.Rad2Deg;   // + = mira hacia arriba (CameraRig.AddPitch)
-            driver.Rig.AddPitch(pitchObjetivo - driver.Rig.Pitch);
-            UltimoErrorDeMiraGrados = Mathf.Abs(Mathf.DeltaAngle(yo.eulerAngles.y, yawObjetivo)) + Mathf.Abs(pitchObjetivo - driver.Rig.Pitch);
-        }
-
-        void OcultarAnilloDelTanque()
-        {
-            bool subio = driver != null && driver.Vehicle != null && driver.Vehicle.PlayerAboard;
-            AnilloDeSubida.Ocultar(subio);
         }
     }
 }
