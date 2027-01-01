@@ -19,7 +19,7 @@ namespace SP.Bestiario
         TextMesh cartel;
         int filaMostrada = -1;
 
-        void Start() => Armar();
+        void Start() { SP.Player.PerfilTactil.Usar(this, "atras"); Armar(); }
 
         public void Armar()
         {
