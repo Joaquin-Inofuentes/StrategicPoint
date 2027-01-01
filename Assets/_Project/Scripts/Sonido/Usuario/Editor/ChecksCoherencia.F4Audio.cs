@@ -143,6 +143,11 @@ namespace SP.EditorTools
             fila.Poner(new[] { "c", "b" }); fila.Siguiente(); t += FilaDeVoz.EsperaMaxima + 1f;
             if (fila.Siguiente() != null || fila.Siguiente() != "b") f.Add("un clip que nunca llega traba la voz");
 
+            var recientes = new ClipsRecientes();
+            string soltado = null;
+            for (int i = 0; i <= ClipsRecientes.Tope; i++) soltado = recientes.Usar("c" + i);
+            if (soltado != "c0" || recientes.Cantidad != ClipsRecientes.Tope) f.Add("la memoria de voces no suelta el clip mas viejo al pasar el tope");
+
             var tabla = new TablaDeDuraciones(Resources.Load<TextAsset>(ArmadoDeFrases.Voces + "duraciones").text);
             var n1 = "Audio/Historia/n1_a1";
             var clip = Resources.Load<AudioClip>(n1);
