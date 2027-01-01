@@ -190,7 +190,7 @@ namespace SP.Operacion
                 var t = p.puerta;
                 var ini = t.position;
                 float alto = Mathf.Max(0.5f, t.lossyScale.y);
-                AudioDirector.PlayAt(SfxKind.VehicleHit, ini, 0.8f, 0.6f);
+                SP.Mensajeria.Suena.En(SfxKind.VehicleHit, ini, 0.8f, 0.6f);
                 float k = 0f; bool salieron = false;
                 while (k < 1f)
                 {

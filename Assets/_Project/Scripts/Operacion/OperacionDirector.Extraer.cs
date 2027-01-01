@@ -165,7 +165,7 @@ namespace SP.Operacion
             // Pedido: "mejora la animacion del final cuando me subo, que suene mejor". Cada soldado que sube suena (asiento +
             // golpe de puerta, un poco mas agudo cada uno), al despegar hay un barrido de camara con el rotor a fondo y al
             // terminar una fanfarria de logro + objetivo cumplido.
-            GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.BoardAll), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1f, "BoardAll");
+            SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.BoardAll), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1f, "BoardAll");
             float t = 0f;
             bool despego = false;
             int subidos = 0;
@@ -217,7 +217,7 @@ namespace SP.Operacion
                             p.gameObject.SetActive(false); pasajeros.RemoveAt(i);
                             // Bug #095: el asiento sonaba dos veces (3D en la puerta + una copia 2D). Queda solo el 3D, mas agudo
                             // con cada soldado que sube.
-                            AudioDirector.PlayAt(SfxKind.SeatChange, puerta, 0.9f, 0.8f, PerfilEspacial.Base, 1f + 0.06f * subidos);
+                            SP.Mensajeria.Suena.En(SfxKind.SeatChange, puerta, 0.9f, 0.8f, PerfilEspacial.Base, 1f + 0.06f * subidos);
                             subidos++;
                         }
                     }
@@ -225,7 +225,7 @@ namespace SP.Operacion
                 {
                     if (!despego)
                     {
-                        GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.CameraSwoosh), 0.8f * AudioDirector.GainFor(SfxChannel.Sfx), 0.8f, "CameraSwoosh");
+                        SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.CameraSwoosh), 0.8f * AudioDirector.GainFor(SfxChannel.Sfx), 0.8f, "CameraSwoosh");
                         // Bug #093: himno de victoria y salvataje, con fade de entrada largo (6 s; la musica de combate baja a 0 en 4 s).
                         MusicDirector.TocarVictoria();
                         if (hud != null) hud.Aviso(pasajeros.Count > 0 ? "¡DESPEGAMOS! HAY QUIEN NO LLEGO" : "¡DESPEGANDO! EXTRACCION EXITOSA", 3f);
@@ -264,8 +264,8 @@ namespace SP.Operacion
                     if (ScriptHeli != null) ScriptHeli.ApagarSonido();
                     TerminarEmbarque();
                     Ganar();
-                    GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.ObjetivoCumplido), 0.8f * AudioDirector.GainFor(SfxChannel.Sfx), 1f, "ObjetivoCumplido");
-                    GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.Logro), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1.12f, "Logro");
+                    SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.ObjetivoCumplido), 0.8f * AudioDirector.GainFor(SfxChannel.Sfx), 1f, "ObjetivoCumplido");
+                    SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.Logro), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1.12f, "Logro");
                 }
                 // La toma sigue (en camara lenta, bajo la pantalla de resultado) hasta que se va el helicoptero o pasan 45 s reales.
                 if (ganado)
@@ -370,7 +370,7 @@ namespace SP.Operacion
                 var dir = (heli.position + Vector3.up * 1f - boca).normalized;
                 dir = (dir + UnityEngine.Random.insideUnitSphere * 0.06f).normalized;
                 pool.Spawn(boca, dir, s.Id, TeamId.Enemy, 0, new Color(1f, 0.4f, 0.2f));
-                AudioDirector.PlayAt(SfxKind.Shoot, boca, 0.3f);
+                SP.Mensajeria.Suena.En(SfxKind.Shoot, boca, 0.3f);
                 disparos++;
             }
             return disparos > 0 ? UnityEngine.Random.Range(0.12f, 0.25f) : 0.5f;

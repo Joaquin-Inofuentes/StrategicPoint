@@ -477,7 +477,7 @@ namespace SP.Operacion
                 ImpactFx.Spawn(origen, new Color(1f, 0.6f, 0.2f), 0.7f, 0.12f);
                 ImpactFx.SpawnMuzzleBlast(origen, dir, 1.7f);
                 MuzzleLightPool.Flash(origen, new Color(1f, 0.6f, 0.3f), 8f, 12f);
-                AudioDirector.PlayAt(SfxKind.CannonBody, origen, 1f, 0.9f, PerfilEspacial.Disparo);
+                SP.Mensajeria.Suena.En(SfxKind.CannonBody, origen, 1f, 0.9f, PerfilEspacial.Disparo);
             }
         }
 
@@ -585,7 +585,7 @@ namespace SP.Operacion
                 pool.Spawn(origen, dir, -3, TeamId.Enemy, DanoDeMetralla, new Color(1f, 0.35f, 0.2f));
                 MuzzleLightPool.Flash(origen, new Color(1f, 0.6f, 0.3f), 4f, 7f);
                 BalasDeMetralla++;
-                if ((BalasDeMetralla & 1) == 0) AudioDirector.PlayClipAt(GenericSfx.GetWeaponShot(WeaponKind.Heavy), origen, 0.6f, 0.75f, PerfilEspacial.Disparo);
+                if ((BalasDeMetralla & 1) == 0) SP.Mensajeria.Suena.ClipEn(GenericSfx.GetWeaponShot(WeaponKind.Heavy), origen, 0.6f, 0.75f, PerfilEspacial.Disparo);
             }
         }
 
@@ -671,7 +671,7 @@ namespace SP.Operacion
                 for (int i = 0; i < 4; i++)
                     SpriteFx.Lanzar("smoke_04", p + Random.insideUnitSphere, new Color(0.08f, 0.08f, 0.08f, 0.9f), 1.5f, 5f, 2.8f, Random.Range(-30f, 30f), Vector3.up * 3f, 0.3f, 2);
             }
-            AudioDirector.PlayAt(SfxKind.Explosion, p, 1f, 0.9f, PerfilEspacial.Explosion);
+            SP.Mensajeria.Suena.En(SfxKind.Explosion, p, 1f, 0.9f, PerfilEspacial.Explosion);
             foreach (var r in GetComponentsInChildren<Renderer>(true)) if (r != null) r.enabled = false;
             var col = GetComponent<Collider>(); if (col != null) col.enabled = false;
             Destroy(gameObject, 2.5f);

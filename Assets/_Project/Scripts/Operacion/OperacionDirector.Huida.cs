@@ -603,7 +603,7 @@ namespace SP.Operacion
                 foreach (var a in autos) if (a != null && !a.Muerto) a.Retirarse();
                 if (hud != null) hud.OcultarTimer();
                 Aviso("LLEGANDO A LA CIUDAD\nEL TANQUE FRENA: PREPARATE PARA BAJAR");
-                AudioDirector.PlayUi2D(SfxKind.RadialConfirm, 0.6f, 0.9f);
+                SP.Mensajeria.Suena.Ui(SfxKind.RadialConfirm, 0.6f, 0.9f);
             }
             float t = Reloj - llegadaDesde;
             // Frenada suave hasta detenerse al final del margen.
@@ -626,7 +626,7 @@ namespace SP.Operacion
             if (drv != null && drv.VehicleStatus != null) { drv.VehicleStatus.UpdateFrom(null, null); drv.VehicleStatus.gameObject.SetActive(false); }
             var yo = Poseido();
             if (yo != null) foreach (var s in Escuadra()) if (s != yo && s.Brain != null) OrderService.IssueFollowOrder(s, yo, default, 2f, true);
-            AudioDirector.PlayUi2D(SfxKind.ObjetivoCumplido, 0.85f, 1f);
+            SP.Mensajeria.Suena.Ui(SfxKind.ObjetivoCumplido, 0.85f, 1f);
             Aviso("FIN DEL VIAJE\nSEGUÍ A PIE HASTA LA PLAZA");
             GameLog.Line("[Operacion] Fin del viaje en tanque: la escuadra baja");
         }

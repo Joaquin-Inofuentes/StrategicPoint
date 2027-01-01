@@ -235,8 +235,8 @@ namespace SP.Operacion
                     var boca = canon != null && canon.Muzzle != null ? canon.Muzzle.position : tanque.transform.position + Vector3.up * 2.4f;
                     ImpactFx.Spawn(boca, new Color(1f, 0.75f, 0.35f), 1.1f, 0.2f);
                     MuzzleLightPool.Flash(boca, new Color(1f, 0.75f, 0.35f));
-                    AudioDirector.PlayAt(SfxKind.CannonBody, boca, 1f, 0.9f);
-                    AudioDirector.PlayAt(SfxKind.CannonCrack, boca, 0.4f, 0.85f);
+                    SP.Mensajeria.Suena.En(SfxKind.CannonBody, boca, 1f, 0.9f);
+                    SP.Mensajeria.Suena.En(SfxKind.CannonCrack, boca, 0.4f, 0.85f);
                     proyectil = CoheteDeAviso.Lanzar(boca, posObj, 0.3f, 0, 1f, false, false);
                     var gr = proyectil != null ? proyectil.transform : null;
                     if (gr != null) { gr.localScale = new Vector3(0.45f, 0.45f, 1.1f); }
