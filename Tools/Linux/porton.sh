@@ -105,6 +105,9 @@ if [ -f Logs/total_checks.tsv ]; then
 else mal+=("ChecksTotal no escribio Logs/total_checks.tsv (exit $r)"); fi
 fi
 
+echo "== trinquete de la fase 5"
+PYTHONDONTWRITEBYTECODE=1 python3 Tools/Fase5/trinquete.py || mal+=("trinquete de la fase 5")
+
 echo "== repositorio"
 sucio=$(comm -13 <(printf '%s\n' "$antes" | sort) <(git status --porcelain | sort) | grep .)
 if [ -n "$sucio" ]; then
