@@ -15,13 +15,15 @@ namespace SP.Sonido
     public sealed class VistaDeMusica : MonoBehaviour
     {
         const float SegundosDeFinalTapado = 4f;
+        public const float SegundosDeUnion = 0.025f;
         const double Anticipo = 4.0, Margen = 0.1;
 
         sealed class Voz
         {
             public TemaDeMusica Tema;
             public Pista Ranura;
-            public AudioSource Intro, LoopA, LoopB, Final;
+            public AudioSource Intro, LoopA, LoopB, Final, Union;
+            public AudioClip ClipDeUnion;
             public float Cuerpo, Cola = 1f, NoAntesDe;
             public double Proxima;
             public int Vueltas;
@@ -64,6 +66,30 @@ namespace SP.Sonido
         static bool Lista(AudioClip c) => c == null || SfxDuracion.Cargado(c) || c.loadState == AudioDataLoadState.Failed;
         static double Segundos(AudioClip c) => c == null || c.frequency <= 0 ? 0.0 : (double)c.samples / c.frequency;
 
+        // La intro termina en cero y el loop (que cierra sobre si mismo) arranca en otro valor: ese escalon suena a clic. Esta
+        // rampa se suma al primer loop y lo hace partir de donde quedo la intro. Vale solo en esa union: loop con loop ya empalma.
+        public static float[] Rampa(float[] sale, float[] entra, int muestras)
+        {
+            int canales = entra.Length;
+            var datos = new float[muestras * canales];
+            for (int i = 0; i < muestras; i++)
+                for (int c = 0; c < canales; c++)
+                    datos[i * canales + c] = (sale[c] - entra[c]) * (1f - (float)i / muestras);
+            return datos;
+        }
+
+        static AudioClip CrearUnion(AudioClip intro, AudioClip loop)
+        {
+            if (intro == null || loop == null || intro.channels != loop.channels || !AudioDirector.SePuedeLeer(intro) || !AudioDirector.SePuedeLeer(loop)) return null;
+            var sale = new float[intro.channels];
+            var entra = new float[loop.channels];
+            if (!intro.GetData(sale, intro.samples - 1) || !loop.GetData(entra, 0)) return null;
+            int muestras = Mathf.CeilToInt(loop.frequency * SegundosDeUnion);
+            var union = AudioClip.Create("Union", muestras, loop.channels, loop.frequency, false);
+            union.SetData(Rampa(sale, entra, muestras), 0);
+            return union;
+        }
+
         AudioSource Fuente(AudioClip clip)
         {
             if (clip == null) return null;
@@ -86,6 +112,8 @@ namespace SP.Sonido
             v.Intro = Fuente(v.Tema.Intro);
             v.LoopA = Fuente(v.Tema.Loop);
             v.LoopB = Fuente(v.Tema.Loop);
+            v.ClipDeUnion = CrearUnion(v.Tema.Intro, v.Tema.Loop);
+            v.Union = Fuente(v.ClipDeUnion);
             if (v.Intro != null) v.Intro.PlayScheduled(t);
             v.Proxima = t + Segundos(v.Tema.Intro);
             sonando.Add(v);
@@ -112,7 +140,8 @@ namespace SP.Sonido
         void Soltar(Voz v)
         {
             sonando.Remove(v);
-            Devolver(v.Intro); Devolver(v.LoopA); Devolver(v.LoopB); Devolver(v.Final);
+            Devolver(v.Intro); Devolver(v.LoopA); Devolver(v.LoopB); Devolver(v.Final); Devolver(v.Union);
+            if (v.ClipDeUnion != null) Destroy(v.ClipDeUnion);
             foreach (var c in new[] { v.Tema.Intro, v.Tema.Loop, v.Tema.Final })
                 if (c != null && !EnUso(c)) c.UnloadAudioData();
         }
@@ -144,6 +173,7 @@ namespace SP.Sonido
                     var a = v.Vueltas++ % 2 == 0 ? v.LoopA : v.LoopB;
                     v.Proxima = System.Math.Max(v.Proxima, AudioSettings.dspTime + Margen);   // pestaña dormida: se retoma ya
                     a.PlayScheduled(v.Proxima);
+                    if (v.Vueltas == 1 && v.Union != null) v.Union.PlayScheduled(v.Proxima);
                     v.Proxima += Segundos(v.Tema.Loop);
                 }
                 v.Cuerpo = MusicaDeUsuario.Fundido(v.Cuerpo, v.Saliendo ? 0f : 1f, dt);
@@ -155,6 +185,7 @@ namespace SP.Sonido
                 if (v.Intro != null) v.Intro.volume = cuerpo;
                 if (v.LoopA != null) { v.LoopA.volume = cuerpo; v.LoopB.volume = cuerpo; }
                 if (v.Final != null) v.Final.volume = cola;
+                if (v.Union != null) v.Union.volume = cuerpo;
                 if (deMision) mision = Mathf.Max(mision, cuerpo, v.Final != null && v.Final.isPlaying ? cola : 0f);
 
                 if (v.Saliendo && v.Cuerpo <= 0f && (v.Final == null || v.Cola <= 0f || !v.Final.isPlaying)) Soltar(v);

@@ -29,17 +29,17 @@ Estaba apagada porque bastaba con que un enemigo te viera o persiguiera. Ahora l
 | Build publicado | 195.464.732 |
 | Sale la música vieja (682,6 s a 12.000) | −8.190.600 |
 | Loops nuevos (704,1 s a 12.000) | +8.448.840 |
-| Intros y finales (154,3 s a 16.000) | +2.469.440 |
-| **Estimado** | **198.192.412** (saldo 1.807.588) |
+| Intros y finales (154,3 s a 12.000) | +1.852.080 |
+| **Estimado** | **197.575.052** (saldo 2.424.948) |
 
-Los intros y finales duran menos de un minuto: `Tools/Web/ffmpeg_web` los deja a 128 kbps, así que van contados a 16.000.
+Los intros y finales van a 96 kbps por el cambio de `ffmpeg_web` que hizo la coordinación en `claude/fase6` (no está en esta rama).
 
 ## Medido sobre los archivos
 
 - Nivel: loops entre −22,9 y −22,7 LUFS; intros entre −28,2 y −25,8; finales entre −24,1 y −21,4. Pico máximo −6,4 dB.
 - Volumen en el juego: 0,5 por el control Música.
 - Unión loop con loop: sin salto (la diferencia entre muestras es menor que la normal de la onda).
-- Unión intro con loop: sin salto en menú, acción 1 y 3; algo mayor en calma y acción 2. En `introduccion1` es 4 veces lo normal: puede oírse un clic leve.
+- Unión intro con loop: las intros terminan en cero y los loops no arrancan ahí (escalón de 1,3 a 4,8 veces lo normal, el mayor en `introduccion1`). El reproductor lo tapa con una rampa de 25 ms solo en esa unión; en la web no está probado.
 
 En Play en el Editor (sin parlantes) se vio la secuencia intro, loop, cruce a combate, final y silencio, y el loop de Calma 2 dio dos vueltas a tiempo.
 
