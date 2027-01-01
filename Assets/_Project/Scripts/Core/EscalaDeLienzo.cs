@@ -20,12 +20,16 @@ namespace SP.Core
         readonly Dictionary<RectTransform, (Vector2 min, Vector2 max, Vector2 puestoMin, Vector2 puestoMax)> anclas =
             new Dictionary<RectTransform, (Vector2, Vector2, Vector2, Vector2)>();
 
+        // Igual con la letra: se recuerda la original para volver a ella al girar o al dejar de ser tactil.
+        readonly Dictionary<Text, (int original, int puesta, VerticalWrapMode corte)> letras = new Dictionary<Text, (int, int, VerticalWrapMode)>();
+        bool aplicado;
+
         void OnEnable() { proxima = 0f; Canvas.willRenderCanvases += Revisar; }
         void OnDisable() { Canvas.willRenderCanvases -= Revisar; }
 
         void Revisar()
         {
-            if (!EscalaDeUi.Tactil || Time.unscaledTime < proxima) return;
+            if ((!EscalaDeUi.Tactil && !aplicado) || Time.unscaledTime < proxima) return;
             proxima = Time.unscaledTime + Cada;
             Aplicar();
         }
@@ -36,7 +40,8 @@ namespace SP.Core
             if (lienzo == null) lienzo = GetComponent<Canvas>();
             if (lienzo == null || !lienzo.isRootCanvas || lienzo.renderMode == RenderMode.WorldSpace) return;
             var px = EscalaDeUi.Pixeles(lienzo);
-            var s = EscalaDeUi.ZonaSegura(px.x, px.y);
+            aplicado = EscalaDeUi.Tactil;
+            var s = aplicado ? EscalaDeUi.ZonaSegura(px.x, px.y) : new Rect(0f, 0f, px.x, px.y);
             var segura = Rect.MinMaxRect(s.xMin / px.x, s.yMin / px.y, s.xMax / px.x, s.yMax / px.y);
             foreach (Transform hijo in transform)
                 if (hijo is RectTransform rt) Encajar(rt, segura);
@@ -64,7 +69,7 @@ namespace SP.Core
 
         void Letra()
         {
-            int min = Mathf.CeilToInt(EscalaDeUi.LetraMinima(lienzo) - 0.01f);
+            int min = aplicado ? Mathf.CeilToInt(EscalaDeUi.LetraMinima(lienzo) - 0.01f) : 0;
             GetComponentsInChildren(false, textos);
             foreach (var t in textos)
             {
@@ -73,16 +78,23 @@ namespace SP.Core
                     if (t.resizeTextMinSize < min) t.resizeTextMinSize = min;
                     if (t.resizeTextMaxSize < min) t.resizeTextMaxSize = min;
                 }
-                if (t.fontSize >= min) continue;
-                t.fontSize = min;
-                // Mejor que sobresalga a que desaparezca: la prueba de pantallas marca lo que ya no entra.
-                t.verticalOverflow = VerticalWrapMode.Overflow;
+                bool visto = letras.TryGetValue(t, out var l);
+                if (!visto || l.puesta != t.fontSize) l = (t.fontSize, t.fontSize, t.verticalOverflow);
+                int quiero = Mathf.Max(l.original, min);
+                if (quiero != t.fontSize)
+                {
+                    t.fontSize = quiero;
+                    // Mejor que sobresalga a que desaparezca: la prueba de pantallas marca lo que ya no entra.
+                    t.verticalOverflow = quiero > l.original ? VerticalWrapMode.Overflow : l.corte;
+                }
+                l.puesta = quiero;
+                letras[t] = l;
             }
         }
 
         void Dedo()
         {
-            float min = EscalaDeUi.BotonMinimo(lienzo);
+            float min = aplicado ? EscalaDeUi.BotonMinimo(lienzo) : 0f;
             GetComponentsInChildren(false, botones);
             foreach (var b in botones)
             {

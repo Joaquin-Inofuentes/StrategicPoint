@@ -24,7 +24,7 @@ namespace SP.EditorTools
         const BindingFlags Priv = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public;
 
         static readonly (int w, int h)[] Resoluciones =
-            { (1920, 1080), (1280, 720), (960, 540), (2560, 1080), (1024, 768), (2340, 1080) };
+            { (1920, 1080), (1280, 720), (1600, 720), (2400, 1080), (1024, 768), (844, 390), (720, 1600) };
 
         static IEnumerator rutina;
         static string salida;
@@ -70,7 +70,7 @@ namespace SP.EditorTools
                 var r = Arg("-res");
                 res = r == null ? Resoluciones : r.Split(',').Select(s => { var p = s.Split('x'); return (int.Parse(p[0]), int.Parse(p[1])); }).ToArray();
                 Application.runInBackground = true;
-                limite = Time.realtimeSinceStartup + 1500f;
+                limite = Time.realtimeSinceStartup + 2400f;
                 rutina = Aplanar(Todo());
             }
             EditorApplication.QueuePlayerLoopUpdate();
@@ -81,7 +81,7 @@ namespace SP.EditorTools
             Debug.Log("[CapturasUi] LISTO " + hechas + " imagenes en " + salida);
             SessionState.SetBool(Clave, false);
             EditorApplication.update -= Paso;
-            EditorApplication.Exit(hechas > 0 ? 0 : 1);
+            EditorApplication.Exit(hechas > 0 && ValidadorDePantallas.Informar(salida) == 0 ? 0 : 1);
         }
 
         // Ejecuta corrutinas anidadas paso a paso.
@@ -97,13 +97,13 @@ namespace SP.EditorTools
             }
         }
 
-        static IEnumerator Cuadros(int n)
+        internal static IEnumerator Cuadros(int n)
         {
             int meta = Time.frameCount + n;
             while (Time.frameCount < meta) yield return null;
         }
 
-        static IEnumerator Segundos(float s)
+        internal static IEnumerator Segundos(float s)
         {
             float t = Time.realtimeSinceStartup + s;
             while (Time.realtimeSinceStartup < t) yield return null;
@@ -113,7 +113,7 @@ namespace SP.EditorTools
 
         static T Uno<T>() where T : UnityEngine.Object => UnityEngine.Object.FindFirstObjectByType<T>(FindObjectsInactive.Include);
 
-        static IEnumerator Cargar(string escena, float espera)
+        internal static IEnumerator Cargar(string escena, float espera)
         {
             Time.timeScale = 1f;
             AudioListener.pause = false;
@@ -175,12 +175,13 @@ namespace SP.EditorTools
             }
         }
 
-        static IEnumerator Foto(string nombre)
+        internal static IEnumerator Foto(string nombre)
         {
             Preparar();
             foreach (var (w, h) in res)
             {
                 Medir(w, h);
+                ValidadorDePantallas.Preparar(w, h);
                 var principal = Camera.main;
                 if (principal != null) principal.targetTexture = rtMundo;
                 Convertir();
@@ -192,6 +193,7 @@ namespace SP.EditorTools
                 fondoMundo.enabled = principal != null;
                 if (principal != null) { principal.targetTexture = rtMundo; principal.Render(); }
                 camaraUi.Render();
+                ValidadorDePantallas.Anotar(nombre, camaraUi, w, h);
                 var previo = RenderTexture.active;
                 RenderTexture.active = rtUi;
                 var tex = new Texture2D(w, h, TextureFormat.RGB24, false);
@@ -230,6 +232,7 @@ namespace SP.EditorTools
             if (Quiero("niveles")) yield return OtrosNiveles();
             if (Quiero("tutorial")) yield return Tutorial();
             if (Quiero("dom")) yield return Dominio();
+            if (Quiero("extra")) yield return PantallasExtra.Todo();
         }
 
         static IEnumerator Menu()
@@ -283,7 +286,7 @@ namespace SP.EditorTools
             }
         }
 
-        static IEnumerator SaltarIntro()
+        internal static IEnumerator SaltarIntro()
         {
             var intro = Uno<SP.Mision.CinematicaDeIntro>();
             if (intro != null) intro.Saltar();
