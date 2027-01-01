@@ -98,7 +98,25 @@
 - Verificación: `porton.sh f5-vehiculo --rapido`: suite OK, 810 de coherencia, 13 rojas (las 12 conocidas y
   TOT-HIS-CAMPANA). Táctil 10/10, 0 fallas.
 
+## Hecho: Projectile y CameraRig (rama claude/f5-proyectil)
+- Projectile: 1.339 líneas -> fachada 318, `ProjectileContexto`, `ProjectilePartes`, Trazadora, Vuelo, Mundo y Soldados
+  (sealed, de 101 a 249), Explosion y EfectosExplosion (estáticas). Plan `pilotos/proyectil.tsv` (30 rangos, 1.026
+  líneas, idénticas); 12 reenvíos (`proyectil_acoplamiento.tsv`).
+- CameraRig: 1.117 -> fachada 394, `CameraRigContexto`, `CameraRigPartes` y 5 partes sealed de 123 a 252 (Vista, Paneo,
+  Cuadro, Seguimiento, Transicion). Plan `pilotos/camara.tsv` (47 rangos, 736 líneas, idénticas); 9 reenvíos.
+- Estado en la fachada en los dos; las partes se arman una vez por instancia (al despertar o en el primer uso). Los
+  campos serializados privados se leen por propiedades `internal` (hacerlos `internal` cambia la firma en cambios.py).
+- Pruebas nuevas (`Editor/ChecksDelProyectil.cs`, `ChecksDeLaCamara.cs`), 0 B antes y después:
+  `PROY-SINMEMORIA` 64 disparos x 200 cuadros, mediana 26,7 ms -> 27,2 ms (+2 %, corridas sueltas hasta +6 %);
+  `CAM-SINMEMORIA` 2.000 cuadros, a pie 7,4 -> 7,5 ms y táctica 1,91 -> 1,97 ms (muy ruidoso).
+- N1 de Projectile marca 11 "firmas": el struct privado `EfectoPendiente` cambió de dueño. CameraRig: firmas iguales.
+- Verificación: `porton.sh f5-proyectil --rapido`: suite OK, 812 de coherencia, 14 rojas: las 12 conocidas,
+  TOT-HIS-CAMPANA (pide JugarCampana) y VIDA-ZOM-COSTO (tiempo de esta máquina). Táctil: 10/10, 0 fallas. Sin build.
+- Visto y no tocado: `Projectile.ChocoContraElMundo` y `SpawnSangre` no los llama nadie (quedaron en Mundo y Soldados).
+
 ## Pruebas re-apuntadas
+- H2 (máscara de `OverlapSphereNonAlloc`) y "Las muertes por explosion llaman al ragdoll": de `Combat/Projectile.cs` a
+  `Combat/ProjectileExplosion.cs`.
 - F6-T-TEXTOS: lee todos los `Tutorial/TutorialManager*.cs` (antes dos archivos).
 - Permiso de `Estabilizado = true`: `TutorialManager.cs` pasa a `TutorialManagerPasosRadial.cs`.
 - `cambios.py`: fusionar un partial ya no cuenta como diferencia de firma.
