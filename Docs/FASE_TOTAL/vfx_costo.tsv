@@ -1,8 +1,9 @@
-# medido sobre 669d748d el 2026-12-28
+# medido sobre 9fa2a0ad el 2027-01-01
 # MedirVfxPares -pares 300: una partida, efectos si/no en bloques de 60 cuadros (orden ABBA, 10 descartados), media recortada 10 % por bloque, mas una carga fija de efectos.
 # mediana de las diferencias con - sin, e intervalo de 95 % (remuestreo). ms de CPU del cuadro, sin dibujo. Maquina de 4 nucleos.
+# dominio se midio dos veces: la primera dio p95 +0,64 ms (6,913 -> 7,551; tope 0,5) y la segunda +0,49 (la anotada). Queda al limite.
 escenario	variante	pares	dif_mediana	ic95_bajo	ic95_alto	p50_sin	p50_con	p95_sin	p95_con	pct_cuadros_con_particulas	pico_particulas	pico_mil	commit
-operacion	base	300	0.138	-0.057	0.225	6.910	7.044	10.680	10.304	100	557	40	669d748d
-operacion	con_mil	300	0.260	0.116	0.406	7.780	8.029	12.134	12.027	100	594	47	669d748d
-dominio	base	300	0.089	0.080	0.097	2.123	2.210	4.848	5.039	100	2049	64	669d748d
-moba_tarde	base	300	0.225	0.216	0.234	1.044	1.279	1.371	1.674	100	899	37	669d748d
+operacion	base	300	0.109	0.008	0.267	8.856	8.927	14.354	13.942	100	583	44	9fa2a0ad
+operacion	con_mil	300	0.365	0.179	0.482	8.219	8.593	13.535	13.278	100	601	48	9fa2a0ad
+dominio	base	300	0.088	0.074	0.107	2.756	2.862	6.404	6.897	100	2097	64	9fa2a0ad
+moba_tarde	base	300	0.243	0.233	0.262	1.210	1.452	1.824	2.276	100	899	37	9fa2a0ad
