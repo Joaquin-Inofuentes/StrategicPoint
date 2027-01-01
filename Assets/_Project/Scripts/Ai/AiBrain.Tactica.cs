@@ -446,97 +446,13 @@ namespace SP.Ai
         //     a otro por diferencias minimas
         public const float AlcanceExtendido = 1.6f;
         public const float SemiconoDeVision = 100f;
-        readonly List<Soldier> candidatos = new List<Soldier>(16);
+        internal readonly List<Soldier> candidatos = new List<Soldier>(16);
         internal int ultimoAtacanteId = -1;
         internal float tiempoUltimoAtaque = -99f;
-        float relojRetarget;
+        internal float relojRetarget;
 
-        public float PuntajeDeObjetivo(Soldier s)
-        {
-            if (s == null || self == null) return float.MaxValue;
-            var pos = self.transform.position;
-            float dist = Vector3.Distance(pos, s.transform.position);
-            bool linea = TieneLineaDeTiro(s);
-            float p = dist;
-            if (!linea) p += 12f;
-            if (s.Id == ultimoAtacanteId && Time.time - tiempoUltimoAtaque < 4f) p -= 10f;
-            if (s.Health != null && s.Health.MaxHealth > 0 && s.Health.Current < s.Health.MaxHealth * 0.4f) p -= 3f;
-            if (s == target) p -= 5f;
-            return p;
-        }
 
-        bool EnElCono(Soldier s)
-        {
-            var d = s.transform.position - self.transform.position;
-            d.y = 0f;
-            if (d.sqrMagnitude < 0.0001f) return true;
-            return Vector3.Angle(self.transform.forward, d) <= SemiconoDeVision;
-        }
 
-        Soldier MejorObjetivoVisible()
-        {
-            float vision = EffectiveVisionRange * SP.Efectos.InfluenciaDeCampo.VisionEfectiva;
-            // D6: a quien esta bajo una bengala o un reflector se lo ve un 40% mas lejos.
-            float extraPorLuz = SP.Efectos.InfluenciaDeCampo.Hay(SP.Efectos.TipoDeInfluencia.Luz) ? SP.Efectos.InfluenciaDeCampo.FactorDeDeteccionConLuz : 1f;
-            var equipo = self.Team;
-            // BUG REAL ("perdes porque murio el rehen sin haber hecho nada raro"): el civil (Role ==
-            // Civilian) es un no-combatiente Pasivo -- no ve enemigos ni devuelve fuego (ver
-            // Pasivo mas arriba) -- pero antes de este chequeo SI calificaba como blanco valido para
-            // cualquier enemigo que lo viera, igual que un soldado mas. Como queda visible desde el
-            // arranque de la mision (SpawnCivilOculto en MisionDirector.Start), bastaba que un
-            // enemigo de patrulla le tuviera linea de vision en cualquier momento de Infiltrar o
-            // Resistir para matarlo sin que el jugador pudiera hacer nada -- y TickRescatar/
-            // TickEscapar pierden la mision apenas Civil.Health.IsAlive da false. Un rehen indefenso
-            // no deberia ser un objetivo militar prioritario: se lo excluye del sensado de enemigos.
-            SpatialGrid.QueryInRange(self.transform.position, vision * AlcanceExtendido * extraPorLuz, candidatos,
-                s => s.Health != null && s.Health.IsAlive && s.Team != equipo && s.Role != RoleType.Civilian);
 
-            Soldier mejor = null;
-            float mejorPuntaje = float.MaxValue;
-            for (int i = 0; i < candidatos.Count; i++)
-            {
-                var s = candidatos[i];
-                if (Ignorando(s)) continue;   // descartado por inalcanzable (ver VigilarInalcanzable)
-                // Un enemigo INACTIVO (oculto o apagado) no se puede ni ver ni alcanzar: los aliados lo elegian igual, entraban en Attack,
-                // volvian a Patrol y lo re-sensaban en bucle, quedando clavados lejos del lider (bug "aliados que no avanzan").
-                if (!s.gameObject.activeInHierarchy) continue;   // el soldado montado esta inactivo: al tanque lo ataca TickAtaqueAVehiculo, no se lo "ve" en el punto donde subio
-                float dist = Vector3.Distance(self.transform.position, s.transform.position);
-                // De noche un enemigo ve a distancia completa solo a quien esta iluminado (ver IluminacionTactica).
-                bool alumbrado = extraPorLuz > 1f && SP.Efectos.InfluenciaDeCampo.Consultar(SP.Efectos.TipoDeInfluencia.Luz, s.transform.position);
-                if (extraPorLuz > 1f && !alumbrado && dist > vision * AlcanceExtendido) continue;
-                // El fuego tambien ilumina: quien esta junto a el no se beneficia de la oscuridad.
-                if (Bandos.ComoRival(equipo) && !alumbrado && !SP.Efectos.InfluenciaDeCampo.Consultar(SP.Efectos.TipoDeInfluencia.Fuego, s.transform.position)
-                    && dist > IluminacionTactica.VisionContra(s.transform.position, vision)) continue;
-                // Vegetacion alta y crater: agachado adentro cuesta mas verlo (salvo que acabe de disparar o este encima).
-                if (!alumbrado && dist > 2.5f) { float oculto = OcultacionDe(s); if (oculto < 1f && dist > vision * oculto) continue; }
-                if (dist > (alumbrado ? vision * extraPorLuz : vision))
-                {
-                    // Vision extendida: cono + linea de tiro.
-                    if (!EnElCono(s) || !TieneLineaDeTiro(s)) continue;
-                }
-                else if (dist > 2.5f && !VeFisicamente(s)) continue;   // bug #145: "me ven a traves de obstaculos": sin pared en el medio, si no, no se lo detecta
-                float p = PuntajeDeObjetivo(s);
-                if (p < mejorPuntaje) { mejorPuntaje = p; mejor = s; }
-            }
-            return mejor;
-        }
-
-        // En pleno combate: cada 0.5 s se revisa si aparecio un blanco
-        // claramente mejor que el actual (una orden de atacar explicita no se
-        // cambia).
-        void TickRetarget(float dt)
-        {
-            if (orderIsAttack || target == null) return;
-            if (State != AiState.Chase && State != AiState.Attack) return;
-            relojRetarget += dt;
-            if (relojRetarget < 0.5f) return;
-            relojRetarget = 0f;
-
-            var mejor = MejorObjetivoVisible();
-            if (mejor == null || mejor == target) return;
-            if (PuntajeDeObjetivo(mejor) + 4f >= PuntajeDeObjetivo(target)) return;
-            target = mejor;
-            segundosSinLineaDeTiro = 0f;
-        }
     }
 }

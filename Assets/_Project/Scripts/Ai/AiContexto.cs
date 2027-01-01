@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
 using SP.Actors;
@@ -14,6 +15,35 @@ namespace SP.Ai
         private protected readonly AiBrain m;
 
         private protected AiContexto(AiBrain m) { this.m = m; }
+        private protected ref int ultimoRuidoOido => ref m.ultimoRuidoOido;
+        private protected ref float relojDeInvestigacion => ref m.relojDeInvestigacion;
+        private protected ref Vector3 ruidoDestino => ref m.ruidoDestino;
+        private protected ref Vector3 destinoRegresoAPuesto => ref m.destinoRegresoAPuesto;
+        private protected ref bool tieneRegresoAPuesto => ref m.tieneRegresoAPuesto;
+        private protected ref float relojDeRegresoAPuesto => ref m.relojDeRegresoAPuesto;
+        private protected ref Vector3 salidaDelMonte => ref m.salidaDelMonte;
+        private protected ref bool tieneSalidaDelMonte => ref m.tieneSalidaDelMonte;
+        private protected ref float relojSalidaDelMonte => ref m.relojSalidaDelMonte;
+        private protected List<Soldier> candidatos => m.candidatos;
+        private protected ref float relojRetarget => ref m.relojRetarget;
+        private protected float visionRange => m.VisionRange;
+        private protected float arriveThreshold => m.ArriveThreshold;
+        private protected float defensiveLeashRadius => m.DefensiveLeashRadius;
+        private protected int senseIntervalTicks => m.IntervaloDeSensado;
+        private protected ref float segundosSinLineaDeTiro => ref m.segundosSinLineaDeTiro;
+        private protected ref bool agachadoVeAlBlanco => ref m.agachadoVeAlBlanco;
+        private protected ref float relojAgachado => ref m.relojAgachado;
+        private protected ref bool Atrincherado => ref m.Atrincherado;
+        private protected ref CombatStance stance => ref m.stance;
+        private protected ref Vector3 homePosition => ref m.homePosition;
+        private protected ref Soldier sensedTarget => ref m.sensedTarget;
+        private protected ref int tickCount => ref m.tickCount;
+        private protected ref int lastSenseTick => ref m.lastSenseTick;
+        private protected ref bool forceSense => ref m.forceSense;
+        private protected bool AvanzarConRodeo(Vector3 objetivo, float umbral, float dt, ref Vector3 destino, ref bool tieneDestino, ref float reloj) => m.AvanzarConRodeo(objetivo, umbral, dt, ref destino, ref tieneDestino, ref reloj);
+        private protected bool Ignorando(Soldier s) => m.Ignorando(s);
+        private protected bool InvestigandoRuido => m.InvestigandoRuido;
+        private protected bool EnVegetacion => m.EnVegetacion;
 
         private protected ref bool reaccionPendiente => ref m.reaccionPendiente;
         private protected ref int rafagaRestante => ref m.rafagaRestante;

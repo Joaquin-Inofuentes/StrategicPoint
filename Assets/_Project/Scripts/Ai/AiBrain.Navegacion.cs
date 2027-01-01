@@ -61,7 +61,7 @@ namespace SP.Ai
         }
 
         // Los llamadores replanifican cada tanto (formacion, seguir, patrulla); el agent solo recalcula si el destino cambio de verdad.
-        bool AvanzarConRodeo(Vector3 objetivo, float umbral, float dt, ref Vector3 destino, ref bool tieneDestino, ref float reloj)
+        internal bool AvanzarConRodeo(Vector3 objetivo, float umbral, float dt, ref Vector3 destino, ref bool tieneDestino, ref float reloj)
         {
             destino = objetivo;
             tieneDestino = true;
@@ -71,9 +71,9 @@ namespace SP.Ai
         void RodearHasta(Vector3 objetivo, float dt) => AdvanceTo(objetivo, DistanciaDeContacto, dt);
         void SeguirHasta(Vector3 objetivo, float umbral, float dt) => AdvanceTo(objetivo, umbral, dt);
 
-        Vector3 destinoRodeo, destinoSeguimiento, destinoPatrulla, destinoRegresoAPuesto;
-        bool tieneRodeo, tieneSeguimiento, tienePatrulla, tieneRegresoAPuesto;
-        float relojDeRodeo, relojDeSeguimiento, relojDePatrulla, relojDeRegresoAPuesto;
+        internal Vector3 destinoRodeo, destinoSeguimiento, destinoPatrulla, destinoRegresoAPuesto;
+        internal bool tieneRodeo, tieneSeguimiento, tienePatrulla, tieneRegresoAPuesto;
+        internal float relojDeRodeo, relojDeSeguimiento, relojDePatrulla, relojDeRegresoAPuesto;
 
         // --- Cobertura ---
         public const float RadioDeBusquedaDeCobertura = 25f;

@@ -8,8 +8,15 @@ namespace SP.Ai
         internal readonly AiCoberturaBusqueda busqueda;
         internal readonly AiRepliegue repliegue;
 
+        internal readonly AiVista vista;
+        internal readonly AiBlancos blancos;
+        internal readonly AiTerreno terreno;
+
         internal AiPartes(AiBrain m)
         {
+            vista = new AiVista(m);
+            blancos = new AiBlancos(m, vista);
+            terreno = new AiTerreno(m);
             ciclo = new AiCoberturaCiclo(m);
             puesto = new AiCoberturaPuesto(m, ciclo);
             busqueda = new AiCoberturaBusqueda(m, puesto);

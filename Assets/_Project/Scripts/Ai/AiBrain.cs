@@ -28,10 +28,12 @@ namespace SP.Ai
     public partial class AiBrain : MonoBehaviour
     {
         [SerializeField] float visionRange = 10f;
+        internal float VisionRange => visionRange;
         [SerializeField] float attackRange = 6f;
         [SerializeField] float alertRadius = 30f;
         public const float RadioDeOidoEnemigo = 48f;   // bug #235
         [SerializeField] float arriveThreshold = 0.6f;
+        internal float ArriveThreshold => arriveThreshold;
 
         // Tolerancia de apuntado antes de disparar en Attack (ver el gate
         // en el case Attack de Tick()): mas floja que los 4 grados del
@@ -46,16 +48,18 @@ namespace SP.Ai
         // consulta (StanceAllowsPursuit sale por el return de arriba).
         [SerializeField] float defensiveVisionMultiplier = 0.6f;
         [SerializeField] float defensiveLeashRadius = 8f;
+        internal float DefensiveLeashRadius => defensiveLeashRadius;
 
         // Item 224: cada cuantos ticks se rehace la consulta de sensado.
         // Con 1 el codigo queda literalmente en el comportamiento previo
         // (una consulta por tick); con 2 o 3 se reparte la carga.
         [SerializeField] int senseIntervalTicks = 3;
+        internal int IntervaloDeSensado => senseIntervalTicks;
 
         // Tarea 2: tiempo maximo que persigue/ataca sin linea de tiro antes de
         // abandonar el target y volver a su patrulla u orden previa.
         [SerializeField] float tiempoMaximoSinVisibilidad = 5f;
-        float segundosSinLineaDeTiro;
+        internal float segundosSinLineaDeTiro;
 
         // WP4 (#080): histeresis de Attack. No sale a Chase hasta pasar este tiempo SIN linea de tiro, y no reinicia la reaccion si vuelve
         // al mismo blanco antes de ReinicioDeReaccionSegundos.
@@ -65,7 +69,7 @@ namespace SP.Ai
         public const float HisteresisDeAlcance = 1.08f;
         float sinLineaEnAttack, tSalidaDeAttack = -99f;
         int ultimoBlancoAttackId = -1;
-        float relojAgachado; bool agachadoVeAlBlanco = true;
+        internal float relojAgachado; internal bool agachadoVeAlBlanco = true;
 
         // El NavMeshAgent es SOLO el planificador de ruta: updatePosition y
         // updateRotation quedan apagados y quien mueve el transform sigue
@@ -136,19 +140,19 @@ namespace SP.Ai
         // el prefab podria arrancar a un soldado en algo que no sea Libre
         // sin que nadie lo haya pedido. El default del campo es el default
         // del enum, asi que cualquier soldado nace en Libre.
-        CombatStance stance = CombatStance.Libre;
+        internal CombatStance stance = CombatStance.Libre;
 
         // "Puesto" de la postura Defensiva: el punto del que no se aleja.
         // Se fija al nacer y se re-ancla cuando le ponen Defensiva, porque
         // el origen que importa es donde estaba parado cuando le dieron la
         // orden, no donde spawneo diez minutos antes.
-        Vector3 homePosition;
+        internal Vector3 homePosition;
 
         // --- Cache del sensado repartido en el tiempo (item 224) ---
-        Soldier sensedTarget;   // ultimo resultado de la consulta
-        int tickCount;          // ticks simulados por ESTE cerebro
-        int lastSenseTick;      // tick en que se calculo sensedTarget
-        bool forceSense = true; // primer tick: sensar si o si
+        internal Soldier sensedTarget;   // ultimo resultado de la consulta
+        internal int tickCount;          // ticks simulados por ESTE cerebro
+        internal int lastSenseTick;      // tick en que se calculo sensedTarget
+        internal bool forceSense = true; // primer tick: sensar si o si
 
         // [SerializeField] NO es decorativo aca: la ruta se asigna por
         // codigo al construir la escena (HeadlessTestRunner.SetPatrolRoute)
