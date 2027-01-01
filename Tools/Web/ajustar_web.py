@@ -24,6 +24,7 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
 #caja{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #marco{position:relative;width:min(100vw,177.78vh);height:min(100vh,56.25vw)}
 @media (pointer:coarse){#marco{width:100vw;height:100vh;height:100dvh}}
+#marco:is(:fullscreen *){width:100vw;height:100vh}
 #unity-canvas{display:block;width:100%;height:100%;background:#0b0e16;outline:none}
 #carga{position:fixed;inset:0;z-index:2;background:#0b0e16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;user-select:none;touch-action:none;cursor:pointer;transition:opacity .5s}
 #ring{width:min(94vw,640px,92vh);height:auto;aspect-ratio:16/9}
@@ -149,6 +150,19 @@ function fallo(detalle) {
   d.children[2].onclick = () => location.reload();
   document.body.appendChild(d); console.error("fallo: " + detalle);
 }
+// Pantalla completa de TODA la pagina (la pide el juego o el boton). El navegador solo la da dentro de un gesto: si no hay, queda para el proximo.
+let completaPendiente = false;
+window.SP_pantallaCompleta = si => {
+  const raiz = document.documentElement;
+  completaPendiente = false;
+  if (!si) { if (document.fullscreenElement) document.exitFullscreen(); return; }
+  if (document.fullscreenElement || !raiz.requestFullscreen) return;
+  if (navigator.userActivation && !navigator.userActivation.isActive) { completaPendiente = true; return; }
+  raiz.requestFullscreen({ navigationUI: "hide" }).then(() => {
+    if (matchMedia("(pointer: coarse)").matches && screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
+  }).catch(() => { completaPendiente = true; });
+};
+for (const gesto of ["pointerup", "keydown"]) window.addEventListener(gesto, () => { if (completaPendiente) SP_pantallaCompleta(true); }, true);
 // Unity rehace sus texturas de pantalla cada vez que cambia el lienzo; dos cambios seguidos (barra del navegador + pantalla completa) a veces
 // lo dejan dibujando sobre una textura borrada: imagen oscura o blanca. Se le informa el tamaño nuevo recien cuando lleva un rato quieto.
 (() => {
@@ -177,10 +191,11 @@ createUnityInstance(canvas, {
   boxeo.terminar();
   const b = document.getElementById("completa");
   b.style.display = "block";
-  b.onclick = () => { juego.SetFullscreen(1); canvas.focus(); };
+  b.onclick = () => { SP_pantallaCompleta(true); canvas.focus(); };
   protegerSalida();
   // Mientras se juega (mouse capturado) no se puede tocar el boton: se esconde para no tapar nada.
-  document.addEventListener("pointerlockchange", () => { b.style.display = document.pointerLockElement ? "none" : "block"; });
+  const mostrar = () => { b.style.display = document.pointerLockElement || document.fullscreenElement ? "none" : "block"; };
+  document.addEventListener("pointerlockchange", mostrar); document.addEventListener("fullscreenchange", mostrar); mostrar();
   canvas.focus();
 }).catch(m => { boxeo.terminar(); fallo(String(m)); });
 </script>

@@ -38,12 +38,12 @@ namespace SP.Presentation
 
         public void Refrescar(bool pausaALaVista)
         {
-            bool ver = pausaALaVista && !Screen.fullScreen;
+            bool ver = pausaALaVista && !SP.Core.PantallaCompleta.Activa;
             if (gameObject.activeSelf != ver) gameObject.SetActive(ver);
         }
 
         public void OnPointerDown(PointerEventData e) => Pedir();
 
-        static void Pedir() => Screen.fullScreen = true;
+        static void Pedir() => SP.Core.PantallaCompleta.Pedir();
     }
 }

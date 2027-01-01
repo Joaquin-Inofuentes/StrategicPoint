@@ -70,7 +70,7 @@ namespace SP.UI
                 PlayerPrefs.SetInt(PrefCompleta, 1);
                 PlayerPrefs.DeleteKey(PrefRes);
                 PlayerPrefs.Save();
-                Screen.SetResolution(Display.main.systemWidth, Display.main.systemHeight, FullScreenMode.FullScreenWindow);
+                SP.Core.PantallaCompleta.Poner(Display.main.systemWidth, Display.main.systemHeight, true);
                 return;
             }
             if (PlayerPrefs.HasKey(PrefRes) || PlayerPrefs.HasKey(PrefCompleta)) AplicarPantalla();
@@ -79,7 +79,7 @@ namespace SP.UI
         static void AlCargarEscena(UnityEngine.SceneManagement.Scene e, UnityEngine.SceneManagement.LoadSceneMode m) { if (!Mathf.Approximately(Escala, 1f)) AplicarEscala(); }
 
         // ---- Pantalla
-        public static bool PantallaCompleta => PlayerPrefs.HasKey(PrefCompleta) ? PlayerPrefs.GetInt(PrefCompleta) == 1 : Screen.fullScreen;
+        public static bool PantallaCompleta => PlayerPrefs.HasKey(PrefCompleta) ? PlayerPrefs.GetInt(PrefCompleta) == 1 : SP.Core.PantallaCompleta.Activa;
 
         public static List<Resolution> Resoluciones()
         {
@@ -113,7 +113,7 @@ namespace SP.UI
             var l = Resoluciones();
             var r = l[Mathf.Clamp(IndiceResolucion(), 0, l.Count - 1)];
             if (Application.isEditor) return;
-            Screen.SetResolution(r.width, r.height, PantallaCompleta ? FullScreenMode.FullScreenWindow : FullScreenMode.Windowed);
+            SP.Core.PantallaCompleta.Poner(r.width, r.height, PantallaCompleta);
         }
 
         // ---- Accesibilidad
