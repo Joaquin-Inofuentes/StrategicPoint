@@ -478,7 +478,7 @@ namespace SP.Dominio
                 var marca = Imagen(f.Fondo.rectTransform, "Marca", Color.white, false);
                 f.Marca = marca.rectTransform;
                 Ubicar(f.Marca, new Vector2(0.5f, 1f), new Vector2(0f, -5f), new Vector2(8f, 8f), new Vector2(0.5f, 0.5f));   // dentro de la ficha (COH-DOM-18)
-                var tecla = Texto(f.Fondo.rectTransform, TeclaDeBandera(i), 9, new Vector2(0f, 1f), new Vector2(1f, -1f), new Vector2(18f, 11f));
+                var tecla = Texto(f.Fondo.rectTransform, SP.Core.EscalaDeUi.Tactil ? "" : TeclaDeBandera(i), 9, new Vector2(0f, 1f), new Vector2(1f, -1f), new Vector2(18f, 11f));
                 tecla.alignment = TextAnchor.UpperLeft;
                 f.Relleno = Imagen(f.Fondo.rectTransform, "Progreso", PaletaDeCampo.Objetivo, false);
                 Ubicar(f.Relleno.rectTransform, Vector2.zero, Vector2.zero, new Vector2(0f, 6f), Vector2.zero);

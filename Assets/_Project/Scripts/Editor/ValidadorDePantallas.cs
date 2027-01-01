@@ -106,7 +106,8 @@ namespace SP.EditorTools
                     var g = b.targetGraphic;
                     var r = EnPantalla(g.rectTransform, g.rectTransform.rect, camara);
                     if (Tapado(r, o, g.transform, tapas)) continue;
-                    var pad = g.raycastPadding * g.canvas.rootCanvas.scaleFactor;
+                    float k = Mathf.Abs(g.rectTransform.lossyScale.x / Mathf.Max(0.0001f, g.canvas.rootCanvas.transform.lossyScale.x));
+                    var pad = g.raycastPadding * (k * g.canvas.rootCanvas.scaleFactor);
                     float w = r.width - pad.x - pad.z, h = r.height - pad.y - pad.w;
                     if (w < dedo - 1f || h < dedo - 1f) fallas.Add(new Falla { Tipo = "boton", Ruta = ruta, Detalle = $"{w:0}x{h:0} px < {dedo:0} (margen {pad.x:0},{pad.y:0})" });
                 }

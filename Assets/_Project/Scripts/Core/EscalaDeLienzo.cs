@@ -107,7 +107,9 @@ namespace SP.Core
                 var g = b.targetGraphic;
                 if (g == null) continue;
                 var r = g.rectTransform.rect;
-                float dx = Mathf.Max(0f, (min - r.width) * 0.5f), dy = Mathf.Max(0f, (min - r.height) * 0.5f);
+                // El margen va en unidades del boton: si un padre lo agranda o achica (zoom de un panel), se descuenta.
+                float k = Mathf.Max(0.05f, Mathf.Abs(g.rectTransform.lossyScale.x / Mathf.Max(0.0001f, lienzo.transform.lossyScale.x)));
+                float dx = Mathf.Max(0f, (min / k - r.width) * 0.5f), dy = Mathf.Max(0f, (min / k - r.height) * 0.5f);
                 g.raycastPadding = new Vector4(-dx, -dy, -dx, -dy);
             }
         }

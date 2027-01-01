@@ -260,6 +260,7 @@ namespace SP.EditorTools
                 pausa.OnRebindBackClicked();
                 pausa.OnControlsBackClicked();
             }
+            yield return Segundos(0.5f);   // que termine de cerrarse antes de la foto siguiente
             m.MostrarNiveles();
             yield return Foto("niveles_1");
             m.MostrarPaginaDeNiveles(1);
