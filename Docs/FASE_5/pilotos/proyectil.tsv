@@ -1,0 +1,33 @@
+# Plan de division de Projectile. Lo lee Tools/Fase5/mover.py (numeros de linea del commit "base").
+# nombre	origen	desde	hasta	destino	sustituciones
+base	2a633b72
+configure	Assets/_Project/Scripts/Combat/Projectile.cs	133	193	Assets/_Project/Scripts/Combat/ProjectileVuelo.cs	public void Configure=>internal void Configure;;SP.Presentation.=>
+estilo	Assets/_Project/Scripts/Combat/Projectile.cs	201	211	Assets/_Project/Scripts/Combat/ProjectileTrazadora.cs	public void PonerEstilo=>internal void PonerEstilo
+halo	Assets/_Project/Scripts/Combat/Projectile.cs	219	234	Assets/_Project/Scripts/Combat/ProjectileTrazadora.cs	void ConfigurarHalo=>internal void ConfigurarHalo;;SP.Presentation.=>
+lateupdate	Assets/_Project/Scripts/Combat/Projectile.cs	236	242	Assets/_Project/Scripts/Combat/ProjectileTrazadora.cs	void LateUpdate=>internal void LateUpdate
+distancia-visible	Assets/_Project/Scripts/Combat/Projectile.cs	246	248	Assets/_Project/Scripts/Combat/ProjectileTrazadora.cs
+ocultar	Assets/_Project/Scripts/Combat/Projectile.cs	251	279	Assets/_Project/Scripts/Combat/ProjectileTrazadora.cs	void OcultarSiPegadaALaCamara=>internal void OcultarSiPegadaALaCamara
+material	Assets/_Project/Scripts/Combat/Projectile.cs	291	307	Assets/_Project/Scripts/Combat/ProjectileTrazadora.cs	void AsegurarMaterial=>internal void AsegurarMaterial;;SP.Presentation.=>
+tick	Assets/_Project/Scripts/Combat/Projectile.cs	340	496	Assets/_Project/Scripts/Combat/ProjectileVuelo.cs	public void Tick=>internal void Tick
+buffer-barrido	Assets/_Project/Scripts/Combat/Projectile.cs	498	500	Assets/_Project/Scripts/Combat/ProjectileMundo.cs
+choque	Assets/_Project/Scripts/Combat/Projectile.cs	516	672	Assets/_Project/Scripts/Combat/ProjectileMundo.cs	bool BuscarChoqueDelMundo(Vector3 desde, out=>internal bool BuscarChoqueDelMundo(Vector3 desde, out;;bool CobrarChoqueDelMundo(Vector3 puntoReal=>internal bool CobrarChoqueDelMundo(Vector3 puntoReal;;SP.Presentation.=>
+sfx-impacto	Assets/_Project/Scripts/Combat/Projectile.cs	674	712	Assets/_Project/Scripts/Combat/ProjectileMundo.cs	static void PlayImpactSfx=>internal static void PlayImpactSfx
+silbido-medidas	Assets/_Project/Scripts/Combat/Projectile.cs	714	729	Assets/_Project/Scripts/Combat/ProjectileSoldados.cs
+supresion-buffer	Assets/_Project/Scripts/Combat/Projectile.cs	733	733	Assets/_Project/Scripts/Combat/ProjectileSoldados.cs
+silbido	Assets/_Project/Scripts/Combat/Projectile.cs	735	803	Assets/_Project/Scripts/Combat/ProjectileSoldados.cs	void SuprimirCercanos=>internal void SuprimirCercanos;;void TryPlayNearMissWhizz=>internal void TryPlayNearMissWhizz;;SP.Presentation.=>
+cobertura	Assets/_Project/Scripts/Combat/Projectile.cs	805	877	Assets/_Project/Scripts/Combat/ProjectileExplosion.cs	static int DanoAPropio=>internal static int DanoAPropio;;SP.Presentation.=>
+sangre	Assets/_Project/Scripts/Combat/Projectile.cs	879	918	Assets/_Project/Scripts/Combat/ProjectileSoldados.cs	static void EfectoDeHeadshotMortal=>internal static void EfectoDeHeadshotMortal;;SP.Presentation.=>
+buffers-explosion	Assets/_Project/Scripts/Combat/Projectile.cs	938	939	Assets/_Project/Scripts/Combat/ProjectileExplosion.cs	SP.Presentation.=>
+obstaculos	Assets/_Project/Scripts/Combat/Projectile.cs	946	972	Assets/_Project/Scripts/Combat/ProjectileExplosion.cs	SP.Presentation.Luminaria=>Luminaria;;SP.Presentation.ObstacleMarker=>ObstacleMarker
+granada-lista	Assets/_Project/Scripts/Combat/Projectile.cs	977	977	Assets/_Project/Scripts/Combat/ProjectileExplosion.cs	SP.Presentation.=>
+granada	Assets/_Project/Scripts/Combat/Projectile.cs	978	1004	Assets/_Project/Scripts/Combat/ProjectileExplosion.cs	public static void=>internal static void;;SP.Presentation.=>
+explosion	Assets/_Project/Scripts/Combat/Projectile.cs	1007	1117	Assets/_Project/Scripts/Combat/ProjectileExplosion.cs	public static void ExplodeAt=>internal static void ExplodeAt;;SP.Presentation.=>
+marcas-explosion	Assets/_Project/Scripts/Combat/Projectile.cs	1118	1118	Assets/_Project/Scripts/Combat/ProjectileExplosion.cs
+marcas-fx	Assets/_Project/Scripts/Combat/Projectile.cs	1119	1119	Assets/_Project/Scripts/Combat/ProjectileEfectosExplosion.cs
+cola	Assets/_Project/Scripts/Combat/Projectile.cs	1124	1126	Assets/_Project/Scripts/Combat/ProjectileEfectosExplosion.cs	struct EfectoPendiente=>internal struct EfectoPendiente;;static readonly Queue=>internal static readonly Queue;;static int frameDeEfectos=>internal static int frameDeEfectos
+bombear	Assets/_Project/Scripts/Combat/Projectile.cs	1134	1144	Assets/_Project/Scripts/Combat/ProjectileEfectosExplosion.cs	public static void=>internal static void
+efectos	Assets/_Project/Scripts/Combat/Projectile.cs	1146	1193	Assets/_Project/Scripts/Combat/ProjectileEfectosExplosion.cs	static void EfectosDeExplosion=>internal static void EfectosDeExplosion;;SP.Presentation.=>
+buscar	Assets/_Project/Scripts/Combat/Projectile.cs	1195	1222	Assets/_Project/Scripts/Combat/ProjectileSoldados.cs	SP.Actors.Soldier BuscarBlancoEnElTramo=>internal SP.Actors.Soldier BuscarBlancoEnElTramo
+medidas	Assets/_Project/Scripts/Combat/Projectile.cs	1226	1227	Assets/_Project/Scripts/Combat/ProjectileSoldados.cs
+anunciar	Assets/_Project/Scripts/Combat/Projectile.cs	1264	1273	Assets/_Project/Scripts/Combat/ProjectileSoldados.cs	static void AnunciarHeadshot=>internal static void AnunciarHeadshot;;SP.Presentation.=>
+cuerpo	Assets/_Project/Scripts/Combat/Projectile.cs	1275	1329	Assets/_Project/Scripts/Combat/ProjectileSoldados.cs	public static bool CruzaElCuerpo=>internal static bool CruzaElCuerpo

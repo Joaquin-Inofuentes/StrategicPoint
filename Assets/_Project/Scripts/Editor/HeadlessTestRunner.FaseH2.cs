@@ -17,7 +17,7 @@ namespace SP.EditorTools
             int barridos = Regex.Matches(om, @"FindObjectsByType<Renderer>").Count;
             Check($"H2: un derrumbe no recorre toda la escena de renderers (solo la ruta legacy del check la usa: {barridos} aparicion/es, max 1)", om.Length > 0 && barridos <= 1 && om.Contains("IndiceDeAdornos.Candidatos"));
             Check("H2: la comprobacion de apoyo no asigna arreglos por llamada (OverlapBoxNonAlloc)", om.Contains("Physics.OverlapBoxNonAlloc(centro, mitad, bufferApoyo") && !om.Contains("foreach (var c in Physics.OverlapBox("));
-            string pr = FuenteH1("Combat/Projectile.cs");
+            string pr = FuenteH1("Combat/ProjectileExplosion.cs");
             Check("H2: la explosion de area no llena su buffer con los trozos en vuelo (mascara sin la capa de fragmentos)", Regex.IsMatch(pr, @"OverlapSphereNonAlloc\(point, radius, bufferExplosion, ~\(1 << SP\.Presentation\.Fragmentador\.LayerSinRayos\)"));
             string fr = FuenteH1("Presentation/Fragmentador.cs");
             Check("H2: EsAdjunto no compara strings por nodo (sin t.name en el camino de rotura)", fr.Length > 0 && !Regex.IsMatch(fr, @"if \(t\.name == ""Adjuntos""\)"));

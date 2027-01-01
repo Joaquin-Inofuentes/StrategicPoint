@@ -1,0 +1,7 @@
+# Reenvios por parte (mover.py --acoplamiento). No cuenta el estado compartido ni los miembros de Contexto.
+parte	reenvios	destinos	detalle
+Vuelo	11	3	Mundo: BuscarChoqueDelMundo CobrarChoqueDelMundo PlayImpactSfx; Soldados: SuprimirCercanos TryPlayNearMissWhizz EfectoDeHeadshotMortal BuscarBlancoEnElTramo AnunciarHeadshot; Trazadora: ConfigurarHalo OcultarSiPegadaALaCamara AsegurarMaterial
+Mundo	1	1	Explosion: DanoAPropio
+Soldados	0	0	
+Trazadora	0	0	
+total	12		
