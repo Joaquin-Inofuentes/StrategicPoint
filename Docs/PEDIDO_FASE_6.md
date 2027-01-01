@@ -15,3 +15,7 @@ Empieza cuando termine de aplicarse la fase 5.
 7. Rendimiento cuidado en móvil.
 
 Nota: aquí solo se puede emular el móvil en Chromium (táctil y tamaño de pantalla); la fluidez en el celular real la prueba el usuario.
+
+## Orden decidido por el usuario (1/1)
+1. Cimientos de la fase 5 y música. 2. Fase 6 (móvil) y publicar. 3. Apenas esté publicado, lo pesado de la fase 5 (bus, gigantes, resto del plan) sin esperar al 4/1.
+Esto reemplaza la espera al 4/1 de Docs/PLAN_FASE_5_FABLE.md. El resto del plan sigue igual (tandas cortas, cada una unida y publicable).
