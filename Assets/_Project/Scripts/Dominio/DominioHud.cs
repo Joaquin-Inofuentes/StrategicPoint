@@ -585,7 +585,7 @@ namespace SP.Dominio
         string TeclaDeBandera(int i)
         {
             var teclas = mando != null ? mando.TeclasDeBandera : null;
-            return teclas != null && i < teclas.Length ? teclas[i].ToString() : "";
+            return teclas != null && i < teclas.Length && !SP.Player.PerfilesEnPantalla.EsTactil ? teclas[i].ToString() : "";
         }
 
         static void Ubicar(RectTransform rt, Vector2 ancla, Vector2 posicion, Vector2 tamano, Vector2 pivote)

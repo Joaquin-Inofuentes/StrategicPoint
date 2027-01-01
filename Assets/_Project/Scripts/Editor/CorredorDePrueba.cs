@@ -31,6 +31,15 @@ namespace SP.EditorTools
             EditorApplication.isPlaying = true;
         }
 
+        // Antes de que la escena arme su interfaz: ya es un celular (los textos que se escriben una sola vez salen tactiles).
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void ComoCelular()
+        {
+            if (SessionState.GetString(Clave, "") == "") return;
+            MandoTactilVista.Forzar = true;
+            SP.Core.EscalaDeUi.TactilDePrueba = true;
+        }
+
         [InitializeOnLoadMethod]
         static void Enganchar()
         {

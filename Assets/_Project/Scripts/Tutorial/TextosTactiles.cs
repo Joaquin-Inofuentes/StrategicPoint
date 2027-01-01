@@ -20,7 +20,9 @@ namespace SP.Tutorial
             string mejor = null, valor = null;
             foreach (var f in Tabla)
                 if ((mejor == null || f.Key.Length > mejor.Length) && texto.StartsWith(f.Key, StringComparison.Ordinal)) { mejor = f.Key; valor = f.Value; }
-            return valor ?? texto;
+            if (valor != null) return valor;
+            for (int i = 0; i < Reglas.Length; i += 2) texto = texto.Replace(Reglas[i], Reglas[i + 1]);
+            return texto;
         }
 
         public static string Cabecera(int indice, int total) => Activo ? $"{indice + 1} / {total}" : $"{indice + 1} / {total}   ·   [F8] SALTAR";
@@ -31,9 +33,71 @@ namespace SP.Tutorial
             bool dedo = Activo;
             if (!dedo) k *= 1.2f;
             var ancla = new UnityEngine.Vector2(dedo ? 0f : 1f, 1f);
-            if (panel.pivot != ancla) { panel.anchorMin = panel.anchorMax = panel.pivot = ancla; panel.anchoredPosition = dedo ? new UnityEngine.Vector2(200f, -6f) : enComputadora; }
+            if (panel.pivot != ancla) { panel.anchorMin = panel.anchorMax = panel.pivot = ancla; panel.anchoredPosition = dedo ? new UnityEngine.Vector2(200f, -112f) : enComputadora; }
             panel.localScale = new UnityEngine.Vector3(k, k, 1f);
         }
+
+        // El resto del tutorial completo: pares "dice con teclado" -> "dice con el dedo", aplicados en orden.
+        static readonly string[] Reglas =
+        {
+            "SHIFT + CLIC DERECHO sobre un aliado", "ELEGIR sobre un aliado",
+            "mantené SHIFT y hacé CLIC DERECHO sobre él", "tocá ELEGIR",
+            "hacé CLIC DERECHO en el SUELO", "apuntá al SUELO y tocá ENVIAR",
+            "CLIC DERECHO en el suelo", "ENVIAR al suelo",
+            "Apuntá al piso (no a una pared) y clic derecho.", "Apuntá al piso, no a una pared, y tocá ENVIAR.",
+            "Girá el mouse", "Deslizá el dedo",
+            "Arrastrá un recuadro con el CLIC IZQUIERDO alrededor de tus 2 aliados (columnas celestes), o G+A.", "Mantené SELECCIONAR y con otro dedo arrastrá un cuadro sobre tus 2 aliados.",
+            " Rueda del mouse: zoom hacia donde apuntás con el cursor.", " Dos dedos: zoom.",
+            "Mantené el clic izquierdo y arrastrá un recuadro que los incluya a los dos.", "Mantené SELECCIONAR y arrastrá otro dedo sobre los dos.",
+            "Clic DERECHO sobre el CÍRCULO VERDE", "Tocá el CÍRCULO VERDE", " (Rueda del mouse: zoom hacia el cursor.)", "",
+            "Apuntá al círculo verde y clic derecho.", "Tocá el círculo verde.",
+            "Hacé un CLIC IZQUIERDO en la pantalla: el mouse vuelve a controlar la cámara.", "Ya podés girar la cámara deslizando el dedo.",
+            "Clic izquierdo: el mouse vuelve a la cámara", "La cámara vuelve a tu dedo", "Hace falta un clic para capturar el mouse otra vez.", "No hace falta tocar nada más.",
+            "Mantené SHIFT y caminá adelante (W)", "Empujá el stick a fondo hacia adelante",
+            "Mantené SHIFT mientras caminás hacia adelante con W:", "Empujá el stick hasta el borde hacia adelante:",
+            "SHIFT izquierdo y W a la vez.", "El stick bien arriba, hasta el borde.", "Soltá SHIFT: volvés a caminar", "Aflojá el stick: volvés a caminar",
+            "Soltá SHIFT: volvés al paso normal.", "Aflojá el stick: volvés al paso normal.", "Dejá de apretar SHIFT sin dejar de caminar.", "Seguí empujando, pero menos.",
+            "Mantené X: te agachás", "AGACHAR: te agachás", "Mantené apretada la tecla X:", "Tocá AGACHAR:",
+            "Está abajo a la izquierda del teclado, al lado de la C.", "Está a la izquierda, arriba del stick.",
+            "Soltá X", "Tocá AGACHAR otra vez", "Soltá la tecla X", "Tocá AGACHAR otra vez", "Dejá de apretar X", "Tocá AGACHAR de nuevo",
+            "ESPACIO: saltás", "SALTO: saltás", "Apretá la barra ESPACIADORA:", "Tocá SALTO:", "Barra espaciadora.", "Botón SALTO.",
+            "Mantené el CLIC DERECHO: apuntás", "MIRA: apuntás", "Mantené apretado el CLIC DERECHO:", "Tocá el botón MIRA:",
+            "Mantené el botón derecho del mouse apretado (no lo sueltes todavía).", "Tocá MIRA una vez: queda puesta.",
+            "Seguí manteniendo el clic derecho un segundo más.", "Dejá la mira puesta un segundo más.",
+            "Sin soltar el clic derecho, dispará con el CLIC IZQUIERDO.", "Con la mira puesta, mantené FUEGO.", "Con el derecho apretado, clic izquierdo para disparar.", "Con la mira puesta, tocá FUEGO.",
+            "Soltá el clic derecho:", "Tocá MIRA otra vez:", "Basta con soltar el botón derecho.", "Basta con tocar MIRA.",
+            "Sin soltar:", "Con la mira puesta:",
+            "1 / 2 / 3 o rueda: cambiás de arma", "ARMA: cambiás de arma", "Cambiá de arma con [1] [2] [3] (o la rueda del mouse).", "Cambiá de arma con el botón ARMA.",
+            "Apretá 2 o 3 (o girá la rueda del mouse).", "Tocá ARMA.", "Dispará y recargá con R", "Dispará y tocá RECARGA", "y apretá [R]", "y tocá RECARGA",
+            "Primero gastá una bala con el clic izquierdo:", "Primero gastá una bala con FUEGO:",
+            "Mantené el CLIC DERECHO con esta arma:", "Tocá MIRA con esta arma:", "Clic derecho mantenido con el arma que acabas de elegir.", "Tocá MIRA con el arma que elegiste.",
+            "F: das un tajo", "CUCHILLO: das un tajo", "Apretá [F]:", "Tocá CUCHILLO:", "Tecla F.", "Botón CUCHILLO.", "[F]", "CUCHILLO",
+            "Mantené G: se dibuja la curva", "Mantené GRANADA: se dibuja la curva", "Mantené apretada la tecla [G]:", "Mantené el botón GRANADA:",
+            "Mantené G sin soltarla.", "No levantes el dedo de GRANADA.", "Soltá G: la lanzás", "Levantá el dedo: la lanzás", "SOLTÁ [G]", "levantá el dedo",
+            " (Clic derecho o Esc: la guardás.)", "", "Soltá la tecla G.", "Levantá el dedo de GRANADA.",
+            "Mantené T: aparecen las coberturas", "Mantené COBERTURAS: aparecen", "Mantené apretada la tecla [T]:", "Mantené el botón COBERTURAS:",
+            " Soltando la tecla se esconden.", " Al levantar el dedo se esconden.", "La tecla T está arriba de la F y la G.", "COBERTURAS está arriba, al lado de la pausa.",
+            "Soltá T: se esconden", "Levantá el dedo: se esconden", "Soltá la tecla [T]:", "Levantá el dedo:", "Dejá de apretar T.", "No toques COBERTURAS.",
+            "TAB: pasa a la vista táctica (RTS)", "VISTA: pasa a la vista táctica", "Presioná [TAB]:", "Tocá VISTA:", "TAB está encima de Bloq Mayús.", "VISTA está arriba, al lado de la pausa.",
+            "TAB: volvés", "VISTA: volvés", "Presioná [TAB] otra vez", "Tocá VISTA otra vez", "TAB alterna", "VISTA alterna",
+            "Mantené Q: se abre el radial de órdenes", "Mantené ÓRDENES: se abre el radial", "Mantené apretada la tecla [Q]:", "Mantené el botón ÓRDENES:",
+            "Mantené Q sin soltarla. Un TOQUE corto de Q", "No levantes el dedo de ÓRDENES. Un toque corto",
+            "Mové el mouse hacia ARRIBA (POSEER), seguí hacia AFUERA hasta POSEER A ESTE y soltá Q", "Arrastrá el dedo hacia ARRIBA (POSEER), seguí hacia AFUERA hasta POSEER A ESTE y levantalo",
+            "Soltá Q", "Levantá el dedo", "soltá Q", "levantá el dedo",
+            "[Q]", "ÓRDENES", "Q → ", "ÓRDENES → ", "mantené Q", "mantené ÓRDENES", "Mantené Q", "Mantené ÓRDENES", "de mantener Q", "de mantener ÓRDENES",
+            "(En este paso [E] está desactivado para que practiques el radial.)", "(En este paso USAR está desactivado para que practiques el radial.)",
+            "[E]", "USAR", "F4: activa el modo dios", "DIOS: activa el modo dios", "Apretá [F4]:", "Tocá DIOS:", "Tecla F4, arriba del teclado.", "El botón DIOS está arriba.",
+            "F4 otra vez", "DIOS otra vez", "Apretá [F4] de nuevo", "Tocá DIOS de nuevo", "Tecla F4.", "Botón DIOS.",
+            "(W A S D)", "con el stick", "Presioná 2: pasás al cañón", "Tocá CAÑÓN: pasás al cañón", "Presioná [2]:", "Tocá CAÑÓN:",
+            "1 conductor · 2 cañón · 3 metralleta · 4 pasajero.", "Arriba tenés MANEJAR, CAÑÓN, METRALLA y PASAJERO.",
+            "Primero apretá [2] para sentarte", "Primero tocá CAÑÓN para sentarte", "[3] la metralleta", "METRALLA: la metralleta", "apretá [3]", "tocá METRALLA",
+            "Soltá y volvé al cañón [2]", "Volvé al CAÑÓN", "y apretá [2]", "y tocá CAÑÓN", "[2]", "CAÑÓN",
+            "Clic derecho: mirás", "MIRA: mirás", "Con el CLIC DERECHO", "Con el botón MIRA", "Soltá el clic derecho", "Tocá MIRA otra vez", "Soltá el botón derecho", "Tocá MIRA otra vez",
+            "Apuntá el cañón con el mouse", "Apuntá el cañón con el dedo", "con el mouse", "con el dedo", "Mové el mouse", "Deslizá el dedo", "Subí y bajá el mouse: la mira sigue tu mano.", "Subí y bajá el dedo: la mira lo sigue.",
+            "Clic izquierdo mantenido.", "Mantené FUEGO.", "Dispará con el CLIC IZQUIERDO", "Dispará con el botón FUEGO", "Dispará el cañón (clic izquierdo)", "Dispará el cañón con FUEGO",
+            "mové el MOUSE", "deslizá el dedo", "Mové el MOUSE", "Deslizá el dedo", "CORRER CON SHIFT", "CORRER CON EL STICK", "[G]", "GRANADA", "[3]", "botón METRALLA",
+            "CLIC IZQUIERDO", "botón FUEGO", "clic izquierdo", "FUEGO", "CLIC DERECHO", "botón MIRA", "clic derecho", "MIRA",
+        };
 
         // Fichas de teclas: "Tab RMB" -> "VISTA TOCÁ".
         public static string Fichas(string fichas)
@@ -58,6 +122,7 @@ namespace SP.Tutorial
         static readonly Dictionary<string, string> Ficha = new Dictionary<string, string>
         {
             { "MOUSE", "ARRASTRÁ" }, { "LMB", "FUEGO" }, { "RMB", "TOCÁ" }, { "W", "STICK" }, { "A", "STICK" }, { "S", "STICK" }, { "D", "STICK" },
+            { "F4", "DIOS" }, { "G", "GRANADA" }, { "X", "AGACHAR" }, { "Shift", "STICK" }, { "1", "ARMA" }, { "3", "METRALLA" },
             { "E", "USAR" }, { "F", "CUCHILLO" }, { "C", "SOLDADO" }, { "R", "RECARGA" }, { "Q", "ÓRDENES" }, { "Tab", "VISTA" },
             { "Espacio", "SALTO" }, { "2", "CAÑÓN" }, { "T", "ÁRBOL" },
         };

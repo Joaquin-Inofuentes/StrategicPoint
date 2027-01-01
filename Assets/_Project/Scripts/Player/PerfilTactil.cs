@@ -20,6 +20,7 @@ namespace SP.Player
         public static BotonDePerfil T(string r, LugarTactil l, Key k) => new BotonDePerfil { Rotulo = r, Lugar = l, Tecla = () => k };
         public static BotonDePerfil A(string r, LugarTactil l, string accion) => new BotonDePerfil { Rotulo = r, Lugar = l, Tecla = () => KeyBindings.Get(accion) };
         public static BotonDePerfil R(LugarTactil l) { var b = A("ÓRDENES", l, KeyBindings.CiclarPosesion); b.Arrastra = true; return b; }
+        public static BotonDePerfil Con(string r, LugarTactil l, Key k, MouseButton b) => new BotonDePerfil { Rotulo = r, Lugar = l, Tecla = () => k, Raton = b };
         public static BotonDePerfil M(string r, LugarTactil l, MouseButton b) => new BotonDePerfil { Rotulo = r, Lugar = l, Raton = b };
     }
 
@@ -59,7 +60,10 @@ namespace SP.Player
                 var lista = new[]
                 {
                     // Campana a pie: se suman a los botones de MandoTactil.
-                    new PerfilTactil { Id = "pie", Botones = new[] { A("VISTA", F, KeyBindings.AlternarVista), BotonDePerfil.R(F) } },
+                    new PerfilTactil { Id = "pie", Botones = new[] { A("VISTA", F, KeyBindings.AlternarVista), BotonDePerfil.R(F),
+                        BotonDePerfil.Con("ELEGIR", F, Key.LeftShift, MouseButton.Right), M("ENVIAR", F, MouseButton.Right), A("COBERTURAS", F, KeyBindings.VerTactico) } },
+                    // Lo que solo pide el tutorial completo.
+                    new PerfilTactil { Id = "tutorial", Botones = new[] { T("DIOS", F, Key.F4) } },
                     // Campana en vehiculo: manejar sale del stick (MandoFps); aca va todo lo demas.
                     new PerfilTactil
                     {
