@@ -24,6 +24,9 @@
 
 Después de esa validación solo cambió cómo se arma el build web: imágenes de relieve a 1024, sin sombreadores de cómputo y audio más comprimido (`Tools/Web/ffmpeg_web`). El archivo de datos tiene que quedar por debajo de 200 MB.
 
+## Build para publicar
+Código `8ccd70045`, armado el 1/1 a la 01:15: 215 MB en total, archivo de datos de 195.464.732 bytes. Repasado en Chromium (menú, historia con voces, lancha y pausa). **Al escribir esto no está publicado:** falta la autorización del usuario para subirlo a itch.io, donde sigue el build 3003490.
+
 ## Sin probar
 - Lobby en un navegador: desde los contenedores Photon no conecta (WebSocket 502).
 - Nadie escuchó las voces ni los sonidos: se midió que suenan, su duración y su nivel. Las voces son de España y México.
