@@ -1,6 +1,6 @@
 # Fase 4: informe de cierre
 
-**Resumen:** fase 4 terminada, validada y preparada para la web.
+**Resumen:** fase 4 terminada, validada y publicada en itch.io.
 
 **Por qué:** pedido del 31/12 ([`../PEDIDO_FASE_4.md`](../PEDIDO_FASE_4.md)). **Cómo:** siete áreas en paralelo, cada una con su rama y sus archivos, unidas en `claude/fase4`. **Cuándo:** del 31/12/2026 a las 16:45 al 1/1/2027, hora de Buenos Aires.
 
@@ -24,8 +24,8 @@
 
 Después de esa validación solo cambió cómo se arma el build web: imágenes de relieve a 1024, sin sombreadores de cómputo y audio más comprimido (`Tools/Web/ffmpeg_web`). El archivo de datos tiene que quedar por debajo de 200 MB.
 
-## Build para publicar
-Código `8ccd70045`, armado el 1/1 a la 01:15: 215 MB en total, archivo de datos de 195.464.732 bytes. Repasado en Chromium (menú, historia con voces, lancha y pausa). **Al escribir esto no está publicado:** falta la autorización del usuario para subirlo a itch.io, donde sigue el build 3003490.
+## Build publicado
+Código `8ccd70045`, armado el 1/1 a la 01:15: 215 MB en total, archivo de datos de 195.464.732 bytes. Repasado en Chromium (menú, historia con voces, lancha y pausa). Publicado en itch.io a las 01:44 como build **3015685** (canal `html5`, versión `8ccd70045`). El anterior era el 3003490.
 
 ## Sin probar
 - Lobby en un navegador: desde los contenedores Photon no conecta (WebSocket 502).
