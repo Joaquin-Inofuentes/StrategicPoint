@@ -11,6 +11,7 @@ namespace SP.Player
     public sealed class MandoDePerfil
     {
         public const float MilimetrosDeArrastre = 3f, MilimetrosPorPasoDeZoom = 7f, SegundosDeToque = 0.45f;
+        const int IdDeArrastre = 100000;
         enum Rol { Ignorado, Boton, Stick, Mirar, Cuadro, Mundo, Camara }
         struct Dedo { public Rol Rol; public int Boton; public Vector2 Origen, Anterior; public float Desde; }
 
@@ -124,6 +125,8 @@ namespace SP.Player
                 switch (dedo.Rol)
                 {
                     case Rol.Boton:   // con el pulgar en FUEGO se sigue apuntando
+                        // Arrastrar desde ÓRDENES elige en el radial: se entrega como un dedo de mirar (en el centro, lejos de los botones).
+                        if (Perfil.Botones[dedo.Boton].Arrastra) libres.Add(new ToqueTactil(t.Id + IdDeArrastre, new Vector2(d.Ancho * 0.5f, d.Alto * 0.6f) + total));
                         if (Perfil.Mirar && Perfil.Botones[dedo.Boton].Lugar == LugarTactil.Disparar) EntradaTactilVirtual.Girar(paso / mm * 7f);
                         break;
                     case Rol.Stick:

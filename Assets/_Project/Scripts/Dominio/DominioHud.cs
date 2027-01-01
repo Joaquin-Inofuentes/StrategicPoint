@@ -520,7 +520,7 @@ namespace SP.Dominio
                 int grupo = i + 1;
                 BotonConTexto(ordenes, "G" + grupo, arriba, new Vector2((i - 1.5f) * 42f, -138f), new Vector2(39f, 32f), () => TocarGrupo(grupo));
             }
-            Texto(ordenes, "GRUPOS: TECLADO NUM. 1-4", 10, arriba, new Vector2(0f, -174f), new Vector2(170f, 16f)).color = UiKit.TextoSuave;
+            Texto(ordenes, SP.Tutorial.TextosTactiles.De("GRUPOS: TECLADO NUM. 1-4"), 10, arriba, new Vector2(0f, -174f), new Vector2(170f, 16f)).color = UiKit.TextoSuave;
         }
 
         void ArmarResultado()
@@ -578,7 +578,7 @@ namespace SP.Dominio
             detalleTexto = Texto(tiendaPanel, "", 15, arriba, new Vector2(0f, -322f), new Vector2(570f, 18f));
             cupoTexto = Texto(tiendaPanel, "", 15, new Vector2(0f, 1f), new Vector2(14f, -12f), new Vector2(150f, 22f));
             cupoTexto.alignment = TextAnchor.MiddleLeft; cupoTexto.color = UiKit.TextoSuave;
-            Texto(tiendaPanel, "FLECHAS: ELEGIR Y ENVIAR    , .: FAMILIA    RE PAG / AV PAG: SECCION    ENTER: COMPRAR    Ñ: CERRAR", 14, arriba, new Vector2(0f, -344f), new Vector2(560f, 18f)).color = Apagado;
+            Texto(tiendaPanel, SP.Tutorial.TextosTactiles.De("FLECHAS: ELEGIR Y ENVIAR    , .: FAMILIA    RE PAG / AV PAG: SECCION    ENTER: COMPRAR    Ñ: CERRAR"), 14, arriba, new Vector2(0f, -344f), new Vector2(560f, 18f)).color = Apagado;
             tiendaPanel.gameObject.SetActive(false);
         }
 

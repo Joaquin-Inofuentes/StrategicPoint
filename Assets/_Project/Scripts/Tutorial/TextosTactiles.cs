@@ -110,6 +110,8 @@ namespace SP.Tutorial
             { "Flechas/bordes: camara", "Un dedo mueve la camara, dos acercan.\nMantené SELECCIONAR y arrastrá otro dedo.\nTocá para ordenar.\nCada 30 s sale un miliciano." },
             { "TIENDA  [Ñ]", "TIENDA" }, { "CONMIGO  [INSERT]", "CONMIGO" }, { "DEFENDER  [INICIO]", "DEFENDER" },
             { "TU TROPA ACTÚA SOLA", "TU TROPA ACTÚA SOLA  ·  MANTENÉ ÓRDENES SOBRE UNA UNIDAD: TE SIGUE" },
+            { "GRUPOS: TECLADO NUM. 1-4", "GRUPOS G1 A G4" },
+            { "FLECHAS: ELEGIR Y ENVIAR", "TOCÁ LA BANDERA, LA SECCION Y LA UNIDAD. X: CERRAR" },
             { " PUNTOS  ·  [Ñ] COMPRAR", " PUNTOS  ·  TIENDA: COMPRAR  ·  TOCÁ UNA BANDERA: VAN" },
 
             // ---- primeros pasos de cada modo
