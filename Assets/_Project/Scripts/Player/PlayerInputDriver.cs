@@ -2122,7 +2122,7 @@ namespace SP.Player
 
             vb.IsPlayerDriving = false;
             vb.IssueMoveOrder(point);
-            OrderMarkerFx.Spawn(point, OrderMarkerFx.MoveColor);
+            SP.Mensajeria.Dibuja.Marca.Spawn(point, OrderMarkerFx.MoveColor);
             return true;
         }
 
