@@ -337,7 +337,7 @@ namespace SP.Niveles
                 if (cargas[i] == null) continue;
                 CB24_Mortero.Impactar(cargas[i].position);
             }
-            AudioDirector.PlayAt(SfxKind.VoladuraPuente, Punto("M_Obj_3"), 1f);
+            SP.Mensajeria.Suena.En(SfxKind.VoladuraPuente, Punto("M_Obj_3"), 1f);
         }
 
         // -------------------------------------------------------------- morteros de la otra orilla (antes de asegurarla)

@@ -319,7 +319,7 @@ namespace SP.Operacion
             if (!armadas.Contains(this)) armadas.Add(this);
             SoltarAsignado();
             proximoBip = 0f;
-            AudioDirector.PlayAt(SfxKind.BombPlant, transform.position, 0.9f, 1f);
+            SP.Mensajeria.Suena.En(SfxKind.BombPlant, transform.position, 0.9f, 1f);
             AlertQueue.Push($"{Titulo} COLOCADA · EXPLOTA EN {Mathf.CeilToInt(mecha / Mathf.Max(1f, Time.timeScale))} s", AlertPriority.Alta, 2.5f);
             GameLog.Line($"[Operacion] {Titulo} colocada por {(quien != null ? quien.DisplayName : "?")}");
             AlPlantar?.Invoke(this);
@@ -341,7 +341,7 @@ namespace SP.Operacion
                 float k = Mathf.Clamp01(MechaRestante / SegundosDeAdvertencia);
                 float intervalo = MechaRestante > SegundosDeAdvertencia ? 1f : Mathf.Lerp(0.12f, 0.5f, k);
                 proximoBip = Time.time + intervalo;
-                AudioDirector.PlayAt(SfxKind.BombTick, transform.position + Vector3.up * 0.8f, 0.7f, 1f);
+                SP.Mensajeria.Suena.En(SfxKind.BombTick, transform.position + Vector3.up * 0.8f, 0.7f, 1f);
             }
             ActualizarEtiqueta(false);
             if (MechaRestante <= 0f) Detonar();
@@ -412,7 +412,7 @@ namespace SP.Operacion
             int dueno = Plantador != null ? Plantador.Id : -1;
 
             // 1) el estallido: dano a los enemigos del radio (la escuadra no se lastima: el objetivo es aguantar, no morir de la propia carga).
-            AudioDirector.PlayAt(SfxKind.Explosion, centro, 1f, 1f, PerfilEspacial.Explosion);
+            SP.Mensajeria.Suena.En(SfxKind.Explosion, centro, 1f, 1f, PerfilEspacial.Explosion);
             ImpactFx.SpawnExplosion(centro, 7f, true);
             ImpactFx.SpawnShockwaveRing(new Vector3(centro.x, 0.3f, centro.z), new Color(1f, 0.75f, 0.4f), RadioDeExplosion, 0.9f);
             Projectile.ExplodeAt(centro, RadioDeExplosion, DanoDeExplosion, dueno, TeamId.Player, tipo: SP.Presentation.TipoDeExplosion.Demolicion);

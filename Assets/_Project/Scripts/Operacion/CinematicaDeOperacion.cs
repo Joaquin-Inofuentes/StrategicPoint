@@ -457,7 +457,7 @@ namespace SP.Operacion
         {
             var cam = CamaraPrincipal.Actual;
             if (cam == null) return;
-            AudioDirector.PlayClipAt(GenericSfx.GetWeaponShot(WeaponKind.Rifle), cam.transform.position + cam.transform.forward * 6f, 0.5f, 1f, PerfilEspacial.Disparo);
+            SP.Mensajeria.Suena.ClipEn(GenericSfx.GetWeaponShot(WeaponKind.Rifle), cam.transform.position + cam.transform.forward * 6f, 0.5f, 1f, PerfilEspacial.Disparo);
         }
     }
 }

@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.AI;
@@ -182,7 +183,7 @@ namespace SP.Operacion
             pool.Spawn(origen, dir, -4, TeamId.Player, DanoPorBala, new Color(0.5f, 0.85f, 1f), 0f, 0f, null, 1f, MultiplicadorContraVehiculo);
             MuzzleLightPool.Flash(origen, new Color(0.6f, 0.85f, 1f), 3f, 6f);
             Disparos++;
-            if ((Disparos & 1) == 0) AudioDirector.PlayClipAt(GenericSfx.GetWeaponShot(WeaponKind.Heavy), origen, 0.5f, 1.05f, PerfilEspacial.Disparo);
+            if ((Disparos & 1) == 0) Suena.ClipEn(GenericSfx.GetWeaponShot(WeaponKind.Heavy), origen, 0.5f, 1.05f, PerfilEspacial.Disparo);
         }
 
         // Prioridad: helicoptero enemigo en rango (la amenaza del aire), si no el enemigo de a pie mas cercano.

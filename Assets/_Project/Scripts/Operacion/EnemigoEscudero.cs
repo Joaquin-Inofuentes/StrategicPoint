@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections;
 using UnityEngine;
 using SP.Actors;
@@ -77,7 +78,7 @@ namespace SP.Operacion
             Bloqueados++; brillo = 1f;
             var punto = Escudo != null ? Escudo.position + (atacante.transform.position - Escudo.position).normalized * 0.12f : transform.position + Vector3.up;
             var haciaElTirador = (atacante.transform.position - punto).normalized;
-            AudioDirector.PlayAt(SfxKind.ImpactoEscudo, punto, 0.9f, 1f);
+            Suena.En(SfxKind.ImpactoEscudo, punto, 0.9f, 1f);
             ImpactCubes.Spawn(punto, haciaElTirador, ImpactSurface.Obstacle, 20);
             // 2026-11-13: "particulas si disparo contra el escudo": lluvia de chispas por donde pego, hacia el que dispara (con algo de abanico al azar)
             ChispasDeMetal.Spawn(punto, (haciaElTirador + Vector3.up * 0.15f + Random.insideUnitSphere * 0.25f).normalized);
@@ -200,7 +201,7 @@ namespace SP.Operacion
             rb.AddForce(adelante.normalized * 1.6f + Vector3.up * 1.1f, ForceMode.VelocityChange);
             rb.AddTorque(Vector3.Cross(Vector3.up, adelante.normalized) * -2.6f + Random.insideUnitSphere * 0.8f, ForceMode.VelocityChange);   // vuelca hacia adelante
             EscudoCaido = rb;
-            AudioDirector.PlayAt(SfxKind.ImpactoEscudo, pos, 0.8f, 0.7f);
+            Suena.En(SfxKind.ImpactoEscudo, pos, 0.8f, 0.7f);
             Destroy(e.gameObject, 40f);
         }
 
