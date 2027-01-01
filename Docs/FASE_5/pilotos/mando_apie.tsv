@@ -1,0 +1,27 @@
+# Rebanada E: a pie (MandoAPie*). Lo lee Tools/Fase5/mover.py (numeros de linea del commit "base").
+# nombre	origen	desde	hasta	destino	sustituciones
+base	24ba317ae
+camposViewmodel	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	139	144	Assets/_Project/Scripts/Player/MandoAPieArma.cs	GameObject weaponViewmodel;=>internal GameObject weaponViewmodel;
+campoRetroceso	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	146	151	Assets/_Project/Scripts/Player/MandoAPieArma.cs
+camposGatillo1	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	152	152	Assets/_Project/Scripts/Player/MandoAPieDisparo.cs
+camposGatillo2	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	155	155	Assets/_Project/Scripts/Player/MandoAPieDisparo.cs
+retroceso	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	158	177	Assets/_Project/Scripts/Player/MandoAPieArma.cs	@internal
+crearViewmodel	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	185	242	Assets/_Project/Scripts/Player/MandoAPieArma.cs
+formaViewmodel	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	246	282	Assets/_Project/Scripts/Player/MandoAPieArma.cs
+colocarViewmodel	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	284	324	Assets/_Project/Scripts/Player/MandoAPieArma.cs
+campoGranada	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	356	356	Assets/_Project/Scripts/Player/MandoAPieGranada.cs
+granada	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	360	424	Assets/_Project/Scripts/Player/MandoAPieGranada.cs	@internal
+mirilla	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	426	449	Assets/_Project/Scripts/Player/MandoAPieMira.cs	@internal
+icono	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	454	474	Assets/_Project/Scripts/Player/MandoAPieMira.cs
+hudYRecarga	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1477	1496	Assets/_Project/Scripts/Player/MandoAPieDisparo.cs
+gatillo	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1501	1537	Assets/_Project/Scripts/Player/MandoAPieDisparo.cs
+armas	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1539	1578	Assets/_Project/Scripts/Player/MandoAPieDisparo.cs
+heredados	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1583	1641	Assets/_Project/Scripts/Player/MandoAPieAtajos.cs
+miraClic	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1643	1679	Assets/_Project/Scripts/Player/MandoAPieAtajos.cs
+torreta	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1681	1697	Assets/_Project/Scripts/Player/MandoAPieUso.cs	return;=>return true;
+cercania	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1699	1748	Assets/_Project/Scripts/Player/MandoAPieUso.cs
+campoCirculo	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1765	1765	Assets/_Project/Scripts/Player/MandoAPieRevivir.cs	+internal 
+buscarYRevivir	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1770	1787	Assets/_Project/Scripts/Player/MandoAPieRevivir.cs	public Soldier=>internal Soldier;;public bool=>internal bool
+camposRevivir	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1792	1794	Assets/_Project/Scripts/Player/MandoAPieRevivir.cs
+sosten	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1799	1870	Assets/_Project/Scripts/Player/MandoAPieRevivir.cs	@internal
+habilidad	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1888	2045	Assets/_Project/Scripts/Player/MandoAPieHabilidad.cs	void ActualizarHabilidadDeClase=>internal void ActualizarHabilidadDeClase

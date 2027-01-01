@@ -66,7 +66,7 @@ namespace SP.EditorTools
                 Check("G1 #74: los otros 4 maceteros de la escalinata siguen", todos.Count(t => t.name == "Macetero" && Mathf.Abs(t.position.z - 244.2f) < 0.3f) == 4);
 
                 // [F] no posee: solo Q (el codigo del driver no puede volver a ligar el cuchillo con TryPossess)
-                string fuente = File.ReadAllText("Assets/_Project/Scripts/Player/PlayerInputDriver.cs");
+                string fuente = File.ReadAllText("Assets/_Project/Scripts/Player/PlayerInputDriver.cs") + File.ReadAllText("Assets/_Project/Scripts/Player/MandoAPieDisparo.cs");
                 bool fPosee = Regex.IsMatch(fuente, @"WasPressed\(KeyBindings\.AtaqueCuchillo\)[^;{}]*AimTargetType\.Ally");
                 Check("G1 #75: [F] (cuchillo) ya NO cambia de soldado al apuntar a un aliado: solo [Q]", !fPosee && SP.Player.KeyBindings.Get(SP.Player.KeyBindings.AtaqueCuchillo) == UnityEngine.InputSystem.Key.F && SP.Player.KeyBindings.Get(SP.Player.KeyBindings.Poseer) == UnityEngine.InputSystem.Key.None);
 

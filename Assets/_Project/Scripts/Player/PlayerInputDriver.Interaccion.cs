@@ -1,5 +1,8 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using SP.CameraSystem;
+using SP.Presentation;
 using SP.Actors;
 using SP.Ai;
 using SP.Combat;
@@ -25,6 +28,66 @@ namespace SP.Player
     // listo para el proximo interactuable que se agregue.
     public partial class PlayerInputDriver
     {
+        // Las partes de a pie (MandoAPie*): disparo, granada, mira, habilidad de clase y revivir.
+        MandoAPiePartes partesDeAPie;
+        MandoAPiePartes PartesDeAPie => partesDeAPie ?? (partesDeAPie = new MandoAPiePartes(new AdaptadorDeAPie(this)));
+
+        // Lo unico que las partes de a pie ven del mando.
+        sealed class AdaptadorDeAPie : IMandoAPie
+        {
+            readonly PlayerInputDriver d;
+            internal AdaptadorDeAPie(PlayerInputDriver mando) { d = mando; }
+
+            public PlayerBrain Brain => d.Brain;
+            public CameraRig Rig => d.Rig;
+            public AimTargeting Aim => d.Aim;
+            public SelectionController Selection => d.Selection;
+            public List<Soldier> Squad => d.Squad;
+            public AimUI AimUiRef => d.AimUiRef;
+            public MenuDeOrdenes OrdenesMenu => d.OrdenesMenu;
+            public UI.ModeToastView ModeToast => d.ModeToast;
+            public WeaponStatusView WeaponStatus => d.WeaponStatus;
+            public PlayerHealthView PlayerHealth => d.PlayerHealth;
+            public Vehicle Vehicle => d.Vehicle;
+            public float interactRadius => d.interactRadius;
+            public bool AtajosDeTecladoHeredados => d.AtajosDeTecladoHeredados;
+            public bool TorretaFijaActiva => d.TorretaFijaActiva;
+            public bool ReviviendoActivo => d.ReviviendoActivo;
+            public bool DemolicionEnCurso => d.DemolicionEnCurso;
+            public bool eToque => d.eToque;
+            public VehicleSeatRole? currentSeat => d.currentSeat;
+            public float apuntadoVisual { get => d.apuntadoVisual; set => d.apuntadoVisual = value; }
+            public MiraOptica Mira { get => d.Mira; set => d.Mira = value; }
+            public string MiraInteractivaActual { get => d.MiraInteractivaActual; set => d.MiraInteractivaActual = value; }
+            public int GranadasLanzadasPorElJugador { get => d.GranadasLanzadasPorElJugador; set => d.GranadasLanzadasPorElJugador = value; }
+
+            public void SetInstructionText(string texto) => d.SetInstructionText(texto);
+            public void RejectOrder(string reason) => d.RejectOrder(reason);
+            public bool TryPossess(Soldier s) => d.TryPossess(s);
+            public void TickReordenarEscuadra(Keyboard kb) => d.TickReordenarEscuadra(kb);
+            public void TickArsenal(Keyboard kb) => d.TickArsenal(kb);
+            public void EquipSlot(int slot) => d.EquipSlot(slot);
+            public void CycleWeapon(int direction) => d.CycleWeapon(direction);
+            public IEnumerable<Soldier> SoloBrainCurrente() => d.SoloBrainCurrente();
+            public bool TryResolverCobertura(AimResult r, out Vector3 punto, out Collider dueno) => d.TryResolverCobertura(r, out punto, out dueno);
+            public bool IssueCoverOrderT(Vector3 punto, Collider dueno) => d.IssueCoverOrderT(punto, dueno);
+            public void IssueGroundOrderT(Vector3 punto, bool shiftHeld) => d.IssueGroundOrderT(punto, shiftHeld);
+            public void GOrderOnVehicle(Vehicle vehicle) => d.GOrderOnVehicle(vehicle);
+            public Vehicle FindTheVehicle() => d.FindTheVehicle();
+            public Soldier FindNextSquadmateToBoard(Vehicle vehicle) => d.FindNextSquadmateToBoard(vehicle);
+            public void DismountAll(Vehicle vehicle) => d.DismountAll(vehicle);
+            public void ActualizarPrecisionAlApuntar() => d.ActualizarPrecisionAlApuntar();
+            public bool TryIssueVehicleMoveOrder(Vector3 point, Vehicle vehicle = null) => d.TryIssueVehicleMoveOrder(point, vehicle);
+            public bool BloqueaAtajo(string pista) => d.BloqueaAtajo(pista);
+            public void SalirDeTorreta() => d.SalirDeTorreta();
+            public bool UsarTorreta(TorretaFija t) => d.UsarTorreta(t);
+            public WeaponPickup FindNearestPickup(Vector3 from) => d.FindNearestPickup(from);
+            public void EnterVehicle(Vehicle vehicle) => d.EnterVehicle(vehicle);
+            public string PromptDeInteraccion() => d.PromptDeInteraccion();
+            public string SufijoDelRadial(bool seMuestra) => d.SufijoDelRadial(seMuestra);
+            public string BuildFpsInstruction(AimResult result) => d.BuildFpsInstruction(result);
+        }
+
         // Reusa el mismo radio que ya usan pickups/vehiculo/torreta (interactRadius,
         // ver el campo en PlayerInputDriver.cs): un IInteractable pegado al jugador
         // se detecta al mismo alcance que el resto de las interacciones por [E],
