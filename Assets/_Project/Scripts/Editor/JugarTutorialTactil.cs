@@ -35,6 +35,7 @@ namespace SP.EditorTools
         public static void Correr()
         {
             SessionState.SetBool(Clave, true);
+            GrabadorDeJuego.PrepararPantalla();
             EditorSceneManager.OpenScene("Assets/_Project/Scenes/SC_Tutorial.unity");
             EditorApplication.isPlaying = true;
         }
@@ -69,6 +70,7 @@ namespace SP.EditorTools
             if (Time.realtimeSinceStartup >= limite) Anotar(false, "se acabo el tiempo");
             informe.Insert(0, (fallas == 0 ? "OK" : "FALLO") + $" {fallas} fallas");
             File.WriteAllLines(Salida + "/informe.txt", informe);
+            GrabadorDeJuego.Terminar();
             SessionState.SetBool(Clave, false);
             EditorApplication.update -= Paso;
             EditorApplication.Exit(fallas == 0 ? 0 : 1);
@@ -107,6 +109,7 @@ namespace SP.EditorTools
             MandoTactilVista.Asegurar();
             MandoTactilVista.Forzar = true;
             yield return Cuadros(5);
+            GrabadorDeJuego.EmpezarSiSePidio("tutorial");
             Anotar(InputSystem.devices.All(d => !(d is Keyboard || d is Mouse) || d.name.EndsWith("PantallaTactil")), "sin teclado ni mouse reales conectados");
 
             while (!Tut.Terminado)
