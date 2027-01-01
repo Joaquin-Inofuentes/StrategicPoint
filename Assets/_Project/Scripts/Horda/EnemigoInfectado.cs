@@ -192,7 +192,7 @@ namespace SP.Horda
             }
             if (!Application.isPlaying) return;
             SP.Vfx.Vfx.Explosion(centro, 0.8f);
-            AudioDirector.PlayAt(SfxKind.ImpactoPesado, centro, 1f, 0.8f);
+            SP.Mensajeria.Suena.En(SfxKind.ImpactoPesado, centro, 1f, 0.8f);
         }
 
         // -------------------------------------------------------------- cuerpo

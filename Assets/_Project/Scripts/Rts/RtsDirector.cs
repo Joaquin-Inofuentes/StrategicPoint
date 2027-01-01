@@ -557,7 +557,7 @@ namespace SP.Rts
             Terminada = true;
             Ganador = ganador;
             MotivoDeFin = motivo;
-            SP.Sonido.SonidosDeRts.Fin(ganador == Vista);
+            SP.Mensajeria.Suena.Rts.Fin(ganador == Vista);
             foreach (var u in Unidades) Detener(u);
             AiBrain.IAPausada = true;
             foreach (var u in Unidades) u.CerebroDeVehiculo?.Stop();

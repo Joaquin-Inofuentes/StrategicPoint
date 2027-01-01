@@ -24,7 +24,7 @@ namespace SP.UI
             {
                 cambiar();
                 PlayerPrefs.Save();
-                AudioDirector.PlayUi2D(SfxKind.UiClick, 0.55f, 1f);
+                SP.Mensajeria.Suena.Ui(SfxKind.UiClick, 0.55f, 1f);
                 Refrescar(panel);
             });
             Boton(panel, font, BotonContenido, SP.Core.Loc.T("CONTENIDO"), () => vista.Mostrar(true));

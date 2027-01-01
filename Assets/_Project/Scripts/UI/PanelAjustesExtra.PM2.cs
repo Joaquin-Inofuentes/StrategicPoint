@@ -41,14 +41,14 @@ namespace SP.UI
                 Boton(panel, font, BotonSubtitulos, SP.Core.Loc.T("SUBTITULOS"), () =>
                 {
                     Subtitulos.Poner(!Subtitulos.Activos);
-                    SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
+                    SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
                     if (Subtitulos.Activos) SubtitulosView.VistaPrevia();
                     Refrescar(panel);
                 });
                 Boton(panel, font, BotonTamanoSubtitulos, SP.Core.Loc.T("TAMANO SUBTITULOS"), () =>
                 {
                     Subtitulos.SiguienteTamano();
-                    SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
+                    SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
                     SubtitulosView.Limpiar();
                     SubtitulosView.VistaPrevia();
                     Refrescar(panel);
@@ -60,7 +60,7 @@ namespace SP.UI
                 Boton(panel, font, BotonAyudas, SP.Core.Loc.T("AYUDAS EN PANTALLA"), () =>
                 {
                     AyudasContextuales.PonerActivas(!AyudasContextuales.Activas);
-                    SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
+                    SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
                     Refrescar(panel);
                 });
             }
@@ -68,7 +68,7 @@ namespace SP.UI
             {
                 Boton(panel, font, BotonControles, SP.Core.Loc.T("CONTROLES"), () =>
                 {
-                    SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
+                    SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
                     var pc = panel.GetComponentInParent<SP.Presentation.PauseController>();
                     if (pc != null) pc.OnRebindClicked();
                 });
@@ -84,13 +84,13 @@ namespace SP.UI
                     bool si = !HorizonteEstable;
                     PlayerPrefs.SetInt(SP.Secuencias.Secuencia.ClaveDeComodidad, si ? 1 : 0); PlayerPrefs.Save();
                     if (SP.Presentation.Pausa.Anfitrion is SP.Secuencias.Secuencia mision) mision.PonerComodidad(si);
-                    SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
+                    SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
                     Refrescar(panel);
                 });
             if (SP.Core.BuscarHijo.Ruta(panel, BotonVerControles) == null)
                 Boton(panel, font, BotonVerControles, SP.Core.Loc.T("VER CONTROLES"), () =>
                 {
-                    SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
+                    SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
                     var pc = panel.GetComponentInParent<SP.Presentation.PauseController>();
                     if (pc != null) pc.OnControlsClicked();
                 });

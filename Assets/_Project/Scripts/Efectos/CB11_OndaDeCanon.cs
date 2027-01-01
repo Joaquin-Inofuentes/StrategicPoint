@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using SP.Core;
 using SP.Presentation;
 using UnityEngine;
@@ -61,7 +62,7 @@ namespace SP.Efectos
             ContarDisparo();
             if (!EnRango(punta)) return;
             // Solo la cola: el golpe ya lo da el canon.
-            SonidoDeCampo.Golpe(SfxKind.CanonCola, punta, 0.8f);
+            Suena.Golpe(SfxKind.CanonCola, punta, 0.8f);
 
             var piso = punta;
             piso.y = PisoReal.Altura(punta, out var y, out _, 0.5f, 12f) ? y : punta.y - 2f;

@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using UnityEngine;
 using SP.Actors;
 using SP.Core;
@@ -23,7 +24,7 @@ namespace SP.Presentation
 
             bool jugador = dueno.Brain != null && dueno.Brain.IsPossessedByPlayer;
             var pos = dueno.transform.position;
-            AudioDirector.PlayAt(SfxKind.KnifeSwing, pos, jugador ? 0.85f : 0.6f, 0.8f);
+            Suena.En(SfxKind.KnifeSwing, pos, jugador ? 0.85f : 0.6f, 0.8f);
 
             // Con rig humano el golpe lo anima SoldierMeleeAnim (cuchillo en la mano); el tajo flotante queda para los cubos.
             var anim = dueno.GetComponent<SoldierMeleeAnim>();
@@ -39,7 +40,7 @@ namespace SP.Presentation
             ImpactFx.Spawn(golpe, new Color(0.8f, 0.02f, 0.02f), 0.15f, 0.15f);
             // Ronda 13 (T1): sangre MUY visible + sonido humedo, solo si conecta.
             SangreFx.Spawn(golpe, (objetivo.transform.position - pos).normalized);
-            AudioDirector.PlayAt(SfxKind.KnifeBlood, golpe, jugador ? 0.95f : 0.8f, Random.Range(0.92f, 1.08f));
+            Suena.En(SfxKind.KnifeBlood, golpe, jugador ? 0.95f : 0.8f, Random.Range(0.92f, 1.08f));
             SonidosDeSangre++;
             if (jugador)
             {
@@ -48,7 +49,7 @@ namespace SP.Presentation
                 var rig = SP.CameraSystem.CameraRig.Instance;
                 if (rig != null) rig.KickDirectional(-(objetivo.transform.position - pos).normalized, 0.1f);   // golpe sordo hacia atras: antes empujaba la camara HACIA el enemigo (0,22) y "se avanzaba"
             }
-            else AudioDirector.PlayAt(SfxKind.KnifeHit, golpe, 0.8f, 0.85f);
+            else Suena.En(SfxKind.KnifeHit, golpe, 0.8f, 0.85f);
         }
 
         // El barrido: un pivote en el hombro derecho gira de +80 a -60 grados (0,22 s) con el cuchillo

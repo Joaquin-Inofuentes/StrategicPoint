@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using UnityEngine;
 using SP.Presentation;
@@ -24,7 +25,7 @@ namespace SP.UI.Lobby
             if (!Application.isPlaying || Application.isBatchMode) return;
             var clip = SP.Core.RecursosCache.Cargar<AudioClip>(Carpeta + nombre);
             if (clip == null && nombre == Invitacion) clip = SP.Core.RecursosCache.Cargar<AudioClip>("Audio/UI/invitacion");   // el que dejo el area de audio
-            if (clip == null) { AudioDirector.PlayUi2D(deRespaldo[nombre], 0.7f); return; }
+            if (clip == null) { Suena.Ui(deRespaldo[nombre], 0.7f); return; }
             if (fuente == null)
             {
                 var go = new GameObject("SonidosDeLobby") { hideFlags = HideFlags.HideAndDontSave };
@@ -32,7 +33,7 @@ namespace SP.UI.Lobby
                 fuente = go.AddComponent<AudioSource>();
                 fuente.playOnAwake = false; fuente.spatialBlend = 0f; fuente.ignoreListenerPause = true;
             }
-            fuente.PlayOneShot(clip, Transiciones.VolumenDeInterfaz);
+            Suena.UnaVez(fuente, clip, Transiciones.VolumenDeInterfaz);
         }
     }
 }

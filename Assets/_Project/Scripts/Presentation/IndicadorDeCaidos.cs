@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -156,7 +157,7 @@ namespace SP.Presentation
                     avisados.Add(s);
                     string quien = s.DisplayName.Replace("Soldado_", "").Replace("_", " ").ToUpperInvariant();
                     SP.UI.AlertQueue.Push($"¡{quien} CAIDO! NECESITA REANIMACION", SP.UI.AlertPriority.Alta, 3f);
-                    AudioDirector.PlayUi2D(SfxKind.Wounded, 0.8f, 0.9f);
+                    Suena.Ui(SfxKind.Wounded, 0.8f, 0.9f);
                     SesionLog.Evento($"{s.DisplayName} CAIDO: necesita reanimacion");
                 }
                 if (!marcas.TryGetValue(s, out var m) || m.raiz == null) { m = Crear(s); marcas[s] = m; }

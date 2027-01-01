@@ -196,7 +196,7 @@ namespace SP.Operacion
             if (Instancia == this) { Instancia = null; SP.Tutorial.MarcaDeObjetivosEnMinimapa.Extras = null; ReaccionAlDano.Desactivar(); }
             SP.Core.SesionLog.QuitarGuardable(this);
             WeaponHolder.CargadoresDeReserva = WeaponHolder.CargadoresPorDefecto;
-            SonidosDeOperacion.DetenerAmbiente();
+            SP.Mensajeria.Suena.Operacion.DetenerAmbiente();
             AnuncioDeZonas.Desactivado = false;
             if (baliza != null) baliza.Quitar();
             OnDestroyMando();
@@ -251,7 +251,7 @@ namespace SP.Operacion
         // Fin de un objetivo: el "flash" de un tajo (como cortar un zapallo) + campana de ping.
         static void SonarObjetivoCumplido()
         {
-            GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.ObjetivoCumplido), 0.85f * AudioDirector.GainFor(SfxChannel.Sfx), 1f, "ObjetivoCumplido");
+            SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.ObjetivoCumplido), 0.85f * AudioDirector.GainFor(SfxChannel.Sfx), 1f, "ObjetivoCumplido");
         }
 
         static List<Soldier> Escuadra(bool soloVivos = true)

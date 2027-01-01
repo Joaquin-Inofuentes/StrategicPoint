@@ -262,7 +262,7 @@ namespace SP.Secuencias
             {
                 sonidos = gameObject.AddComponent<AudioSource>(); sonidos.playOnAwake = false;
                 motorAudio = gameObject.AddComponent<AudioSource>(); motorAudio.loop = true; motorAudio.clip = Piezas.Motor(Motor);
-                motorAudio.volume = 0.35f * AudioDirector.GainFor(SfxChannel.Sfx); motorAudio.Play();
+                motorAudio.volume = 0.35f * AudioDirector.GainFor(SfxChannel.Sfx); SP.Mensajeria.Suena.Arrancar(motorAudio);
                 // Los sonidos se hornean la primera vez que suenan: se preparan de a uno por cuadro durante la entrada.
                 StartCoroutine(PrepararSonidos());
                 if (EventSystem.current == null) new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
@@ -350,7 +350,7 @@ namespace SP.Secuencias
             SoltarZoom();
             plano = 0; enPlano = 0f;
             Hud.Cine(true);
-            SP.Sonido.SonidosDeSecuencia.Cine(true);
+            SP.Mensajeria.Suena.Secuencia.Cine(true);
             Dibujar(0f, 0f);
         }
 
@@ -380,7 +380,7 @@ namespace SP.Secuencias
         {
             Hud.Cine(false);
             SP.Sonido.Voz.Dialogo.Callar();
-            SP.Sonido.SonidosDeSecuencia.Cine(false);
+            SP.Mensajeria.Suena.Secuencia.Cine(false);
             if (Fase == FaseDeSecuencia.Intro) { Fase = FaseDeSecuencia.Jugando; Hud.Cartel(Objetivo, 4f); PonerCamara(0f); }
             else if (Fase == FaseDeSecuencia.Final)
             {
@@ -455,7 +455,7 @@ namespace SP.Secuencias
                 CaidasSeguidas = 0;
                 AlPasarPunto();
                 Hud.Cartel("PUNTO DE CONTROL " + PuntoActual, 2.5f);
-                SP.Sonido.SonidosDeSecuencia.PuntoDeControl();
+                SP.Mensajeria.Suena.Secuencia.PuntoDeControl();
                 GameLog.Line("[Secuencia] " + Id + ": punto de control " + PuntoActual);
             }
             Hud.Actualizar(dt);
@@ -475,7 +475,7 @@ namespace SP.Secuencias
             SoltarZoom();
             caido = 2.5f; Caidas++; CaidasSeguidas++;
             SP.Metricas.Partida.Muerte(motivo, Camara != null ? Camara.transform.position : Vector3.zero);
-            SP.Sonido.SonidosDeSecuencia.Caida();
+            SP.Mensajeria.Suena.Secuencia.Caida();
             // El jugador se entera de que el tramo afloja: no es una ayuda escondida.
             Hud.Cartel(motivo.ToUpperInvariant() + "\nVolviendo al último punto de control..." + (Alivio < 1f ? "\n" + AvisoDeAlivio : ""), Alivio < 1f ? 3.5f : 2.5f);
             GameLog.Line("[Secuencia] " + Id + ": caida (" + motivo + ") en " + Avance.ToString("0"));
@@ -508,8 +508,8 @@ namespace SP.Secuencias
             Blancos.Clear();
             Reciclar();
             fogonazo.enabled = false;
-            SP.Sonido.SonidosDeSecuencia.Ganada();
-            SP.Sonido.SonidosDeSecuencia.Cine(true);
+            SP.Mensajeria.Suena.Secuencia.Ganada();
+            SP.Mensajeria.Suena.Secuencia.Cine(true);
             Hud.Cine(true);
             Dibujar(0f, 0f);
             GameLog.Line($"[Secuencia] {Id}: completada en {Tiempo:0}s, bajas {Bajas}, caidas {Caidas}");
@@ -579,7 +579,7 @@ namespace SP.Secuencias
             if (!c.Disparar || proximoTiro > 0f || Recalentado) return;
             proximoTiro = Cadencia;
             Calor += CalorPorTiro;
-            if (Calor >= 1f) { Recalentado = true; Hud.Cartel("ARMA RECALENTADA", 1.5f); SP.Sonido.SonidosDeSecuencia.Recalentado(); }
+            if (Calor >= 1f) { Recalentado = true; Hud.Cartel("ARMA RECALENTADA", 1.5f); SP.Mensajeria.Suena.Secuencia.Recalentado(); }
             fogonazo.enabled = true;
             SP.Metricas.Partida.ContarDisparo();   // fase 3: un entero; viaja sumado en el fin de partida
             if (blanco != null) SP.Metricas.Partida.ContarAcierto();
@@ -690,7 +690,7 @@ namespace SP.Secuencias
                     b.Reloj -= dt;
                     if (b.Reloj > 0f || d > b.Alcance) continue;
                     b.Aviso = b.DuracionDeAviso = TiempoDeAviso * SP.Adaptativa.Adaptacion.Ayuda;
-                    SP.Sonido.SonidosDeSecuencia.AvisoEnemigo(b.Proyectil, b.Posicion);
+                    SP.Mensajeria.Suena.Secuencia.AvisoEnemigo(b.Proyectil, b.Posicion);
                     b.Apunte = Esquiva;
                     b.Tiro = ++tiros;
                     b.Marca = marcasLibres.Count > 0 ? marcasLibres.Pop() : Marca();
@@ -749,7 +749,7 @@ namespace SP.Secuencias
         // ------------------------------------------------------------ efectos
         protected void Sonar(AudioClip c, float v)
         {
-            if (sonidos != null && c != null && v > 0.01f) sonidos.PlayOneShot(c, v * AudioDirector.GainFor(SfxChannel.Sfx));
+            if (sonidos != null && c != null && v > 0.01f) SP.Mensajeria.Suena.UnaVez(sonidos, c, v * AudioDirector.GainFor(SfxChannel.Sfx));
         }
 
         protected void Disparo(Vector3 a, Vector3 b, Material m, float ancho)

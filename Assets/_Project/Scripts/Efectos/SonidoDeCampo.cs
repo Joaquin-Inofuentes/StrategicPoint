@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using SP.Presentation;
 using UnityEngine;
 
@@ -89,7 +90,7 @@ namespace SP.Efectos
             var clip = GenericSfx.Get(kind);
             // Los lazos van sin variacion de tono para empalmar con la repeticion siguiente.
             float tono = lazo ? 1f : AudioDirector.NextPitch();
-            if (clip == null || !AudioDirector.PlayClipAt(clip, punto, volumen, Prioridad, PerfilEspacial.Para(kind), tono)) return false;
+            if (clip == null || !Suena.ClipEn(clip, punto, volumen, Prioridad, PerfilEspacial.Para(kind), tono)) return false;
             voces.Ocupar(voz, kind, lazo, ahora, SfxDuracion.De(clip, 1f) / tono);
             return true;
         }

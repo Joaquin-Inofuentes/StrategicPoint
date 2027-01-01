@@ -124,7 +124,7 @@ namespace SP.Moba
             if (Time.unscaledTime - u < 0.09f) return;
             ultimoSonido[k] = Time.unscaledTime;
             if (!clips.TryGetValue(k, out var clip)) clips[k] = clip = GenericSfx.Get(k);   // Get arma el nombre en cada llamada
-            if (clip != null) voz.PlayOneShot(clip, volumen * AudioDirector.GainFor(SfxChannel.Sfx));
+            if (clip != null) SP.Mensajeria.Suena.UnaVez(voz, clip, volumen * AudioDirector.GainFor(SfxChannel.Sfx));
         }
 
         void Update()
@@ -165,7 +165,7 @@ namespace SP.Moba
                 if (e.Tipo != TipoDeEvento.Anuncio && e.Texto != SimMoba.AvisoPublico && !Sim.Visible(e.A, Yo.Bando)) continue;
                 float cerca = Mathf.Clamp01(1f - Vector2.Distance(e.A, foco) / 30f);
                 SP.Vfx.VfxModos.Moba(e);
-                SP.Sonido.SonidosDeMoba.Evento(e, Yo, cerca);
+                SP.Mensajeria.Suena.Moba.Evento(e, Yo, cerca);
                 switch (e.Tipo)
                 {
                     case TipoDeEvento.Golpe:

@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using SP.Presentation;
 using UnityEngine;
 
@@ -63,7 +64,7 @@ namespace SP.Efectos
         void Echar(VehiculoSeguido v, Regimen regimen, bool arranca)
         {
             UltimoRegimen = regimen;
-            if (regimen == Regimen.Acelerando) SonidoDeCampo.Golpe(SfxKind.EscapeDiesel, v.Posicion, arranca ? 0.55f : 0.35f);
+            if (regimen == Regimen.Acelerando) Suena.Golpe(SfxKind.EscapeDiesel, v.Posicion, arranca ? 0.55f : 0.35f);
             int escapes = v.Ruedas ? 1 : 2;
             float talla = v.Ruedas ? 0.7f : 1f;
             var atras = -v.Vehiculo.transform.forward;

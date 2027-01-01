@@ -162,7 +162,7 @@ namespace SP.Enemigos
         {
             if (!Application.isPlaying || Reloj < proximoPitido) return;
             proximoPitido = Reloj + cada;
-            AudioDirector.PlayAt(SfxKind.DronPitido, transform.position, 0.7f, 1f);
+            SP.Mensajeria.Suena.En(SfxKind.DronPitido, transform.position, 0.7f, 1f);
         }
 
         void MedirSuelo()
@@ -217,7 +217,7 @@ namespace SP.Enemigos
             if (Application.isPlaying)
             {
                 ImpactFx.SpawnExplosion(centro, RadioDeExplosion * 0.7f, centro.y - suelo < 1.5f);
-                AudioDirector.PlayAt(SfxKind.Explosion, centro, 0.8f, 1f);
+                SP.Mensajeria.Suena.En(SfxKind.Explosion, centro, 0.8f, 1f);
             }
             if (Modelo != null) Modelo.gameObject.SetActive(false);
             var vida = Soldado.Health;

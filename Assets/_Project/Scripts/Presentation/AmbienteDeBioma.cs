@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System;
 using SP.Core;
 using SP.Efectos;
@@ -108,7 +109,7 @@ namespace SP.Presentation
                 {
                     sucesos.pitch = Entre(0.75f, 1f);
                     sucesos.panStereo = Entre(-0.6f, 0.6f);
-                    sucesos.PlayOneShot(GenericSfx.Get(SucesoDe(actual.Value, escena)), Mathf.Clamp01(ganancia * Entre(0.5f, 0.9f)));
+                    Suena.UnaVez(sucesos, GenericSfx.Get(SucesoDe(actual.Value, escena)), Mathf.Clamp01(ganancia * Entre(0.5f, 0.9f)));
                 }
             }
             for (int i = 0; i < voces.Length; i++)

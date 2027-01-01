@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -120,7 +121,7 @@ namespace SP.Presentation
             // 191) y no admite pedirlo: por PlayUi, toda la escalera de
             // racha sonaria igual, con ruido aleatorio encima. Se migra
             // recien el dia que el director acepte un pitch explicito.
-            GenericSfx.PlayOneShot2D(
+            Suena.Tono2D(
                 GenericSfx.Get(SfxKind.Swap),
                 0.5f,
                 Mathf.Min(2f, 1f + (streak - 1) * 0.16f),

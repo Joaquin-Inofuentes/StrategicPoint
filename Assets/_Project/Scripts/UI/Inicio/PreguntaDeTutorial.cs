@@ -1,7 +1,7 @@
 using System;
 using UnityEngine;
 using UnityEngine.UI;
-using SP.Metricas;
+using SP.Mensajeria;
 
 namespace SP.UI.Inicio
 {
@@ -24,7 +24,7 @@ namespace SP.UI.Inicio
         {
             PlayerPrefs.SetString(Clave, respuesta);
             PlayerPrefs.Save();
-            MetricasBus.Publicar(EventosDeMetricas.TutorialRespuesta, ("respuesta", respuesta));
+            Estadisticas.TutorialRespuesta(respuesta);
         }
 
         public Button Si { get; private set; }

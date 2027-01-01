@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -144,7 +145,7 @@ namespace SP.UI.Carga
             if (g == Golpe.Patada) clip = clipPatada != null ? clipPatada : (clipPatada = SP.Presentation.SfxSintetico.BolsaPatada());
             else clip = clipPunio != null ? clipPunio : (clipPunio = SP.Presentation.SfxSintetico.BolsaPunio());
             fuente.pitch = 0.94f + 0.12f * Mathf.Repeat(Modelo.Golpes * 0.37f, 1f);   // cada golpe suena apenas distinto
-            fuente.PlayOneShot(clip, SP.UI.Transiciones.VolumenDeInterfaz * 0.9f);
+            Suena.UnaVez(fuente, clip, SP.UI.Transiciones.VolumenDeInterfaz * 0.9f);
         }
 
         void OnDestroy() { if (Modelo != null) Modelo.Impacto -= AlImpactar; }

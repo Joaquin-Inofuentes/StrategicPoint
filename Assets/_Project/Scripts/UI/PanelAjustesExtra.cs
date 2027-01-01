@@ -54,7 +54,7 @@ namespace SP.UI
             Boton(panel, font, "Pantalla", "MODO", () => { AjustesDeJuego.AlternarPantallaCompleta(); Refrescar(panel); });
             Texto(panel, font, "ResolucionLabel", "RESOLUCION", 17, TextAnchor.MiddleLeft, EstiloDeAjustes.Atenuado);
             CrearDropdown(panel, font, "Resolucion");
-            Boton(panel, font, "Idioma", "IDIOMA / LANGUAGE", () => { SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f); SP.Core.Loc.Alternar(); Refrescar(panel); });
+            Boton(panel, font, "Idioma", "IDIOMA / LANGUAGE", () => { SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.55f, 1f); SP.Core.Loc.Alternar(); Refrescar(panel); });
             ConstruirGraficos(panel, font);
             ConstruirDano(panel, font);
             Texto(panel, font, "Nota", "Mando: stick izq. mover, stick der. mirar, RT disparar, A saltar, B agacharse, X recargar, RB/LB cambiar arma, Start pausa.", 16, TextAnchor.MiddleCenter, EstiloDeAjustes.Atenuado);
@@ -73,7 +73,7 @@ namespace SP.UI
 
         static void ClicGrafico(RectTransform panel)
         {
-            SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
+            SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
             Refrescar(panel);
         }
 
@@ -177,7 +177,7 @@ namespace SP.UI
             {
                 PlayerPrefs.SetInt("sp_resolucion", v); PlayerPrefs.Save();
                 AjustesDeJuego.AplicarPantalla();
-                SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 0.85f);
+                SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.55f, 0.85f);
             });
 
             // Estilo oscuro (el desplegable por defecto es blanco con letra negra y desentona con todo lo demas).
@@ -254,7 +254,7 @@ namespace SP.UI
     // Sonido del desplegable de resolucion: al pasar el mouse (el clic lo cubre el cambio de valor y el propio despliegue).
     public class SelectorSfx : MonoBehaviour, UnityEngine.EventSystems.IPointerEnterHandler, UnityEngine.EventSystems.IPointerClickHandler
     {
-        public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e) { SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiHover, 0.3f, 0.3f); }
-        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e) { SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.45f, 0.8f); }
+        public void OnPointerEnter(UnityEngine.EventSystems.PointerEventData e) { SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiHover, 0.3f, 0.3f); }
+        public void OnPointerClick(UnityEngine.EventSystems.PointerEventData e) { SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.45f, 0.8f); }
     }
 }

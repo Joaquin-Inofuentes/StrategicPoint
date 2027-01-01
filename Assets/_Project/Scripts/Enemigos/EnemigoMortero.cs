@@ -237,7 +237,7 @@ namespace SP.Enemigos
             retroceso.Impulso(-2.4f);
             Estado = Fase.Retrocede;
             if (!Application.isPlaying) return;
-            AudioDirector.PlayAt(SfxKind.MorteroSalida, boca.position, 1f, 1f);
+            SP.Mensajeria.Suena.En(SfxKind.MorteroSalida, boca.position, 1f, 1f);
             MuzzleLightPool.Flash(boca.position, Acento, 5f, 8f);
         }
 

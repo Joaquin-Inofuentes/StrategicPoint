@@ -505,7 +505,7 @@ namespace SP.Player
             // ademas del tono de confirmacion -- mismo canal 2D y misma
             // granularidad por LOTE que el tono, pero por su propio canal
             // de mezcla (Voice) para que se pueda subir/bajar aparte.
-            AudioDirector.PlayVoice2D(SfxKind.OrderBark, 0.4f, 0.85f);
+            SP.Mensajeria.Suena.Voz(SfxKind.OrderBark, 0.4f, 0.85f);
             // 221: el lote es exactamente la granularidad correcta para el
             // historial -- una entrada por orden dada, no una por soldado.
             OrderHistory.Record(logLine, list != null ? list.Count : 0);
@@ -545,7 +545,7 @@ namespace SP.Player
             if (!Application.isPlaying) return;
             // Si no hay director todavia, PlayUi2D devuelve false en
             // silencio en vez de tirar.
-            AudioDirector.PlayUi2D(kind, volume, priority);
+            SP.Mensajeria.Suena.Ui(kind, volume, priority);
         }
 
         static void PlayOrderSound() => PlayUi(SfxKind.Order, 0.5f, 0.9f);

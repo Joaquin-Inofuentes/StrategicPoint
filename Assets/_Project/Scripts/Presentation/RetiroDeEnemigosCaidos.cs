@@ -242,7 +242,7 @@ namespace SP.Presentation
 
             var cam = CamaraPrincipal.Actual;
             if (cam != null && (cam.transform.position - centro).sqrMagnitude < MetrosDelSonido * MetrosDelSonido)
-                AudioDirector.PlayAt(SfxKind.ImpactDirt, centro, 0.35f, 1f, PerfilEspacial.Para(SfxKind.ImpactDirt), 1.4f);
+                SP.Mensajeria.Suena.En(SfxKind.ImpactDirt, centro, 0.35f, 1f, PerfilEspacial.Para(SfxKind.ImpactDirt), 1.4f);
         }
 
         // Cierre inmediato para quien ya murio de verdad (modos con reclutas): el mismo lenguaje de cubos, sin esperar turno.

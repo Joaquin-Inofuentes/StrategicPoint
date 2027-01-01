@@ -140,7 +140,7 @@ namespace SP.Player
                         else EjecutarOrdenRadial(cat, primeraVisible);
                     }
                     else if (Time.unscaledTime - radialAbiertoDesde + SostenerParaMenu < ToqueMaximoParaSeguir) AccionRapidaDeQ();   // soltar sin elegir en menos de 1 s = TODOS ME SIGUEN
-                    else AudioDirector.PlayUi2D(SfxKind.RadialCancel, 0.5f, 0.8f);   // soltar sin elegir despues de 1 s = cancelar (se oye)
+                    else SP.Mensajeria.Suena.Ui(SfxKind.RadialCancel, 0.5f, 0.8f);   // soltar sin elegir despues de 1 s = cancelar (se oye)
                     aimCongelado = null;
                 }
                 return;

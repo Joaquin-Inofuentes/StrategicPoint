@@ -112,7 +112,7 @@ namespace SP.Operacion
                 i.onda = 0f;
                 OndasLanzadas++;
                 if (i.cartelT != null && i.cartelT.gameObject.activeSelf) i.cartelT.gameObject.SetActive(false);
-                AudioDirector.PlayAt(SfxKind.SeatChange, i.transform.position, 0.4f);
+                SP.Mensajeria.Suena.En(SfxKind.SeatChange, i.transform.position, 0.4f);
                 i.PintarOnda();
                 return;
             }

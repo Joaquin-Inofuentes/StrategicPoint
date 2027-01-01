@@ -41,10 +41,19 @@
 - Extrapolado: un gigante de 2.000 a 3.000 líneas entra en una sesión de 2 a 3 h. PlayerInputDriver y OperacionDirector
   tienen más estado y llamadas cruzadas que el tutorial (que es casi todo datos): contar de más, un gigante por sesión.
 
+## Hecho: Etapa 1 (canales de analytics y audio, rama claude/f5-bus)
+- Catálogos en `Scripts/Mensajeria/` (`Suena.*` y `Estadisticas.*`); un suscriptor por canal:
+  `Sonido/Canal/SuscriptorDeAudio.cs` y `Metricas/SuscriptorDeAnalytics.cs`.
+- Directas: audio 242 → 5 (quedan en `Tutorial/`, lo tiene otra sesión); analytics 12 → 0.
+- Código nuevo: pedir sonidos y métricas solo por esas dos fachadas.
+- Pendiente: `GenericSfx.Get` y `AudioDirector.GainFor` siguen usándose fuera del canal para armar clip y volumen.
+
 ## Pruebas re-apuntadas
 - F6-T-TEXTOS: lee todos los `Tutorial/TutorialManager*.cs` (antes dos archivos).
 - Permiso de `Estabilizado = true`: `TutorialManager.cs` pasa a `TutorialManagerPasosRadial.cs`.
 - `cambios.py`: fusionar un partial ya no cuenta como diferencia de firma.
+- TOT-CARGA-POR-LA-CARGA: carga_tiempo y sus datos se buscan ahora en `Metricas/SuscriptorDeAnalytics.cs` (antes en
+  `LoadingScreenController.cs`, donde se exige la llamada `Estadisticas.CargaTiempo`).
 
 ## Lista difícil
 - Vacía.

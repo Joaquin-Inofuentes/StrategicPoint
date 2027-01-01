@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SP.Mensajeria;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -155,7 +156,7 @@ namespace SP.Operacion
                 Matar(ocupante, yo);
                 if (pivote != null) ocupante.transform.SetParent(pivote, true);
             }
-            AudioDirector.PlayAt(SfxKind.Explosion, basePos + Vector3.up * 2f, 1f, 1f);
+            Suena.En(SfxKind.Explosion, basePos + Vector3.up * 2f, 1f, 1f);
             ImpactFx.SpawnExplosion(basePos + Vector3.up * 1.5f, 3.5f, false);
             if (Application.isPlaying && pivote != null)
             {
@@ -194,7 +195,7 @@ namespace SP.Operacion
             {
                 var centro = pivote.position + dir * (AlturaDeLaCima * 0.5f);
                 var origen = punto + Vector3.up * 0.5f;
-                AudioDirector.PlayAt(SfxKind.Explosion, centro, 1f, 1f);
+                Suena.En(SfxKind.Explosion, centro, 1f, 1f);
                 ImpactFx.SpawnExplosion(centro + Vector3.up * 0.5f, 4.5f, false);
                 ImpactFx.SpawnShockwaveRing(new Vector3(centro.x, 0.3f, centro.z), new Color(0.85f, 0.8f, 0.7f), 7f, 0.8f);
                 // Las piezas grandes se parten en trozos con fisica; las chicas se apagan con el resto.

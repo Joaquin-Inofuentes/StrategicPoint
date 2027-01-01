@@ -191,7 +191,7 @@ namespace SP.Enemigos
                 {
                     var hacia = (atacante.transform.position - transform.position).normalized;
                     ChispasDeMetal.Spawn(transform.position + hacia * 0.9f, hacia);
-                    AudioDirector.PlayAt(SfxKind.ImpactoEscudo, transform.position, 0.6f, 1.3f);
+                    SP.Mensajeria.Suena.En(SfxKind.ImpactoEscudo, transform.position, 0.6f, 1.3f);
                 }
             }
             return Mathf.Max(1, Mathf.RoundToInt(dano * k));
@@ -263,7 +263,7 @@ namespace SP.Enemigos
             {
                 pool.Spawn(origen, dir, Soldado.Id, TeamId.Enemy, DanoPorBala, Projectile.ColorDeTrazadoraEnemiga);
                 MuzzleLightPool.Flash(origen, new Color(1f, 0.75f, 0.35f), 4f, 7f);
-                AudioDirector.PlayAt(SfxKind.Shoot, origen, 0.7f, 0.8f);
+                SP.Mensajeria.Suena.En(SfxKind.Shoot, origen, 0.7f, 0.8f);
             }
             else if (balasPendientes % 3 == 0 && KitDeEnemigo.LineaLibre(origen, Blanco.transform.position, transform))
                 Blanco.Health.TakeDamage(DanoPorBala, Soldado.Id);   // sin pool (simulacion): una de cada tres pega
@@ -362,7 +362,7 @@ namespace SP.Enemigos
             var p = transform.position;
             ImpactFx.SpawnExplosion(p, 1.8f, false);
             ChispasDeMetal.Spawn(p + Vector3.up * 0.3f, Vector3.up, 24);
-            AudioDirector.PlayAt(SfxKind.DestruccionVehiculo, p, 0.8f, 1.2f);
+            SP.Mensajeria.Suena.En(SfxKind.DestruccionVehiculo, p, 0.8f, 1.2f);
         }
 
         // La torreta salta y cae dada vuelta al costado, la oruga izquierda se desarma, el chasis se asienta ladeado y humea.

@@ -425,7 +425,7 @@ namespace SP.UI
             Refrescar();
             AplicarAnimacion();
             if (group != null) group.alpha = 0.01f;
-            SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.RadialOpen, 0.6f, 0.9f);
+            SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.RadialOpen, 0.6f, 0.9f);
 
             // BUG REAL ("no reconoce el atacar al enemigo con Q"): cuando lo apuntado
             // ofrece UNA sola categoria contextual (p.ej. ATACAR sobre un enemigo), el
@@ -451,7 +451,7 @@ namespace SP.UI
             bool hayAlgo = Seleccion >= 0;
             hoverCat = Seleccion; hoverSub = Sub;
             popT = 0f;
-            if (hayAlgo) SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.RadialTick, Sub >= 0 ? 0.55f : 0.4f, 0.5f);
+            if (hayAlgo) SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.RadialTick, Sub >= 0 ? 0.55f : 0.4f, 0.5f);
         }
 
         // Cursor al centro sin cerrar: soltar Q ahora cancela (no ejecuta nada).

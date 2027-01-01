@@ -551,7 +551,7 @@ namespace SP.Niveles
             proximaSirena -= dt;
             if (proximaSirena > 0f || relojDeAlarma > SegundosDeSirena) return;
             proximaSirena = 3f;
-            if (Application.isPlaying) AudioDirector.PlayUi2D(SfxKind.AlarmaIndustrial, 0.6f);
+            if (Application.isPlaying) SP.Mensajeria.Suena.Ui(SfxKind.AlarmaIndustrial, 0.6f);
         }
 
         // ---------------------------------------------------------------- apariciones
@@ -633,7 +633,7 @@ namespace SP.Niveles
             progresoDeCarga = 0f;
             AvisoUnico.Fijo("n4_carga", null);
             GameLog.Line($"[Nivel] N4: carga {CargasColocadas}/3 colocada");
-            if (Application.isPlaying) AudioDirector.PlayUi2D(SfxKind.HoloOn, 0.8f);
+            if (Application.isPlaying) SP.Mensajeria.Suena.Ui(SfxKind.HoloOn, 0.8f);
         }
 
         // ---------------------------------------------------------------- huida
@@ -708,7 +708,7 @@ namespace SP.Niveles
             CB07_Aceite.Encender(punto, radio);
             var llamas = DirectorDeEfectos.Efecto<CB23_Lanzallamas>();
             if (llamas != null) llamas.Derrame(punto);
-            if (Application.isPlaying) AudioDirector.PlayAt(SfxKind.VaporFuga, punto, 0.8f, 0.6f);
+            if (Application.isPlaying) SP.Mensajeria.Suena.En(SfxKind.VaporFuga, punto, 0.8f, 0.6f);
         }
 
         protected override void OnDisable()

@@ -510,7 +510,7 @@ namespace SP.UI
             // PlayOneShot: no captura el pitch, lo lee en vivo cada frame
             // -- por eso hace falta un AudioSource propio y no basta con
             // subirle el pitch a uno compartido.
-            if (isCritical) GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.Hit), 0.5f, 1.7f, "CritTone");
+            if (isCritical) SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.Hit), 0.5f, 1.7f, "CritTone");
             if (isKill)
             {
                 // Este si migra: no depende del pitch. Antes era un
@@ -519,7 +519,7 @@ namespace SP.UI
                 // Canal Ui y prioridad casi maxima: confirmar una baja es
                 // la informacion que mas cambia la decision siguiente del
                 // jugador (dejar de tirarle y buscar otro blanco).
-                AudioDirector.PlayUi2D(SfxKind.Swap, 0.6f, 0.95f);
+                SP.Mensajeria.Suena.Ui(SfxKind.Swap, 0.6f, 0.95f);
             }
         }
 

@@ -404,7 +404,7 @@ namespace SP.Operacion
                 MuzzleLightPool.Flash(boca, new Color(1f, 0.6f, 0.3f), 4f, 7f);
                 SpriteFx.Lanzar("muzzle_01", boca + dir * 0.2f, new Color(1f, 0.78f, 0.4f, 1f), 0.4f, 0.65f, 0.05f, Random.Range(0f, 360f), default, 0f, 6);
                 EventBus.Instance.Publish(new ShotFiredEvent(s.Id));
-                if ((restantesTiro[i] & 1) == 0) AudioDirector.PlayAt(SfxKind.Shoot, boca, 0.3f);
+                if ((restantesTiro[i] & 1) == 0) SP.Mensajeria.Suena.En(SfxKind.Shoot, boca, 0.3f);
                 ultimoTiro[s] = Time.unscaledTime;
                 DisparosDeLaTomaFinal++;
             }
@@ -420,7 +420,7 @@ namespace SP.Operacion
                 var alrededor = Random.onUnitSphere * Random.Range(5f, 13f);
                 var p = heli.position + alrededor;
                 SpriteFx.Explosion(p, Random.Range(1.6f, 3.2f));
-                AudioDirector.PlayAt(SfxKind.Explosion, p, 0.5f);
+                SP.Mensajeria.Suena.En(SfxKind.Explosion, p, 0.5f);
                 ExplosionesDeLaToma++;
             }
             if (Time.time >= proximaExplosionEnElTecho)
@@ -429,7 +429,7 @@ namespace SP.Operacion
                 var c = posCamaraFinal; c.y = heli != null ? heli.position.y : posCamaraFinal.y;
                 var p = new Vector3(Random.Range(MansionGeometria.X0 + 3f, MansionGeometria.X1 - 3f), MansionGeometria.Nivel(3) + 0.2f, Random.Range(MansionGeometria.Z0 + 3f, MansionGeometria.Z1 - 3f));
                 SpriteFx.Explosion(p, Random.Range(2.2f, 3.6f));
-                AudioDirector.PlayAt(SfxKind.Explosion, p, 0.7f);
+                SP.Mensajeria.Suena.En(SfxKind.Explosion, p, 0.7f);
                 ScreenFlashView.Explosion(0.18f);
                 ExplosionesDeLaToma++;
             }

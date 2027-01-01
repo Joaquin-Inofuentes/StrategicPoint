@@ -476,7 +476,7 @@ namespace SP.Operacion
             for (int i = 0; i < 4; i++)
                 SpriteFx.Lanzar("smoke_02", p + new Vector3(Random.Range(-0.4f, 0.4f), 0.05f, Random.Range(-0.4f, 0.4f)), new Color(0.7f, 0.65f, 0.55f, 0.55f), 0.5f, 1.8f, 0.7f,
                     Random.Range(-60f, 60f), new Vector3(Random.Range(-1.4f, 1.4f), 0.5f, Random.Range(-1.4f, 1.4f)), 2.2f, 1);
-            AudioDirector.PlayAt(SfxKind.Land, p, 0.9f, 1f, PerfilEspacial.Base, 0.85f + 0.1f * Random.value);
+            SP.Mensajeria.Suena.En(SfxKind.Land, p, 0.9f, 1f, PerfilEspacial.Base, 0.85f + 0.1f * Random.value);
         }
 
         // ---------------------------------------------------------------
@@ -631,7 +631,7 @@ namespace SP.Operacion
                 if (!cuerdasSonaron && Tiempo >= InicioDeCuerdas)
                 {
                     cuerdasSonaron = true;
-                    GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.CameraSwoosh), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1.15f, "RapelSoga");
+                    SP.Mensajeria.Suena.Tono2D(GenericSfx.Get(SfxKind.CameraSwoosh), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1.15f, "RapelSoga");
                 }
                 ActualizarRapelistas(Tiempo);
                 PonerCamara(Tiempo);

@@ -554,7 +554,7 @@ namespace SP.Mision
         {
             if (Time.time - ultimaRafagaSonoraT < 0.4f) return;
             ultimaRafagaSonoraT = Time.time;
-            AudioDirector.PlayClipAt(SfxSintetico.RafagaDeHeli(), pos, 0.32f, 0.9f, PerfilEspacial.Disparo, 0.95f + 0.1f * Random.value);
+            SP.Mensajeria.Suena.ClipEn(SfxSintetico.RafagaDeHeli(), pos, 0.32f, 0.9f, PerfilEspacial.Disparo, 0.95f + 0.1f * Random.value);
         }
 
         void Disparar(PivoteMetralleta p, EstadoDePivote e, Vector3 mira)

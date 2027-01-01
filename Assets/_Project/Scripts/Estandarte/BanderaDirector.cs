@@ -534,16 +534,16 @@ namespace SP.Estandarte
             Robos[(int)ReglasDeBandera.Rival(e)]++;
             Economia.Subsidiar(ReglasDeBandera.Rival(e), ReglasDeBandera.PremioTomar);
             Avisar(e == TeamId.Player ? "TE ROBARON LA BANDERA" : "TENEMOS SU BANDERA: A LA BASE", ReglasDeBandera.Rival(e));
-            SP.Sonido.SonidosDeBandera.Tomada(e == TeamId.Player);
+            SP.Mensajeria.Suena.Bandera.Tomada(e == TeamId.Player);
         }
 
-        void AlSoltar(TeamId e, Vector3 donde) { Avisar(Nombre(e) + " CAYO AL PISO", e); SP.Sonido.SonidosDeBandera.Caida(); }
+        void AlSoltar(TeamId e, Vector3 donde) { Avisar(Nombre(e) + " CAYO AL PISO", e); SP.Mensajeria.Suena.Bandera.Caida(); }
 
         void AlDevolver(TeamId e, int id)
         {
             if (id != 0) Economia.Subsidiar(e, ReglasDeBandera.PremioDevolver);
             Avisar(Nombre(e) + " VOLVIO A LA BASE", e);
-            SP.Sonido.SonidosDeBandera.Devuelta();
+            SP.Mensajeria.Suena.Bandera.Devuelta();
         }
 
         void AlAnotar(TeamId quien, int id)
@@ -551,7 +551,7 @@ namespace SP.Estandarte
             Economia.Subsidiar(quien, ReglasDeBandera.PremioCapturar);
             Avisar((quien == TeamId.Player ? "CAPTURA PROPIA " : "CAPTURA ENEMIGA ") + Partida.Capturas(TeamId.Player) + " - " + Partida.Capturas(TeamId.Enemy),
                 quien);
-            SP.Sonido.SonidosDeBandera.Capturada(quien == TeamId.Player);
+            SP.Mensajeria.Suena.Bandera.Capturada(quien == TeamId.Player);
         }
 
         void AlGanarRonda(TeamId ganador, MotivoDeRonda motivo)
@@ -559,7 +559,7 @@ namespace SP.Estandarte
             Economia.Subsidiar(ganador, ReglasDeBandera.PremioRonda);
             Avisar($"RONDA {Partida.Ronda} {(ganador == TeamId.Player ? "GANADA" : "PERDIDA")}: {Partida.Rondas(TeamId.Player)} - {Partida.Rondas(TeamId.Enemy)}",
                 ganador);
-            SP.Sonido.SonidosDeBandera.RondaGanada(ganador == TeamId.Player);
+            SP.Mensajeria.Suena.Bandera.RondaGanada(ganador == TeamId.Player);
             if (Partida.Fase == FaseDeBandera.Terminada)
             {
                 MostrarBanderas();
@@ -575,7 +575,7 @@ namespace SP.Estandarte
             Caidas.RetirarTodos();
             Reubicar();
             Avisar("RONDA " + Partida.Ronda, TeamId.Player);
-            SP.Sonido.SonidosDeBandera.Ronda();
+            SP.Mensajeria.Suena.Bandera.Ronda();
         }
 
         // Cada uno vivo y a pie vuelve a su cuartel.

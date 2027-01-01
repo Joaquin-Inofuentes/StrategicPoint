@@ -1,4 +1,5 @@
-﻿using System;
+﻿using SP.Mensajeria;
+using System;
 using System.Collections;
 using UnityEngine;
 using SP.Core;
@@ -91,7 +92,7 @@ namespace SP.Presentation
             if (!Application.isPlaying || !IsMe(evt.Vehicle) || !gameObject.activeInHierarchy) return;
             healthFraction = evt.MaxHealth > 0 ? (float)evt.RemainingHealth / evt.MaxHealth : 0f;
             // Bug #095: antes un PlayOneShot en un AudioSource propio (sin pool ni ganancia de canal). Ahora por AudioDirector, 3D.
-            AudioDirector.PlayAt(SfxKind.VehicleHit, transform.position, 0.9f, 0.7f);
+            Suena.En(SfxKind.VehicleHit, transform.position, 0.9f, 0.7f);
             // Restaura antes de cortar: si StopAllCoroutines mata un
             // SparkFlash a mitad, el chasis se quedaba pegado en el dorado
             // de chispa hasta el proximo impacto (o para siempre, si ese

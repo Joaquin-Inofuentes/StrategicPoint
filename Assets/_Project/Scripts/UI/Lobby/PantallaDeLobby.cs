@@ -173,7 +173,7 @@ namespace SP.UI.Lobby
             var bus = Nucleo.Bus;
             bajas.Add(bus.Suscribir<CambioLaSala>(_ => AlCambiarLaSala()));
             bajas.Add(bus.Suscribir<CambioLaPresencia>(_ => Listar()));
-            bajas.Add(bus.Suscribir<CambioLaInvitacion>(x => { if (x.Registro.Estado == EstadoDeInvitacion.REJECTED) SonidosDeLobby.Tocar(SonidosDeLobby.Rechazo); Refrescar(); }));
+            bajas.Add(bus.Suscribir<CambioLaInvitacion>(x => { if (x.Registro.Estado == EstadoDeInvitacion.REJECTED) SP.Mensajeria.Suena.Lobby.Tocar(SonidosDeLobby.Rechazo); Refrescar(); }));
             bajas.Add(bus.Suscribir<AvisoDeLobby>(x => Avisar(x.Texto)));
             bajas.Add(bus.Suscribir<EmpezoLaPartida>(_ => Arrancar()));
             Nucleo.Sala.EsValida = MenuSalaZombi.Valida;
@@ -248,7 +248,7 @@ namespace SP.UI.Lobby
             cargando = true;
             var s = Sesion.Red;
             if (s == null) return;
-            SonidosDeLobby.Tocar(SonidosDeLobby.Empieza);
+            SP.Mensajeria.Suena.Lobby.Tocar(SonidosDeLobby.Empieza);
             Application.runInBackground = true;
             GuardadoZombi.Continuando = false;
             GameLog.Line("[Red] empieza el cooperativo, puesto " + s.JugadorLocal);
@@ -256,7 +256,7 @@ namespace SP.UI.Lobby
         }
 
         // ------------------------------------------------------------ lo que se ve
-        void Avisar(string t) { SP.Sonido.Voz.Dialogo.Decir(t); aviso.text = t; avisoHasta = tiempo + 6f; if (t.Length > 0) SonidosDeLobby.Tocar(SonidosDeLobby.Sale); }
+        void Avisar(string t) { SP.Sonido.Voz.Dialogo.Decir(t); aviso.text = t; avisoHasta = tiempo + 6f; if (t.Length > 0) SP.Mensajeria.Suena.Lobby.Tocar(SonidosDeLobby.Sale); }
 
         void Ir(Vista v)
         {
@@ -276,7 +276,7 @@ namespace SP.UI.Lobby
         {
             var s = Nucleo.Sala;
             int n = s.Red != null && s.Fase == FaseDeSala.Adentro ? s.Red.Personas : 0;
-            if (n > personasAntes && personasAntes > 0) SonidosDeLobby.Tocar(SonidosDeLobby.Entra); else if (n < personasAntes && n > 0) SonidosDeLobby.Tocar(SonidosDeLobby.Sale);
+            if (n > personasAntes && personasAntes > 0) SP.Mensajeria.Suena.Lobby.Tocar(SonidosDeLobby.Entra); else if (n < personasAntes && n > 0) SP.Mensajeria.Suena.Lobby.Tocar(SonidosDeLobby.Sale);
             personasAntes = n;
             Application.runInBackground = true;   // la sala tiene que seguir aunque se cambie de ventana
             if (s.Fase == FaseDeSala.Afuera) { if (Actual == Vista.Creador || Actual == Vista.Espera) Ir(Vista.Entrada); }

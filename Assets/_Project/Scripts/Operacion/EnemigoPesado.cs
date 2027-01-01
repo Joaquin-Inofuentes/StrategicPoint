@@ -182,7 +182,7 @@ namespace SP.Operacion
             recorrido += d.magnitude;
             if (recorrido < MetrosPorPaso) return;
             recorrido = 0f; PasosPesados++;
-            SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.PasoPesado, p, 0.5f, 0.6f);
+            SP.Mensajeria.Suena.En(SP.Presentation.SfxKind.PasoPesado, p, 0.5f, 0.6f);
             SacudirPorPaso(p);
         }
 
@@ -308,7 +308,7 @@ namespace SP.Operacion
             if (desdeLaMuerte < SegundosHastaElPiso) return;
             GolpeDeMuerteDado = true; GolpesDeMuerte++;
             var piso = transform.position + Vector3.up * 0.05f;
-            AudioDirector.PlayAt(SfxKind.PasoPesado, piso, 0.9f, 1f, PerfilEspacial.Para(SfxKind.PasoPesado), 0.4f);
+            SP.Mensajeria.Suena.En(SfxKind.PasoPesado, piso, 0.9f, 1f, PerfilEspacial.Para(SfxKind.PasoPesado), 0.4f);
             if (Application.isPlaying)
             {
                 float e = EscalaDelPolvoDeMuerte;
@@ -401,7 +401,7 @@ namespace SP.Operacion
             }
             laser.SetPosition(0, transform.position + Vector3.up * 1.7f);
             laser.SetPosition(1, objetivo.transform.position + Vector3.up * 1.2f);
-            if (!avisoSonoro) { avisoSonoro = true; AudioDirector.PlayAt(SfxKind.BombTick, transform.position, 0.8f, 0.7f); }
+            if (!avisoSonoro) { avisoSonoro = true; SP.Mensajeria.Suena.En(SfxKind.BombTick, transform.position, 0.8f, 0.7f); }
         }
         // ---------------------------------------------------------------- R17 (pedido 5): mascara con dos etapas de headshot
         static Material matMascara, matVisor;
@@ -473,7 +473,7 @@ namespace SP.Operacion
             }
             piezasDeMascara.Clear();
             ChispasDeMetal.Spawn(cara, (dir + Vector3.up * 0.2f).normalized, 18);
-            AudioDirector.PlayAt(SfxKind.ImpactMetal, cara, 1f, 0.75f);
+            SP.Mensajeria.Suena.En(SfxKind.ImpactMetal, cara, 1f, 0.75f);
             // aturdimiento: si estaba disparando vuelve a estacionar (no abre fuego hasta cumplir EstacionamientoActual, ya corto por la furia)
             if (Estado == Fase.Frenesi) { Estado = Fase.Estacionando; enEstado = 0f; InicioDeEstacionar = Time.time; InicioDeFrenesi = -1f; if (cerebro != null) cerebro.Quieto = true; }
             if (soldado != null && soldado.Motor != null) soldado.Motor.FactorDeClase = FactorDeVelocidadFuria;

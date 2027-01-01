@@ -316,14 +316,14 @@ namespace SP.UI
             if (Mathf.Abs(n - ultimoTic) >= TramoDeTic || n <= 0.001f && ultimoTic > 0.001f || n >= 0.999f && ultimoTic < 0.999f)
             {
                 ultimoTic = n;
-                AudioDirector.PlayUi2D(SfxKind.RadialTick, 0.3f, 0.25f);
+                SP.Mensajeria.Suena.Ui(SfxKind.RadialTick, 0.3f, 0.25f);
             }
         }
 
-        public void OnPointerEnter(PointerEventData e) { encima = true; AudioDirector.PlayUi2D(SfxKind.UiHover, 0.3f, 0.3f); }
+        public void OnPointerEnter(PointerEventData e) { encima = true; SP.Mensajeria.Suena.Ui(SfxKind.UiHover, 0.3f, 0.3f); }
         public void OnPointerExit(PointerEventData e) { encima = false; }
-        public void OnPointerDown(PointerEventData e) { apretado = true; AudioDirector.PlayUi2D(SfxKind.UiClick, 0.45f, 0.8f); }
-        public void OnPointerUp(PointerEventData e) { apretado = false; AudioDirector.PlayUi2D(SfxKind.UiClick, 0.55f, 0.85f); Soltado?.Invoke(slider); }
+        public void OnPointerDown(PointerEventData e) { apretado = true; SP.Mensajeria.Suena.Ui(SfxKind.UiClick, 0.45f, 0.8f); }
+        public void OnPointerUp(PointerEventData e) { apretado = false; SP.Mensajeria.Suena.Ui(SfxKind.UiClick, 0.55f, 0.85f); Soltado?.Invoke(slider); }
 
         void Update() => Pintar(Time.unscaledDeltaTime);
 
@@ -369,10 +369,10 @@ namespace SP.UI
 
         void AlConmutar(bool encendido)
         {
-            AudioDirector.PlayUi2D(encendido ? SfxKind.RadialConfirm : SfxKind.UiClick, encendido ? 0.4f : 0.55f, 0.85f);
+            SP.Mensajeria.Suena.Ui(encendido ? SfxKind.RadialConfirm : SfxKind.UiClick, encendido ? 0.4f : 0.55f, 0.85f);
         }
 
-        public void OnPointerEnter(PointerEventData e) { encima = true; AudioDirector.PlayUi2D(SfxKind.UiHover, 0.3f, 0.3f); }
+        public void OnPointerEnter(PointerEventData e) { encima = true; SP.Mensajeria.Suena.Ui(SfxKind.UiHover, 0.3f, 0.3f); }
         public void OnPointerExit(PointerEventData e) { encima = false; }
 
         void Update()

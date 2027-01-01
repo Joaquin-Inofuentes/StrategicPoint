@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using SP.Mensajeria;
+using System.Collections.Generic;
 using UnityEngine;
 using SP.Actors;
 using SP.Combat;
@@ -260,7 +261,7 @@ namespace SP.Operacion
                     if (!cerrojoSono && tFase >= 0.9f)
                     {
                         cerrojoSono = true;
-                        AudioDirector.PlayClipAt(GenericSfx.GetWeaponReload(WeaponKind.Sniper), Boca, 0.85f, 0.6f);
+                        Suena.ClipEn(GenericSfx.GetWeaponReload(WeaponKind.Sniper), Boca, 0.85f, 0.6f);
                     }
                     if (tFase >= CadenciaDelTiro - Telegrafia) { fase = Fase.Libre; proximoCiclo = Time.time; }
                     break;

@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using SP.Mensajeria;
 
 namespace SP.UI
 {
@@ -61,7 +62,7 @@ namespace SP.UI
             cerrar.onClick.AddListener(panel.Cerrar);
             fondo.transform.SetAsLastSibling();
             Transiciones.Aparecer(fondo);
-            SP.Metricas.MetricasBus.Publicar(SP.Metricas.EventosDeMetricas.PantallaVista, ("pantalla", "creditos"));
+            Estadisticas.PantallaVista("creditos");
             UiKit.Elegir(cerrar);
             return panel;
         }

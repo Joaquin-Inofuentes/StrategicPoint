@@ -63,7 +63,7 @@ namespace SP.Presentation
             MuzzleLightPool.Flash(boca, Tinte);
             }
             // Sonido: el estampido propio (grave + ecos), por encima del disparo base.
-            AudioDirector.PlayClipAt(SfxSintetico.EstampidoDeFrancotirador(), boca, propio ? 0.95f : 1f, 0.35f, PerfilEspacial.Disparo);
+            SP.Mensajeria.Suena.ClipEn(SfxSintetico.EstampidoDeFrancotirador(), boca, propio ? 0.95f : 1f, 0.35f, PerfilEspacial.Disparo);
             // La camara del que dispara recibe un golpe fuerte.
             if (propio)
             {

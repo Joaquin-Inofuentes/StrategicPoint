@@ -356,7 +356,7 @@ namespace SP.Operacion
             var p0 = tanque.transform.position + new Vector3(-16f, 6f, -44f);
             var p1 = tanque.transform.position + new Vector3(-9f, 3.4f, -27f);
             float fov0 = 46f, fov1 = 36f;
-            AudioDirector.PlayUi2D(SfxKind.RadialConfirm, 0.5f, 0.7f);
+            SP.Mensajeria.Suena.Ui(SfxKind.RadialConfirm, 0.5f, 0.7f);
             float t = 0f;
             while (t < SegundosDeLaToma)
             {
@@ -432,7 +432,7 @@ namespace SP.Operacion
             // No hay sistema de dialogos con voz: la linea de Kes sale como subtitulo central + campana.
             AvisoCentral.Mostrar("KES: " + ReparacionDeTanque.AvisoDeInicio, 4.5f, new Color(0.08f, 0.3f, 0.2f, 0.92f));
             Aviso("EL BLINDADO ESTA FUERA DE COMBATE\nKES LO REPARA: CUBRILA");
-            AudioDirector.PlayUi2D(SfxKind.RadialConfirm, 0.6f, 1.1f);
+            SP.Mensajeria.Suena.Ui(SfxKind.RadialConfirm, 0.6f, 1.1f);
             VentanaDeAntitanque.Activar(Escuadra(true));   // Bug #24: pasa al soldado antitanque y avisa que [3] saca el lanzacohetes
             SesionLog.Evento("HUIDA: reparacion del blindado empieza");
         }
@@ -470,7 +470,7 @@ namespace SP.Operacion
             ReparacionCompletada = true;
             EntregarTanqueAlJugador();
             AvisoCentral.Mostrar("BLINDADO REPARADO · VIDA " + Mathf.RoundToInt(ReparacionDeTanque.VidaFinal01 * 100f) + "%", 3f, new Color(0.08f, 0.3f, 0.2f, 0.92f));
-            AudioDirector.PlayUi2D(SfxKind.ObjetivoCumplido, 0.8f, 1f);
+            SP.Mensajeria.Suena.Ui(SfxKind.ObjetivoCumplido, 0.8f, 1f);
             SesionLog.Evento("HUIDA: blindado reparado");
             EntrarSubfase((int)SubfaseHuida.Abordaje);
         }

@@ -368,8 +368,8 @@ namespace SP.Operacion
             if (milicianosActivos.Count > 0 && !silencioso)
             {
                 AlertQueue.Push($"LLEGARON {milicianosActivos.Count} MILICIANOS", AlertPriority.Alta, 3.2f);
-                AudioDirector.PlayUi2D(SfxKind.Order, 0.7f, 0.9f);
-                AudioDirector.PlayVoice2D(SfxKind.OrderBark, 0.4f, 0.85f);
+                SP.Mensajeria.Suena.Ui(SfxKind.Order, 0.7f, 0.9f);
+                SP.Mensajeria.Suena.Voz(SfxKind.OrderBark, 0.4f, 0.85f);
                 foreach (var m in milicianosActivos)
                     if (m != null) Feedback.Accion(SfxKind.Select, "MILICIA", m.transform.position, Feedback.Info, aviso: false, pulso: true, volumen: 0.3f);
             }

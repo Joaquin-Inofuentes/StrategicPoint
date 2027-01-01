@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
@@ -76,7 +77,7 @@ namespace SP.Historia
                 nombre.text = "RADIO · " + p.Nombre; nombre.color = franja.color = Retratos.Acento(actual.Quien);
                 if (audioDeRadio != null)
                 {
-                    audioDeRadio.PlayOneShot(SonidoDeRadio.Chasquido(), SonidoDeRadio.Volumen);
+                    Suena.UnaVez(audioDeRadio, SonidoDeRadio.Chasquido(), SonidoDeRadio.Volumen);
                     SP.Sonido.Voz.Dialogo.Decir(actual.Texto, SP.Sonido.Voz.PrioridadDeVoz.Historia, actual.Quien.ToString());
                     GameLog.Line($"[Historia] radio {p.Nombre}: {actual.Texto}");
                 }

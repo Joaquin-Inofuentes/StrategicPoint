@@ -89,7 +89,7 @@ namespace SP.Operacion
             if (desbloqueada) return;
             desbloqueada = true; SaltoLaSalvaguarda = porSalvaguarda; Restantes = 0;
             SP.Core.GameLog.Line(porSalvaguarda ? "[R17] desbloqueo de la PC por salvaguarda (enemigos atascados)" : "[R17] sala asegurada: la PC queda libre");
-            SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.HoloOn, 0.8f);
+            SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.HoloOn, 0.8f);
             Pintar(Verde);
             var hud = OperacionHud.Instancia;
             string msg = porSalvaguarda ? "SALA ASEGURADA · EL RESTO HUYO · YA PODÉS HACKEAR" : "SALA ASEGURADA · YA PODÉS HACKEAR LA COMPUTADORA";
@@ -306,7 +306,7 @@ namespace SP.Operacion
                 {
                     UltimoMensaje = TextoDeBloqueo;
                     if (hud != null) hud.Prompt(UltimoMensaje);
-                    if (EToque()) { SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.EmptyClick, 0.8f); if (hud != null) hud.Aviso(UltimoMensaje, 2f); }
+                    if (EToque()) { SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.EmptyClick, 0.8f); if (hud != null) hud.Aviso(UltimoMensaje, 2f); }
                     return;
                 }
                 if (cerca)

@@ -185,7 +185,7 @@ namespace SP.Niveles
         // ---------------------------------------------------------------- fase 4: resistir
         void EmpezarResistencia()
         {
-            if (Application.isPlaying) AudioDirector.PlayAt(SfxKind.SirenaDeBase, Punto("M_Antena"), 0.9f, 1f);
+            if (Application.isPlaying) SP.Mensajeria.Suena.En(SfxKind.SirenaDeBase, Punto("M_Antena"), 0.9f, 1f);
             EnemigoOficial.Refuerzos = Refuerzos;
             var destino = Punto("M_Antena");
             oleadas = new Oleadas(new[]
@@ -243,7 +243,7 @@ namespace SP.Niveles
                 GeneradorCaido = true;
                 arranque = 0f;
                 Avisar("SE PARÓ EL GENERADOR: IR A ARRANCARLO", 4f);
-                if (Application.isPlaying) AudioDirector.PlayAt(SfxKind.SirenaDeBase, PuntoDelGenerador, 0.7f, 1f);
+                if (Application.isPlaying) SP.Mensajeria.Suena.En(SfxKind.SirenaDeBase, PuntoDelGenerador, 0.7f, 1f);
                 GameLog.Line($"[N5] Generador caido ({cortes}/{CortesDelGenerador.Length})");
                 return;
             }

@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using UnityEngine;
 using SP.Actors;
@@ -67,7 +68,7 @@ namespace SP.Dominio
             indice++;
             Compras++;
             if (CatalogoDeUnidades.Item(tipo).Categoria == CategoriaDeCompra.Vehiculo) VehiculosComprados++;
-            if (Application.isPlaying) AudioDirector.PlayUi2D(SfxKind.CompraHecha, 0.6f);
+            if (Application.isPlaying) Suena.Ui(SfxKind.CompraHecha, 0.6f);
             GameLog.Line($"[Piloto] compra {tipo}");
         }
 

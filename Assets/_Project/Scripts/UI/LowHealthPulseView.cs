@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using UnityEngine;
 using UnityEngine.UI;
 using SP.Presentation;
@@ -130,7 +131,7 @@ namespace SP.UI
             if (cycle != lastBeatCycle)
             {
                 lastBeatCycle = cycle;
-                if (SonarLatido) GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.Heartbeat), 0.5f, 1f, "Heartbeat");   // #261/#262/#269: el "bombonazo de corazon" molestaba: apagado
+                if (SonarLatido) Suena.Tono2D(GenericSfx.Get(SfxKind.Heartbeat), 0.5f, 1f, "Heartbeat");   // #261/#262/#269: el "bombonazo de corazon" molestaba: apagado
             }
         }
 

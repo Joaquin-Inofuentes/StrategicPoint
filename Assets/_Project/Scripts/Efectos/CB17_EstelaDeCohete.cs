@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using SP.Combat;
 using SP.Core;
@@ -134,7 +135,7 @@ namespace SP.Efectos
                 marca.Resta = SegundosDeMarca;
                 marca.Anillo.Poner(marca.Centro, RadioDeMarca, marca.Color, 0.12f);
             }
-            AudioDirector.PlayAt(SfxKind.CanonCola, boca, 0.5f, 0.6f);
+            Suena.En(SfxKind.CanonCola, boca, 0.5f, 0.6f);
             ContarDisparo();
         }
 

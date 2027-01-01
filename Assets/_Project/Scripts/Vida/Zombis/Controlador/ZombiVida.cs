@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using SP.Enemigos;
 using SP.Zombis;
@@ -170,7 +171,7 @@ namespace SP.Vida.Plaga
 
         void Sonar(string id, float volumen)
         {
-            if (Application.isPlaying) AudioSource.PlayClipAtPoint(SonidosZombi.Clip(id), transform.position, volumen * SonidosZombi.Volumen);
+            if (Application.isPlaying) Suena.DelMotor(SonidosZombi.Clip(id), transform.position, volumen * SonidosZombi.Volumen);
         }
 
         // En un cliente de red: se copia la vida y la fase; el cuerpo se anima igual.

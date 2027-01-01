@@ -1,4 +1,5 @@
-﻿using System.Collections;
+﻿using SP.Mensajeria;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using SP.Actors;
@@ -70,7 +71,7 @@ namespace SP.Presentation
                 var b = new Bounds(pivote.position, Vector3.zero); bool primero = true;
                 foreach (var r in rs) if (r != null) { if (primero) { b = r.bounds; primero = false; } else b.Encapsulate(r.bounds); }
                 var c = primero ? punto : new Vector3(b.center.x, Mathf.Max(0.5f, b.min.y + 0.5f), b.center.z);
-                AudioDirector.PlayAt(SfxKind.Explosion, c, 1f, 1f);
+                Suena.En(SfxKind.Explosion, c, 1f, 1f);
                 ImpactFx.SpawnExplosion(c, 4.2f, false);
                 ImpactFx.SpawnShockwaveRing(new Vector3(c.x, 0.3f, c.z), new Color(0.85f, 0.8f, 0.7f), 6f, 0.7f);
                 int cuantas = 0;

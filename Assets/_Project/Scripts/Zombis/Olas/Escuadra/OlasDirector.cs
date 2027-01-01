@@ -186,7 +186,7 @@ namespace SP.Zombis.Olas
                 var l = trazos[trazo]; trazoHasta[trazo] = 0.05f; trazo = (trazo + 1) % trazos.Length;
                 l.SetPosition(0, desde); l.SetPosition(1, hasta); l.enabled = true;
                 var tiro = GenericSfx.GetWeaponShot(WeaponKind.Rifle);
-                if (tiro != null) efectos.PlayOneShot(tiro, 0.2f * SonidosZombi.Volumen);
+                if (tiro != null) SP.Mensajeria.Suena.UnaVez(efectos, tiro, 0.2f * SonidosZombi.Volumen);
             };
             for (int i = 0; i < ArenaDeOlas.Jugadores; i++) Arena.Supervivientes[i].Teletransportar(Arena.Salidas[i].position);   // el arranque comun los apoya sobre lo mas alto
             WeaponHolder.ReservasActivas = true;   // las balas se cuidan: la municion se compra con chapas
@@ -197,7 +197,7 @@ namespace SP.Zombis.Olas
         {
             var c = id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id);
             if (c == null) return;
-            efectos.PlayOneShot(c, 0.8f * SonidosZombi.Volumen);
+            SP.Mensajeria.Suena.UnaVez(efectos, c, 0.8f * SonidosZombi.Volumen);
             SP.Sonido.EntornoSonoro.AcompanarAlOyente(c, 0.8f * SonidosZombi.Volumen);   // sub37: la cola del lugar
         }
 

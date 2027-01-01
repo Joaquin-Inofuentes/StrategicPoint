@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using UnityEngine;
 using UnityEngine.Rendering;
 using SP.Actors;
@@ -117,7 +118,7 @@ namespace SP.Presentation
 
             h.Resaltar(obstaculo);
             if (cambioPunto && Application.isPlaying)
-                AudioDirector.PlayUi2D(SfxKind.HoloOn, 0.35f, 0.5f);
+                Suena.Ui(SfxKind.HoloOn, 0.35f, 0.5f);
         }
 
         // Solo el resaltado del obstaculo (sin holograma): feedback de cobertura al apuntarla en RTS.

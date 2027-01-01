@@ -478,7 +478,7 @@ namespace SP.Vehicles
             bool esMetralleta = transform.parent != null && transform.parent.name == "MetralletaMount";
             if (esMetralleta)
             {
-                if (Application.isPlaying) SP.Presentation.AudioDirector.PlayClipAt(SP.Presentation.GenericSfx.GetWeaponShot(WeaponKind.Heavy), MuzzlePosition, 0.8f, 0.8f, SP.Presentation.PerfilEspacial.Disparo);
+                if (Application.isPlaying) SP.Mensajeria.Suena.ClipEn(SP.Presentation.GenericSfx.GetWeaponShot(WeaponKind.Heavy), MuzzlePosition, 0.8f, 0.8f, SP.Presentation.PerfilEspacial.Disparo);
             }
             else
             {
@@ -536,7 +536,7 @@ namespace SP.Vehicles
             if (!Application.isPlaying) return;
             // Instance null (Edit mode, o antes de que se construya el
             // director): PlayAt devuelve false en silencio, no tira.
-            SP.Presentation.AudioDirector.PlayAt(kind, MuzzlePosition, volume, priority);
+            SP.Mensajeria.Suena.En(kind, MuzzlePosition, volume, priority);
         }
 
         // Sin Muzzle cableado se cae al centro de la torreta, que es la

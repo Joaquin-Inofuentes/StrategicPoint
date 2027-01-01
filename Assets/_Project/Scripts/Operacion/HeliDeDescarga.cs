@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using UnityEngine;
 using SP.Combat;
@@ -74,7 +75,7 @@ namespace SP.Operacion
             }
             var fuente = go.AddComponent<AudioSource>();
             fuente.clip = ClipDeRotor(); fuente.loop = true; fuente.spatialBlend = 1f; fuente.minDistance = 12f; fuente.maxDistance = 110f; fuente.volume = VolumenDeRotor * AudioDirector.GainFor(SfxChannel.Sfx);   // 2026-11-27: antes 0.8 fijo y sin pasar por el slider VFX
-            fuente.rolloffMode = AudioRolloffMode.Linear; fuente.dopplerLevel = 0.4f; fuente.Play();
+            fuente.rolloffMode = AudioRolloffMode.Linear; fuente.dopplerLevel = 0.4f; Suena.Arrancar(fuente);
             h.TieneSonidoPropio = fuente.clip != null;
             Activos++; Lanzados++;
             return h;
@@ -208,7 +209,7 @@ namespace SP.Operacion
             p.y = Mathf.Max(p.y, 1.2f);
             ImpactFx.SpawnExplosion(p, 9f, false);
             ImpactFx.SpawnExplosion(p + Vector3.up * 1.5f, 6f, false);
-            AudioDirector.PlayAt(SfxKind.Explosion, p, 1f, 0.9f, PerfilEspacial.Explosion);
+            Suena.En(SfxKind.Explosion, p, 1f, 0.9f, PerfilEspacial.Explosion);
             for (int i = 0; i < 6; i++)
                 SpriteFx.Lanzar("fire_02", p + Random.insideUnitSphere * 1.5f, new Color(1f, 0.55f, 0.15f, 0.95f), 1.2f, 3.2f, 1.1f, Random.Range(-60f, 60f), Vector3.up * Random.Range(2f, 5f), 0.5f, 4);
             Explosiones++;
