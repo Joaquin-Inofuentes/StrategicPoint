@@ -172,7 +172,7 @@ namespace SP.Tutorial
             if (guardado >= 2 && guardado < pasos.Count - 1)
             {
                 avisoRetomarHasta = Time.time + 25f;
-                SP.UI.AlertQueue.Push($"PASO {guardado + 1} GUARDADO: [F7] RETOMAR AHI  ·  [F8] SALTA EL PASO ACTUAL", SP.UI.AlertPriority.Media, 6f);
+                if (!TextosTactiles.Activo) SP.UI.AlertQueue.Push($"PASO {guardado + 1} GUARDADO: [F7] RETOMAR AHI  ·  [F8] SALTA EL PASO ACTUAL", SP.UI.AlertPriority.Media, 6f);
             }
             EmpezarPaso(0);
         }

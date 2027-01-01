@@ -23,10 +23,6 @@ namespace SP.Player
         // true mientras la capa tactil manda (en cualquier modo): los textos y voces dicen el control tactil.
         public static bool EsTactil => MandoTactilVista.Forzar || SP.Core.EscalaDeUi.Tactil;
 
-        // El reloj de los gestos (un toque corto no es un arrastre). El grabador de video usa el del juego: cada cuadro le lleva medio segundo real.
-        public static bool RelojDelJuego;
-        static float Ahora => RelojDelJuego ? Time.time : Time.unscaledTime;
-
         // Con una ventana del juego abierta (la tienda) los controles se corren: se toca la ventana.
         public static bool HayVentana => SP.Dominio.DominioHud.Activo != null && SP.Dominio.DominioHud.Activo.TiendaAbierta;
 
@@ -67,14 +63,14 @@ namespace SP.Player
         {
             capa.Mostrar(true);
             capa.Acomodar(perfil, d);
-            IList<ToqueTactil> resto = capa.Mando.Procesar(toques, d, sobreInterfaz, Ahora);
+            IList<ToqueTactil> resto = capa.Mando.Procesar(toques, d, sobreInterfaz, KeyBindings.Ahora);
             capa.Pintar();
             extra.Mostrar(agregado != null);
             if (agregado == null) return resto;
             extra.Acomodar(agregado, d);
             // La fila del agregado va un renglon mas abajo que la del perfil.
             extra.Bajar(1.15f * d.Diametro);
-            resto = extra.Mando.Procesar(resto, d, sobreInterfaz, Ahora);
+            resto = extra.Mando.Procesar(resto, d, sobreInterfaz, KeyBindings.Ahora);
             extra.Pintar();
             return resto;
         }

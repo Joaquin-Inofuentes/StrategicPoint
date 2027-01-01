@@ -46,7 +46,7 @@ namespace SP.EditorTools
             if (!Pedido) return;
             Terminar();
             DedosDePrueba.SinFotos = true;
-            SP.Player.PerfilesEnPantalla.RelojDelJuego = true;
+            SP.Player.KeyBindings.RelojDelJuego = true;
             Time.captureDeltaTime = 1f / PorSegundo;
             actual = new GrabadorDeJuego(Path.Combine(Raiz, nombre));
             bool suena = AudioRenderer.Start();
