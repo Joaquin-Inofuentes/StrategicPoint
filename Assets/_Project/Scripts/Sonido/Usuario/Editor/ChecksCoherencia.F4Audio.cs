@@ -72,6 +72,10 @@ namespace SP.EditorTools
             if (pedidos.Last().Ranura != Pista.Introduccion) f.Add("la introduccion gana");
             c.Paso(default, 42f);
             if (pedidos.Last().Ranura != null || pedidos.Last().Salida != Salida.ConFinal) f.Add("al salir tiene que sonar el final");
+
+            var rampa = VistaDeMusica.Rampa(new[] { 0f, 0.5f }, new[] { 0.1f, -0.1f }, 100);
+            if (Mathf.Abs(rampa[0] + 0.1f) > 1e-5f || Mathf.Abs(rampa[1] - 0.6f) > 1e-5f || Mathf.Abs(rampa[198]) > 0.002f || Mathf.Abs(rampa[199]) > 0.007f)
+                f.Add("la rampa de union no parte del final de la intro o no termina en cero");
             return f;
         }
 
