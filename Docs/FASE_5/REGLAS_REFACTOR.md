@@ -24,6 +24,8 @@ Manda Docs/PLAN_FASE_5_FABLE.md. Esto es lo que cada tanda cumple.
   Editor y pruebas se miden por archivo.
 - Gigante "hecho": el MonoBehaviour queda como fachada de 400 líneas o menos con mismo nombre, archivo, GUID,
   campos serializados y miembros públicos; la lógica va en clases C# planas de 300 o menos, armadas por constructor.
+- Herencia para repartir un gigante: profundidad máxima 2 (`Contexto` abstracta → parte `sealed`). Las llamadas entre partes van
+  por campos inyectados en el constructor, con reenvíos del mismo nombre que genera mover.py. Una cadena es un partial disfrazado.
 - Cero singletons y búsquedas en escena nuevos. Única excepción: el bus, que se limpia al arrancar.
 - Core, Combat, Actors, Ai, Vehicles y Dominio no suman referencias a Presentation, UI, Efectos, Vfx, Sonido ni CameraRig.
 - Bus: canal = consumidor (audio, analytics, efectos), no evento. Eventos struct sin asignaciones, un archivo de catálogo

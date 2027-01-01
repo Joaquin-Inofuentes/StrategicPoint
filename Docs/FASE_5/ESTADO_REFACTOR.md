@@ -14,8 +14,13 @@
 - Abrir Unity reescribe UniversalRenderPipelineGlobalSettings.asset: devolverlo con `git checkout` (la guardia lo marca).
 - `Docs/FASE_5/mapa_pruebas.tsv` y `ranking.tsv`. Reglas: `REGLAS_REFACTOR.md`.
 
-## Sigue
-- El usuario decidió que primero va la fase de celular. La Etapa 1 la retoma otra sesión con estas reglas: bus de analytics y luego de sonido.
+## Sigue (auditoría 2, 1/1)
+1. mover.py con reenvíos entre partes y piloto corregido a profundidad 2; después AudioDirector, que cierra el bus de sonido.
+2. PlayerInputDriver: solo Radial y Vehiculo, cada rebanada unida por separado.
+3. Vehicle o PlayerInputDriver Rts, según el cupo. Fuera: OperacionDirector y AiBrain.
+- Corte: no abrir sesión si no queda su costo más 25 %; al 60 % del tiempo sin compilar, o tras dos arreglos fallidos, se descarta.
+- El PDF no afirma: MVC/SOLID logrado en todo, menor acoplamiento, mejor rendimiento, menos líneas ni tokens exactos. Dice "mismos
+  resultados en pruebas y recorridos", no "comportamiento idéntico".
 
 ## Hecho: piloto de la Etapa 2 (TutorialManager, rama claude/f5-tutorial)
 - Antes: 1 tipo, 2.291 líneas (2 partial). Después: fachada 306 y 15 tipos de 75 a 282, sin partial.
