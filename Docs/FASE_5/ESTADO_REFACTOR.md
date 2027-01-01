@@ -126,6 +126,17 @@
 - Verificación: `porton.sh f5-efectos --rapido`: suite OK, 811 de coherencia, 14 rojas: las 12 conocidas, TOT-HIS-CAMPANA y
   UNI-TIPO-JUGADO; esta quedó verde al rejugar los tipos (`tipos_jugados.tsv`, 200 OK). Sin prueba visual manual ni build.
 
+## En parte: AiBrain, rebanadas 1 y 2 (rama claude/f5-ia)
+- Salen cobertura, repliegue, vista, blancos y terreno: `AiContexto`, `AiPartes` y 7 partes sealed (de 77 a 229 líneas).
+  Planes `pilotos/ia.tsv` (base 36573fea) e `ia_2.tsv` (base b4ca50b7): 916 líneas movidas; 5 reenvíos (`ia_acoplamiento.tsv`).
+- El estado sigue en la fachada (`ReservaDeSoldados` lo restaura); el campo `partes` lleva `[SeConserva]`.
+  Los serializados privados se leen por propiedades `internal`.
+- `IA-COSTO` (`Editor/ChecksDeLaIA.cs`, 16 soldados x 300 cuadros): 0 B y unos 40 ms antes y después. Mide, no falla.
+- Trinquete en rojo: `capas_violaciones` 187, tope 184. En `Ai/`, de 31 referencias en 10 archivos a 34 en 14 (las partes
+  repiten el `using` heredado). Lo anota el coordinador; no se reescribieron referencias para bajarlo.
+- Quedan en AiBrain: órdenes y seguimiento, navegación, granadas, disparo, vehículos, revivir y `Tick` (más de 500 líneas).
+- Visto y no tocado: `IssueMoveOrder` repite `target = null`.
+
 ## Pruebas re-apuntadas
 - H2 (máscara de `OverlapSphereNonAlloc`) y "Las muertes por explosion llaman al ragdoll": de `Combat/Projectile.cs` a
   `Combat/ProjectileExplosion.cs`.
