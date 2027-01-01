@@ -296,7 +296,7 @@ namespace SP.Operacion
             return d != null && d.Brain != null ? d.Brain.Current : null;
         }
 
-        static Vector3 Plano(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return a - b; }
+        internal static Vector3 Plano(Vector3 a, Vector3 b) { a.y = 0f; b.y = 0f; return a - b; }
 
         // ---------------------------------------------------------------
         // Entradas de fase
