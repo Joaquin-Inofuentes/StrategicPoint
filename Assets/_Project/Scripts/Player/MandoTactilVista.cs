@@ -120,6 +120,18 @@ namespace SP.Player
         void OnApplicationFocus(bool foco) { if (!foco) SoltarTodo(); }
         void OnApplicationPause(bool pausa) { if (pausa) SoltarTodo(); }
 
+        // Donde esta (en pantalla) el boton de perfil con ese rotulo, si se esta mostrando.
+        public Vector2? CentroDe(string rotulo)
+        {
+            foreach (var c in new[] { capa, capaExtra })
+            {
+                var p = c != null ? c.Mando.Perfil : null;
+                for (int i = 0; p != null && Visible && i < p.Botones.Length; i++)
+                    if (p.Botones[i].Rotulo == rotulo) return c.Mando.Centro[i];
+            }
+            return null;
+        }
+
         public void SoltarTodo()
         {
             MandoTactil.Soltar();

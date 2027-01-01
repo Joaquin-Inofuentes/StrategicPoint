@@ -200,7 +200,8 @@ namespace SP.Tutorial
         public void MostrarPaso(int indice, int total, string tituloPaso, string[] textosSub, string layoutTeclas, Color acento)
         {
             // Pulido: una sola linea corta (numero de paso + tecla de salto) en vez de "TUTORIAL · PASO x / y" mas un rotulo suelto de [F8] debajo del panel.
-            cabecera.text = TextosTactiles.Activo ? $"{indice + 1} / {total}" : $"{indice + 1} / {total}   ·   [F8] SALTAR";
+            numero = $"{indice + 1} / {total}";
+            cabecera.text = TextosTactiles.Activo ? numero : numero + "   ·   [F8] SALTAR";
             cabecera.color = acento;
             borde.color = acento;
             titulo.text = TextosTactiles.De(tituloPaso);
@@ -222,7 +223,7 @@ namespace SP.Tutorial
             Reflow();
         }
 
-        string layoutActual = "";
+        string layoutActual = "", numero = "";
 
         // Acomoda todo segun el ALTO REAL del mensaje: antes la instruccion tenia 3 renglones fijos y un
         // mensaje mas largo se montaba sobre las casillas de los sub-pasos.
@@ -247,6 +248,7 @@ namespace SP.Tutorial
 
         public void Refrescar(string textoInstruccion, bool[] hechas, string[] textosSub, string textoPista, float progresoTotal)
         {
+            if (TextosTactiles.Activo) cabecera.text = numero;
             textoInstruccion = TextosTactiles.De(textoInstruccion); textoPista = TextosTactiles.De(textoPista);
             if (instruccion.text != textoInstruccion) { SP.Sonido.Voz.Dialogo.Decir(textoInstruccion, SP.Sonido.Voz.PrioridadDeVoz.Guia, "Instructor"); instruccion.text = textoInstruccion; pop = Mathf.Max(pop, 0.5f); Reflow(); }
             for (int i = 0; i < SubsVisibles; i++)
@@ -350,7 +352,11 @@ namespace SP.Tutorial
         {
             pop = Mathf.MoveTowards(pop, 0f, Time.unscaledDeltaTime * 3f);
             float k = 1f + pop * 0.045f;
-            panel.localScale = new Vector3(k * 1.2f, k * 1.2f, 1f);
+            bool dedo = TextosTactiles.Activo;   // con el dedo el panel va arriba a la izquierda del centro: a la derecha estan los botones
+            if (!dedo) k *= 1.2f;
+            var ancla = new Vector2(dedo ? 0f : 1f, 1f);
+            if (panel.pivot != ancla) { panel.anchorMin = panel.anchorMax = panel.pivot = ancla; panel.anchoredPosition = dedo ? new Vector2(200f, -6f) : posBase; }
+            panel.localScale = new Vector3(k, k, 1f);
             if (grupoDelPanel == null && (grupoDelPanel = panel.GetComponent<CanvasGroup>()) == null) grupoDelPanel = panel.gameObject.AddComponent<CanvasGroup>();
             grupoDelPanel.alpha = Mathf.MoveTowards(grupoDelPanel.alpha, Compacto ? AlfaCompacto : 1f, Time.unscaledDeltaTime * 4f);
 

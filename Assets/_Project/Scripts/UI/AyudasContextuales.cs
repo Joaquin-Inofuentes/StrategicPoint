@@ -222,7 +222,7 @@ namespace SP.UI
         // ---------- teclas ----------
         string Resolver(string t)
         {
-            if (t != null && t.Length > 1 && t[0] == '@') return KeyBindings.NombreDeTecla(KeyBindings.Get(t.Substring(1))).ToUpperInvariant();
+            if (t != null && t.Length > 1 && t[0] == '@') return KeyBindings.Etiqueta(t.Substring(1)).ToUpperInvariant();
             return t;
         }
 
