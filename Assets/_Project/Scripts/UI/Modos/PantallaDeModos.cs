@@ -95,7 +95,7 @@ namespace SP.UI.Modos
             contenido.SetParent(transform, false);
 
             titulo = PiezasDeMenu.Texto(contenido, "Titulo", "ELEGÍ EL MODO", 32, UiKit.Dorado);
-            ayuda = PiezasDeMenu.Texto(contenido, "Ayuda", AyudaDeTeclas, 15, UiKit.TextoSuave);
+            ayuda = PiezasDeMenu.Texto(contenido, "Ayuda", SP.Player.PerfilesEnPantalla.EsTactil ? "Tocá un modo para elegirlo" : AyudaDeTeclas, 15, UiKit.TextoSuave);
 
             foreach (var modo in CatalogoDeModos.Todos)
             {

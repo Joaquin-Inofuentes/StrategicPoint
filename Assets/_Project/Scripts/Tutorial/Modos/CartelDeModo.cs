@@ -66,6 +66,7 @@ namespace SP.Tutorial.Modos
             Panel = fondo.rectTransform;
             bool derecha = esquina == Esquina.ArribaDerecha || esquina == Esquina.DerechaAlMedio;
             bool medio = esquina == Esquina.IzquierdaAlMedio || esquina == Esquina.DerechaAlMedio;
+            if (derecha && !medio && SP.Player.PerfilesEnPantalla.EsTactil) desplazamiento += 110f;   // debajo de PAUSA / ATRAS
             var ancla = new Vector2(derecha ? 1f : 0f, medio ? 0.5f : 1f);
             Panel.anchorMin = Panel.anchorMax = ancla;
             Panel.pivot = new Vector2(ancla.x, 1f);

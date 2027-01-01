@@ -14,7 +14,7 @@ namespace SP.UI.Inicio
     public sealed class PantallaDeMapas : MonoBehaviour
     {
         public const string NombreDelPanel = "PanelMapas", NombreDeVolver = "VolverDeMapas", NombreAnterior = "PaginaAnterior", NombreSiguiente = "PaginaSiguiente";
-        public const string Ayuda = "Elegí y entrás directo  ·  ESC vuelve";
+        public const string Ayuda = "Elegí y entrás directo  ·  ESC vuelve", AyudaTactil = "Tocá un mapa y entrás directo";
         public const string TextoBloqueado = "BLOQUEADO · ", TextoHecho = "(COMPLETADO)";
 
         public sealed class Ficha
@@ -65,7 +65,7 @@ namespace SP.UI.Inicio
         void Armar()
         {
             titulo = PiezasDeMenu.Texto(transform, "Titulo", Modo.Nombre, 32, UiKit.Dorado);
-            ayuda = PiezasDeMenu.Texto(transform, "Ayuda", Ayuda, 15, UiKit.TextoSuave);
+            ayuda = PiezasDeMenu.Texto(transform, "Ayuda", SP.Player.PerfilesEnPantalla.EsTactil ? AyudaTactil : Ayuda, 15, UiKit.TextoSuave);
             pagina = PiezasDeMenu.Texto(transform, "Pagina", "", 15, UiKit.TextoSuave);
 
             foreach (var o in Modo.Opciones)

@@ -261,7 +261,7 @@ namespace SP.Rts
                     if (n > 0) sb.Append(f.Nombre).Append(" x").Num(n).Append("   ");
                 }
             }
-            else sb.Append("Seleccioná con clic o arrastrando un recuadro.");
+            else sb.Append(SP.Player.PerfilesEnPantalla.EsTactil ? "Mantené SELECCIONAR y arrastrá un recuadro." : "Seleccioná con clic o arrastrando un recuadro.");
             bool linea = false;
             for (int i = 1; i <= 9; i++)
                 if (c.Grupos[i].Count > 0) { sb.Append(linea ? "   " : "\nGrupos: ").Append('[').Num(i).Append("] ").Num(c.Grupos[i].Count); linea = true; }
