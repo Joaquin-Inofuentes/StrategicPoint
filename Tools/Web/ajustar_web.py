@@ -23,6 +23,7 @@ pagina = """<!DOCTYPE html>
 html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#0b0e16;color:#e8ecf5;font-family:'Exo 2',Arial,sans-serif}
 #caja{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
 #marco{position:relative;width:min(100vw,177.78vh);height:min(100vh,56.25vw)}
+@media (pointer:coarse){#marco{width:100vw;height:100vh;height:100dvh}}
 #unity-canvas{display:block;width:100%;height:100%;background:#0b0e16;outline:none}
 #carga{position:fixed;inset:0;z-index:2;background:#0b0e16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;user-select:none;touch-action:none;cursor:pointer;transition:opacity .5s}
 #ring{width:min(94vw,640px,92vh);height:auto;aspect-ratio:16/9}
@@ -148,6 +149,18 @@ function fallo(detalle) {
   d.children[2].onclick = () => location.reload();
   document.body.appendChild(d); console.error("fallo: " + detalle);
 }
+// Unity rehace sus texturas de pantalla cada vez que cambia el lienzo; dos cambios seguidos (barra del navegador + pantalla completa) a veces
+// lo dejan dibujando sobre una textura borrada: imagen oscura o blanca. Se le informa el tamaño nuevo recien cuando lleva un rato quieto.
+(() => {
+  const medir = canvas.getBoundingClientRect.bind(canvas);
+  let firme = medir(), visto = firme, cambio = 0;
+  canvas.getBoundingClientRect = () => {
+    const r = medir(), ahora = performance.now();
+    if (r.width !== visto.width || r.height !== visto.height) { visto = r; cambio = ahora; }
+    else if (ahora - cambio > 300) firme = r;
+    return new DOMRect(r.left, r.top, firme.width, firme.height);
+  };
+})();
 createUnityInstance(canvas, {
   errorHandler: m => { if (!/OOM|out of memory/i.test(String(m))) return false; fallo(String(m)); return true; },
   dataUrl: "@DATA@",
