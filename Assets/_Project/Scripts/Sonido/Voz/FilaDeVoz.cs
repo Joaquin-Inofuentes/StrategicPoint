@@ -21,6 +21,8 @@ namespace SP.Sonido.Voz
         public FilaDeVoz(Func<string, CargaDeClip> estado, Action<string> pedir, Func<float> reloj)
         { this.estado = estado; this.pedir = pedir; this.reloj = reloj; }
 
+        public Action<string, string> AlSaltear;   // una pieza que no se pudo decir: queda en el registro
+
         // Mientras haya algo esperando, la voz NO termino (aunque la fuente todavia no suene).
         public bool Pendiente => proxima != null || cola.Count > 0;
 
@@ -42,7 +44,7 @@ namespace SP.Sonido.Voz
             }
             var e = estado(proxima);
             if (e == CargaDeClip.Cargado) { var lista = proxima; proxima = null; return lista; }
-            if (e == CargaDeClip.Fallo || reloj() - desde > EsperaMaxima) { proxima = null; return null; }
+            if (e == CargaDeClip.Fallo || reloj() - desde > EsperaMaxima) { AlSaltear?.Invoke(proxima, e.ToString()); proxima = null; return null; }
             if (e == CargaDeClip.SinCargar) pedir(proxima);
             return null;
         }

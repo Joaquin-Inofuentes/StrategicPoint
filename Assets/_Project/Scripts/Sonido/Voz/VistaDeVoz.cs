@@ -38,7 +38,7 @@ namespace SP.Sonido.Voz
             var plantillas = RecursosCache.Cargar<TextAsset>(ArmadoDeFrases.Voces + "plantillas");
             var duraciones = RecursosCache.Cargar<TextAsset>(ArmadoDeFrases.Voces + "duraciones");
             tabla = new TablaDeDuraciones(duraciones != null ? duraciones.text : "");
-            fila = new FilaDeVoz(Estado, Pedir, () => Time.unscaledTime);
+            fila = new FilaDeVoz(Estado, Pedir, () => Time.unscaledTime) { AlSaltear = (ruta, motivo) => GameLog.Line($"[Voz] no sono {ruta}: {motivo}") };
             controlador = new ControladorDeVoz(new ArmadoDeFrases(tabla.Existe, plantillas != null ? plantillas.text : ""), tabla.Existe, this, () => Time.unscaledTime);
             EventBus.Instance.Subscribe<DialogoEvent>(AlDecir);
             EventBus.Instance.Subscribe<CallarVozEvent>(AlCallar);
