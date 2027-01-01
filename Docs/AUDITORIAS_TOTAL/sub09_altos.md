@@ -73,3 +73,22 @@ Cuatro de las pruebas nuevas juzgan un archivo versionado y no miden en la corri
 - Las tablas de Dominio y del RTS no las regeneré.
 - "Lo nota el jugador" es mi juicio leyendo el código y los hallazgos; no jugué para confirmarlo.
 - Las áreas de sub32, sub33 y sub34 no las miré: están en trabajo.
+
+## 5. Actualización del 01/01/2027: el salto del civil ya está arreglado
+
+El usuario autorizó a esta sesión a arreglar la fila 1 de §1 (A17-2). Al traer la punta (`18a916a1f`) **el arreglo ya estaba hecho** por el coordinador (`ed21c9a2f` y `fcd2b5ade`, 30/12), así que **no cambié código**: hacerlo de nuevo habría sido duplicar.
+
+Lo que hay ahora en `S/Mision/MisionDirector.cs:684-720` y `S/Mision/VigiaDeRezago.cs:37-59`:
+
+- **A la vista del jugador no se lo corre:** si la cámara ve al civil o el lugar donde aparecería, solo se le repite la orden de seguir.
+- **Sin camino por la malla no se lo corre:** se quitó la recta de respaldo.
+- **Quieto con motivo (caído o subido a un vehículo): nada.**
+- Solo se lo corre 3 m cuando está fuera de la vista y hay camino.
+
+Comprobación mía sobre `18a916a1f`: compila (0 errores) y `TOT-MIS-CIVIL-A-LA-VISTA` y `TOT-MIS-CIVIL-TRABADO` dan OK (corrida con `-coh TOT-MIS-CIVIL`, 321 s).
+
+**Reservas que quedan:**
+
+- La prueba nueva ejecuta la regla y la mirada de la cámara con una cámara y una pared de verdad. La llamada desde el director se sigue comprobando leyendo el texto del fuente; `DestrabarCivil` dentro de una misión no lo ejecuta ninguna prueba.
+- Si el jugador se queda mirando a un civil trabado contra un objeto, ahora solo se le repite la orden: puede seguir trabado hasta que el jugador mire a otro lado.
+- No lo vi en una partida.
