@@ -7,6 +7,7 @@ using UnityEngine.AI;
 using SP.Actors;
 using SP.Core;
 using SP.Presentation;
+using SP.Mensajeria;
 
 namespace SP.Operacion
 {
@@ -157,7 +158,7 @@ namespace SP.Operacion
                 if (pivote != null) ocupante.transform.SetParent(pivote, true);
             }
             Suena.En(SfxKind.Explosion, basePos + Vector3.up * 2f, 1f, 1f);
-            ImpactFx.SpawnExplosion(basePos + Vector3.up * 1.5f, 3.5f, false);
+            Dibuja.Choque.SpawnExplosion(basePos + Vector3.up * 1.5f, 3.5f, false);
             if (Application.isPlaying && pivote != null)
             {
                 var corredor = new GameObject("TorreCayendo_" + name).AddComponent<VuelcoDeTorre>();
@@ -196,8 +197,8 @@ namespace SP.Operacion
                 var centro = pivote.position + dir * (AlturaDeLaCima * 0.5f);
                 var origen = punto + Vector3.up * 0.5f;
                 Suena.En(SfxKind.Explosion, centro, 1f, 1f);
-                ImpactFx.SpawnExplosion(centro + Vector3.up * 0.5f, 4.5f, false);
-                ImpactFx.SpawnShockwaveRing(new Vector3(centro.x, 0.3f, centro.z), new Color(0.85f, 0.8f, 0.7f), 7f, 0.8f);
+                Dibuja.Choque.SpawnExplosion(centro + Vector3.up * 0.5f, 4.5f, false);
+                Dibuja.Choque.SpawnShockwaveRing(new Vector3(centro.x, 0.3f, centro.z), new Color(0.85f, 0.8f, 0.7f), 7f, 0.8f);
                 // Las piezas grandes se parten en trozos con fisica; las chicas se apagan con el resto.
                 var piezas = new List<Transform>();
                 foreach (var mr in pivote.GetComponentsInChildren<MeshRenderer>(false))

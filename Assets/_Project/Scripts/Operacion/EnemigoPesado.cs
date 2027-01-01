@@ -249,7 +249,7 @@ namespace SP.Operacion
             var arma = soldado.Weapon;
             var boca = arma != null && arma.Muzzle != null ? arma.Muzzle.position : transform.position + Vector3.up * 2.2f + transform.forward * 0.8f;
             if (Application.isPlaying)
-                SpriteFx.Lanzar("smoke_02", boca, new Color(0.55f, 0.55f, 0.55f, 0.25f), 0.3f, 1.1f, 0.9f, Random.Range(-30f, 30f), Vector3.up * 0.5f, 1.2f, 1);
+                SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_02", boca, new Color(0.55f, 0.55f, 0.55f, 0.25f), 0.3f, 1.1f, 0.9f, Random.Range(-30f, 30f), Vector3.up * 0.5f, 1.2f, 1);
             HumosDeRecarga++;
         }
 
@@ -315,7 +315,7 @@ namespace SP.Operacion
                 for (int i = 0; i < 3; i++)
                 {
                     var lado = new Vector3(Mathf.Sin(i * 2.1f), 0f, Mathf.Cos(i * 2.1f)) * 0.6f;
-                    SpriteFx.Lanzar("smoke_02", piso + lado, new Color(0.62f, 0.58f, 0.52f, 0.35f), 0.35f * e, 1.5f * e * 0.6f, 1.0f, Random.Range(-30f, 30f), Vector3.up * 0.3f + lado * 0.4f, 1.0f, 1);
+                    SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_02", piso + lado, new Color(0.62f, 0.58f, 0.52f, 0.35f), 0.35f * e, 1.5f * e * 0.6f, 1.0f, Random.Range(-30f, 30f), Vector3.up * 0.3f + lado * 0.4f, 1.0f, 1);
                 }
             }
             PolvosDeMuerte++;

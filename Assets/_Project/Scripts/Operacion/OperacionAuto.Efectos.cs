@@ -113,17 +113,17 @@ namespace SP.Operacion
                 proximoPolvo = Time.time + Mathf.Lerp(0.2f, 0.07f, f) / (1f + derrape);
                 var atras = -transform.forward * Mathf.Abs(VelocidadActual) * 0.12f + Vector3.up * 0.5f;
                 var polvo = new Color(0.62f, 0.6f, 0.56f, 0.55f + 0.25f * derrape);
-                SpriteFx.Lanzar("smoke_01", transform.TransformPoint(ruedaTraseraIzq), polvo, 0.35f, 1.4f + f + derrape, 1.2f, Random.Range(-30f, 30f), atras, 1.4f, 1);
-                SpriteFx.Lanzar("smoke_02", transform.TransformPoint(ruedaTraseraDer), polvo, 0.35f, 1.4f + f + derrape, 1.2f, Random.Range(-30f, 30f), atras, 1.4f, 1);
+                SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_01", transform.TransformPoint(ruedaTraseraIzq), polvo, 0.35f, 1.4f + f + derrape, 1.2f, Random.Range(-30f, 30f), atras, 1.4f, 1);
+                SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_02", transform.TransformPoint(ruedaTraseraDer), polvo, 0.35f, 1.4f + f + derrape, 1.2f, Random.Range(-30f, 30f), atras, 1.4f, 1);
             }
         }
 
         // Fogonazo y estampido de la metralleta de la camioneta.
         void EfectoDeDisparo(Vector3 origen, Vector3 dir)
         {
-            SpriteFx.Lanzar("muzzle_01", origen + dir * 0.25f, new Color(1f, 0.82f, 0.45f, 1f), 0.55f, 0.85f, 0.06f, Random.Range(0f, 360f), default, 0f, 6);
-            ImpactFx.SpawnMuzzleBlast(origen, dir, 1.05f, new Color(1f, 0.5f, 0.2f, 1f));
-            SpriteFx.Lanzar("smoke_02", origen + dir * 0.4f, new Color(0.6f, 0.58f, 0.55f, 0.35f), 0.25f, 0.9f, 0.45f, Random.Range(-40f, 40f), dir * 1.5f + Vector3.up * 0.4f, 2.5f, 1);
+            SP.Mensajeria.Dibuja.Sprites.Lanzar("muzzle_01", origen + dir * 0.25f, new Color(1f, 0.82f, 0.45f, 1f), 0.55f, 0.85f, 0.06f, Random.Range(0f, 360f), default, 0f, 6);
+            SP.Mensajeria.Dibuja.Choque.SpawnMuzzleBlast(origen, dir, 1.05f, new Color(1f, 0.5f, 0.2f, 1f));
+            SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_02", origen + dir * 0.4f, new Color(0.6f, 0.58f, 0.55f, 0.35f), 0.25f, 0.9f, 0.45f, Random.Range(-40f, 40f), dir * 1.5f + Vector3.up * 0.4f, 2.5f, 1);
             var clip = GenericSfx.GetWeaponShot(SP.Combat.WeaponKind.Heavy);
             if (clip != null) SP.Mensajeria.Suena.ClipEn(clip, origen, 0.75f, 0.9f, PerfilEspacial.Disparo);
         }
@@ -152,7 +152,7 @@ namespace SP.Operacion
             {
                 if (esperas[i] > 0f) yield return new WaitForSeconds(esperas[i]);
                 var p = centro + (i == 0 ? Vector3.zero : new Vector3(Random.Range(-1.2f, 1.2f), Random.Range(0.2f, 1f), Random.Range(-1.5f, 1.5f)));
-                ImpactFx.SpawnExplosion(p, radios[i], i == 0);
+                SP.Mensajeria.Dibuja.Choque.SpawnExplosion(p, radios[i], i == 0);
                 SP.Mensajeria.Suena.En(SfxKind.Explosion, p, 1f, 1f);
                 if (i == 0)
                 {
@@ -181,7 +181,7 @@ namespace SP.Operacion
                 }
             }
             // Columna de fuego grande al final.
-            SpriteFx.Lanzar("fire_01", centro + Vector3.up * 0.6f, new Color(1f, 0.6f, 0.2f, 1f), 2.2f, 5.5f, 0.8f, Random.Range(-30f, 30f), Vector3.up * 1.5f, 0.5f, 4);
+            SP.Mensajeria.Dibuja.Sprites.Lanzar("fire_01", centro + Vector3.up * 0.6f, new Color(1f, 0.6f, 0.2f, 1f), 2.2f, 5.5f, 0.8f, Random.Range(-30f, 30f), Vector3.up * 1.5f, 0.5f, 4);
         }
 
         // Carcasa: llamas bajas y humo negro que sube mientras quedan los 6 s antes de desaparecer.
@@ -190,8 +190,8 @@ namespace SP.Operacion
             if (Time.time < proximoHumoCarcasa) return;
             proximoHumoCarcasa = Time.time + 0.22f;
             var p = transform.position + Vector3.up * 0.9f + new Vector3(Random.Range(-0.6f, 0.6f), 0f, Random.Range(-0.8f, 0.8f));
-            SpriteFx.Lanzar("smoke_04", p, new Color(0.3f, 0.29f, 0.28f, 0.75f), 0.9f, 3.6f, 2.6f, Random.Range(-25f, 25f), Vector3.up * Random.Range(1.6f, 2.6f), 0.3f, 1);
-            if (Random.value < 0.85f) SpriteFx.Lanzar("fire_02", p, new Color(1f, 0.55f, 0.18f, 0.95f), 0.6f, 1.3f, 0.5f, Random.Range(-50f, 50f), Vector3.up * 0.8f, 0.5f, 3);
+            SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_04", p, new Color(0.3f, 0.29f, 0.28f, 0.75f), 0.9f, 3.6f, 2.6f, Random.Range(-25f, 25f), Vector3.up * Random.Range(1.6f, 2.6f), 0.3f, 1);
+            if (Random.value < 0.85f) SP.Mensajeria.Dibuja.Sprites.Lanzar("fire_02", p, new Color(1f, 0.55f, 0.18f, 0.95f), 0.6f, 1.3f, 0.5f, Random.Range(-50f, 50f), Vector3.up * 0.8f, 0.5f, 3);
         }
     }
 }

@@ -164,7 +164,7 @@ namespace SP.Player
             brain?.IssueMoveOrder(point, queued);
             EventBus.Instance.Publish(new MoveOrderIssuedEvent(soldier.Id, point));
             int index = queued && brain != null ? brain.QueuedOrderCount : 0;
-            OrderMarkerFx.Spawn(point, OrderMarkerFx.MoveColor, index);
+            SP.Mensajeria.Dibuja.Marca.Spawn(point, OrderMarkerFx.MoveColor, index);
             return true;
         }
 
@@ -182,7 +182,7 @@ namespace SP.Player
             brain.IsPossessedByPlayer = false;
             brain.IssueCoverOrder(point, owner);
             EventBus.Instance.Publish(new MoveOrderIssuedEvent(soldier.Id, point));
-            OrderMarkerFx.Spawn(point, Feedback.Cover, 0);
+            SP.Mensajeria.Dibuja.Marca.Spawn(point, Feedback.Cover, 0);
             AnnounceBatch(new List<Soldier> { soldier }, $"{soldier.DisplayName} va a cubrirse en {point}");
             SP.Presentation.Feedback.Accion(SfxKind.CoverTake, $"{soldier.DisplayName.ToUpperInvariant()} → COBERTURA",
                 point, SP.Presentation.Feedback.Cover, aviso: true, pulso: false, volumen: 0.4f);
@@ -416,7 +416,7 @@ namespace SP.Player
             // soldado se quedaba quieto para siempre.
             if (brain != null) brain.IsPossessedByPlayer = false;
             brain?.IssueAttackOrder(enemy);
-            OrderMarkerFx.Spawn(enemy.transform.position, OrderMarkerFx.AttackColor);
+            SP.Mensajeria.Dibuja.Marca.Spawn(enemy.transform.position, OrderMarkerFx.AttackColor);
         }
 
         // Version de LOTE de la orden de ataque: existia el equivalente
@@ -452,7 +452,7 @@ namespace SP.Player
                 n++;
             }
             if (n == 0) return 0;
-            OrderMarkerFx.Spawn(vehiculo.transform.position, OrderMarkerFx.AttackColor);
+            SP.Mensajeria.Dibuja.Marca.Spawn(vehiculo.transform.position, OrderMarkerFx.AttackColor);
             AnnounceBatch(list, $"Se dio la orden de atacar al vehiculo {vehiculo.name.Replace("(Clone)", "")}");
             AtaqueAVehiculoOrdenado?.Invoke(list, vehiculo);
             return n;
@@ -652,7 +652,7 @@ namespace SP.Player
                 IssueFollowOrder(list[i], leader, ranuras[i], forzarSegundos, silencioso: true);
             AvisoDeSeguimiento(list);
 
-            OrderMarkerFx.Spawn(leader.transform.position, OrderMarkerFx.FollowColor);
+            SP.Mensajeria.Dibuja.Marca.Spawn(leader.transform.position, OrderMarkerFx.FollowColor);
             AnnounceBatch(list, list.Count == 1 ? "Se dio la orden de seguir a 1 soldado" : $"Se dio la orden de seguir a {list.Count} soldados");
         }
 
@@ -661,7 +661,7 @@ namespace SP.Player
             if (soldier == null || vehicle == null || !vehicle.PuedeAbordar(soldier)) return;   // ronda 13 (punto 12)
             var brain = soldier.GetComponent<AiBrain>();
             brain?.IssueMountOrder(vehicle);
-            OrderMarkerFx.Spawn(vehicle.transform.position, OrderMarkerFx.MountColor);
+            SP.Mensajeria.Dibuja.Marca.Spawn(vehicle.transform.position, OrderMarkerFx.MountColor);
         }
 
         public static void IssueMountOrderForSelection(IEnumerable<Soldier> selection, Vehicle vehicle)
