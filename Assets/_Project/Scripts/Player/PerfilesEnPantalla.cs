@@ -63,14 +63,14 @@ namespace SP.Player
         {
             capa.Mostrar(true);
             capa.Acomodar(perfil, d);
-            IList<ToqueTactil> resto = capa.Mando.Procesar(toques, d, sobreInterfaz, KeyBindings.Ahora);
+            IList<ToqueTactil> resto = capa.Mando.Procesar(toques, d, sobreInterfaz, RelojDeToques.Ahora);
             capa.Pintar();
             extra.Mostrar(agregado != null);
             if (agregado == null) return resto;
             extra.Acomodar(agregado, d);
             // La fila del agregado va un renglon mas abajo que la del perfil.
             extra.Bajar(1.15f * d.Diametro);
-            resto = extra.Mando.Procesar(resto, d, sobreInterfaz, KeyBindings.Ahora);
+            resto = extra.Mando.Procesar(resto, d, sobreInterfaz, RelojDeToques.Ahora);
             extra.Pintar();
             return resto;
         }
