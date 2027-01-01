@@ -78,6 +78,13 @@ namespace SP.EditorTools
         static Soldier Aliado() => Soldados(TeamId.Player).FirstOrDefault(s => s.Health.IsAlive);
         static Soldier Enemigo() => Soldados(TeamId.Enemy).FirstOrDefault(s => s.Health.IsAlive);
 
+        // Un punto del suelo adelante del tanque.
+        static Vector3 Piso(float metros)
+        {
+            var p = Mando.Vehicle.transform.position + Mando.Vehicle.transform.forward * metros;
+            return Physics.Raycast(p + Vector3.up * 5f, Vector3.down, out var h, 20f) ? h.point : p;
+        }
+
         static IEnumerator Jugar()
         {
             SinTeclado();
@@ -86,6 +93,15 @@ namespace SP.EditorTools
             if (Tut == null || Tut.PasoActual == null) { Anotar(false, "el tutorial no arranco"); yield break; }
             Dato($"tutorial completo: {Tut.Total} pasos");
             int hechos = 0;
+            // -desde <paso>: saltea hasta ese paso, para repetir solo lo que falla.
+            var args = Environment.GetCommandLineArgs(); int i0 = Array.IndexOf(args, "-desde");
+            string desde = i0 >= 0 ? args[i0 + 1] : null;
+            for (int intento = 0; desde != null && intento < 60 && Tut.PasoActual != null && Tut.PasoActual.Id != desde; intento++)
+            {
+                int antes = Tut.Indice; Tut.SaltarPasoDelJugador();
+                float tope = Time.realtimeSinceStartup + 15f;
+                while (Tut.Indice == antes && Time.realtimeSinceStartup < tope) yield return null;
+            }
             while (!Tut.Terminado && Tut.PasoActual != null)
             {
                 var paso = Tut.PasoActual;
@@ -216,11 +232,15 @@ namespace SP.EditorTools
                 case "curarme": if (sub == 0) yield return Radial(MenuDeOrdenes.Curar, 0); yield return Cuadros(90); break;
                 case "demoler":
                     if (Mando.AliadoApuntado() != null) yield return Stick(Vector2.right, 0.9f, 25);
-                    yield return Mirar_(Tut.MuroDePractica);
-                    if (sub >= 1) yield return Radial(MenuDeOrdenes.Demoler, 1);
+                    if (sub <= 1) yield return Mirar_(Tut.MuroDePractica);
+                    if (sub == 1) yield return Radial(MenuDeOrdenes.Demoler, 1);   // una sola vez: repetir la orden la cancela
                     yield return Cuadros(90);
                     break;
-                case "bomba_aliado": yield return Mirar_(Tut.MuroDePractica); yield return Radial(MenuDeOrdenes.Demoler, sub == 0 ? 0 : 2); yield return Cuadros(20); break;
+                case "bomba_aliado":
+                    if (Mando.AliadoApuntado() != null) yield return Stick(Vector2.right, 0.9f, 30);
+                    yield return Mirar_(Tut.MuroDePractica);
+                    if (sub < 3) yield return Radial(MenuDeOrdenes.Demoler, sub == 1 ? 2 : 0);
+                    yield return Cuadros(sub == 3 ? 150 : 20); break;
                 case "torreta_fija":
                     if (sub == 0)
                     {
@@ -228,7 +248,7 @@ namespace SP.EditorTools
                         if (t != null) { yield return Caminar(() => t.transform.position, 2.2f, 12f); yield return Mirar_(t); }
                         yield return Radial(MenuDeOrdenes.Torreta, 0);
                     }
-                    else if (sub == 1) { Dato($"en la torreta: {Mando.EnTorretaFija}"); } if (sub == 1) yield return Sostener(Boton(BotonTactil.Disparar), 1f);
+                    else if (sub == 1) { Dato($"en la torreta: {Mando.EnTorretaFija} balas {Yo.Weapon.CurrentAmmo} arma {Yo.Weapon.CurrentWeaponKind} recargando {Yo.Weapon.IsReloading}"); } if (sub == 1) yield return Sostener(Boton(BotonTactil.Disparar), 1f);
                     else yield return Radial(MenuDeOrdenes.Torreta, 1);
                     yield return Cuadros(40);
                     break;
@@ -240,12 +260,12 @@ namespace SP.EditorTools
                 case "aliados_tanque": if (sub == 0) yield return Radial(MenuDeOrdenes.Tanque, 0); yield return Cuadros(120); break;
                 case "torreta": yield return Perfil("CAÑÓN"); yield return Cuadros(40); break;
                 case "mira_tanque":
-                    if (sub == 0) { if (Mando.CurrentSeat != SP.Vehicles.VehicleSeatRole.Gunner) yield return Perfil("CAÑÓN"); if (!Mando.Rig.EstaConZoom) yield return Perfil("MIRA"); yield return Real(1f); yield return Cuadros(40); }
+                    if (sub == 0) { if (Mando.CurrentSeat != SP.Vehicles.VehicleSeatRole.Gunner) yield return Perfil("CAÑÓN"); int m = Apoyar(PerfilesEnPantalla.CentroDe("MIRA") ?? Vector2.zero); yield return Real(1f); yield return Cuadros(80); Dato($"mira del canon: asiento {Mando.CurrentSeat} zoom {Mando.Rig.EstaConZoom} ads {Mando.Rig.AdsBlend:0.00}"); Levantar(m, Vector2.zero); yield return Cuadros(6); }
                     else if (sub == 1) { if (Mando.Rig.EstaConZoom) yield return Perfil("MIRA"); yield return Perfil("METRALLA"); yield return Cuadros(60); }
                     else { yield return Perfil("CAÑÓN"); yield return Cuadros(40); if (Mando.Rig.EstaConZoom) yield return Perfil("MIRA"); yield return Cuadros(40); }
                     break;
                 case "avanzar_disparar":
-                    if (sub == 0) { yield return Mirar(Mando.Vehicle.transform.position + Mando.Vehicle.transform.forward * 20f, 10); yield return Radial(MenuDeOrdenes.Tanque, 2); yield return Cuadros(90); }
+                    if (sub == 0) { yield return Mirar(Piso(20f), 12); yield return Radial(MenuDeOrdenes.Tanque, 2); yield return Cuadros(90); }
                     else
                     {
                         if (Mando.CurrentSeat != SP.Vehicles.VehicleSeatRole.Gunner) yield return Perfil("CAÑÓN");
@@ -254,6 +274,7 @@ namespace SP.EditorTools
                     break;
                 case "final": yield return Mirar_(Tut.Meta, 0f); yield return Radial(MenuDeOrdenes.Tanque, 2); yield return Cuadros(200); break;
                 case "bajar_tanque":
+                    Dato($"bajar: paso {sub} asiento {Mando.CurrentSeat} a {Vector3.Distance(Yo.transform.position, Mando.Vehicle.transform.position):0.0} m");
                     if (sub == 0) yield return Radial(MenuDeOrdenes.Tanque, 1);
                     else if (sub == 2) yield return Radial(MenuDeOrdenes.Tanque, 4);
                     yield return Cuadros(60);
