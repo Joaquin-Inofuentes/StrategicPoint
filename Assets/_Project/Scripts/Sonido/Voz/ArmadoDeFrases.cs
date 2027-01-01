@@ -24,10 +24,21 @@ namespace SP.Sonido.Voz
             {
                 var t = cruda.TrimEnd('\r').Split('\t');
                 if (t.Length < 2) continue;
-                var patron = "^" + string.Join("(.*?)", t.Select(x => Regex.Escape(x.Trim()).Replace("\\ ", "\\s*"))) + "$";
+                var patron = "^" + string.Join("(.*?)", t.Select(x => Regex.Escape(SinTildes(x.Trim())).Replace("\\ ", "\\s*"))) + "$";
                 plantillas.Add((new Regex(patron, RegexOptions.IgnoreCase), t, t.Sum(x => x.Count(char.IsLetterOrDigit))));
             }
             plantillas.Sort((a, b) => b.peso.CompareTo(a.peso));   // la plantilla mas especifica primero
+        }
+
+        public static string SinTildes(string t)
+        {
+            var c = t.ToCharArray();
+            for (int i = 0; i < c.Length; i++)
+            {
+                int k = "áéíóúüÁÉÍÓÚÜ".IndexOf(c[i]);
+                if (k >= 0) c[i] = "aeiouuAEIOUU"[k];
+            }
+            return new string(c);
         }
 
         // FNV-1a de 32 bits sobre letras y numeros en minuscula (igual que clave() del generador): la puntuacion no importa.
@@ -35,7 +46,7 @@ namespace SP.Sonido.Voz
         {
             uint h = 2166136261;
             var util = new StringBuilder();
-            foreach (char c in texto.ToLowerInvariant()) if (char.IsLetterOrDigit(c)) util.Append(c);
+            foreach (char c in SinTildes(texto.ToLowerInvariant())) if (char.IsLetterOrDigit(c)) util.Append(c);
             foreach (byte b in Encoding.UTF8.GetBytes(util.ToString())) h = (h ^ b) * 16777619;
             return "v_" + h.ToString("x8");
         }
@@ -43,14 +54,14 @@ namespace SP.Sonido.Voz
         public static string Normalizar(string t)
         {
             t = Regex.Replace(t ?? "", "<[^>]+>", "");
-            t = Regex.Replace(t, @"(?i)soldado_(\d+_)?", "").Replace('_', ' ');   // "SOLDADO_2_KES" se dice "Kes"
+            t = SP.UI.NombresVisibles.Limpiar(t).Replace('_', ' ');   // "SOLDADO_2_KES" se dice "Kes"
             return Regex.Replace(t, @"\s+", " ").Trim();
         }
 
         public List<string> Resolver(string texto)
         {
             var r = new List<string>();
-            return Armar(Normalizar(texto), r, 0) && r.Count > 0 ? r : null;
+            return Armar(SinTildes(Normalizar(texto)), r, 0) && r.Count > 0 ? r : null;
         }
 
         bool Armar(string t, List<string> r, int hondo)
@@ -73,6 +84,12 @@ namespace SP.Sonido.Voz
                     if (bien && i + 1 < trozos.Length) { var hueco = m.Groups[i + 1].Value; if (hueco.Trim() != t) bien = Armar(hueco, r, hondo + 1); else bien = false; }
                 }
                 if (bien) return true;
+                r.RemoveRange(hasta, r.Count - hasta);
+            }
+            var dos = t.IndexOf(": ", StringComparison.Ordinal);
+            if (dos > 0 && dos + 2 < t.Length)
+            {
+                if (Armar(t.Substring(0, dos), r, hondo + 1) && Armar(t.Substring(dos + 2), r, hondo + 1)) return true;
                 r.RemoveRange(hasta, r.Count - hasta);
             }
             // varias oraciones o columnas pegadas con separadores

@@ -17,12 +17,12 @@ namespace SP.EditorTools
         public const string Raiz = "Assets/_Project/Scripts";
 
         // Salidas de texto. La primera cadena de los argumentos es lo que se dice.
-        static readonly Regex Salida = new Regex(@"(?<![\w.])(?:[\w]+[?]?\.)*(Avisar|AvisarDeCombate|AvisarRechazo|Aviso|RejectOrder|Cartel|Subtitulo|Decir|Anunciar|Mensaje|DestelloDePaso|ABandera|AlertQueue\.Push|AvisoUnico\.Mostrar|CurandoAnimacion\.Mostrar|AvisoCentral\.Mostrar|ModeToast[?]?\.Show|\w*[Bb]anner\w*[?]?\.(?:Show|SetText))\s*\(");
+        static readonly Regex Salida = new Regex(@"(?<![\w.])(?:[\w]+[?]?\.)*(Avisar|AvisarDeCombate|AvisarRechazo|Aviso|RejectOrder|Cartel|Subtitulo|Decir|Anunciar|Mensaje|DestelloDePaso|ABandera|AlertQueue\.Push|AvisoUnico\.Mostrar|CurandoAnimacion\.Mostrar|AvisoCentral\.Mostrar|AlAvisar[?]?\.Invoke|DeadNotice[?]?\.Show|ModeToast[?]?\.Show|\w*[Bb]anner\w*[?]?\.(?:Show|SetText))\s*\(");
 
         // Carteles de aviso que se escriben a mano (el texto se les asigna).
         static readonly Regex Asignacion = new Regex(@"(?<![\w.])(?:aviso|avisoTexto)\.text\s*=(?!=)");
 
-        static readonly string[] Afuera = { "/Bestiario/DesfileDeBestiario", "/Operacion/AnilloDeSubida", "/Editor/", "/Metricas/", "/Core/", "/Operacion/MenuDeTrampas", "/Operacion/CinematicaDeRapel", "/UI/Transiciones", "/Vida/", "/Tutorial/AutoplayRegistro", "/Galerias/", "/Sonido/", "/Mil/", "/UI/CreditosDeMenu", "/Presentation/AjustesDeNivel" };
+        static readonly string[] Afuera = { "/Presentation/PauseController", "/Bestiario/DesfileDeBestiario", "/Operacion/AnilloDeSubida", "/Editor/", "/Metricas/", "/Core/", "/Operacion/MenuDeTrampas", "/Operacion/CinematicaDeRapel", "/UI/Transiciones", "/Vida/", "/Tutorial/AutoplayRegistro", "/Galerias/", "/Sonido/", "/Mil/", "/UI/CreditosDeMenu", "/Presentation/AjustesDeNivel" };
 
         public sealed class Parte
         {
@@ -86,6 +86,29 @@ namespace SP.EditorTools
             }
             Guiones(res);
             foreach (var d in res.Dialogos) if (d.Salida == "Mensaje" || d.Salida == "DestelloDePaso") d.Personaje = "Instructor";
+            // avisos que el constructor de la escena deja guardados en ella
+            foreach (var ruta in Directory.GetFiles(Raiz + "/Editor", "OperacionBuilder*.cs"))
+                foreach (var (_, literal) in Literales(SinComentarios(File.ReadAllText(ruta))))
+                    if (literal.StartsWith("\"") && literal.Contains("¡") || literal.Contains("REFUERZOS"))
+                        res.Dialogos.Add(new Dialogo { Archivo = "Editor/" + Path.GetFileName(ruta), Salida = "guion", Partes = new List<Parte> { new Parte { Texto = Cruda(literal.Trim('$', '"')) } } });
+            // variantes que el juego arma reemplazando una palabra
+            foreach (var d in res.Dialogos.Where(d => d.Fijo && d.Plantilla.Contains("¡DRONES ")).ToList())
+                res.Dialogos.Add(new Dialogo { Archivo = d.Archivo, Salida = d.Salida, Partes = new List<Parte> { new Parte { Texto = d.Plantilla.Replace("DRONES", "SUICIDAS") } } });
+
+            // las indicaciones de tecla se sacan igual que al publicar
+            for (int i = res.Dialogos.Count - 1; i >= 0; i--)
+            {
+                var d = res.Dialogos[i];
+                if (d.Id != null) continue;
+                var huecos = d.Partes.Where(p => p.Hueco != null).ToList();
+                int n = 0;
+                var junto = string.Concat(d.Partes.Select(p => p.Hueco != null ? "\u0001" + n++ + "\u0001" : p.Texto));
+                var dicho = SP.Sonido.Voz.Dialogo.LoDicho(junto);
+                if (dicho == null) { res.Dialogos.RemoveAt(i); continue; }
+                if (dicho == junto) continue;
+                var trozos = dicho.Split('\u0001');
+                d.Partes = trozos.Select((t, k) => k % 2 == 1 ? huecos[int.Parse(t)] : new Parte { Texto = t }).Where(p => p.Hueco != null || p.Texto.Length > 0).ToList();
+            }
             res.Dialogos.RemoveAll(d => d.Fijo && d.Plantilla.Count(char.IsLetter) < 4);
             return res;
         }
@@ -144,6 +167,30 @@ namespace SP.EditorTools
                     foreach (var alt in Alternativas(Hasta(s, m.Index + m.Length), par.Key, m.Index, res, 0))
                         res.Dialogos.Add(new Dialogo { Archivo = a, Salida = "guion", Personaje = "Vera", Partes = Juntar(new List<Parte> { new Parte { Texto = "PISTA: " } }.Concat(alt).ToList()) });
                 foreach (Match m in Regex.Matches(s, @"(?<![\w])[Mm]otivo\w*\s*=\s*" + Q)) Uno(a, "Aviso", Cruda(m.Groups[1].Value));
+                // objetivos de las fases y de las secuencias, que llegan al cartel como dato
+                foreach (Match m in Regex.Matches(s, @"AgregarFase\(\s*""\w+"",\s*" + Q)) Uno(a, "Aviso", Cruda(m.Groups[1].Value));
+                foreach (Match m in Regex.Matches(s, @"\bObjetivo\s*=>\s*" + Q)) Uno(a, "Aviso", Cruda(m.Groups[1].Value));
+                // avisos y objetivos guardados como dato (arreglos, constantes, variables, funciones propias de cada nivel): toda
+                // frase escrita en mayusculas o con exclamacion en las carpetas del juego, con sus huecos si es armada
+                if (CarpetasDeJuego.Any(c => a.StartsWith(c)) && !Afuera.Any(x => par.Key.Contains(x)))
+                    foreach (var (desde, literal) in Literales(s))
+                    {
+                        if (!EsFrase(literal, a.StartsWith("Tutorial/"))) continue;
+                        var personaje = a.StartsWith("Tutorial/") ? "Instructor" : "Aviso";
+                        var expresion = Hasta(s, desde).Trim();
+                        var alternativas = expresion.StartsWith("\"") || expresion.StartsWith("$\"") ? Alternativas(expresion, par.Key, desde, new Resultado(), 3) : new List<List<Parte>>();
+                        if (alternativas.Count == 0) alternativas = Alternativas(literal, par.Key, desde, new Resultado(), 3);
+                        foreach (var alt in alternativas)
+                            res.Dialogos.Add(new Dialogo { Archivo = a, Salida = "guion", Personaje = personaje, Partes = Juntar(alt) });
+                    }
+                if (a.StartsWith("Zombis/Puzles/") || a.StartsWith("Zombis/Campana/Puzles"))
+                    foreach (Match m in Regex.Matches(s, @"(?<![\w.])Soltar\((?="")|(?<![\w.])Soltar\((?=s\.Nombre)"))
+                        foreach (var alt in Alternativas(Hasta(s, m.Index + m.Length), par.Key, m.Index, new Resultado(), 3))
+                            res.Dialogos.Add(new Dialogo { Archivo = a, Salida = "guion", Partes = Juntar(alt) });
+                if (s.Contains("NombreDeRacha"))
+                    foreach (Match m in Regex.Matches(s, @"""([\p{Lu} ]+ BAJA)""")) Uno(a, "Aviso", m.Groups[1].Value);
+                if (a.StartsWith("Tutorial/TutorialManager") || a.StartsWith("Zombis/"))
+                    foreach (Match m in Regex.Matches(s, @"(?:\breturn|\?|:)\s*" + Q)) { var t = m.Groups[1].Value; if (a.StartsWith("Tutorial/") ? t.Count(c => c == ' ') >= 1 : t.Count(c => c == ' ') >= 2 && char.IsUpper(t.TrimStart('¡', '¿')[0]) && !t.Contains("[Voz]")) Uno(a, a.StartsWith("Tutorial/") ? "Instructor" : "Aviso", Cruda(t), null, a.StartsWith("Tutorial/")); }
                 foreach (Match m in Regex.Matches(s, @"override string Pista => " + Q)) Uno(a, "Vera", "PISTA: " + Cruda(m.Groups[1].Value), null, true);
                 // avisos de los peligros del ambiente: los devuelve un metodo que mira donde esta el jugador
                 foreach (Match m in Regex.Matches(s, @"\bstring\s+(?:Aviso|AvisoActual)\s*\([^)]*\)\s*"))
@@ -153,6 +200,36 @@ namespace SP.EditorTools
                     foreach (Match c in Regex.Matches(cuerpo, Q)) if (c.Groups[1].Value.Contains(" ")) Uno(a, "Aviso", Cruda(c.Groups[1].Value));
                 }
             }
+        }
+
+        static readonly string[] CarpetasDeJuego = { "Niveles/", "Campana/", "Operacion/", "Mision/", "Secuencias/", "Dominio/", "Ambiente/", "Estandarte/",
+            "Tutorial/", "Horda/", "Moba/", "Zombis/", "Rts/", "Player/", "Interaction/", "Vehicles/", "Presentation/" };
+
+        // Las cadenas del archivo, con su $ si son interpoladas, sin desalinearse con las comillas anidadas.
+        static IEnumerable<(int, string)> Literales(string s)
+        {
+            for (int i = 0; i < s.Length; i++)
+            {
+                if (s[i] == '\'') { i = FinDeCaracter(s, i); continue; }
+                if (s[i] != '"') continue;
+                int fin = FinDeCadena(s, i);
+                if (fin < 0) continue;
+                int desde = i > 0 && s[i - 1] == '$' ? i - 1 : i;
+                yield return (desde, s.Substring(desde, fin - desde + 1));
+                i = fin;
+            }
+        }
+
+        // Frase para el jugador: dos palabras o mas, en mayusculas o con exclamacion (en el tutorial, cualquier oracion).
+        static bool EsFrase(string literal, bool tutorial)
+        {
+            var t = Regex.Replace(literal.TrimStart('$'), @"\{[^{}]*\}|\\n", " ").Trim('"').Trim();
+            if (t.Length < 5 || t.Contains("[Voz]") || t.StartsWith("[") || Regex.IsMatch(t, @"[_=<>]|\.cs|://")) return false;
+            int letras = t.Count(char.IsLetter);
+            if (letras < 5) return false;
+            bool exclama = t.Contains("¡") || t.EndsWith("!");
+            if (t.IndexOf(' ') < 0) return t == "RAFAGA";
+            return exclama || t.Count(char.IsUpper) >= letras * 0.9f || tutorial && (t.EndsWith(".") || t.EndsWith(":"));
         }
 
         static string Cruda(string s) => s.Replace("\\n", " ").Replace("\\\"", "\"");

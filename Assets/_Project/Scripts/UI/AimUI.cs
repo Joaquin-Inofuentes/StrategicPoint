@@ -726,7 +726,7 @@ namespace SP.UI
             // el control ahora o dejarlo pelear -- el panel mostraba vida,
             // arma y rol, pero no eso.
             string state = s.Brain != null ? StateLabel(s.Brain.State) : "-";
-            soldierInfoText.text = $"{tag}{s.DisplayName}   ·   Vida {s.Health.Current}/{s.Health.MaxHealth}   ·   Arma {SP.Combat.WeaponCatalog.Get(s.Weapon.CurrentWeaponKind).DisplayName}   ·   {s.ClassName}   ·   {state}";
+            soldierInfoText.text = $"{tag}{NombresVisibles.Limpiar(s.DisplayName)}   ·   Vida {s.Health.Current}/{s.Health.MaxHealth}   ·   Arma {SP.Combat.WeaponCatalog.Get(s.Weapon.CurrentWeaponKind).DisplayName}   ·   {s.ClassName}   ·   {state}";
         }
 
         static string StateLabel(SP.Ai.AiState state) => state switch

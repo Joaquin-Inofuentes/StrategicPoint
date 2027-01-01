@@ -89,7 +89,12 @@ namespace SP.Sonido.Voz
             var reloj = System.Diagnostics.Stopwatch.StartNew();
             controlador.Recibir(e);
             if (reloj.ElapsedMilliseconds > 50) GameLog.Line($"[Voz] lenta {reloj.ElapsedMilliseconds} ms: {e.Texto}");
-            for (; sinVoz < controlador.SinVoz.Count; sinVoz++) GameLog.Line("[Voz] sin voz: " + controlador.SinVoz[sinVoz].Replace("\n", " "));
+            for (; sinVoz < controlador.SinVoz.Count; sinVoz++)
+            {
+                var falta = "[Voz] sin voz: " + controlador.SinVoz[sinVoz].Replace("\n", " ");
+                GameLog.Line(falta);
+                if (Application.isEditor) Debug.LogError(falta);   // asi falla cualquier recorrido en Play
+            }
         }
         void AlCallar(CallarVozEvent e) => controlador.Callar();
         void AlOrdenar(OrdenHabladaEvent e) { if (GainDeVoz > 0f) controlador.Orden(); }

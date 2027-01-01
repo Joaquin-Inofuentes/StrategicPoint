@@ -170,6 +170,37 @@ namespace SP.EditorTools
             return f;
         }
 
+        [Coherencia("F4-H-VISTOS todo lo que alguna corrida en Play pidio decir se puede decir (las indicaciones de tecla no se piden)")]
+        static List<string> F4HVistos()
+        {
+            var f = new List<string>();
+            var armado = new ArmadoDeFrases(F4HHayClip, File.ReadAllText(ManifiestoDeVoces.Plantillas));
+            foreach (var l in File.ReadAllLines("Assets/_Project/Scripts/Sonido/Voz/Editor/vistos_en_juego.txt"))
+            {
+                var dicho = l.Length == 0 || l[0] == '#' ? null : Dialogo.LoDicho(l);
+                if (dicho != null && armado.Resolver(dicho) == null) f.Add("sin voz: " + l);
+            }
+            if (Dialogo.LoDicho("[E] Subir al vehículo") != null || Dialogo.LoDicho("Mantener [E] para revivir a Kes") != null
+                || Dialogo.LoDicho("DEBÉS SER ASALTO  ·  [Q] ENVIAR A VEGA") != "DEBÉS SER ASALTO") f.Add("las indicaciones de tecla no se filtran");
+            if (SP.UI.NombresVisibles.Limpiar("SOLDADO_1_VEGA VA A CARGA PORTON") != "VEGA VA A CARGA PORTÓN") f.Add("se ve un nombre interno");
+            return f.Count > 60 ? f.Take(60).Append($"... y {f.Count - 60} mas").ToList() : f;
+        }
+
+        [Coherencia("F4-H-LFS ningun audio del proyecto es un puntero de Git LFS sin bajar")]
+        static List<string> F4HLfs()
+        {
+            var f = new List<string>();
+            var cabeza = new byte[40];
+            foreach (var ruta in Directory.GetFiles("Assets/_Project/Resources/Audio", "*.*", SearchOption.AllDirectories))
+            {
+                if (!Regex.IsMatch(ruta, @"\.(ogg|wav|mp3)$")) continue;
+                int n;
+                using (var a = File.OpenRead(ruta)) n = a.Read(cabeza, 0, cabeza.Length);
+                if (System.Text.Encoding.ASCII.GetString(cabeza, 0, n).StartsWith("version https://git-lfs")) f.Add("puntero de LFS sin bajar: " + ruta);
+            }
+            return f.Count > 20 ? f.Take(20).Append($"... y {f.Count - 20} mas").ToList() : f;
+        }
+
         [Coherencia("F4-H-MVC fuera de Sonido/Voz nadie llama al controlador ni a la vista ni carga clips de voz")]
         static List<string> F4HMvc()
         {

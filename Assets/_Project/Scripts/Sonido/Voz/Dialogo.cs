@@ -30,7 +30,24 @@ namespace SP.Sonido.Voz
     {
         public static void Decir(string texto, PrioridadDeVoz prioridad = PrioridadDeVoz.Aviso, string personaje = "Aviso", string id = null,
                                  bool enPausaTambien = false, bool encadenado = false)
-            => EventBus.Instance.Publish(new DialogoEvent(id, personaje, texto, prioridad, enPausaTambien, encadenado));
+        {
+            if (id == null && (texto = LoDicho(texto)) == null) return;
+            EventBus.Instance.Publish(new DialogoEvent(id, personaje, texto, prioridad, enPausaTambien, encadenado));
+        }
+
+        // Las indicaciones de tecla ("[E] Subir al vehiculo", "Mantener [E] ...", "· [Q] mantener: radial") se muestran pero no
+        // son dialogo: se sacan antes de publicar. null = no queda nada que decir.
+        public static string LoDicho(string texto)
+        {
+            if (string.IsNullOrEmpty(texto)) return null;
+            if (texto.TrimStart().StartsWith("Mantener [")) return null;
+            if (texto.IndexOf('[') < 0 && texto.IndexOf("OBJETIVO ", System.StringComparison.Ordinal) < 0) return texto;
+            var quedan = new System.Collections.Generic.List<string>();
+            foreach (var parte in texto.Split('·'))
+                // tampoco la brujula del objetivo ("OBJETIVO justo ENFRENTE ^ · 10 m")
+                if (!parte.TrimStart().StartsWith("[") && !System.Text.RegularExpressions.Regex.IsMatch(parte.Trim(), @"^(OBJETIVO .*(ENFRENTE|ATRAS|IZQUIERDA|DERECHA).*|\d+ m)$")) quedan.Add(parte);
+            return quedan.Count == 0 ? null : string.Join("·", quedan).Trim();
+        }
 
         public static void Callar() => EventBus.Instance.Publish(new CallarVozEvent());
 

@@ -30,8 +30,8 @@ namespace SP.EditorTools
         {
             (@"Nombre|nombre|DisplayName|ClassName|quien|operador|Presa|caido|Titulo|titulo|QuienDebe|nombreDelRol|NombreParaOrden|NombreCorto|Jefe\.NombreDelJefe", "Kes"),
             (@"Rotulos|CurrentWeaponKind|currentFormation|Simbolos|PuzleCambioDeVia|FormulaDeOlas\.Nombre|Letra\(|\.letra|\.lado|Torres", "RECTA"),
-            (@"motivo|TextoDePista|TextoRecordatorioDeLaToma|TextoOcupadoEnLaRadio|TextoDeRecuperar|AvisoDeAlivio|AvisoDeInicio|marea|nuevo|LetrasDe|Objetivo|Sesion\.Motivo|HistoriaSalNegra|Opciones|^texto$", null),
-            (@"Cantidad|^tramos$|^esperando$|guardado|Indice|^s$|Count|Length|Ola|ola|Ronda|Capturas|Rondas|Puntos|puntos|Meta|grupo|group|premio|Premio|precio|Costo|indice|^[kijnd]( \+ 1)?$|\(.*\+ 1\)|sub|Segundos|segundos|ToInt|torretas|Torres|TorresDeTorreta|Total|Juntad|Cuenta|radio|Radio|milicias|PorRonda|Punto|Fusibles|Destruid|Desactivad|Vivos|Solucion|\.numero|EnemigosDe|Puntaje|Reloj|faltan|mecha|Largo|Progreso|CantidadDe|Alivio", "3"),
+            (@"^que$|^accion$|^verbo$|VerboDeUso|^lado$|ladoMecha|^Ayuda$|^por$|TextoDeRecord|motivo|TextoDePista|TextoRecordatorioDeLaToma|TextoOcupadoEnLaRadio|TextoDeRecuperar|AvisoDeAlivio|AvisoDeInicio|marea|nuevo|LetrasDe|Objetivo|Sesion\.Motivo|HistoriaSalNegra|Opciones|^texto$", null),
+            (@"TextoActual|^m$|Bajas|^seg$|^total$|partida\.capitulo|[Cc]hapas|^van$|MaximoSimultaneo|^numero$|Superadas|Enviada|AliadosPara|CamionetasDel|IndexOf|Restantes|granadasNuevas|Distancia|Alcance|Granadas|^Dano$|Agresividad|Punteria|faltan|Join|Cantidad|^tramos$|^esperando$|guardado|Indice|^s$|Count|Length|Ola|ola|Ronda|Capturas|Rondas|Puntos|puntos|Meta|grupo|group|premio|Premio|precio|Costo|indice|^[kijnd]( \+ 1)?$|\(.*\+ 1\)|sub|Segundos|segundos|ToInt|torretas|Torres|TorresDeTorreta|Total|Juntad|Cuenta|radio|Radio|milicias|PorRonda|Punto|Fusibles|Destruid|Desactivad|Vivos|Solucion|\.numero|EnemigosDe|Puntaje|Reloj|faltan|mecha|Largo|Progreso|CantidadDe|Alivio", "3"),
         };
 
         public static string MuestraDe(string hueco)
@@ -46,7 +46,7 @@ namespace SP.EditorTools
             var v = new HashSet<string> { "Vega", "Kes", "Doc", "Ines", "Tano", "Malena", "Elias", "Aliado", "Refuerzo", "Civil", "Enemigo",
                 "Asalto", "Médico", "Francotirador", "Flanqueador", "Pesado", "Escudero", "Fusilero", "Ingeniero", "Comandante",
                 "A", "B", "C", "D", "E", "F", "A y B", "A y C", "B y C", "TU BANDERA", "LA BANDERA ENEMIGA", "DESVIO", "RECTA", "CUALQUIER ALIADO" };
-            var asignado = new Regex(@"(?<![\w])(?:Nombre|nombre|titulo|Titulo|nombreDelRol|Truco)\s*(?:=|=>)\s*""([^""{}\\]{2,48})""");
+            var asignado = new Regex(@"(?<![\w])(?:Nombre|nombre|titulo|Titulo|nombreDelRol|Truco|accion|verbo|VerboDeUso|lado|ladoMecha)\s*(?:=|=>)\s*""([^""{}\\]{2,48})""");
             foreach (var ruta in Directory.GetFiles(EscanerDeDialogos.Raiz, "*.cs", SearchOption.AllDirectories))
             {
                 var r = ruta.Replace('\\', '/');
@@ -54,7 +54,17 @@ namespace SP.EditorTools
                 foreach (Match m in asignado.Matches(File.ReadAllText(ruta))) if (m.Groups[1].Value.Any(char.IsLetter)) v.Add(m.Groups[1].Value);
             }
             foreach (var n in SP.Dominio.RotulosDePuntos.DeDominio.Frase) v.Add(n);
+            foreach (var c in new[] { "Fusilero", "Asalto", "Médico", "Medico", "Francotirador", "Pesado", "Explorador", "Comando" }) v.Add("Recluta " + c);
+            foreach (var n in new[] { "Recluta", "CARGA PORTÓN", "CARGA PORTÓN NORTE", "CARGA OESTE", "CARGA ESTE", "PORTÓN NORTE", "COMPUTADORA",
+                         SP.Operacion.TanqueJefe.NombreDelJefe, SP.Operacion.ReparacionDeTanque.AvisoDeInicio, "KES:" }) v.Add(n);
+            // tutorial: las teclas que faltan apretar, en cualquier combinacion
+            for (int mascara = 1; mascara < 16; mascara++)
+                v.Add(string.Join("  ", new[] { "W", "A", "S", "D" }.Where((t, i) => (mascara & (1 << i)) != 0)));
             foreach (var n in System.Enum.GetNames(typeof(SP.Player.FormationKind))) v.Add(n);
+            foreach (SP.Rts.TipoDeEdificio t in System.Enum.GetValues(typeof(SP.Rts.TipoDeEdificio))) v.Add(SP.Rts.RtsCatalogo.De(t).Nombre);
+            foreach (SP.Rts.TipoDeUnidad t in System.Enum.GetValues(typeof(SP.Rts.TipoDeUnidad))) v.Add(SP.Rts.RtsCatalogo.De(t).Nombre);
+            foreach (SP.Rts.Mejora t in System.Enum.GetValues(typeof(SP.Rts.Mejora))) v.Add(SP.Rts.RtsCatalogo.De(t).Nombre);
+            v.Add("la batería"); v.Add("el bulto");
             foreach (var n in SP.Zombis.NivelZombi.Nombres.Concat(SP.Zombis.NivelZombi.Simbolos)) v.Add(n);
             foreach (var n in SP.Moba.DatosMoba.NombresDeBando.Concat(SP.Moba.MapaMoba.NombresDeCarril)) v.Add(n);
             foreach (var f in SP.Bestiario.CatalogoDeEnemigos.Todos) v.Add(f.Nombre);
@@ -82,6 +92,7 @@ namespace SP.EditorTools
             var clips = new Dictionary<string, Clip>();
             void Sumar(string ruta, string personaje, string texto, bool radio = false, float maximo = 0f)
             {
+                if (clips.TryGetValue(ruta, out var ya) && ArmadoDeFrases.SinTildes(ya.Texto) == ya.Texto && ArmadoDeFrases.SinTildes(texto) != texto) ya.Texto = texto;
                 if (texto.Any(char.IsLetterOrDigit) && !clips.ContainsKey(ruta)) clips[ruta] = new Clip { Ruta = ruta, Personaje = personaje, Texto = texto, Radio = radio, Maximo = maximo };
             }
             void Frase(string personaje, string texto, bool radio = false, float maximo = 0f)
