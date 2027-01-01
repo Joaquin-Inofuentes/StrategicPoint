@@ -39,6 +39,7 @@ namespace SP.Ai
         // apuntando a ojo no es tan mecanicamente preciso, y una
         // tolerancia muy ajustada haria el combate humano se sienta lento.
         [SerializeField] float aimToleranceDeg = 15f;
+        internal float AimToleranceDeg => aimToleranceDeg;
 
         // Modificadores de la postura Defensiva. En Libre no se leen: el
         // multiplicador efectivo es la constante 1f y la correa ni se
@@ -75,19 +76,19 @@ namespace SP.Ai
         // NavMesh -- todos quedaban enterrados -- y ademas peleaba con
         // Motor.Move/LookTowards de Attack/Follow/cobertura, que movian el
         // mismo transform por otro lado (tirones, animacion rota).
-        NavMeshAgent agent;
-        Vector3 agentDestino;
-        bool agentTieneDestino;
+        internal NavMeshAgent agent;
+        internal Vector3 agentDestino;
+        internal bool agentTieneDestino;
         int agentNavVersion;   // version de NavMeshViva con la que el agent planeo su ruta (si cambia, se replanifica)
 
         float relojDeCadaver;
-        Soldier self;
-        Soldier target;
+        internal Soldier self;
+        internal Soldier target;
         Vector3 orderDestination;
-        bool hasOrder;
-        bool orderIsAttack;
+        internal bool hasOrder;
+        internal bool orderIsAttack;
         bool bootstrapped;
-        Vehicle mountTarget;
+        internal Vehicle mountTarget;
         IDisposable damageSub;
         IDisposable shotSub;
 
@@ -248,7 +249,7 @@ namespace SP.Ai
             }
         }
 
-        void EnsureAgent()
+        internal void EnsureAgent()
         {
             if (agent == null) agent = GetComponent<NavMeshAgent>();
             // Bugs #043/#046: con el default (100 iteraciones de A* por frame para TODOS los agentes) las rutas largas de 40+
@@ -286,7 +287,7 @@ namespace SP.Ai
             return Mathf.Max(0f, t.position.y - abajo);
         }
 
-        bool AgentActivo => agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh;
+        internal bool AgentActivo => agent != null && agent.isActiveAndEnabled && agent.isOnNavMesh;
 
         // Los ajustes van ANTES y DESPUES de habilitar: si updatePosition
         // quedara en true aunque sea un frame, el agent apoya el pivote en
@@ -310,7 +311,7 @@ namespace SP.Ai
         // caminaba hacia una esquina que no era la suya, empujando de costado contra una barrera para siempre. Ahora, si la
         // diferencia pasa de 1,5 m, se hace Warp (que si reubica el agent) y se descarta la ruta vieja.
         const float DesfaseMaximoDelAgente = 1.5f;
-        void SincronizarAgente()
+        internal void SincronizarAgente()
         {
             if (!AgentActivo) return;
             Vector3 pies = transform.position - Vector3.up * agent.baseOffset;
@@ -520,7 +521,7 @@ namespace SP.Ai
             shotSub?.Dispose();
         }
 
-        void SetState(AiState next)
+        internal void SetState(AiState next)
         {
             if (State == next) return;
             if (next == AiState.Attack && self != null) relojTactico = Mathf.Min(relojTactico, 0.05f + (self.Id % 10) * 0.03f);   // #227: al empezar a tirar decide su cobertura enseguida, escalonado por Id (no todos en el mismo frame)

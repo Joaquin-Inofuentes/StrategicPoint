@@ -12,16 +12,34 @@ namespace SP.Ai
     // aleja, y eleccion DINAMICA del objetivo por distancia y vision.
     public partial class AiBrain
     {
+        // Partes (Ai*.cs). El estado son campos de esta clase: la reserva de soldados los restaura por reflexion; las partes se conservan.
+        [SP.Tropa.SeConserva] AiPartes partes;
+        AiPartes Partes => partes ?? (partes = new AiPartes(this));
+
+        internal void EntrarEnCoberturaBase() => Partes.ciclo.EntrarEnCoberturaBase();
+        void TickCicloCobertura(float dt) => Partes.ciclo.TickCicloCobertura(dt);
+        internal void LiberarCobertura() => Partes.puesto.LiberarCobertura();
+        internal void SoltarCobertura() => Partes.puesto.SoltarCobertura();
+        void EntrarEnCobertura() => Partes.puesto.EntrarEnCobertura();
+        void TickCobertura(float dt) => Partes.puesto.TickCobertura(dt);
+        internal void EntrarEnCoberturaTactica() => Partes.puesto.EntrarEnCoberturaTactica();
+        bool TickCoberturaTactica(float dt) => Partes.busqueda.TickCoberturaTactica(dt);
+        bool CubrirseDe(Soldier objetivo, float dt, float radio = RadioDeBusquedaDeCobertura, float maxDistAlBlanco = float.MaxValue, float factorRango = 1f)
+            => Partes.busqueda.CubrirseDe(objetivo, dt, radio, maxDistAlBlanco, factorRango);
+        bool TickHerido(float dt) => Partes.repliegue.TickHerido(dt);
+        bool MoverMirando(Vector3 destino, Vector3? mira, float umbral, float dt) => Partes.repliegue.MoverMirando(destino, mira, umbral, dt);
+        void DispararDesdeElRepliegue(Soldier amenaza, float dt) => Partes.repliegue.DispararDesdeElRepliegue(amenaza, dt);
+
         // ------------------------------------------------------------------
         // Cobertura
         // ------------------------------------------------------------------
-        bool enCobertura;          // parado en su cobertura, agachado
-        bool yendoACobertura;      // caminando hacia ella
-        bool coberturaPorOrden;    // la pidio el jugador (el enemigo la decide solo)
-        Vector3 coberturaPunto;
-        Collider coberturaDueno;
-        float relojVigilancia;
-        float relojTactico;
+        internal bool enCobertura;          // parado en su cobertura, agachado
+        internal bool yendoACobertura;      // caminando hacia ella
+        internal bool coberturaPorOrden;    // la pidio el jugador (el enemigo la decide solo)
+        internal Vector3 coberturaPunto;
+        internal Collider coberturaDueno;
+        internal float relojVigilancia;
+        internal float relojTactico;
 
         // El vehiculo al que este soldado esta yendo a subir (o null).
         public SP.Vehicles.Vehicle MountTargetVehicle => mountTarget;
@@ -39,9 +57,9 @@ namespace SP.Ai
         // #227: cuanto mas lejos del blanco que hoy puede quedar la cobertura elegida (antes 1-2 m: descartaba coberturas utiles, medido en los blockouts 2 y 4).
         public const float MargenParaCubrirse = 4f;
         // La ultima busqueda de cobertura no encontro ninguna desde la que se pueda tirar: a cielo abierto se agacha mas seguido (ver Disparo).
-        bool sinCoberturaAMano;
+        internal bool sinCoberturaAMano;
         public static float RadioDeCoberturaAMano = 18f;   // bug #227 ("que usen las coberturas"): antes 13 m; medido en el blockout, solo el 21 % de los soldados en combate estaba cubierto
-        bool BuscaCoberturaSolo => self != null && !SinCobertura && (CoberturaPropia || self.Team == TeamId.Enemy
+        internal bool BuscaCoberturaSolo => self != null && !SinCobertura && (CoberturaPropia || self.Team == TeamId.Enemy
             || (self.Team == TeamId.Player && self.Role != RoleType.Civilian && !IsPossessedByPlayer && !Pasivo));
 
         // Version de la eleccion de cobertura: 0 = la vieja (la mas cercana con linea de tiro), 1..5 = puntuacion ponderada
@@ -51,13 +69,13 @@ namespace SP.Ai
         public int VersionDeCobertura => VersionCobertura >= 0 ? VersionCobertura : DefaultVersionCobertura;
         public bool SinCobertura;       // banco de pruebas: el rival "sin IA de cobertura"
         public bool CoberturaPropia;    // fuerza la busqueda autonoma de cobertura (banco de pruebas)
-        public float UltimaPresion { get; private set; }
-        public int CoberturasElegidas { get; private set; }
-        public int CambiosDeCobertura { get; private set; }
-        float relojReevaluar;
+        public float UltimaPresion { get; internal set; }
+        public int CoberturasElegidas { get; internal set; }
+        public int CambiosDeCobertura { get; internal set; }
+        internal float relojReevaluar;
 
-        float Vida01 => self != null && self.Health != null ? (float)self.Health.Current / Mathf.Max(1, self.Health.MaxHealth) : 1f;
-        bool Recargando => self != null && self.Weapon != null && (self.Weapon.IsReloading || self.Weapon.CurrentAmmo <= 0);
+        internal float Vida01 => self != null && self.Health != null ? (float)self.Health.Current / Mathf.Max(1, self.Health.MaxHealth) : 1f;
+        internal bool Recargando => self != null && self.Weapon != null && (self.Weapon.IsReloading || self.Weapon.CurrentAmmo <= 0);
 
         // El jugador manda a este soldado a cubrirse en 'punto': camina, se
         // agacha y se queda ahi hasta recibir otra orden.
@@ -182,332 +200,21 @@ namespace SP.Ai
             Feedback.Accion(SfxKind.EnemySpotted, "!", self.transform.position, Feedback.Bad, aviso: false, pulso: false, volumen: 0.45f);
         }
 
-        void LiberarCobertura()
-        {
-            bool estaba = enCobertura || yendoACobertura;
-            enCobertura = false;
-            yendoACobertura = false;
-            coberturaPorOrden = false;
-            coberturaDueno = null;
-            if (estaba && self != null && self.Motor != null) self.Motor.SetCrouching(false);
-        }
 
         public enum CoverSubState { Hidden, Peeking }
-        CoverSubState subStateCobertura;
-        float relojSubStateCobertura;
-        bool esCoberturaDeBorde;
-        Vector3 lateralOffset;
+        internal CoverSubState subStateCobertura;
+        internal float relojSubStateCobertura;
+        internal bool esCoberturaDeBorde;
+        internal Vector3 lateralOffset;
 
-        void EntrarEnCoberturaBase()
-        {
-            subStateCobertura = CoverSubState.Hidden;
-            relojSubStateCobertura = DuracionOculto();
-            esCoberturaDeBorde = false;
-            lateralOffset = Vector3.zero;
 
-            if (coberturaDueno != null)
-            {
-                if (coberturaDueno.bounds.size.y >= 1.4f)
-                {
-                    esCoberturaDeBorde = true;
-                }
-            }
-        }
 
-        // Ciclo oculto/asoma. Antes fijo (oculto 1.2-2.0 s, asoma 0.8-1.4 s: dispara ~40% del tiempo). Con F_CICLO depende de la vida:
-        // sano asoma casi todo el tiempo, herido se esconde mas.
-        float DuracionOculto()
-        {
-            if (!CoberturasPuntuadas.Usa(VersionDeCobertura, CoberturasPuntuadas.F_CICLO)) return UnityEngine.Random.Range(1.2f, 2.0f);
-            return Mathf.Lerp(0.35f, 1.8f, 1f - Vida01) * UnityEngine.Random.Range(0.85f, 1.15f);
-        }
 
-        float DuracionAsomado()
-        {
-            if (!CoberturasPuntuadas.Usa(VersionDeCobertura, CoberturasPuntuadas.F_CICLO)) return UnityEngine.Random.Range(0.8f, 1.4f);
-            return Mathf.Lerp(2.2f, 0.7f, 1f - Vida01) * UnityEngine.Random.Range(0.85f, 1.15f);
-        }
 
-        void TickCicloCobertura(float dt)
-        {
-            if (!enCobertura) return;
 
-            bool isReloading = self.Weapon != null && self.Weapon.IsReloading;
-            bool isMagazineEmpty = self.Weapon != null && self.Weapon.CurrentAmmo <= 0;
 
-            // WP4 (#085): sin blanco (guardia atrincherado, aliado que ya termino el combate) la cobertura se queda oculta y quieta: no
-            // sube y baja cada segundo. Vale tambien para la que ORDENO el jugador: antes se excluia, y sin nadie a quien tirarle el
-            // aliado pasaba ~0,35 s agachado y ~2,2 s parado asomandose (con vida llena), contra el "se agacha y se queda ahi" de la orden
-            // (y de #164). La vista de la IA no baja al agacharse, asi que oculto sigue detectando; con blanco el ciclo es el de siempre.
-            bool reposo = target == null && State != AiState.Attack && State != AiState.Chase;
-            // Bug #251 ("quiero que cada tanto se asomen para disparar"): el defensor de un sector sin blanco NO queda oculto para siempre: cada
-            // 3-6 s se asoma ~1,5 s a vigilar (y dispara si ve algo). Los guardias atrincherados y las coberturas por orden siguen quietos.
-            bool escanea = reposo && Stance == CombatStance.Defensiva;
-            if (reposo && !escanea) { subStateCobertura = CoverSubState.Hidden; relojSubStateCobertura = 0.4f; }
-            else relojSubStateCobertura -= dt;
 
-            if (reposo && !escanea) { }
-            else if (escanea)
-            {
-                if (relojSubStateCobertura <= 0f)
-                {
-                    if (subStateCobertura == CoverSubState.Hidden && !isReloading && !isMagazineEmpty)
-                    {
-                        subStateCobertura = CoverSubState.Peeking;
-                        relojSubStateCobertura = UnityEngine.Random.Range(1.2f, 1.9f);
-                        if (esCoberturaDeBorde)
-                        {
-                            Vector3 frente = Coberturas.FrenteDe(coberturaPunto, coberturaDueno);
-                            lateralOffset = Vector3.Cross(Vector3.up, frente).normalized * (UnityEngine.Random.value < 0.5f ? 0.6f : -0.6f);
-                        }
-                    }
-                    else
-                    {
-                        subStateCobertura = CoverSubState.Hidden;
-                        relojSubStateCobertura = UnityEngine.Random.Range(3f, 6f);
-                    }
-                }
-            }
-            else if (subStateCobertura == CoverSubState.Peeking && isMagazineEmpty)
-            {
-                subStateCobertura = CoverSubState.Hidden;
-                if (self.Weapon != null) self.Weapon.Reload();
-                relojSubStateCobertura = (self.Weapon != null && self.Weapon.ReloadRemaining > 0f) ? self.Weapon.ReloadRemaining : 1.5f;
-            }
-            else if (relojSubStateCobertura <= 0f)
-            {
-                if (subStateCobertura == CoverSubState.Hidden)
-                {
-                    if (isReloading || isMagazineEmpty)
-                    {
-                        relojSubStateCobertura = 0.1f;
-                    }
-                    else
-                    {
-                        subStateCobertura = CoverSubState.Peeking;
-                        relojSubStateCobertura = DuracionAsomado();
-                        
-                        if (esCoberturaDeBorde)
-                        {
-                            Vector3 frente = Coberturas.FrenteDe(coberturaPunto, coberturaDueno);
-                            Vector3 derecha = Vector3.Cross(Vector3.up, frente).normalized;
-                            if (target != null)
-                            {
-                                Vector3 toTarget = target.transform.position - coberturaPunto;
-                                if (Vector3.Dot(toTarget, derecha) < 0) derecha = -derecha;
-                            }
-                            lateralOffset = derecha * 0.6f;
-                        }
-                    }
-                }
-                else
-                {
-                    subStateCobertura = CoverSubState.Hidden;
-                    relojSubStateCobertura = DuracionOculto();
-                }
-            }
 
-            Vector3 targetPos = coberturaPunto;
-            if (subStateCobertura == CoverSubState.Peeking && esCoberturaDeBorde)
-            {
-                targetPos = coberturaPunto + lateralOffset;
-            }
-
-            Vector3 disp = targetPos - self.transform.position;
-            disp.y = 0f;
-            if (disp.sqrMagnitude > 0.01f && !(SeparandoseDeUnCompanero && disp.sqrMagnitude < 1f))   // WP4 (#086): sin tironear mientras se separa
-            {
-                self.Motor.Move(disp.normalized, dt);
-            }
-
-            if (State != AiState.Attack)
-            {
-                if (subStateCobertura == CoverSubState.Hidden)
-                    self.Motor.SetCrouching(true);
-                else
-                    self.Motor.SetCrouching(esCoberturaDeBorde);
-            }
-        }
-
-        // Llegada a la cobertura ordenada.
-        void EntrarEnCobertura()
-        {
-            enCobertura = true;
-            yendoACobertura = false;
-            hasOrder = false;
-            ClearPath();
-            SetState(AiState.Idle);
-            EntrarEnCoberturaBase();
-            self.Motor.SetCrouching(true);
-            // Mira hacia afuera del obstaculo (hacia donde vendria el enemigo).
-            if (coberturaDueno != null)
-            {
-                var c = coberturaDueno.bounds.center;
-                var f = coberturaPunto - new Vector3(c.x, coberturaPunto.y, c.z);
-                f.y = 0f;
-                // R19 (punto 9 / bug994o E4): el "dt" de 10 s giraba en el acto; ahora respeta el giro de clase (el escudero, x0,14, ya no encara de golpe
-                // al llegar a una cobertura: con x0,14 el paso queda en ~6 grados y el resto lo gira su motor lento). Los demas (x1) siguen encarando al instante.
-                if (f.sqrMagnitude > 0.01f) self.Motor.LookTowards(coberturaPunto + f.normalized * 5f, 10f * Mathf.Min(1f, self.Motor.FactorDeGiro * self.Motor.FactorDeGiro));
-            }
-            Feedback.Accion(SfxKind.CoverTake, null,
-                self.transform.position, Feedback.Cover, aviso: false, pulso: true, volumen: 0.5f);
-        }
-
-        // Vigila que el obstaculo que lo cubre siga en pie. Barato: cuatro
-        // veces por segundo.
-        void TickCobertura(float dt)
-        {
-            if (!enCobertura && !yendoACobertura) return;
-            relojVigilancia += dt;
-            if (relojVigilancia < 0.25f) return;
-            relojVigilancia = 0f;
-            if (coberturaDueno == null || Coberturas.Vigente(coberturaDueno)) return;
-            PerderCobertura();
-        }
-
-        // "Se dio cuenta": la cobertura se destruyo. Busca otra cerca; si no
-        // hay, pelea de pie.
-        void PerderCobertura()
-        {
-            bool ordenada = coberturaPorOrden;
-            var donde = self.transform.position;
-            enCobertura = false;
-            yendoACobertura = false;
-            coberturaDueno = null;
-            Feedback.Accion(SfxKind.CoverLost,
-                ordenada ? $"¡{self.DisplayName.ToUpperInvariant()}: COBERTURA DESTRUIDA!" : "¡COBERTURA DESTRUIDA!",
-                donde, Feedback.Warn, aviso: ordenada, pulso: false, volumen: 0.6f);
-            self.Motor.SetCrouching(false);
-
-            if (Coberturas.TryCercano(donde, 14f, out var nuevo, out var dueno) && (nuevo - donde).sqrMagnitude > 0.5f)
-            {
-                if (ordenada) IssueCoverOrder(nuevo, dueno);
-                else
-                {
-                    coberturaPunto = nuevo;
-                    coberturaDueno = dueno;
-                    yendoACobertura = true;
-                    PlanPathTo(nuevo);
-                }
-            }
-            else coberturaPorOrden = false;
-        }
-
-        // Enemigo en combate: va a una cobertura desde la que pueda seguir
-        // disparando, se agacha y dispara. Devuelve true mientras esta
-        // CORRIENDO hacia ella (ese tick no dispara).
-        bool TickCoberturaTactica(float dt)
-        {
-            if (!BuscaCoberturaSolo || target == null) return false;
-
-            if (yendoACobertura)
-            {
-                self.Motor.SetCrouching(false);
-                if (FuegoDeCoberturaHerido(dt)) return true;
-                if (AdvanceTo(coberturaPunto, 0.6f, dt)) EntrarEnCoberturaTactica();
-                else return true;
-            }
-
-            int version = VersionDeCobertura;
-            if (enCobertura)
-            {
-                // v5: ya cubierto, pero si cambio la situacion (se hirio, recargo, hay otra claramente mejor) se muda.
-                if (CoberturasPuntuadas.Usa(version, CoberturasPuntuadas.F_MUDARSE) && !coberturaPorOrden)
-                {
-                    relojReevaluar -= dt;
-                    if (relojReevaluar <= 0f)
-                    {
-                        relojReevaluar = 2.5f;
-                        if (CoberturasPuntuadas.TryElegir(self.transform.position, target, self, 12f, EffectiveAttackRange, Vida01, version, Recargando, coberturaPunto, out var otra)
-                            && (otra.punto - coberturaPunto).sqrMagnitude > 2f * 2f)
-                        {
-                            // Puntaje de la actual: se re-evalua restringido a ella con la histeresis ya sumada.
-                            if (CoberturasPuntuadas.TryElegir(coberturaPunto, target, self, 1.2f, EffectiveAttackRange, Vida01, version, Recargando, coberturaPunto, out var actualE)
-                                ? otra.puntaje > actualE.puntaje + 0.5f : true)
-                            {
-                                CambiosDeCobertura++;
-                                coberturaPunto = otra.punto; coberturaDueno = otra.dueno;
-                                enCobertura = false; yendoACobertura = true;
-                                PlanPathTo(otra.punto);
-                                return true;
-                            }
-                        }
-                    }
-                }
-                return false;
-            }
-
-            relojTactico -= dt;
-            if (relojTactico > 0f) return false;
-            if (!CoberturasPuntuadas.PuedeBuscar()) { relojTactico = 0.02f; return false; }   // sin presupuesto este frame (busquedas con raycasts): reintenta el proximo
-            relojTactico = 0.5f + (self.Id % 5) * 0.08f;   // #227: antes 1,2 s + 0,15 por Id: tardaban en decidir cubrirse
-
-            float dActual = Vector3.Distance(self.transform.position, target.transform.position);
-            // Decision ponderada: sano y sin presion NO se cubre (cubrirse cuesta fuego: solo dispara mientras asoma)...
-            bool sinPresion = false;
-            if (CoberturasPuntuadas.Usa(version, CoberturasPuntuadas.F_DECIDIR))
-            {
-                int amenazas = CoberturasPuntuadas.AmenazasSobre(self);
-                UltimaPresion = CoberturasPuntuadas.Presion(Vida01, Recargando, amenazas, dActual, EffectiveAttackRange);
-                sinPresion = UltimaPresion <= CoberturasPuntuadas.UmbralDeCubrirse;
-            }
-            Vector3 punto; Collider dueno;
-            if (sinPresion)
-            {
-                // ...salvo (bug #061) una cobertura A MANO desde la que sigue disparando: cuesta poco y es lo que haria
-                // cualquiera. Medido en la ciudad: con 26 enemigos peleando se cubria 1, porque la escuadra (3) no alcanza
-                // para "presionar" a un enemigo sano.
-                if (!CoberturasPuntuadas.TryElegir(self.transform.position, target, self, RadioDeCoberturaAMano, EffectiveAttackRange, Vida01, version, Recargando, null, out var cerca, Herido ? float.MaxValue : dActual + MargenParaCubrirse)
-                    || !cerca.puedeDisparar) { sinCoberturaAMano = true; return false; }
-                punto = cerca.punto; dueno = cerca.dueno;
-            }
-            else if (version >= 1)
-            {
-                // WP4: un sano no se aleja del blanco para cubrirse (el herido si: se protege); el filtro va DENTRO de la eleccion para que
-                // no descarte la mejor por una peor que si sirve.
-                float tope = Herido ? float.MaxValue : dActual + MargenParaCubrirse;
-                if (!CoberturasPuntuadas.TryElegir(self.transform.position, target, self, RadioDeCoberturaAMano, EffectiveAttackRange, Vida01, version, Recargando, null, out var el, tope)) { sinCoberturaAMano = true; return false; }
-                punto = el.punto; dueno = el.dueno;
-            }
-            else if (!Coberturas.TryCoberturaDeTiro(self.transform.position, target, self, 12f,
-                    EffectiveAttackRange * 0.45f, EffectiveAttackRange * 0.9f, out punto, out dueno)) return false;
-            sinCoberturaAMano = false;
-            CoberturasElegidas++;
-            // Solo si de verdad cambia algo: no correr 1 m, ni alejarse.
-            if ((punto - self.transform.position).sqrMagnitude < 1.5f * 1.5f)
-            {
-                // WP4: ya esta parado en la cobertura que eligio (la tomo en el camino o es su puesto): la ocupa de verdad (agachado y con el
-                // ciclo oculto/asoma) en vez de quedarse al descubierto a un paso de ella.
-                coberturaPunto = punto; coberturaDueno = dueno; coberturaPorOrden = false;
-                EntrarEnCoberturaTactica();
-                return false;
-            }
-            if (!Herido && Vector3.Distance(punto, target.transform.position) > dActual + MargenParaCubrirse) return false;   // WP4: el herido si puede alejarse
-
-            coberturaPunto = punto;
-            coberturaDueno = dueno;
-            coberturaPorOrden = false;
-            yendoACobertura = true;
-            PlanPathTo(punto);
-            // Un solo grito por escuadra cada 6 s (sonaba 37 veces en 2 min), y con su sonido, no el de "enemigo a la vista".
-            if (Time.time >= proximoGrito || proximoGrito - Time.time > SegundosEntreGritos + 0.1f)   // lo segundo: partida nueva (con margen: el redondeo lo gritaba dos veces)
-            {
-                proximoGrito = Time.time + SegundosEntreGritos;
-                Feedback.Accion(SfxKind.CoverTake, "¡A CUBIERTO!", self.transform.position, Feedback.Bad, aviso: false, pulso: false, volumen: 0.45f);
-            }
-            return true;
-        }
-
-        const float SegundosEntreGritos = 6f;
-        static float proximoGrito;
-
-        void EntrarEnCoberturaTactica()
-        {
-            enCobertura = true;
-            yendoACobertura = false;
-            EntrarEnCoberturaBase();
-            self.Motor.SetCrouching(true);
-        }
 
         // ------------------------------------------------------------------
         // Seguir al jugador cuando se aleja
@@ -740,8 +447,8 @@ namespace SP.Ai
         public const float AlcanceExtendido = 1.6f;
         public const float SemiconoDeVision = 100f;
         readonly List<Soldier> candidatos = new List<Soldier>(16);
-        int ultimoAtacanteId = -1;
-        float tiempoUltimoAtaque = -99f;
+        internal int ultimoAtacanteId = -1;
+        internal float tiempoUltimoAtaque = -99f;
         float relojRetarget;
 
         public float PuntajeDeObjetivo(Soldier s)

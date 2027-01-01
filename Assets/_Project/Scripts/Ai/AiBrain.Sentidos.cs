@@ -146,7 +146,7 @@ namespace SP.Ai
             return Vector3.Distance(homePosition, targetPosition) <= defensiveLeashRadius;
         }
 
-        bool StanceAllowsFire => stance != CombatStance.AltoElFuego;
+        internal bool StanceAllowsFire => stance != CombatStance.AltoElFuego;
 
         // Que hace cuando la postura le prohibe avanzar. Solo se llama con
         // target != null (lo garantiza el case de Chase).

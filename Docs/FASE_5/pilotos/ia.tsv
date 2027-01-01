@@ -1,0 +1,22 @@
+# Plan de division de AiBrain, rebanada 1: cobertura y repliegue. Lo lee Tools/Fase5/mover.py.
+# nombre	origen	desde	hasta	destino	sustituciones
+base	36573fead
+liberar	Assets/_Project/Scripts/Ai/AiBrain.Tactica.cs	185	193	Assets/_Project/Scripts/Ai/AiCoberturaPuesto.cs	@internal
+entrar-base	Assets/_Project/Scripts/Ai/AiBrain.Tactica.cs	201	215	Assets/_Project/Scripts/Ai/AiCoberturaCiclo.cs	@internal
+duraciones	Assets/_Project/Scripts/Ai/AiBrain.Tactica.cs	217	229	Assets/_Project/Scripts/Ai/AiCoberturaCiclo.cs	@internal
+ciclo	Assets/_Project/Scripts/Ai/AiBrain.Tactica.cs	231	330	Assets/_Project/Scripts/Ai/AiCoberturaCiclo.cs	@internal
+llegada	Assets/_Project/Scripts/Ai/AiBrain.Tactica.cs	332	354	Assets/_Project/Scripts/Ai/AiCoberturaPuesto.cs	@internal
+vigilar	Assets/_Project/Scripts/Ai/AiBrain.Tactica.cs	356	366	Assets/_Project/Scripts/Ai/AiCoberturaPuesto.cs	@internal
+perder	Assets/_Project/Scripts/Ai/AiBrain.Tactica.cs	368	394	Assets/_Project/Scripts/Ai/AiCoberturaPuesto.cs	@internal
+busqueda	Assets/_Project/Scripts/Ai/AiBrain.Tactica.cs	396	499	Assets/_Project/Scripts/Ai/AiCoberturaBusqueda.cs	@internal
+gritos	Assets/_Project/Scripts/Ai/AiBrain.Tactica.cs	501	502	Assets/_Project/Scripts/Ai/AiCoberturaBusqueda.cs
+tactica-entrar	Assets/_Project/Scripts/Ai/AiBrain.Tactica.cs	504	510	Assets/_Project/Scripts/Ai/AiCoberturaPuesto.cs	@internal
+cubrirse	Assets/_Project/Scripts/Ai/AiBrain.Navegacion.cs	89	115	Assets/_Project/Scripts/Ai/AiCoberturaBusqueda.cs	@internal
+soltar	Assets/_Project/Scripts/Ai/AiBrain.Navegacion.cs	117	121	Assets/_Project/Scripts/Ai/AiCoberturaPuesto.cs	@internal
+fuego-herido	Assets/_Project/Scripts/Ai/AiBrain.Disparo.cs	96	121	Assets/_Project/Scripts/Ai/AiCoberturaBusqueda.cs	@internal
+herido-consts	Assets/_Project/Scripts/Ai/AiBrain.Herido.cs	27	28	Assets/_Project/Scripts/Ai/AiRepliegue.cs
+herido-consts2	Assets/_Project/Scripts/Ai/AiBrain.Herido.cs	30	30	Assets/_Project/Scripts/Ai/AiRepliegue.cs
+herido-anuncio	Assets/_Project/Scripts/Ai/AiBrain.Herido.cs	36	36	Assets/_Project/Scripts/Ai/AiRepliegue.cs
+puede	Assets/_Project/Scripts/Ai/AiBrain.Herido.cs	43	48	Assets/_Project/Scripts/Ai/AiRepliegue.cs	@internal
+herido-reinicio	Assets/_Project/Scripts/Ai/AiBrain.Herido.cs	50	51	Assets/_Project/Scripts/Ai/AiRepliegue.cs
+repliegue	Assets/_Project/Scripts/Ai/AiBrain.Herido.cs	53	243	Assets/_Project/Scripts/Ai/AiRepliegue.cs	@internal

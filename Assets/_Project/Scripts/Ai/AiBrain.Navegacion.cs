@@ -25,7 +25,7 @@ namespace SP.Ai
         public int RemainingPathPoints => AgentActivo && agent.hasPath ? 1 : 0;
 
         // Pide la ruta al agent. Si el agent no esta (sin NavMesh bajo el soldado) no hay ruta: se camina derecho.
-        void PlanPathTo(Vector3 destination)
+        internal void PlanPathTo(Vector3 destination)
         {
             ResetStuckWatch();
             EnsureAgent();
@@ -37,7 +37,7 @@ namespace SP.Ai
             if (agentTieneDestino) agentDestino = destination;
         }
 
-        void ClearPath()
+        internal void ClearPath()
         {
             agentTieneDestino = false;
             if (AgentActivo) agent.ResetPath();
@@ -77,48 +77,16 @@ namespace SP.Ai
 
         // --- Cobertura ---
         public const float RadioDeBusquedaDeCobertura = 25f;
-        const float RefrescoDeCobertura = 0.5f;
-        const float DistanciaEnLaCobertura = 0.6f;
-        Vector3 coberturaElegida;
-        bool tieneCobertura;
-        float relojDeCobertura;
+        internal const float RefrescoDeCobertura = 0.5f;
+        internal const float DistanciaEnLaCobertura = 0.6f;
+        internal Vector3 coberturaElegida;
+        internal bool tieneCobertura;
+        internal float relojDeCobertura;
 
         public bool VaHaciaUnaCobertura => tieneCobertura;
         public Vector3 CoberturaElegida => coberturaElegida;
 
-        // Ir a la cobertura mas cercana DESDE LA QUE SE LE PUEDE DISPARAR al blanco. Devuelve false si no hay ninguna que sirva.
-        bool CubrirseDe(Soldier objetivo, float dt, float radio = RadioDeBusquedaDeCobertura, float maxDistAlBlanco = float.MaxValue, float factorRango = 1f)
-        {
-            relojDeCobertura += dt;
-            bool toca = !tieneCobertura || relojDeCobertura >= RefrescoDeCobertura;
-            if (toca && !SP.Core.CoberturasPuntuadas.PuedeBuscar()) { if (!tieneCobertura) return false; toca = false; }   // presupuesto de busquedas por frame
-            if (toca)
-            {
-                relojDeCobertura = 0f;
-                Vector3 elegida = Vector3.zero;
-                if (VersionDeCobertura >= 1)
-                {
-                    tieneCobertura = SP.Core.CoberturasPuntuadas.TryElegir(self.transform.position, objetivo, self, radio,
-                        EffectiveAttackRange * factorRango, Vida01, VersionDeCobertura, Recargando, tieneCobertura ? coberturaElegida : (Vector3?)null, out var el, maxDistAlBlanco);
-                    if (tieneCobertura) elegida = el.punto;
-                }
-                else
-                    tieneCobertura = SP.Core.Coberturas.TryMejorCobertura(
-                        self.transform.position, objetivo, self, RadioDeBusquedaDeCobertura,
-                        EffectiveAttackRange * 0.85f, out elegida);
-                if (!tieneCobertura) return false;
-                coberturaElegida = elegida;
-            }
-            if (!tieneCobertura) return false;
-            AdvanceTo(coberturaElegida, DistanciaEnLaCobertura, dt);
-            return true;
-        }
 
-        void SoltarCobertura()
-        {
-            tieneCobertura = false;
-            relojDeCobertura = 0f;
-        }
 
         // ------------------------------------------------------------------
         // Blancos INALCANZABLES: un aliado no persigue para siempre a un enemigo del otro lado de algo cerrado.
@@ -206,7 +174,7 @@ namespace SP.Ai
         // ------------------------------------------------------------------
         // Camina hacia el destino por la ruta del NavMeshAgent. Devuelve true al llegar (o cuando ya no puede acercarse mas).
         // girar=false: el cuerpo no se reorienta (attack-move: el torso ya apunta al blanco).
-        bool AdvanceTo(Vector3 destination, float threshold, float dt, bool girar = true)
+        internal bool AdvanceTo(Vector3 destination, float threshold, float dt, bool girar = true)
         {
             EnsureAgent();
             if (!AgentActivo) return AvanzarSinNavMesh(destination, threshold, dt);
