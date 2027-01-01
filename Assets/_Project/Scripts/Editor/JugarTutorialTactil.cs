@@ -62,6 +62,7 @@ namespace SP.EditorTools
                 SP.Core.EscalaDeUi.TactilDePrueba = true;
                 rutina = Aplanar(Jugar());
             }
+            GrabadorDeJuego.Cuadro();
             EditorApplication.QueuePlayerLoopUpdate();
             bool sigue;
             try { sigue = rutina.MoveNext() && Time.realtimeSinceStartup < limite; }

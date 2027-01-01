@@ -57,6 +57,7 @@ namespace SP.EditorTools
                 limite = Time.realtimeSinceStartup + 1500f;
                 rutina = Aplanar(Recorrer());
             }
+            GrabadorDeJuego.Cuadro();
             EditorApplication.QueuePlayerLoopUpdate();
             bool sigue, mal = false;
             try { sigue = rutina.MoveNext() && Time.realtimeSinceStartup < limite; }
