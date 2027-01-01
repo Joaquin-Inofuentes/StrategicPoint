@@ -494,7 +494,7 @@ namespace SP.Operacion
             desdeToma2 = derecha * 37f - adelante * 41f + Vector3.up * 6f;
             var piso = new Vector3(centro.x, centro.y - 0.8f, centro.z);
             var estorbos = new List<Bounds>();
-            foreach (var r in FindObjectsByType<MeshRenderer>())
+            foreach (var r in DibujosDeLasEscenas())
             {
                 var b = r.bounds;
                 if (!r.enabled || b.size.y < 1.5f || Mathf.Max(b.size.x, b.size.z) > 40f || (b.center - piso).sqrMagnitude > 110f * 110f) continue;
@@ -503,6 +503,24 @@ namespace SP.Operacion
             }
             desdeToma1 = Despejada(piso, desdeToma1, 0.2f, FinDeToma0, estorbos);
             desdeToma2 = Despejada(piso, desdeToma2, FinDeToma0, FinDeToma1, estorbos);
+        }
+
+        // Los dibujos de las escenas cargadas (la Operacion suma escenas aditivas), sin barrer todos los objetos del juego.
+        public static IEnumerable<MeshRenderer> DibujosDeLasEscenas()
+        {
+            var raices = new List<GameObject>();
+            var dibujos = new List<MeshRenderer>();
+            for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+            {
+                var escena = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
+                if (!escena.isLoaded) continue;
+                escena.GetRootGameObjects(raices);
+                foreach (var raiz in raices)
+                {
+                    raiz.GetComponentsInChildren(dibujos);
+                    foreach (var r in dibujos) yield return r;
+                }
+            }
         }
 
         Vector3 Despejada(Vector3 piso, Vector3 pensada, float t0, float t1, List<Bounds> estorbos)

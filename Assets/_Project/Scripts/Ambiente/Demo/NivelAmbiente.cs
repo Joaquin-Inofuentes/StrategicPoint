@@ -329,7 +329,7 @@ namespace SP.Ambiente
             {
                 if (terminoEn < 0f) terminoEn = Time.unscaledTime;
                 bool toco = Time.unscaledTime - terminoEn > 1f && (r != null && r.leftButton.wasPressedThisFrame || Toque.Empezo || g != null && g.buttonSouth.wasPressedThisFrame);
-                bool menu = t != null && t.escapeKey.wasPressedThisFrame || Estado == EstadoAmbiente.Ganado && toco;
+                bool menu = SP.UI.Inicio.Atras.Pedido() || Estado == EstadoAmbiente.Ganado && toco;
                 if (menu || toco)
                 {
                     Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
