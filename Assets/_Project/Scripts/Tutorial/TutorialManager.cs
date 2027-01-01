@@ -313,10 +313,11 @@ namespace SP.Tutorial
                 Evaluar = () =>
                 {
                     var kb = Keyboard.current; if (kb == null) return;
-                    if (kb.wKey.isPressed) f.teclaW = true;
-                    if (kb.aKey.isPressed) f.teclaA = true;
-                    if (kb.sKey.isPressed) f.teclaS = true;
-                    if (kb.dKey.isPressed) f.teclaD = true;
+                    var m = SP.Player.MandoFps.Mover;
+                    if (kb.wKey.isPressed || m.y > 0.5f) f.teclaW = true;
+                    if (kb.aKey.isPressed || m.x < -0.5f) f.teclaA = true;
+                    if (kb.sKey.isPressed || m.y < -0.5f) f.teclaS = true;
+                    if (kb.dKey.isPressed || m.x > 0.5f) f.teclaD = true;
                 },
             });
 

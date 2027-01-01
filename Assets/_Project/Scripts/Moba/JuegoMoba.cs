@@ -41,6 +41,7 @@ namespace SP.Moba
             if (EventSystem.current == null) new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             SP.Presentation.Pausa.Registrar(this);
+            SP.Player.PerfilTactil.Usar(this, "moba");
             Elegido = Mathf.Clamp(PlayerPrefs.GetInt("sp_moba_heroe", 0), 0, DatosMoba.Heroes.Length - 1);
             DificultadElegida = (Dificultad)Mathf.Clamp(PlayerPrefs.GetInt("sp_moba_dificultad", 1), 0, 2);
             // [fase 3] Desde el menu se entra directo: el heroe y la dificultad ya se eligieron en la pantalla de mapas. La seleccion sigue

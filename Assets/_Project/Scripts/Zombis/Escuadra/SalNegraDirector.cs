@@ -191,7 +191,7 @@ namespace SP.Zombis
         }
 
         protected override void Start()
-        {
+        { SP.Player.PerfilTactil.Sumar(this, "linterna");
             AvisoUnico.Limpiar();   // lo que quedo dicho en el capitulo anterior
             Hud = HudZombi.Crear(camaraDeCine);
             Hud.DejarSoloHistoria();

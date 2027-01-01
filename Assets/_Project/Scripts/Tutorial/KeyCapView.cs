@@ -162,7 +162,7 @@ namespace SP.Tutorial
 
             bool ancha = token == "Shift" || token == "Ctrl" || token == "Tab" || token == "Espacio";
             v.esMouse = token == "MOUSE" || token == "LMB" || token == "RMB";
-            v.ancho = v.esMouse ? 34 : (ancha ? 68 : 42);
+            v.ancho = v.esMouse ? 34 : (ancha ? 68 : token.Length > 3 ? 24 + 11 * token.Length : 42);
             v.alto = v.esMouse ? 50 : 42;
             var rt = (RectTransform)go.transform;
             rt.sizeDelta = new Vector2(v.ancho, v.alto);

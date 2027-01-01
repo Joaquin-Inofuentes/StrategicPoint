@@ -200,10 +200,10 @@ namespace SP.Tutorial
         public void MostrarPaso(int indice, int total, string tituloPaso, string[] textosSub, string layoutTeclas, Color acento)
         {
             // Pulido: una sola linea corta (numero de paso + tecla de salto) en vez de "TUTORIAL · PASO x / y" mas un rotulo suelto de [F8] debajo del panel.
-            cabecera.text = $"{indice + 1} / {total}   ·   [F8] SALTAR";
+            cabecera.text = TextosTactiles.Activo ? $"{indice + 1} / {total}" : $"{indice + 1} / {total}   ·   [F8] SALTAR";
             cabecera.color = acento;
             borde.color = acento;
-            titulo.text = tituloPaso;
+            titulo.text = TextosTactiles.De(tituloPaso);
 
             SubsVisibles = Mathf.Min(MaxSubs, textosSub != null ? textosSub.Length : 0);
             for (int i = 0; i < MaxSubs; i++)
@@ -211,8 +211,9 @@ namespace SP.Tutorial
                 bool ver = i < SubsVisibles;
                 subCasillas[i].gameObject.SetActive(ver);
                 subTextos[i].gameObject.SetActive(ver);
-                if (ver) { subTextos[i].text = textosSub[i]; subCasillas[i].texture = TutorialTextures.Casilla(false); subTextos[i].color = new Color(0.82f, 0.86f, 0.94f); }
+                if (ver) { subTextos[i].text = TextosTactiles.De(textosSub[i]); subCasillas[i].texture = TutorialTextures.Casilla(false); subTextos[i].color = new Color(0.82f, 0.86f, 0.94f); }
             }
+            layoutTeclas = TextosTactiles.Fichas(layoutTeclas);
             ArmarTeclas(layoutTeclas);
             pista.text = "";
             pop = 1f;
@@ -246,11 +247,12 @@ namespace SP.Tutorial
 
         public void Refrescar(string textoInstruccion, bool[] hechas, string[] textosSub, string textoPista, float progresoTotal)
         {
+            textoInstruccion = TextosTactiles.De(textoInstruccion); textoPista = TextosTactiles.De(textoPista);
             if (instruccion.text != textoInstruccion) { SP.Sonido.Voz.Dialogo.Decir(textoInstruccion, SP.Sonido.Voz.PrioridadDeVoz.Guia, "Instructor"); instruccion.text = textoInstruccion; pop = Mathf.Max(pop, 0.5f); Reflow(); }
             for (int i = 0; i < SubsVisibles; i++)
             {
                 bool h = hechas != null && i < hechas.Length && hechas[i];
-                if (textosSub != null && i < textosSub.Length && subTextos[i].text != textosSub[i]) subTextos[i].text = textosSub[i];
+                if (textosSub != null && i < textosSub.Length && subTextos[i].text != TextosTactiles.De(textosSub[i])) subTextos[i].text = TextosTactiles.De(textosSub[i]);
                 subCasillas[i].texture = TutorialTextures.Casilla(h);
                 subTextos[i].color = h ? new Color(0.55f, 0.95f, 0.68f) : new Color(0.82f, 0.86f, 0.94f);
             }
@@ -283,7 +285,7 @@ namespace SP.Tutorial
             for (int i = 0; i < fichas.Length; i++)
             {
                 string f = fichas[i];
-                anchos[i] = f == "+" ? 18f : (f == "MOUSE" || f == "LMB" || f == "RMB") ? 34f : (f == "Shift" || f == "Ctrl" || f == "Tab" || f == "Espacio") ? 68f : 42f;
+                anchos[i] = f == "+" ? 18f : (f == "MOUSE" || f == "LMB" || f == "RMB") ? 34f : (f == "Shift" || f == "Ctrl" || f == "Tab" || f == "Espacio") ? 68f : f.Length > 2 ? 24f + 11f * f.Length : 42f;
                 ancho += anchos[i] + 10f;
             }
             ancho -= 10f;
