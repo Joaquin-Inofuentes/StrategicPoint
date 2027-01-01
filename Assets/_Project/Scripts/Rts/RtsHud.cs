@@ -58,7 +58,7 @@ namespace SP.Rts
             aviso.color = new Color(1f, 0.86f, 0.3f);
             textoModo = Texto(Nodo(go.transform, "Modo", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(900f, 28f)), "", 18, TextAnchor.MiddleCenter);
             ayuda = Texto(Nodo(go.transform, "Ayuda", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(150f, -86f), new Vector2(284f, 142f)), "", 13, TextAnchor.UpperLeft);
-            ayuda.text = "Flechas/bordes: camara  Rueda: zoom\nG mantenida + 1-9 guarda grupo\nF1 obrero libre  F2 ejercito  Z arsenal\nA atacar  P patrullar  S parar  H mantener\nT arbol de mejoras  Espacio base  Esc pausa\nCada 30 s sale un miliciano. Sin orden, defienden solos";
+            ayuda.text = SP.Tutorial.TextosTactiles.De("Flechas/bordes: camara  Rueda: zoom\nG mantenida + 1-9 guarda grupo\nF1 obrero libre  F2 ejercito  Z arsenal\nA atacar  P patrullar  S parar  H mantener\nT arbol de mejoras  Espacio base  Esc pausa\nCada 30 s sale un miliciano. Sin orden, defienden solos");
 
             var mm = Panel(go.transform, "Minimapa", new Vector2(0f, 0f), new Vector2(113f, 113f), new Vector2(218f, 218f), 1f);
             PanelDelMinimapa = mm as RectTransform;
@@ -276,7 +276,7 @@ namespace SP.Rts
                 bool hay = i < l.Count;
                 botones[i].gameObject.SetActive(hay);
                 if (!hay) { acciones[i] = null; continue; }
-                sb.Clear().Append('[').Append(nombresDeTecla.TryGetValue(l[i].Tecla, out var t) ? t : nombresDeTecla[l[i].Tecla] = l[i].Tecla.ToString()).Append("] ").Append(l[i].Texto);
+                sb.Clear(); if (!SP.Player.PerfilesEnPantalla.EsTactil) sb.Append('[').Append(nombresDeTecla.TryGetValue(l[i].Tecla, out var t) ? t : nombresDeTecla[l[i].Tecla] = l[i].Tecla.ToString()).Append("] "); sb.Append(l[i].Texto);
                 TextoSinBasura.Poner(textos[i], sb);
                 textos[i].color = l[i].Activo ? Color.white : new Color(0.62f, 0.62f, 0.66f);
                 botones[i].GetComponent<Image>().color = l[i].Activo ? new Color(0.16f, 0.28f, 0.4f, 0.96f) : new Color(0.12f, 0.13f, 0.16f, 0.92f);

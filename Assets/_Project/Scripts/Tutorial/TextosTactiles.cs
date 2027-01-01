@@ -106,6 +106,12 @@ namespace SP.Tutorial
             { "Mantené [ESPACIO] para saltar", "Mantené SALTAR para saltarla" },
             { "[ESPACIO / CLIC] SIGUIENTE", "TOCÁ SIGUIENTE" },
 
+            // ---- carteles de Estrategia y de Captura de puestos
+            { "Flechas/bordes: camara", "Un dedo mueve la camara, dos acercan.\nMantené SELECCIONAR y arrastrá otro dedo.\nTocá para ordenar.\nCada 30 s sale un miliciano." },
+            { "TIENDA  [Ñ]", "TIENDA" }, { "CONMIGO  [INSERT]", "CONMIGO" }, { "DEFENDER  [INICIO]", "DEFENDER" },
+            { "TU TROPA ACTÚA SOLA", "TU TROPA ACTÚA SOLA  ·  MANTENÉ ÓRDENES SOBRE UNA UNIDAD: TE SIGUE" },
+            { " PUNTOS  ·  [Ñ] COMPRAR", " PUNTOS  ·  TIENDA: COMPRAR  ·  TOCÁ UNA BANDERA: VAN" },
+
             // ---- primeros pasos de cada modo
             { "CLIC SOBRE UNO, O F1", "MANTENÉ SELECCIONAR Y TOCÁ UNO, O TOCÁ OBRERO." },
             { "CON EL OBRERO ELEGIDO, CLIC DERECHO", "CON EL OBRERO ELEGIDO, TOCÁ UNA VETA DE COMBUSTIBLE." },

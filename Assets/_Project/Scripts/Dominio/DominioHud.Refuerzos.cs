@@ -31,7 +31,7 @@ namespace SP.Dominio
             var tira = Panel(Raiz, "Refuerzos", arriba, new Vector2(0f, -170f), new Vector2(560f, 30f));
             UiKit.Redondear(tira.GetComponent<Image>());
             var medio = new Vector2(0f, 0.5f);
-            FondoDe(BotonConTexto(tira, "TIENDA  [Ñ]", medio, new Vector2(3f, 0f), new Vector2(110f, 26f), () => AbrirTienda(!TiendaAbierta))).color = UiKit.Primario;
+            FondoDe(BotonConTexto(tira, SP.Tutorial.TextosTactiles.De("TIENDA  [Ñ]"), medio, new Vector2(3f, 0f), new Vector2(110f, 26f), () => AbrirTienda(!TiendaAbierta))).color = UiKit.Primario;
             BotonConTexto(tira, "-", medio, new Vector2(120f, 0f), new Vector2(28f, 26f), () => CambiarPorRonda(-1));
             porRondaTexto = Texto(tira, "", 14, medio, new Vector2(150f, 0f), new Vector2(188f, 26f));
             BotonConTexto(tira, "+", medio, new Vector2(340f, 0f), new Vector2(28f, 26f), () => CambiarPorRonda(1));

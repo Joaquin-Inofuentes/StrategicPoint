@@ -35,7 +35,7 @@ namespace SP.Player
             if (Centro.Length != n) { Centro = new Vector2[n]; Radio = new float[n]; Apretado = new bool[n]; }
             float r = d.Diametro * 0.5f, paso = d.Diametro * 1.12f, m = d.Diametro * 0.18f;
             // La fila de arriba: desde la pausa hacia la izquierda; si no entra antes del objetivo, baja un renglon.
-            float x = d.Centro[(int)BotonTactil.Pausa].x - paso, y = d.Centro[(int)BotonTactil.Pausa].y;
+            float x = d.Centro[(int)BotonTactil.Pausa].x - paso, y = d.Centro[(int)BotonTactil.Pausa].y - p.BajarFila * d.Diametro;
             for (int i = 0; i < n; i++)
             {
                 var l = p.Botones[i].Lugar;
@@ -47,7 +47,7 @@ namespace SP.Player
                 else if (l == LugarTactil.Seleccionar)
                 {
                     Radio[i] = r * 1.3f;
-                    Centro[i] = new Vector2(d.Segura.xMin + m + Radio[i], Mathf.Max(d.Segura.yMin + m, d.Fichas.yMax + m) + Radio[i]);
+                    Centro[i] = new Vector2(d.Segura.xMin + m + Radio[i], Mathf.Max(d.Segura.yMin + m, d.Fichas.yMax + m, d.Alto * p.PisoDeSeleccionar) + Radio[i]);
                 }
                 else { Centro[i] = d.Centro[(int)l]; Radio[i] = d.Radio[(int)l]; }
             }

@@ -120,8 +120,8 @@ namespace SP.Dominio
             if (Application.isPlaying)
             {
                 Avisar(mando != null && mando.Autonomas
-                    ? "TU TROPA ACTÚA SOLA  ·  MANTENÉ [Q] SOBRE UNA UNIDAD: TE SIGUE  ·  [Ñ] COMPRAR"
-                    : "META " + marcador.Meta + " PUNTOS  ·  [Ñ] COMPRAR  ·  F5-F8 / F11: MANDAR A UNA BANDERA");
+                    ? SP.Tutorial.TextosTactiles.De("TU TROPA ACTÚA SOLA  ·  MANTENÉ [Q] SOBRE UNA UNIDAD: TE SIGUE  ·  [Ñ] COMPRAR")
+                    : "META " + marcador.Meta + SP.Tutorial.TextosTactiles.De(" PUNTOS  ·  [Ñ] COMPRAR  ·  F5-F8 / F11: MANDAR A UNA BANDERA"));
                 restoDeAviso = SegundosDeAyuda;
             }
         }
@@ -512,9 +512,9 @@ namespace SP.Dominio
             var ordenes = Panel(Raiz, "Mando", new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(178f, 196f));
             UiKit.Redondear(ordenes.GetComponent<Image>());
             Texto(ordenes, "ORDENES", 14, arriba, new Vector2(0f, -4f), new Vector2(170f, 18f)).color = UiKit.TextoSuave;
-            FondoDe(BotonConTexto(ordenes, "TIENDA  [Ñ]", arriba, new Vector2(0f, -26f), new Vector2(166f, 36f), () => AbrirTienda(!TiendaAbierta))).color = UiKit.Primario;
-            BotonConTexto(ordenes, "CONMIGO  [INSERT]", arriba, new Vector2(0f, -68f), new Vector2(166f, 30f), () => mando?.TodosConmigo());
-            BotonConTexto(ordenes, "DEFENDER  [INICIO]", arriba, new Vector2(0f, -102f), new Vector2(166f, 30f), () => mando?.DefenderAqui());
+            FondoDe(BotonConTexto(ordenes, SP.Tutorial.TextosTactiles.De("TIENDA  [Ñ]"), arriba, new Vector2(0f, -26f), new Vector2(166f, 36f), () => AbrirTienda(!TiendaAbierta))).color = UiKit.Primario;
+            BotonConTexto(ordenes, SP.Tutorial.TextosTactiles.De("CONMIGO  [INSERT]"), arriba, new Vector2(0f, -68f), new Vector2(166f, 30f), () => mando?.TodosConmigo());
+            BotonConTexto(ordenes, SP.Tutorial.TextosTactiles.De("DEFENDER  [INICIO]"), arriba, new Vector2(0f, -102f), new Vector2(166f, 30f), () => mando?.DefenderAqui());
             for (int i = 0; i < MandoDeDominio.Grupos; i++)
             {
                 int grupo = i + 1;

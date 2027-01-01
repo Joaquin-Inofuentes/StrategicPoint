@@ -212,8 +212,7 @@ namespace SP.Player
                 else
                 {
                     var r = new List<KeyValuePair<string, string>>();
-                    foreach (var t in teclas) r.Add(new KeyValuePair<string, string>(t.accion, Rotulos[(int)t.boton]));
-                    r.Add(new KeyValuePair<string, string>(KeyBindings.CiclarPosesion, "ÓRDENES")); r.Add(new KeyValuePair<string, string>(KeyBindings.AlternarVista, "VISTA"));
+                    foreach (var t in teclas) r.Add(new KeyValuePair<string, string>(t.accion, Rotulos[(int)t.boton])); r.Add(new KeyValuePair<string, string>(KeyBindings.CiclarPosesion, "ÓRDENES")); r.Add(new KeyValuePair<string, string>(KeyBindings.AlternarVista, "VISTA"));
                     KeyBindings.FijarRotulos(r);
                 }
             }

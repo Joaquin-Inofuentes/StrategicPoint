@@ -30,6 +30,7 @@ namespace SP.Player
         public bool Gestos;       // vista desde arriba: toque = orden, arrastre = camara, dos dedos = zoom, SELECCIONAR = cuadro
         public bool PanConTeclas; // el arrastre mueve la camara con W A S D (vista tactica); si no, con el boton del medio (Estrategia)
         public bool ToqueIzquierdo; // el toque es clic izquierdo (menus en el mundo)
+        public float PisoDeSeleccionar, BajarFila;   // en fraccion del alto y en diametros: para no tapar el HUD del modo
         public BotonDePerfil[] Botones = new BotonDePerfil[0];
 
         const LugarTactil F = LugarTactil.Fila;
@@ -80,7 +81,7 @@ namespace SP.Player
                     },
                     new PerfilTactil
                     {
-                        Id = "estrategia", Gestos = true,
+                        Id = "estrategia", Gestos = true, PisoDeSeleccionar = 0.33f, BajarFila = 0.6f,
                         Botones = new[]
                         {
                             T("SELECCIONAR", LugarTactil.Seleccionar, Key.None), T("ATRÁS", LugarTactil.Pausa, Key.Escape),
