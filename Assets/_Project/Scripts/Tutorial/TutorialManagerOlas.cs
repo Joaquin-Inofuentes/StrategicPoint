@@ -17,14 +17,17 @@ using static SP.Tutorial.TutorialManager;
 namespace SP.Tutorial
 {
     // Olas de enemigos de los pasos del tanque y la ayuda para que nadie pierda por aprender.
-    abstract class TutorialManagerOlas : TutorialManagerPractica
+    sealed class TutorialManagerOlas : TutorialManagerContexto
     {
-        protected TutorialManagerOlas(TutorialManager m) : base(m) { }
+        internal TutorialManagerOlas(TutorialManager m) : base(m) { }
+
+        // Reenvios a otras partes (los genera mover.py).
+        static void AlertQueueSafe(string texto) => TutorialManagerPractica.AlertQueueSafe(texto);
 
         // ===============================================================
         // Olas de enemigos (pasos 15 y 16)
         // ===============================================================
-        protected Soldier NuevoEnemigo(string nombre, Vector3 pos)
+        internal Soldier NuevoEnemigo(string nombre, Vector3 pos)
         {
             if (prefabEnemigo == null) return null;
             var s = SP.Tropa.FabricaDeSoldados.Clonar(prefabEnemigo, pos, Quaternion.Euler(0f, 180f, 0f), nombre);
@@ -36,7 +39,7 @@ namespace SP.Tutorial
             return s;
         }
 
-        protected void LanzarOlaA()
+        internal void LanzarOlaA()
         {
             var v = driver.Vehicle; if (v == null) return;
             var basePos = v.transform.position + v.transform.forward * 36f;
@@ -51,7 +54,7 @@ namespace SP.Tutorial
         }
 
         // Si algo mato a los enemigos y al jugador todavia le faltan bajas, aparecen mas.
-        protected void RellenarOlaA()
+        internal void RellenarOlaA()
         {
             if (Time.time < proximoRelleno) return;
             proximoRelleno = Time.time + 3f;
@@ -71,7 +74,7 @@ namespace SP.Tutorial
             TutorialLog.Escribir("[EVENTO]", $"Llegan {faltan - vivos} enemigos mas (faltan {faltan} bajas y hay {vivos} vivos)");
         }
 
-        protected void LanzarOlaB()
+        internal void LanzarOlaB()
         {
             olaBLanzada = true;
             var v = driver.Vehicle; if (v == null) return;
@@ -89,7 +92,7 @@ namespace SP.Tutorial
         }
 
         // Los enemigos de las olas siguen al tanque mientras esten vivos.
-        protected void AcosarAlTanque()
+        internal void AcosarAlTanque()
         {
             var v = driver.Vehicle; if (v == null) return;
             for (int i = olaViva.Count - 1; i >= 0; i--)
@@ -105,7 +108,7 @@ namespace SP.Tutorial
             }
         }
 
-        protected void ReducirDanoEnLasOlas(bool en)
+        internal void ReducirDanoEnLasOlas(bool en)
         {
             float k = en ? FactorDeDanoEnLasOlas : 1f;
             var vh = driver.Vehicle;
@@ -116,7 +119,7 @@ namespace SP.Tutorial
             danoReducido = en;
         }
 
-        protected void Protecciones()
+        internal void Protecciones()
         {
             var pa = PasoActual;
             bool enOla = pa != null && (pa.Id == "avanzar_disparar" || pa.Id == "final" || pa.Id == "canon_simple");
@@ -129,7 +132,7 @@ namespace SP.Tutorial
                     s.Health.Heal(s.Health.MaxHealth / 3);
         }
 
-        protected void AquietarOlaRestante()
+        internal void AquietarOlaRestante()
         {
             int n = 0;
             for (int i = olaViva.Count - 1; i >= 0; i--)
@@ -143,7 +146,7 @@ namespace SP.Tutorial
             if (n > 0) TutorialLog.Escribir("[EVENTO]", $"   {n} enemigo(s) de la ola quedan quietos (fin del paso del canon)");
         }
 
-        protected Transform EnemigoVivoDeLaOla()
+        internal Transform EnemigoVivoDeLaOla()
         {
             foreach (var s in olaViva) if (s != null && s.Health != null && s.Health.IsAlive) return s.transform;
             return null;

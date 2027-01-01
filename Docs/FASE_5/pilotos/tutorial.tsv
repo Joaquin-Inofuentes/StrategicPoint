@@ -65,28 +65,28 @@ Estado11	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1872	1873	Assets/_P
 EstadoSimple	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs	23	23	Assets/_Project/Scripts/Tutorial/TutorialManagerEstado.cs	+internal
 colorCoberturas	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1311	1311	Assets/_Project/Scripts/Tutorial/TutorialManagerContexto.cs	@protected
 S	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	264	265	Assets/_Project/Scripts/Tutorial/TutorialManagerContexto.cs	@protected
-PostureDeAliados	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	180	185	Assets/_Project/Scripts/Tutorial/TutorialManagerConsultas.cs	@protected
-Consultas	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1147	1201	Assets/_Project/Scripts/Tutorial/TutorialManagerConsultas.cs	@protected
-QuitarBalizas	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1203	1213	Assets/_Project/Scripts/Tutorial/TutorialManagerConsultas.cs	@protected
-Conteos	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1215	1250	Assets/_Project/Scripts/Tutorial/TutorialManagerConsultas.cs	@protected
-Frente	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1379	1383	Assets/_Project/Scripts/Tutorial/TutorialManagerConsultas.cs	@protected
-Coberturas	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1252	1269	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@protected
-Coberturas2	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1273	1309	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@protected
-PuntoConVista	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1324	1354	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@protected
-Enemigo	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1365	1377	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@protected
-CuchilloDePractica	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1391	1416	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@protected
-TorretaDePractica	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1421	1464	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@protected
-Muro	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1499	1514	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@protected
-Aviso	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1516	1517	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@protected
-MostrarAnillo	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs	259	265	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@protected
-OcultarAnillo	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs	285	289	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@protected
-Olas	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1589	1671	Assets/_Project/Scripts/Tutorial/TutorialManagerOlas.cs	@protected
-Protecciones	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1680	1702	Assets/_Project/Scripts/Tutorial/TutorialManagerOlas.cs	@protected
-Aquietar	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs	224	236	Assets/_Project/Scripts/Tutorial/TutorialManagerOlas.cs	@protected
-EnemigoVivo	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs	253	257	Assets/_Project/Scripts/Tutorial/TutorialManagerOlas.cs	@protected
-PistaRadial	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1466	1494	Assets/_Project/Scripts/Tutorial/TutorialManagerPresentacion.cs	@protected
-HechasTextos	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1798	1820	Assets/_Project/Scripts/Tutorial/TutorialManagerPresentacion.cs	@protected
-Objetivo	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1933	1946	Assets/_Project/Scripts/Tutorial/TutorialManagerPresentacion.cs	@protected
+PostureDeAliados	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	180	185	Assets/_Project/Scripts/Tutorial/TutorialManagerConsultas.cs	@internal
+Consultas	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1147	1201	Assets/_Project/Scripts/Tutorial/TutorialManagerConsultas.cs	@internal
+QuitarBalizas	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1203	1213	Assets/_Project/Scripts/Tutorial/TutorialManagerConsultas.cs	@internal
+Conteos	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1215	1250	Assets/_Project/Scripts/Tutorial/TutorialManagerConsultas.cs	@internal
+Frente	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1379	1383	Assets/_Project/Scripts/Tutorial/TutorialManagerConsultas.cs	@internal
+Coberturas	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1252	1269	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@internal
+Coberturas2	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1273	1309	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@internal
+PuntoConVista	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1324	1354	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@internal
+Enemigo	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1365	1377	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@internal
+CuchilloDePractica	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1391	1416	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@internal
+TorretaDePractica	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1421	1464	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@internal
+Muro	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1499	1514	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@internal
+Aviso	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1516	1517	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@internal
+MostrarAnillo	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs	259	265	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@internal
+OcultarAnillo	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs	285	289	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	@internal
+Olas	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1589	1671	Assets/_Project/Scripts/Tutorial/TutorialManagerOlas.cs	@internal
+Protecciones	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1680	1702	Assets/_Project/Scripts/Tutorial/TutorialManagerOlas.cs	@internal
+Aquietar	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs	224	236	Assets/_Project/Scripts/Tutorial/TutorialManagerOlas.cs	@internal
+EnemigoVivo	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs	253	257	Assets/_Project/Scripts/Tutorial/TutorialManagerOlas.cs	@internal
+PistaRadial	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1466	1494	Assets/_Project/Scripts/Tutorial/TutorialManagerPresentacion.cs	@internal
+HechasTextos	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1798	1820	Assets/_Project/Scripts/Tutorial/TutorialManagerPresentacion.cs	@internal
+Objetivo	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1933	1946	Assets/_Project/Scripts/Tutorial/TutorialManagerPresentacion.cs	@internal
 Empezar	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1711	1728	Assets/_Project/Scripts/Tutorial/TutorialManagerControl.cs
 Actualizar	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1733	1795	Assets/_Project/Scripts/Tutorial/TutorialManagerControl.cs
 Completar	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1822	1839	Assets/_Project/Scripts/Tutorial/TutorialManagerControl.cs
@@ -95,8 +95,8 @@ Desuscribir	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	187	194	Assets/_
 OrdenRadial	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	196	237	Assets/_Project/Scripts/Tutorial/TutorialManagerEventos.cs
 EventosJuego	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1519	1587	Assets/_Project/Scripts/Tutorial/TutorialManagerEventos.cs
 Arranque	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	123	154	Assets/_Project/Scripts/Tutorial/TutorialManagerArranque.cs
-Definir	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	165	177	Assets/_Project/Scripts/Tutorial/TutorialManagerArranque.cs	this, -> m, ;;AplicarVariantesSimples(); -> new TutorialManagerVariantesSimples(m).AplicarVariantesSimples();
+Definir	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	165	177	Assets/_Project/Scripts/Tutorial/TutorialManagerArranque.cs	this, -> m, ;;AplicarVariantesSimples(); -> variantes.AplicarVariantesSimples();
 TransformDe	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	239	239	Assets/_Project/Scripts/Tutorial/TutorialManagerArranque.cs
 Regrupar	Assets/_Project/Scripts/Tutorial/TutorialManager.cs	1912	1930	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs
-ApuntarUnaVez	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs	267	283	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	UltimoErrorDeMiraGrados = -> TutorialManager.UltimoErrorDeMiraGrados = ;;@protected
+ApuntarUnaVez	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs	267	283	Assets/_Project/Scripts/Tutorial/TutorialManagerPractica.cs	UltimoErrorDeMiraGrados = -> TutorialManager.UltimoErrorDeMiraGrados = ;;@internal
 PasoPorId	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs	30	35	Assets/_Project/Scripts/Tutorial/TutorialManager.Simple.cs

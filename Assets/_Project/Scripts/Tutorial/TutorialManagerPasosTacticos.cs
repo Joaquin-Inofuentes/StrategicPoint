@@ -17,9 +17,23 @@ using static SP.Tutorial.TutorialManager;
 namespace SP.Tutorial
 {
     // Pasos como datos: cuchillo, granada, suministros, coberturas, vista tactica y ordenes basicas.
-    sealed class TutorialManagerPasosTacticos : TutorialManagerOlas
+    sealed class TutorialManagerPasosTacticos : TutorialManagerContexto
     {
-        internal TutorialManagerPasosTacticos(TutorialManager m) : base(m) { }
+        readonly TutorialManagerConsultas consultas;
+        readonly TutorialManagerPractica practica;
+        internal TutorialManagerPasosTacticos(TutorialManager m, TutorialManagerConsultas consultas, TutorialManagerPractica practica) : base(m) { this.consultas = consultas; this.practica = practica; }
+
+        // Reenvios a otras partes (los genera mover.py).
+        void ArmarAliados() => consultas.ArmarAliados();
+        int Seleccionados() => consultas.Seleccionados();
+        int Siguiendo() => consultas.Siguiendo();
+        void QuitarBalizasDeAliados() => consultas.QuitarBalizasDeAliados();
+        int QuietosContados() => consultas.QuietosContados();
+        Vector3 FrenteDelJugador() => consultas.FrenteDelJugador();
+        Vector3 PuntoConVista(Vector3 desde, Vector3 dirPreferida, float distancia, float desplazamientoLateral = 0f) => practica.PuntoConVista(desde, dirPreferida, distancia, desplazamientoLateral);
+        Soldier CrearEnemigoDePractica(string nombre, Vector3 pos, Vector3 miraHacia) => practica.CrearEnemigoDePractica(nombre, pos, miraHacia);
+        void AcercarEnemigoDelCuchillo() => practica.AcercarEnemigoDelCuchillo();
+        void QuitarEnemigoDePractica(ref Soldier s, ref TutorialBeacon baliza) => practica.QuitarEnemigoDePractica(ref s, ref baliza);
 
         internal void Definir()
         {

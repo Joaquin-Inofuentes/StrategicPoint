@@ -15,7 +15,7 @@
 - `Docs/FASE_5/mapa_pruebas.tsv` y `ranking.tsv`. Reglas: `REGLAS_REFACTOR.md`.
 
 ## Sigue (auditoría 2, 1/1)
-1. mover.py con reenvíos entre partes y piloto corregido a profundidad 2; después AudioDirector, que cierra el bus de sonido.
+1. Hecho (rama claude/f5-partes): mover.py con reenvíos y piloto a profundidad 2. Sigue AudioDirector, que cierra el bus de sonido.
 2. PlayerInputDriver: solo Radial y Vehiculo, cada rebanada unida por separado.
 3. Vehicle o PlayerInputDriver Rts, según el cupo. Fuera: OperacionDirector y AiBrain.
 - Corte: no abrir sesión si no queda su costo más 25 %; al 60 % del tiempo sin compilar, o tras dos arreglos fallidos, se descarta.
@@ -23,13 +23,33 @@
   resultados en pruebas y recorridos", no "comportamiento idéntico".
 
 ## Hecho: piloto de la Etapa 2 (TutorialManager, rama claude/f5-tutorial)
-- Antes: 1 tipo, 2.291 líneas (2 partial). Después: fachada 306 y 15 tipos de 75 a 282, sin partial.
+- Antes: 1 tipo, 2.291 líneas (2 partial). Después: fachada 304 y 16 tipos de 29 a 296, sin partial,
+  profundidad máxima 2.
 - Método: `Tools/Fase5/mover.py` + `Docs/FASE_5/pilotos/tutorial.tsv` (98 rangos, 1.880 líneas; `--verificar` los compara).
   Orden: escribir los esqueletos con marcas `//@mover nombre`, correr el script, retocar la fachada a mano, compilar.
-- Para los demás gigantes: el estado compartido va a una clase `...Estado`; una base `...Contexto` recibe la fachada y
-  `//@accesos e` genera los accesos con el mismo nombre (lo movido no cambia). Con `@protected` los métodos pasan a la
-  base. Las partes se encadenan por herencia (Contexto > Consultas > Practica > Olas > Presentacion): es el precio de
-  mover sin reescribir. Un bloque largo de datos se parte en un método por elemento y no suma "métodos largos".
+- Para los demás gigantes (receta, profundidad 2):
+  1. Estado compartido en una clase `...Estado`. Una base `...Contexto` abstracta recibe la fachada y `//@accesos e`
+     genera los accesos con el mismo nombre. En la base solo va lo que usan casi todas las partes (estado, fachada,
+     ayudas mínimas); nada de partes.
+  2. Cada parte es `sealed`, hereda solo de `Contexto` y recibe por constructor las partes que usa. En su esqueleto van
+     el campo, el constructor y una marca `//@accesos campo Parte.cs` por parte usada: mover.py genera un reenvío
+     privado con el mismo nombre y firma por cada método que de verdad usa (lo movido no cambia). Si el método es
+     estático reenvía a la clase y no hace falta inyectar nada.
+  3. Los métodos que otra parte llama tienen que ser `internal` en el plan (sustitución `@internal`); mover.py solo ve
+     métodos `internal` con la firma en una línea. No reenvía propiedades, campos ni genéricos: si hacen falta,
+     escribirlos a mano.
+  4. Una clase `...Partes` (solo la usa la fachada) arma todo, de las que no dependen de nadie a las demás. Nunca pasarla
+     a una parte. Ciclos: el tutorial no tuvo; si aparece uno, una interfaz chica o un delegado puesto después de
+     construir, y anotarlo.
+  5. `mover.py PLAN.tsv` (mueve y genera), `--verificar`, `--acoplamiento SALIDA.tsv`; `--reenvios A.cs ...` expande
+     marcas en archivos ya divididos. El filtro de uso es por texto: si un nombre coincide con otra cosa, revisar.
+  6. Medida de acoplamiento: el TSV de reenvíos. Tutorial: 70 en 13 partes
+     (`Docs/FASE_5/pilotos/tutorial_acoplamiento.tsv`). No cuenta el estado compartido.
+  Un bloque largo de datos se parte en un método por elemento y no suma "métodos largos".
+- N1 contra un commit anterior a la división marca "firmas" por cada `declara X : Base` que cambia: revisar que sean
+  solo esas.
+- Visto y no tocado: `TutorialManagerPractica.UltimoErrorDeMiraGrados` es una copia muerta (la que se escribe es la de
+  `TutorialManager`).
 - Antes de dividir: `grep` del nombre del archivo en las pruebas (varias leen el código fuente).
 - N2: coherencia `-rapida` (38 lentas salteadas), suite headless exit 0, táctil 10/10 con 0 fallas, JugarTutoriales sin
   fallas. Además, el autoplay del tutorial completo (36 pasos): 35 bien y `fps` en timeout, igual en 69e38e25.

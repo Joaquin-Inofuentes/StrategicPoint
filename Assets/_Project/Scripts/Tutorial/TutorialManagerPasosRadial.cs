@@ -17,9 +17,28 @@ using static SP.Tutorial.TutorialManager;
 namespace SP.Tutorial
 {
     // Pasos como datos: atacar, formaciones, cubrirse, curar, reanimar y demoler.
-    sealed class TutorialManagerPasosRadial : TutorialManagerOlas
+    sealed class TutorialManagerPasosRadial : TutorialManagerContexto
     {
-        internal TutorialManagerPasosRadial(TutorialManager m) : base(m) { }
+        readonly TutorialManagerConsultas consultas;
+        readonly TutorialManagerPractica practica;
+        internal TutorialManagerPasosRadial(TutorialManager m, TutorialManagerConsultas consultas, TutorialManagerPractica practica) : base(m) { this.consultas = consultas; this.practica = practica; }
+
+        // Reenvios a otras partes (los genera mover.py).
+        void PostureDeAliados(CombatStance postura) => consultas.PostureDeAliados(postura);
+        void ArmarAliados() => consultas.ArmarAliados();
+        void QuitarBalizasDeAliados() => consultas.QuitarBalizasDeAliados();
+        int EnCobertura() => consultas.EnCobertura();
+        int CubriendoseEnCamino() => consultas.CubriendoseEnCamino();
+        int VidaPropia() => consultas.VidaPropia();
+        int VidaDelHerido() => consultas.VidaDelHerido();
+        void AsegurarComoAsalto() => consultas.AsegurarComoAsalto();
+        Vector3 FrenteDelJugador() => consultas.FrenteDelJugador();
+        void CrearCoberturasDePractica() => practica.CrearCoberturasDePractica();
+        void QuitarCoberturasDePractica() => practica.QuitarCoberturasDePractica();
+        Vector3 PuntoConVista(Vector3 desde, Vector3 dirPreferida, float distancia, float desplazamientoLateral = 0f) => practica.PuntoConVista(desde, dirPreferida, distancia, desplazamientoLateral);
+        Soldier CrearEnemigoDePractica(string nombre, Vector3 pos, Vector3 miraHacia) => practica.CrearEnemigoDePractica(nombre, pos, miraHacia);
+        void QuitarEnemigoDePractica(ref Soldier s, ref TutorialBeacon baliza) => practica.QuitarEnemigoDePractica(ref s, ref baliza);
+        void CrearMuroDePractica(float distancia = 4.8f) => practica.CrearMuroDePractica(distancia);
 
         internal void Definir()
         {

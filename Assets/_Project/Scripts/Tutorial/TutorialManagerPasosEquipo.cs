@@ -17,9 +17,23 @@ using static SP.Tutorial.TutorialManager;
 namespace SP.Tutorial
 {
     // Pasos como datos: bomba del aliado, torreta fija, modo dios y subir al tanque.
-    sealed class TutorialManagerPasosEquipo : TutorialManagerOlas
+    sealed class TutorialManagerPasosEquipo : TutorialManagerContexto
     {
-        internal TutorialManagerPasosEquipo(TutorialManager m) : base(m) { }
+        readonly TutorialManagerConsultas consultas;
+        readonly TutorialManagerPractica practica;
+        internal TutorialManagerPasosEquipo(TutorialManager m, TutorialManagerConsultas consultas, TutorialManagerPractica practica) : base(m) { this.consultas = consultas; this.practica = practica; }
+
+        // Reenvios a otras partes (los genera mover.py).
+        void ArmarAliados() => consultas.ArmarAliados();
+        int ABordo() => consultas.ABordo();
+        float DistanciaAlTanque() => consultas.DistanciaAlTanque();
+        void AsegurarComoAsalto() => consultas.AsegurarComoAsalto();
+        void AsegurarComoNoAsalto() => practica.AsegurarComoNoAsalto();
+        float DistanciaATorreta() => practica.DistanciaATorreta();
+        void CrearTorretaDePractica() => practica.CrearTorretaDePractica();
+        void CrearMuroDePractica(float distancia = 4.8f) => practica.CrearMuroDePractica(distancia);
+        void MostrarAnilloDelTanque(float radioDeUso, string cartel) => practica.MostrarAnilloDelTanque(radioDeUso, cartel);
+        void OcultarAnilloDelTanque() => practica.OcultarAnilloDelTanque();
 
         internal void Definir()
         {

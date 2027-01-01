@@ -18,9 +18,23 @@ namespace SP.Tutorial
 {
     // Ronda 19 (Docs/PLAN_R19_v2.md, punto 3): tutorial SIMPLE v2. Solo corre con ModoSimple: las variantes REEMPLAZAN
     // Subs/AlEntrar/Evaluar/AlSalir de los pasos ya definidos; el completo no cambia ni un texto.
-    sealed class TutorialManagerVariantesSimples : TutorialManagerOlas
+    sealed class TutorialManagerVariantesSimples : TutorialManagerContexto
     {
-        internal TutorialManagerVariantesSimples(TutorialManager m) : base(m) { }
+        readonly TutorialManagerConsultas consultas;
+        readonly TutorialManagerPractica practica;
+        readonly TutorialManagerOlas olas;
+        internal TutorialManagerVariantesSimples(TutorialManager m, TutorialManagerConsultas consultas, TutorialManagerPractica practica, TutorialManagerOlas olas) : base(m) { this.consultas = consultas; this.practica = practica; this.olas = olas; }
+
+        // Reenvios a otras partes (los genera mover.py).
+        void PostureDeAliados(CombatStance postura) => consultas.PostureDeAliados(postura);
+        float DistanciaAlTanque() => consultas.DistanciaAlTanque();
+        static void AlertQueueSafe(string texto) => TutorialManagerPractica.AlertQueueSafe(texto);
+        void MostrarAnilloDelTanque(float radioDeUso, string cartel) => practica.MostrarAnilloDelTanque(radioDeUso, cartel);
+        void OcultarAnilloDelTanque() => practica.OcultarAnilloDelTanque();
+        void ApuntarUnaVezA(Transform blanco) => practica.ApuntarUnaVezA(blanco);
+        void LanzarOlaA() => olas.LanzarOlaA();
+        void RellenarOlaA() => olas.RellenarOlaA();
+        void AquietarOlaRestante() => olas.AquietarOlaRestante();
 
         internal void AplicarVariantesSimples()
         {

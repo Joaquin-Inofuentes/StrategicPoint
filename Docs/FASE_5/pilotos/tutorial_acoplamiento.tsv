@@ -1,0 +1,16 @@
+# Reenvios por parte (mover.py --acoplamiento). No cuenta el estado compartido ni los miembros de Contexto.
+parte	reenvios	destinos	detalle
+PasosRadial	15	2	Consultas: PostureDeAliados ArmarAliados QuitarBalizasDeAliados EnCobertura CubriendoseEnCamino VidaPropia VidaDelHerido AsegurarComoAsalto FrenteDelJugador; Practica: CrearCoberturasDePractica QuitarCoberturasDePractica PuntoConVista CrearEnemigoDePractica QuitarEnemigoDePractica CrearMuroDePractica
+Control	11	4	Consultas: Yaw; Olas: AcosarAlTanque Protecciones; Presentacion: AplicarPistaDeRadial HechasDe TextosDe ProgresoTotal ObjetivoDeAyuda; fachada: TickAyudas SaltarPaso EmpezarPaso
+PasosEquipo	10	2	Consultas: ArmarAliados ABordo DistanciaAlTanque AsegurarComoAsalto; Practica: AsegurarComoNoAsalto DistanciaATorreta CrearTorretaDePractica CrearMuroDePractica MostrarAnilloDelTanque OcultarAnilloDelTanque
+PasosTacticos	10	2	Consultas: ArmarAliados Seleccionados Siguiendo QuitarBalizasDeAliados QuietosContados FrenteDelJugador; Practica: PuntoConVista CrearEnemigoDePractica AcercarEnemigoDelCuchillo QuitarEnemigoDePractica
+PasosTanque	9	3	Consultas: PostureDeAliados ArmarAliados ABordo DistanciaAMeta Canon; Olas: LanzarOlaA RellenarOlaA LanzarOlaB; Practica: AlertQueueSafe
+VariantesSimples	9	3	Consultas: PostureDeAliados DistanciaAlTanque; Olas: LanzarOlaA RellenarOlaA AquietarOlaRestante; Practica: AlertQueueSafe MostrarAnilloDelTanque OcultarAnilloDelTanque ApuntarUnaVezA
+PasosBasicos	3	1	Consultas: Yaw QuitarBalizasDeDisparo QuitarBalizasDeAliados
+Arranque	2	2	Consultas: PostureDeAliados; fachada: EmpezarPaso
+Eventos	1	1	Consultas: PostureDeAliados
+Olas	1	1	Practica: AlertQueueSafe
+Practica	1	1	Consultas: FrenteDelJugador
+Presentacion	1	1	Olas: EnemigoVivoDeLaOla
+Consultas	0	0	
+total	73		

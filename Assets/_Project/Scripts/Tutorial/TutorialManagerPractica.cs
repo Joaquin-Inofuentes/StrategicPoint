@@ -17,12 +17,16 @@ using static SP.Tutorial.TutorialManager;
 namespace SP.Tutorial
 {
     // Lo que el tutorial arma en la escena para practicar: coberturas, enemigos, torreta, muro y anillo del tanque.
-    abstract class TutorialManagerPractica : TutorialManagerConsultas
+    sealed class TutorialManagerPractica : TutorialManagerContexto
     {
-        protected TutorialManagerPractica(TutorialManager m) : base(m) { }
+        readonly TutorialManagerConsultas consultas;
+        internal TutorialManagerPractica(TutorialManager m, TutorialManagerConsultas consultas) : base(m) { this.consultas = consultas; }
+
+        // Reenvios a otras partes (los genera mover.py).
+        Vector3 FrenteDelJugador() => consultas.FrenteDelJugador();
 
         // true si los dos sacos de practica (y el lugar donde se paran los aliados) caben sin tocar edificios ni otros obstaculos.
-        protected static bool CoberturasLibres(Vector3 desde, Vector3 frente)
+        internal static bool CoberturasLibres(Vector3 desde, Vector3 frente)
         {
             var lado = Vector3.Cross(Vector3.up, frente);
             for (int i = 0; i < 2; i++)
@@ -39,7 +43,7 @@ namespace SP.Tutorial
             return true;
         }
 
-        protected void CrearCoberturasDePractica()
+        internal void CrearCoberturasDePractica()
         {
             QuitarCoberturasDePractica();
             var yo = driver.Brain.Current; if (yo == null || driver.Rig.Cam == null) return;
@@ -68,7 +72,7 @@ namespace SP.Tutorial
             SP.Core.Coberturas.Registrar();
         }
 
-        protected void QuitarCoberturasDePractica()
+        internal void QuitarCoberturasDePractica()
         {
             foreach (var c in coberturasPractica) if (c != null) Destroy(c);
             coberturasPractica.Clear();
@@ -79,7 +83,7 @@ namespace SP.Tutorial
 
         // Punto a "distancia" del jugador, lo mas cerca posible de la direccion pedida, con linea de vista LIBRE
         // (sin muros ni cajas en el medio). Prueba abanicos de 25 grados a cada lado.
-        protected Vector3 PuntoConVista(Vector3 desde, Vector3 dirPreferida, float distancia, float desplazamientoLateral = 0f)
+        internal Vector3 PuntoConVista(Vector3 desde, Vector3 dirPreferida, float distancia, float desplazamientoLateral = 0f)
         {
             dirPreferida.y = 0f; dirPreferida.Normalize();
             var ojos = desde + Vector3.up * 1.2f;
@@ -110,7 +114,7 @@ namespace SP.Tutorial
         }
 
         // Un enemigo de practica: quieto y sin disparar (se queda de blanco). No entra en las olas del tanque.
-        protected Soldier CrearEnemigoDePractica(string nombre, Vector3 pos, Vector3 miraHacia)
+        internal Soldier CrearEnemigoDePractica(string nombre, Vector3 pos, Vector3 miraHacia)
         {
             if (prefabEnemigo == null) return null;
             pos.y = 0.8f;
@@ -123,7 +127,7 @@ namespace SP.Tutorial
             return s;
         }
 
-        protected void AcercarEnemigoDelCuchillo()
+        internal void AcercarEnemigoDelCuchillo()
         {
             var yo = driver.Brain.Current;
             bool vivo = enemigoCuchillo != null && enemigoCuchillo.Health.IsAlive;
@@ -135,7 +139,7 @@ namespace SP.Tutorial
             if (motor != null) motor.MoveTowards(yo.transform.position, DistanciaDeAtaqueDePractica, Time.deltaTime * FraccionDeMarchaDePractica);
         }
 
-        protected void QuitarEnemigoDePractica(ref Soldier s, ref TutorialBeacon baliza)
+        internal void QuitarEnemigoDePractica(ref Soldier s, ref TutorialBeacon baliza)
         {
             if (baliza != null) { baliza.Quitar(); baliza = null; }
             if (s != null && s.Health != null && s.Health.IsAlive) Destroy(s.gameObject);
@@ -143,21 +147,21 @@ namespace SP.Tutorial
         }
 
         // Para "bomba del aliado": el jugador pasa a un soldado que NO es de asalto y el asalto queda de aliado.
-        protected void AsegurarComoNoAsalto()
+        internal void AsegurarComoNoAsalto()
         {
             if (driver.Brain.Current != null && driver.Brain.Current.Role != RoleType.Assault) return;
             foreach (var s in driver.Squad)
                 if (s != null && s.Role != RoleType.Assault && s.Health.IsAlive) { driver.TryPossess(s); break; }
         }
 
-        protected float DistanciaATorreta()
+        internal float DistanciaATorreta()
         {
             if (torretaPractica == null || driver.Brain.Current == null) return 999f;
             var v = torretaPractica.transform.position - driver.Brain.Current.transform.position; v.y = 0f;
             return v.magnitude;
         }
 
-        protected void CrearTorretaDePractica()
+        internal void CrearTorretaDePractica()
         {
             if (torretaPractica != null) return;
             var yo = driver.Brain.Current; if (yo == null || driver.Rig.Cam == null) return;
@@ -196,7 +200,7 @@ namespace SP.Tutorial
         }
 
         // Un bloque demolible a unos 5 m adelante (Ronda 11: el alcance de la carga es 4,5 m) (para el paso de demoler).
-        protected void CrearMuroDePractica(float distancia = 4.8f)
+        internal void CrearMuroDePractica(float distancia = 4.8f)
         {
             if (muroPractica != null) return;
             var yo = driver.Brain.Current; if (yo == null || driver.Rig.Cam == null) return;
@@ -212,18 +216,18 @@ namespace SP.Tutorial
             balizaMuro = TutorialBeacon.Crear("MURO · DEMOLER", naranja_, c.transform.position, null, 1.4f, 8f);
         }
 
-        protected static void AlertQueueSafe(string texto)
+        internal static void AlertQueueSafe(string texto)
             => SP.UI.AlertQueue.Push(texto, SP.UI.AlertPriority.Alta, 2.2f);
 
         // A3: anillo de subida en el piso del tanque (singleton de la Operacion; en el tutorial no hay director que lo apague cada cuadro).
-        protected void MostrarAnilloDelTanque(float radioDeUso, string cartel)
+        internal void MostrarAnilloDelTanque(float radioDeUso, string cartel)
         {
             if (driver == null || driver.Vehicle == null) return;
             AnilloDeSubida.Mostrar(driver.Vehicle.transform, radioDeUso, cartel);
             if (balizaTanque != null) balizaTanque.OcultarAnillo();
         }
 
-        protected void OcultarAnilloDelTanque()
+        internal void OcultarAnilloDelTanque()
         {
             bool subio = driver != null && driver.Vehicle != null && driver.Vehicle.PlayerAboard;
             AnilloDeSubida.Ocultar(subio);
@@ -255,7 +259,7 @@ namespace SP.Tutorial
         // #81 (15/12): "quiero que aqui la mira apunte al enemigo de manera automatica, solo una vez". Gira el cuerpo del jugador (yaw) y sube/baja la camara (pitch)
         // hasta dejar el punto de mira sobre el pecho del blanco. Una sola vez por entrada al paso (es la AYUDA inicial; despues manda el mouse).
         public static float UltimoErrorDeMiraGrados { get; private set; } = -1f;
-        protected void ApuntarUnaVezA(Transform blanco)
+        internal void ApuntarUnaVezA(Transform blanco)
         {
             if (blanco == null || driver == null || driver.Brain == null || driver.Brain.Current == null || driver.Rig == null) return;
             var yo = driver.Brain.Current.transform;

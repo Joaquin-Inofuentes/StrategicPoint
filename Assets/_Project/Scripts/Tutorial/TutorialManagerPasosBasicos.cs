@@ -17,9 +17,15 @@ using static SP.Tutorial.TutorialManager;
 namespace SP.Tutorial
 {
     // Pasos como datos: camara, moverse, disparar, cambiar, agacharse, saltar, mirar y armas.
-    sealed class TutorialManagerPasosBasicos : TutorialManagerOlas
+    sealed class TutorialManagerPasosBasicos : TutorialManagerContexto
     {
-        internal TutorialManagerPasosBasicos(TutorialManager m) : base(m) { }
+        readonly TutorialManagerConsultas consultas;
+        internal TutorialManagerPasosBasicos(TutorialManager m, TutorialManagerConsultas consultas) : base(m) { this.consultas = consultas; }
+
+        // Reenvios a otras partes (los genera mover.py).
+        float Yaw() => consultas.Yaw();
+        void QuitarBalizasDeDisparo() => consultas.QuitarBalizasDeDisparo();
+        void QuitarBalizasDeAliados() => consultas.QuitarBalizasDeAliados();
 
         internal void Definir()
         {
