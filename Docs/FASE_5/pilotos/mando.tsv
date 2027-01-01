@@ -1,0 +1,32 @@
+# Plan de division del mando (radial). Lo lee Tools/Fase5/mover.py (numeros de linea del commit "base").
+# nombre	origen	desde	hasta	destino	sustituciones
+base	5d848d6f4
+radialAbiertoDesde	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	44	44	Assets/_Project/Scripts/Player/MandoRadialContexto.cs	+internal 
+ActualizarMenu	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	46	56	Assets/_Project/Scripts/Player/MandoRadialGesto.cs	@internal
+qUsada	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	61	61	Assets/_Project/Scripts/Player/MandoRadialContexto.cs	+internal 
+AliadoApuntado	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	62	67	Assets/_Project/Scripts/Player/MandoRadialGesto.cs	public Soldier=>internal Soldier
+ResolverGesto	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	69	151	Assets/_Project/Scripts/Player/MandoRadialGesto.cs	public void=>internal void
+EstaCerca	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	158	163	Assets/_Project/Scripts/Player/MandoRadialTropa.cs	public static=>internal static
+SeguirTodos	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	165	177	Assets/_Project/Scripts/Player/MandoRadialTropa.cs	public int=>internal int
+aimCongelado	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	179	181	Assets/_Project/Scripts/Player/MandoRadialContexto.cs	AimResult? aimCongelado;=>internal AimResult? aimCongelado;
+AbrirRadial	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	185	193	Assets/_Project/Scripts/Player/MandoRadialGesto.cs	@internal
+Destinatarios	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	195	213	Assets/_Project/Scripts/Player/MandoRadialTropa.cs	public List=>internal List
+OrdenDelMenu	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	215	263	Assets/_Project/Scripts/Player/MandoRadialTropa.cs	public bool=>internal bool
+PuntoApuntado	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	265	275	Assets/_Project/Scripts/Player/MandoRadialTropa.cs	@internal
+EjecutarRadial	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	284	295	Assets/_Project/Scripts/Player/MandoRadialEjecucion.cs	public bool=>internal bool;;OrdenRadialEjecutada?.Invoke(=>NotificarOrdenRadial(
+Confirmar	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	311	321	Assets/_Project/Scripts/Player/MandoRadialEjecucion.cs
+Interno	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	323	449	Assets/_Project/Scripts/Player/MandoRadialEjecucion.cs
+SoldadoDeEscuadra	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	451	451	Assets/_Project/Scripts/Player/MandoRadialTropa.cs	@internal
+DestinatariosPorSub	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	453	466	Assets/_Project/Scripts/Player/MandoRadialTropa.cs	@internal
+DireccionDeMirada	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	468	481	Assets/_Project/Scripts/Player/MandoRadialEjecucion.cs
+Curacion	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	483	535	Assets/_Project/Scripts/Player/MandoRadialApoyo.cs	@internal
+Tanque	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	537	602	Assets/_Project/Scripts/Player/MandoRadialTanque.cs	@internal
+UsarTorreta	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	604	634	Assets/_Project/Scripts/Player/MandoRadialTorreta.cs	public bool=>internal bool
+SalirDeTorreta	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	636	644	Assets/_Project/Scripts/Player/MandoRadialTorreta.cs	public void=>internal void
+HorizontalA	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	646	646	Assets/_Project/Scripts/Player/MandoRadialTorreta.cs
+OrdenDeTorreta	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	648	685	Assets/_Project/Scripts/Player/MandoRadialTorreta.cs	@internal
+EsperarYMontar	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	687	701	Assets/_Project/Scripts/Player/MandoRadialTorreta.cs	@internal
+ActualizarTorreta	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	703	730	Assets/_Project/Scripts/Player/MandoRadialTorreta.cs	@internal
+Demolicion	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	732	765	Assets/_Project/Scripts/Player/MandoRadialApoyo.cs	@internal
+AvisarDeCombate	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	767	771	Assets/_Project/Scripts/Player/MandoRadialEjecucion.cs
+CycleLivingAlly	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	778	794	Assets/_Project/Scripts/Player/MandoRadialTropa.cs	@internal
