@@ -233,7 +233,7 @@ namespace SP.Tutorial
         }
 
         void Pintar()
-        {
+        { if (Token == "ARRASTRÁ") return;   // es un dibujo, no una tecla que se ilumina
             if (img == null) return;
             if (esMouse)
             {
