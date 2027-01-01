@@ -46,11 +46,7 @@ coh_falla	TOT-REN-OLAS-BESTIARIO	unificacion-opus	f41ae561
 coh_falla	TOT-REN-MEDIANA	sub06	c86f4214
 coh_falla	TOT-REN-MEDIANA-VERSIONADA	sub06	f41ae561
 #
-# --- INESTABLE por tiempo de maquina ---
-# VIDA-ZOM-COSTO (armar un zombi de La Plaga, tope 3 ms de mediana) roza el tope: mide el armado en frio (2,8 a 4,3 ms segun la carga).
-# Se comprobo con dos corridas en el commit anterior y dos en el nuevo que no la causa ningun cambio. No se toca la prueba.
 # NO LISTADAS a proposito (A16-10): MIL-PRE-COSTO (tope 2 ms) y TOT-AMB-COSTO-OLEADA (tope 0,3 ms) fallaron por tiempo en las maquinas
 # de sub30 y de la auditoria (2,45 ms y 0,41 ms) y pasaron 9 de 9 en la del coordinador (1,50 a 1,94 ms): dependen de la maquina.
 # Si salen rojas, el porton las muestra como rojas no listadas; no se las tapa aca.
-coh_falla	VIDA-ZOM-COSTO	sub29	5b1f9b74
 tot_total	150
