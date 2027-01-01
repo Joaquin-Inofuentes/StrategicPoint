@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -75,7 +76,7 @@ namespace SP.UI
 
         public void OnPointerEnter(PointerEventData eventData)
         {
-            AudioDirector.PlayUi2D(SfxKind.UiHover, 0.4f, 0.4f);
+            Suena.Ui(SfxKind.UiHover, 0.4f, 0.4f);
             CapturarEscalaBase();
             encima = true; Marcar();
             AnimarA(escalaBase * EscalaHover);
@@ -117,7 +118,7 @@ namespace SP.UI
             if (button == null) return;
             var go = button.gameObject;
             if (go.GetComponent<ButtonSfx>() == null) go.AddComponent<ButtonSfx>();
-            button.onClick.AddListener(() => AudioDirector.PlayUi2D(SfxKind.UiClick, 0.55f, 0.85f));
+            button.onClick.AddListener(() => Suena.Ui(SfxKind.UiClick, 0.55f, 0.85f));
 
             // Pedido explicito: arte "low-poly futurista belico" para los
             // botones en vez del rectangulo plano de siempre. Se aplica aca

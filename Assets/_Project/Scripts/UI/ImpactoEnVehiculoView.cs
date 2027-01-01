@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -65,7 +66,7 @@ namespace SP.UI
             if (Time.unscaledTime - ultimoSonido >= Enfriamiento)
             {
                 ultimoSonido = Time.unscaledTime;
-                try { GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.VehicleHit), 0.9f * AudioDirector.GainFor(SfxChannel.Sfx), UnityEngine.Random.Range(0.85f, 1.05f), "ImpactoEnVehiculo"); } catch { }
+                try { Suena.Tono2D(GenericSfx.Get(SfxKind.VehicleHit), 0.9f * AudioDirector.GainFor(SfxChannel.Sfx), UnityEngine.Random.Range(0.85f, 1.05f), "ImpactoEnVehiculo"); } catch { }
             }
             var atacante = e.Vehicle.Health != null ? ActorRegistry.FindById(e.Vehicle.Health.LastAttackerId) : null;
             var rig = SP.CameraSystem.CameraRig.Instance;

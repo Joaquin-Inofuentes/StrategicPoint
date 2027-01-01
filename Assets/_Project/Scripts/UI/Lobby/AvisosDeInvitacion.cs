@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
@@ -39,7 +40,7 @@ namespace SP.UI.Lobby
             var s = go.GetComponent<CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(s, PiezasDeMenu.Referencia);
             var a = go.AddComponent<AvisosDeInvitacion>();
             a.nucleo = nucleo; a.lienzo = (RectTransform)go.transform;
-            nucleo.Bus.Suscribir<LlegoUnaInvitacion>(_ => { SonidosDeLobby.Tocar(SonidosDeLobby.Invitacion); a.Acomodar(); a.Rotular(); });
+            nucleo.Bus.Suscribir<LlegoUnaInvitacion>(_ => { Suena.Lobby.Tocar(SonidosDeLobby.Invitacion); a.Acomodar(); a.Rotular(); });
             nucleo.Bus.Suscribir<SeFueLaInvitacion>(e => a.Sacar(e.Invitacion));
             return a;
         }
@@ -78,7 +79,7 @@ namespace SP.UI.Lobby
             var b = new GameObject("Barra", typeof(RectTransform), typeof(Image)); b.transform.SetParent(go.transform, false);
             c.Barra = b.GetComponent<Image>(); c.Barra.color = Estilo.Ambar; c.Barra.raycastTarget = false;
             c.Si = Boton(go.transform, "Aceptar", "ACEPTAR", "btn_si", () => { if (nucleo.Lobby.Aceptar(e)) { c.Titulo.text = "ENTRANDO..."; c.Si.interactable = c.No.interactable = false; } Rotular(); });
-            c.No = Boton(go.transform, "Rechazar", "RECHAZAR", "btn_no", () => { SonidosDeLobby.Tocar(SonidosDeLobby.Rechazo); nucleo.Lobby.Rechazar(e); });
+            c.No = Boton(go.transform, "Rechazar", "RECHAZAR", "btn_no", () => { Suena.Lobby.Tocar(SonidosDeLobby.Rechazo); nucleo.Lobby.Rechazar(e); });
             return c;
         }
 

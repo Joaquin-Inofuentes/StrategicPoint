@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using UnityEngine;
 using UnityEngine.UI;
 using SP.Presentation;
@@ -65,7 +66,7 @@ namespace SP.UI
             pico = destruido ? 3.6f : 2.4f;
             var m = MarcaDeImpacto.Asegurar();
             if (m != null) m.Mostrar(destruido);
-            if (destruido && Application.isPlaying) AudioDirector.PlayUi2D(SfxKind.Swap, 0.6f, 0.95f);
+            if (destruido && Application.isPlaying) Suena.Ui(SfxKind.Swap, 0.6f, 0.95f);
         }
 
         // Arma que recalienta: el arco se llena alrededor de la mira.

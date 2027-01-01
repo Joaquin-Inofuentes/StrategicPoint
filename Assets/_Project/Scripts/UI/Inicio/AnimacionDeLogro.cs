@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System;
 using UnityEngine;
 using UnityEngine.UI;
@@ -40,7 +41,7 @@ namespace SP.UI.Inicio
         {
             Mostradas++;
             UltimoModo = modo.Id;
-            AudioDirector.PlayUi2D(SfxKind.Logro, 0.8f, 1f);
+            Suena.Ui(SfxKind.Logro, 0.8f, 1f);
             // Sin cuadros (pruebas) no hay nada que animar: se sigue de inmediato.
             if (Transiciones.Inmediatas || !Application.isPlaying || raiz == null) { alTerminar?.Invoke(); return; }
             Crear(raiz, modo).alTerminar = alTerminar;

@@ -67,7 +67,7 @@ namespace SP.Secuencias
             b.T.position = Punto(b.Z, b.X);
             Sumar(b);
             Hud.Cartel("¡CAMION BOMBA! REVENTALO ANTES DE QUE LLEGUE", 3f);
-            SP.Sonido.SonidosDeSecuencia.AvisoEnemigo(true, b.Posicion);
+            SP.Mensajeria.Suena.Secuencia.AvisoEnemigo(true, b.Posicion);
         }
 
         void MoverCamionBomba(Blanco yo, float dt)

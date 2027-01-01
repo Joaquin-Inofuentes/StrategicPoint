@@ -50,7 +50,7 @@ namespace SP.Secuencias
                 {
                     yo.P = 1f; yo.Q = 0f; yo.V.y = Lateral;
                     e.Luz.gameObject.SetActive(true);
-                    SP.Sonido.SonidosDeSecuencia.AvisoEnemigo(true, yo.Posicion);
+                    SP.Mensajeria.Suena.Secuencia.AvisoEnemigo(true, yo.Posicion);
                     Hud.Cartel("¡TE EMBISTE! CAMBIÁ DE LINEA", 1.2f);
                 }
             }
