@@ -41,7 +41,7 @@ namespace SP.Player
         // Era "camara_vehiculo" (V alternaba primera/tercera persona en el
         // vehiculo) -- ese toggle ya no existe, la vista de vehiculo es
         // siempre 3ra persona. La tecla pasa a ser el golpe de
-        // cuchillo ([F] por defecto). Ahora tiene su PROPIO id: reutilizar "camara_vehiculo" hacia que
+        // cuchillo ([F] por defecto). RelojDeToques.Ahora tiene su PROPIO id: reutilizar "camara_vehiculo" hacia que
         // quien habia remapeado esa tecla heredara un cuchillo en una tecla rara.
         public const string AtaqueCuchillo = "ataque_cuchillo";
         // Granada de mano: se MANTIENE para ver la curva y se suelta para lanzar (ronda 7).
@@ -281,19 +281,15 @@ namespace SP.Player
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ReiniciarPulsaciones() => pressStart.Clear();
 
-        // El reloj de toques y mantenidas. El grabador de video usa el del juego: cada cuadro le lleva medio segundo real.
-        public static bool RelojDelJuego;
-        public static float Ahora => RelojDelJuego ? Time.time : Time.unscaledTime;
-
         public static bool WasTapped(string actionId, float holdSeconds = 0.3f)
         {
             Leer(actionId, out _, out bool bajo, out bool solto);
-            if (bajo) pressStart[actionId] = Ahora;
+            if (bajo) pressStart[actionId] = RelojDeToques.Ahora;
 
             if (solto && pressStart.TryGetValue(actionId, out float t0))
             {
                 pressStart.Remove(actionId);
-                return Ahora - t0 < holdSeconds;
+                return RelojDeToques.Ahora - t0 < holdSeconds;
             }
             return false;
         }
@@ -306,9 +302,9 @@ namespace SP.Player
             // que use unicamente IsHeld nunca veia nada. Con el registro
             // aca, cada gesto funciona pidiendo solo lo que le importa.
             Leer(actionId, out bool apretada, out bool bajo, out _);
-            if (bajo) pressStart[actionId] = Ahora;
+            if (bajo) pressStart[actionId] = RelojDeToques.Ahora;
             if (!apretada) return false;
-            return pressStart.TryGetValue(actionId, out float t0) && Ahora - t0 >= holdSeconds;
+            return pressStart.TryGetValue(actionId, out float t0) && RelojDeToques.Ahora - t0 >= holdSeconds;
         }
 
         // A4: cuanto lleva sostenida la tecla ahora mismo, en segundos (0 si
@@ -317,9 +313,9 @@ namespace SP.Player
         public static float HeldSeconds(string actionId)
         {
             Leer(actionId, out bool apretada, out bool bajo, out _);
-            if (bajo) pressStart[actionId] = Ahora;
+            if (bajo) pressStart[actionId] = RelojDeToques.Ahora;
             if (!apretada) return 0f;
-            return pressStart.TryGetValue(actionId, out float t0) ? Ahora - t0 : 0f;
+            return pressStart.TryGetValue(actionId, out float t0) ? RelojDeToques.Ahora - t0 : 0f;
         }
 
         // Solo para tests: simula que la tecla se apreto hace 'segundos'.
@@ -327,12 +323,12 @@ namespace SP.Player
         // que corre sin teclado real (Keyboard.current es null).
         public static void ForzarInicioDePulsacion(string actionId, float segundos)
         {
-            pressStart[actionId] = Ahora - segundos;
+            pressStart[actionId] = RelojDeToques.Ahora - segundos;
         }
 
         public static bool HayPulsacionRegistrada(string actionId, float holdSeconds)
         {
-            return pressStart.TryGetValue(actionId, out float t0) && Ahora - t0 >= holdSeconds;
+            return pressStart.TryGetValue(actionId, out float t0) && RelojDeToques.Ahora - t0 >= holdSeconds;
         }
 
         // Nombre legible para la UI de configuracion y para ControlsTable.

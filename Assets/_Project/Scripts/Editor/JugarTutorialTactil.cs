@@ -209,8 +209,8 @@ namespace SP.EditorTools
                     yield return Mirar(caido.transform.position, 6);
                     var p = Boton(BotonTactil.Interactuar);
                     int f = Apoyar(p);
-                    float fin = KeyBindings.Ahora + 8f;   // mismo reloj que el mantener
-                    while (!Siguio(id) && !Tut.Flags.aliadoReanimado && KeyBindings.Ahora < fin) yield return null;
+                    float fin = RelojDeToques.Ahora + 8f;   // mismo reloj que el mantener
+                    while (!Siguio(id) && !Tut.Flags.aliadoReanimado && RelojDeToques.Ahora < fin) yield return null;
                     Informe($"reanimar: caido {caido.DisplayName} a {Distancia(caido.transform.position):0.0} m, usar={KeyBindings.IsPressed(KeyBindings.Interactuar)} vivo={caido.Health.IsAlive}");
                     Levantar(f, p); yield return Cuadros(5);
                     break;
