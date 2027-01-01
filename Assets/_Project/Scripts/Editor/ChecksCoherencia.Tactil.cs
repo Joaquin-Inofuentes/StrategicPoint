@@ -249,7 +249,7 @@ namespace SP.EditorTools
                     // Los carteles nombran el boton, no la tecla, mientras la capa esta; al apagarla vuelven a la tecla.
                     string cartel = "[E] ABRIR · SOLTA [G] PARA LANZAR · [F] CUCHILLO · [R] · [C] · [TAB] VISTA";
                     string tactil = KeyBindings.Texto(cartel);
-                    if (tactil != "[USAR] ABRIR · SOLTA [GRANADA] PARA LANZAR · [CUCHILLO] CUCHILLO · [RECARGA] · [SOLDADO] · [TAB] VISTA") f.Add($"{donde}: con la capa los carteles dicen '{tactil}'");
+                    if (tactil != "[USAR] ABRIR · SOLTA [GRANADA] PARA LANZAR · [CUCHILLO] CUCHILLO · [RECARGA] · [SOLDADO] · [VISTA] VISTA") f.Add($"{donde}: con la capa los carteles dicen '{tactil}'");
                     if (!KeyBindings.HayReasignadas) f.Add($"{donde}: con la capa nadie reescribe los carteles ya dibujados");
                     MandoTactil.Activo = false;
                     if (KeyBindings.Texto(cartel) != cartel || KeyBindings.HayRotulos) f.Add($"{donde}: al apagar la capa los carteles no vuelven a las teclas");

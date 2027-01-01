@@ -95,6 +95,7 @@ namespace SP.Tutorial
             "Clic derecho: mirás", "MIRA: mirás", "Con el CLIC DERECHO", "Con el botón MIRA", "Soltá el clic derecho", "Tocá MIRA otra vez", "Soltá el botón derecho", "Tocá MIRA otra vez",
             "Apuntá el cañón con el mouse", "Apuntá el cañón con el dedo", "con el mouse", "con el dedo", "Mové el mouse", "Deslizá el dedo", "Subí y bajá el mouse: la mira sigue tu mano.", "Subí y bajá el dedo: la mira lo sigue.",
             "Clic izquierdo mantenido.", "Mantené FUEGO.", "Dispará con el CLIC IZQUIERDO", "Dispará con el botón FUEGO", "Dispará el cañón (clic izquierdo)", "Dispará el cañón con FUEGO",
+            "X agachado y quieto", "AGACHAR (o mantené USAR) y quedate quieto", "CLIC DERECHO en el círculo verde", "Tocá el círculo verde",
             "mové el MOUSE", "deslizá el dedo", "Mové el MOUSE", "Deslizá el dedo", "CORRER CON SHIFT", "CORRER CON EL STICK", "[G]", "GRANADA", "[3]", "botón METRALLA",
             "CLIC IZQUIERDO", "botón FUEGO", "clic izquierdo", "FUEGO", "CLIC DERECHO", "botón MIRA", "clic derecho", "MIRA",
         };
