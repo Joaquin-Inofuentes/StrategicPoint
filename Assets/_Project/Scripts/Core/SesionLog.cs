@@ -667,7 +667,7 @@ namespace SP.Core
                 var rt = indicador.rectTransform; rt.anchorMin = rt.anchorMax = new Vector2(0f, 0f); rt.pivot = new Vector2(0f, 0f); rt.anchoredPosition = new Vector2(8f, 4f);
                 var sombra = indicador.gameObject.AddComponent<Shadow>(); sombra.effectColor = new Color(0f, 0f, 0f, 0.8f);
             }
-            indicador.transform.parent.gameObject.SetActive(hayJuego);
+            indicador.transform.parent.gameObject.SetActive(hayJuego && !SP.Core.EscalaDeUi.Tactil);   // sin tecla U no hay nada que anunciar
             int ultimo = ProximoNumeroDeBug - 1;
             indicador.text = $"[U] reportar BUG #{ProximoNumeroDeBug:000}" + (ultimo > 0 ? $"  · ultimo: #{ultimo:000}" : "");
         }

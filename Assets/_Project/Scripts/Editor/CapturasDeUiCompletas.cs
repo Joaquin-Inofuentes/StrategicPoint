@@ -181,12 +181,15 @@ namespace SP.EditorTools
             foreach (var (w, h) in res)
             {
                 Medir(w, h);
-                ValidadorDePantallas.Preparar(w, h);
+                ValidadorDePantallas.Modo(w, h);
                 var principal = Camera.main;
                 if (principal != null) principal.targetTexture = rtMundo;
                 Convertir();
                 yield return Cuadros(3);
                 Convertir();
+                Canvas.ForceUpdateCanvases();
+                ValidadorDePantallas.Preparar(w, h);   // con el lienzo ya a la escala de esta medida
+                yield return Cuadros(1);
                 Canvas.ForceUpdateCanvases();
                 principal = Camera.main;
                 fondoMundo.texture = rtMundo;

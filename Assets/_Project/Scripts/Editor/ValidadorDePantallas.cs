@@ -16,17 +16,30 @@ namespace SP.EditorTools
         struct Tapa { public Rect R; public int Orden; public Transform T; }
 
         static readonly List<string> informe = new List<string>();
+        static bool tactilDeLaMedida;
 
         // Antes de dibujar cada medida: modo celular (y una muesca a los costados o arriba) salvo en las dos de computadora.
-        public static void Preparar(int ancho, int alto)
+        public static void Modo(int ancho, int alto)
         {
             bool tactil = !((ancho == 1280 && alto == 720) || (ancho == 1920 && alto == 1080));
             float muesca = tactil && Mathf.Max(ancho, alto) >= 1.6f * Mathf.Min(ancho, alto) ? Mathf.Round(Mathf.Min(ancho, alto) * 48f / 720f) : 0f;
+            tactilDeLaMedida = tactil;
             EscalaDeUi.TactilDePrueba = tactil;
             EscalaDeUi.MargenesDePrueba = alto > ancho ? new Vector4(0f, 0f, 0f, muesca) : new Vector4(muesca, 0f, muesca, 0f);
+        }
+
+        public static void Preparar(int ancho, int alto)
+        {
             EscalaDeUi.Adoptar();
+            // El CanvasScaler recalcula en su Update: se fuerza para medir con la escala de ESTA medida y no con la anterior.
+            var recalcular = typeof(CanvasScaler).GetMethod("Handle", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+            foreach (var cs in Object.FindObjectsByType<CanvasScaler>(FindObjectsInactive.Exclude)) recalcular?.Invoke(cs, null);
             Canvas.ForceUpdateCanvases();
             foreach (var l in Object.FindObjectsByType<EscalaDeLienzo>(FindObjectsInactive.Exclude)) l.Aplicar();
+            foreach (var p in Object.FindObjectsByType<PanelConZoomTactil>(FindObjectsInactive.Exclude)) p.LateUpdate();
+            var registro = GameObject.Find("SesionLog_Indicador");
+            if (registro != null && tactilDeLaMedida) registro.GetComponent<Canvas>().enabled = false;
+            else if (registro != null) registro.GetComponent<Canvas>().enabled = true;
             if (AvisoDeGiro.Instancia != null) AvisoDeGiro.Instancia.Refrescar();
         }
 
