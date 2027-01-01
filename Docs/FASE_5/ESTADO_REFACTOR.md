@@ -7,7 +7,8 @@
 - Antes: `Docs/FASE_5/antes/` (metricas.json y rojas_conocidas.txt). No medido: fps, memoria, basura por cuadro,
   carga, build, compilación, tokens.
 - Scripts en `Tools/Fase5/`: metricas.py, trinquete.py (+umbrales.json), verificar.py, mapa_pruebas.py, ranking.py.
-- `porton.sh` corre el trinquete.
+- `porton.sh` corre el trinquete. N1 tarda ~1 min (compilación por Roslyn, ya probada acá: 0 errores).
+- Abrir Unity reescribe UniversalRenderPipelineGlobalSettings.asset: devolverlo con `git checkout` (la guardia lo marca).
 - `Docs/FASE_5/mapa_pruebas.tsv` y `ranking.tsv`. Reglas: `REGLAS_REFACTOR.md`.
 
 ## Sigue

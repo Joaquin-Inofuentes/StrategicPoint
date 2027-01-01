@@ -11,7 +11,7 @@ mal = []
 
 def sh(*a):
     p = subprocess.run(a, capture_output=True, text=True)
-    return p.returncode, (p.stdout + p.stderr).strip()
+    return p.returncode, (p.stdout + p.stderr).rstrip()
 
 
 if os.path.isdir("Library/Bee/artifacts"):
