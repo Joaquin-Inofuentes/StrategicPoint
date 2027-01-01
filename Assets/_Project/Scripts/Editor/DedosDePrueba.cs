@@ -25,6 +25,9 @@ namespace SP.EditorTools
         static readonly List<TouchState> pendientes = new List<TouchState>();
         static Touchscreen pantalla;
         static int siguiente = 100;
+        // Para grabar video: donde esta cada dedo apoyado, y sin las fotos (cambian los lienzos unos cuadros y se veria).
+        public static readonly Dictionary<int, Vector2> Apoyados = new Dictionary<int, Vector2>();
+        public static bool SinFotos;
 
         public static void Conectar()
         {
@@ -38,7 +41,11 @@ namespace SP.EditorTools
         }
 
         public static IEnumerator Cuadros(int n) { int meta = Time.frameCount + n; while (Time.frameCount < meta) yield return null; }
-        public static void Dedo(int id, Vector2 p, UnityEngine.InputSystem.TouchPhase f) => pendientes.Add(new TouchState { touchId = id, phase = f, position = p });
+        public static void Dedo(int id, Vector2 p, UnityEngine.InputSystem.TouchPhase f)
+        {
+            pendientes.Add(new TouchState { touchId = id, phase = f, position = p });
+            if (f == UnityEngine.InputSystem.TouchPhase.Ended) Apoyados.Remove(id); else Apoyados[id] = p;
+        }
         public static int Apoyar(Vector2 p) { int id = siguiente++; Dedo(id, p, UnityEngine.InputSystem.TouchPhase.Began); return id; }
         public static void Mover(int id, Vector2 p) => Dedo(id, p, UnityEngine.InputSystem.TouchPhase.Moved);
         public static void Levantar(int id, Vector2 p) => Dedo(id, p, UnityEngine.InputSystem.TouchPhase.Ended);
@@ -95,6 +102,7 @@ namespace SP.EditorTools
         // ------------------------------------------------------------ foto 1600x720 (interfaz y mundo)
         public static IEnumerator Foto(string salida, string nombre, Func<IEnumerator> antesDeDisparar = null)
         {
+            if (SinFotos) yield break;
             var go = new GameObject("__camaraDeUi", typeof(Camera));
             go.transform.position = new Vector3(0f, 5000f, 0f);
             var cam = go.GetComponent<Camera>();

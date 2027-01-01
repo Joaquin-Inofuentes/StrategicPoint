@@ -20,8 +20,15 @@ namespace SP.Core
         readonly Dictionary<RectTransform, (Vector2 min, Vector2 max, Vector2 puestoMin, Vector2 puestoMax)> anclas =
             new Dictionary<RectTransform, (Vector2, Vector2, Vector2, Vector2)>();
 
-        // Igual con la letra: se recuerda la original para volver a ella al girar o al dejar de ser tactil.
-        readonly Dictionary<Text, (int original, int puesta, VerticalWrapMode corte)> letras = new Dictionary<Text, (int, int, VerticalWrapMode)>();
+        // Igual con la letra: se recuerda como estaba cada texto para volver al girar o al dejar de ser tactil.
+        struct Estado
+        {
+            public int Cuerpo, Min, Max; public bool Ajusta; public VerticalWrapMode Corte;
+            public static Estado De(Text t) => new Estado { Cuerpo = t.fontSize, Min = t.resizeTextMinSize, Max = t.resizeTextMaxSize, Ajusta = t.resizeTextForBestFit, Corte = t.verticalOverflow };
+            public bool Igual(Estado o) => Cuerpo == o.Cuerpo && Min == o.Min && Max == o.Max && Ajusta == o.Ajusta && Corte == o.Corte;
+            public void En(Text t) { t.fontSize = Cuerpo; t.resizeTextMinSize = Min; t.resizeTextMaxSize = Max; t.resizeTextForBestFit = Ajusta; t.verticalOverflow = Corte; }
+        }
+        readonly Dictionary<Text, (Estado original, Estado puesto)> letras = new Dictionary<Text, (Estado, Estado)>();
         bool aplicado;
 
         void OnEnable() { proxima = 0f; Canvas.willRenderCanvases += Revisar; }
@@ -29,6 +36,7 @@ namespace SP.Core
 
         void Revisar()
         {
+            if (EscalaDeUi.TactilDePrueba.HasValue) return;   // en pruebas y capturas aplica quien fija la medida
             if ((!EscalaDeUi.Tactil && !aplicado) || Time.unscaledTime < proxima) return;
             proxima = Time.unscaledTime + Cada;
             Aplicar();
@@ -73,21 +81,18 @@ namespace SP.Core
             GetComponentsInChildren(false, textos);
             foreach (var t in textos)
             {
-                if (t.resizeTextForBestFit)
+                var ahora = Estado.De(t);
+                if (!letras.TryGetValue(t, out var l) || !l.puesto.Igual(ahora)) l = (ahora, ahora);   // otro codigo lo cambio
+                var q = l.original;
+                // Con ajuste automatico alcanza con subir el piso, siempre que la caja de para una linea de ese cuerpo.
+                if (q.Ajusta && t.rectTransform.rect.height >= min * 1.2f) { q.Min = Mathf.Max(q.Min, min); q.Max = Mathf.Max(q.Max, min); }
+                else if ((q.Ajusta ? q.Max : q.Cuerpo) < min)
                 {
-                    if (t.resizeTextMinSize < min) t.resizeTextMinSize = min;
-                    if (t.resizeTextMaxSize < min) t.resizeTextMaxSize = min;
-                }
-                bool visto = letras.TryGetValue(t, out var l);
-                if (!visto || l.puesta != t.fontSize) l = (t.fontSize, t.fontSize, t.verticalOverflow);
-                int quiero = Mathf.Max(l.original, min);
-                if (quiero != t.fontSize)
-                {
-                    t.fontSize = quiero;
                     // Mejor que sobresalga a que desaparezca: la prueba de pantallas marca lo que ya no entra.
-                    t.verticalOverflow = quiero > l.original ? VerticalWrapMode.Overflow : l.corte;
+                    q.Cuerpo = min; q.Ajusta = false; q.Corte = VerticalWrapMode.Overflow;
                 }
-                l.puesta = quiero;
+                if (!q.Igual(ahora)) q.En(t);
+                l.puesto = q;
                 letras[t] = l;
             }
         }

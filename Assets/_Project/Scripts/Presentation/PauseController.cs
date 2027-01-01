@@ -432,6 +432,7 @@ namespace SP.Presentation
         {
             if (area.x < 1f || area.y < 1f) return;
             bool vertical = area.x < area.y;
+            SP.Core.PanelConZoomTactil.Poner(settingsPanel);
             Encajar(controlsPanel, area, vertical);
             Encajar(rebindPanel, area, vertical);
             Encajar(confirmExitPanel, area, vertical);
