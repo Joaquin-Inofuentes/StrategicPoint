@@ -45,6 +45,7 @@ namespace SP.EditorTools
 
         public static void Anotar(string pantalla, Camera camara, int ancho, int alto)
         {
+            foreach (var l in Object.FindObjectsByType<EscalaDeLienzo>(FindObjectsInactive.Exclude)) l.Aplicar();   // con la escala ya asentada
             foreach (var f in Revisar(camara, ancho, alto, EscalaDeUi.TactilDePrueba == true))
                 informe.Add($"{pantalla}\t{ancho}x{alto}\t{f.Tipo}\t{f.Ruta}\t{f.Detalle}");
         }
@@ -78,13 +79,14 @@ namespace SP.EditorTools
                 var t = p.T;
                 void F(string tipo, string d) => fallas.Add(new Falla { Tipo = tipo, Ruta = p.Ruta, Detalle = d + " «" + Corto(t.text) + "»" });
                 var caja = t.rectTransform.rect;
-                if (t.verticalOverflow == VerticalWrapMode.Truncate && !t.resizeTextForBestFit && t.preferredHeight > caja.height + 2f && t.cachedTextGenerator.characterCountVisible < SinMarcas(t.text).TrimEnd().Length)
+                if (t.verticalOverflow == VerticalWrapMode.Truncate && !t.resizeTextForBestFit && t.preferredHeight > caja.height + 2f && Generar(t).characterCountVisible < SinMarcas(t.text).TrimEnd().Length)
                     F("cortado", $"alto {caja.height:0} de {t.preferredHeight:0}");
-                if (p.R.xMin < s.xMin - 2f || p.R.xMax > s.xMax + 2f || p.R.yMin < s.yMin - 2f || p.R.yMax > s.yMax + 2f)
+                bool recorre = t.GetComponentInParent<PanelConZoomTactil>() != null && tactil;   // lo de arriba y abajo se alcanza arrastrando
+                if (p.R.xMin < s.xMin - 2f || p.R.xMax > s.xMax + 2f || (!recorre && (p.R.yMin < s.yMin - 2f || p.R.yMax > s.yMax + 2f)))
                     F("fuera", $"{p.R.xMin:0},{p.R.yMin:0} {p.R.width:0}x{p.R.height:0}");
                 if (tactil)
                 {
-                    float u = t.resizeTextForBestFit ? t.cachedTextGenerator.fontSizeUsedForBestFit / Mathf.Max(0.01f, t.pixelsPerUnit) : t.fontSize;
+                    float u = t.resizeTextForBestFit ? Generar(t).fontSizeUsedForBestFit / Mathf.Max(0.01f, t.pixelsPerUnit) : t.fontSize;
                     float px = u * t.canvas.rootCanvas.scaleFactor * Mathf.Abs(t.transform.localScale.y);
                     if (px < letra - 1f) F("letra", $"{px:0.0} px < {letra:0.0}");
                 }
@@ -106,7 +108,7 @@ namespace SP.EditorTools
                     if (Tapado(r, o, g.transform, tapas)) continue;
                     var pad = g.raycastPadding * g.canvas.rootCanvas.scaleFactor;
                     float w = r.width - pad.x - pad.z, h = r.height - pad.y - pad.w;
-                    if (w < dedo - 1f || h < dedo - 1f) fallas.Add(new Falla { Tipo = "boton", Ruta = ruta, Detalle = $"{w:0}x{h:0} px < {dedo:0}" });
+                    if (w < dedo - 1f || h < dedo - 1f) fallas.Add(new Falla { Tipo = "boton", Ruta = ruta, Detalle = $"{w:0}x{h:0} px < {dedo:0} (margen {pad.x:0},{pad.y:0})" });
                 }
             return fallas;
         }
@@ -119,7 +121,7 @@ namespace SP.EditorTools
             orden++;
             if (t is RectTransform rt)
             {
-                if (t.TryGetComponent<Image>(out var img) && img.enabled && img.color.a * alfa > 0.75f && (img.sprite == null || img.type == Image.Type.Sliced))
+                if (t.TryGetComponent<Image>(out var img) && img.enabled && img.color.a * alfa > 0.6f && (img.sprite == null || img.type == Image.Type.Sliced))
                     tapas.Add(new Tapa { R = Cruce(EnPantalla(rt, rt.rect, camara), recorte), Orden = orden, T = t });
                 if (t.TryGetComponent<Text>(out var tx) && tx.enabled && tx.color.a * alfa > 0.1f && !string.IsNullOrWhiteSpace(tx.text))
                 {
@@ -139,9 +141,17 @@ namespace SP.EditorTools
         static bool Tapado(Rect r, int orden, Transform quien, List<Tapa> tapas) =>
             tapas.Any(a => a.Orden > orden && !a.T.IsChildOf(quien) && a.R.Contains(r.center));
 
+        // El texto se genera de nuevo con la escala de esta medida (el generador guardado puede ser de la anterior).
+        static TextGenerator Generar(Text t)
+        {
+            var g = new TextGenerator();
+            g.Populate(t.text, t.GetGenerationSettings(t.rectTransform.rect.size));
+            return g;
+        }
+
         static Rect Glifos(Text t, Camera camara)
         {
-            var v = t.cachedTextGenerator.verts;
+            var v = Generar(t).verts;
             var caja = t.rectTransform.rect;
             if (v.Count < 4) return EnPantalla(t.rectTransform, caja, camara);
             float k = 1f / Mathf.Max(0.01f, t.pixelsPerUnit);

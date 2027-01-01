@@ -40,7 +40,10 @@ namespace SP.Core
             var s = EscalaDeUi.ZonaSegura(px.x, px.y);
             float k = Mathf.Max(0.01f, lienzo.scaleFactor);
             float ancho = s.width / k - 2f * Margen, alto = s.height / k - 2f * Margen;
-            float zoom = Mathf.Clamp(ancho / Mathf.Max(1f, rt.rect.width), 1f, ZoomMaximo);
+            // Lo que de verdad ocupa: hay filas que sobresalen del rectangulo del panel.
+            var b = RectTransformUtility.CalculateRelativeRectTransformBounds(rt);
+            float w = Mathf.Max(rt.rect.width, 2f * Mathf.Max(Mathf.Abs(b.min.x), Mathf.Abs(b.max.x)));
+            float zoom = Mathf.Clamp(ancho / Mathf.Max(1f, w), Mathf.Min(1f, ancho / Mathf.Max(1f, w)), ZoomMaximo);
             rt.localScale = escala * zoom;
             float sobra = Mathf.Max(0f, rt.rect.height * zoom - alto) * 0.5f;
             corrido = Mathf.Max(0f, corrido);

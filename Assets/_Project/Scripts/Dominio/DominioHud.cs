@@ -578,7 +578,7 @@ namespace SP.Dominio
             detalleTexto = Texto(tiendaPanel, "", 15, arriba, new Vector2(0f, -322f), new Vector2(570f, 18f));
             cupoTexto = Texto(tiendaPanel, "", 15, new Vector2(0f, 1f), new Vector2(14f, -12f), new Vector2(150f, 22f));
             cupoTexto.alignment = TextAnchor.MiddleLeft; cupoTexto.color = UiKit.TextoSuave;
-            Texto(tiendaPanel, "FLECHAS: ELEGIR Y ENVIAR    , .: FAMILIA    RE PAG / AV PAG: SECCION    ENTER: COMPRAR    Ñ: CERRAR", 14, arriba, new Vector2(0f, -344f), new Vector2(560f, 18f)).color = Apagado;
+            Texto(tiendaPanel, "FLECHAS: ELEGIR Y ENVIAR    , .: FAMILIA    RE PAG / AV PAG: SECCION    ENTER: COMPRAR    Ñ: CERRAR", 14, arriba, new Vector2(0f, -344f), new Vector2(560f, 18f)).color = SP.Core.EscalaDeUi.Tactil ? Color.clear : Apagado;   // son atajos de teclado
             tiendaPanel.gameObject.SetActive(false);
         }
 
