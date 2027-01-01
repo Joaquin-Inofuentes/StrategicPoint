@@ -48,6 +48,9 @@
   Un bloque largo de datos se parte en un método por elemento y no suma "métodos largos".
 - N1 contra un commit anterior a la división marca "firmas" por cada `declara X : Base` que cambia: revisar que sean
   solo esas.
+- N2 de la profundidad 2: suite exit 0, táctil 10/10 con 0 fallas y coherencia `-rapida` (793 OK, 16 rojas, 38 lentas
+  salteadas). Fuera de la lista conocida: MIL-PRE-COSTO, VIDA-ZOM-COSTO y TOT-AMB-COSTO-OLEADA (tiempos de la máquina)
+  y TOT-HIS-CAMPANA (pide JugarCampana). El autoplay completo no se repitió.
 - Visto y no tocado: `TutorialManagerPractica.UltimoErrorDeMiraGrados` es una copia muerta (la que se escribe es la de
   `TutorialManager`).
 - Antes de dividir: `grep` del nombre del archivo en las pruebas (varias leen el código fuente).
