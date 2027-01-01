@@ -170,10 +170,12 @@ def medir(raiz):
             elif len(p) == 2:
                 totales[p[0]] = int(p[1])
     suma = lambda d: {"total": sum(d.values()), "archivos": len(d), "por_archivo": dict(sorted(d.items(), key=lambda x: (-x[1], x[0])))}
+    import tipos   # aca para no importar en circulo
     return {
         "commit": subprocess.check_output(["git", "-C", raiz, "rev-parse", "HEAD"], text=True).strip(),
         "tamano": {
             "juego": tamanos(lj),
+            "juego_por_tipo": {("tipos" if k == "archivos" else k): v for k, v in tamanos({t: sum(lj[f] for f in fs) for t, fs in tipos.agrupar(codigo)[0].items()}).items()},
             "editor_y_pruebas_propias": tamanos({f: lineas[f] for f in pruebas}),
             "vfx_cursada": tamanos({f: lineas[f] for f in todos if f.startswith("Assets/E_VFX/") and not AJENO.search(f)}),
             "todo_assets": tamanos(lineas),

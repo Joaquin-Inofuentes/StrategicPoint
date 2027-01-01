@@ -1,51 +1,60 @@
-puesto	archivo	lineas	commits	dependientes	puntaje
-1	Secuencias/Secuencia.cs	939	20	334	6272520
-2	Player/PlayerInputDriver.cs	3332	15	116	5797680
-3	Vehicles/Vehicle.cs	1134	14	144	2286144
-4	Presentation/AudioDirector.cs	895	16	123	1761360
-5	Player/PlayerInputDriver.Rts.cs	962	13	116	1450696
-6	Presentation/GenericSfx.cs	763	14	132	1410024
-7	Player/PlayerInputDriver.Vehiculo.cs	780	14	116	1266720
-8	Player/PlayerInputDriver.Radial.cs	796	13	116	1200368
-9	Combat/Projectile.cs	1339	12	49	787332
-10	Operacion/OperacionDirector.Mando.cs	1491	12	40	715680
-11	Camera/CameraRig.cs	1117	11	51	626637
-12	Ai/AiBrain.cs	1400	12	31	520800
-13	Zombis/NivelZombi.cs	815	17	31	429505
-14	Operacion/OperacionDirector.cs	867	12	40	416160
-15	Operacion/OperacionDirector.Mansion.cs	748	12	40	359040
-16	Core/SesionLog.cs	953	11	33	345939
-17	Operacion/OperacionDirector.Huida.cs	717	12	40	344160
-18	Player/OrderService.cs	815	11	38	340670
-19	Presentation/ImpactFx.cs	791	11	38	330638
-20	Mision/MisionDirector.cs	1082	14	21	318108
-21	Combat/WeaponHolder.cs	1063	12	24	306144
-22	Ai/AiBrain.Tactica.cs	835	12	29	290580
-23	Tutorial/TutorialManager.cs	2000	14	10	280000
-24	Dominio/DominioDirector.cs	656	16	20	209920
-25	UI/MenuDeOrdenes.cs	1006	12	13	156936
-26	Bestiario/InfectadoDeBestiario.cs	703	14	15	147630
-27	Presentation/PauseController.cs	1014	18	8	146016
-28	Presentation/MinimapIcon.cs	1061	11	12	140052
-29	Presentation/MainMenuController.cs	815	15	11	134475
-30	Vehicles/TurretWeapon.cs	617	11	18	122166
-31	Moba/SimMoba.cs	770	11	12	101640
-32	Operacion/HelicopteroEnemigo.cs	689	12	12	99216
-33	Dominio/DominioHud.cs	660	17	8	89760
-34	Mision/Helicoptero.cs	659	11	11	79739
-35	Presentation/OrderMarkerFx.cs	779	11	7	59983
-36	Operacion/CinematicaDeRapel.cs	709	14	6	59556
-37	Estandarte/BanderaDirector.cs	664	14	6	55776
-38	Dominio/TiendaDeUnidades.cs	665	13	6	51870
-39	Core/WaypointGraph.cs	722	12	5	43320
-40	UI/AimUI.cs	776	14	3	32592
-41	Moba/VistaMoba.cs	636	11	4	27984
-42	Efectos/CintaDeSuelo.cs	625	11	3	20625
-43	Presentation/SfxSinteticoDeCampo.cs	916	11	1	10076
-44	Presentation/LoadingScreenController.cs	624	16	1	9984
-45	Demo/AutoDemoRunner.cs	670	12	0	8040
-46	Niveles/Nivel4_RefineriaEnLlamas.cs	721	11	1	7931
-47	Presentation/AjustesDeNivelR19.cs	645	11	1	7095
-48	Tropa/Tipos/Conductas/Conducta_Especiales.cs	658	2	5	6580
-49	Tropa/Tipos/Conductas/Conducta_Ingenieros.cs	842	3	0	2526
-50	Tropa/Tipos/Conductas/Conducta_Mando.cs	726	3	0	2178
+puesto	tipo	lineas	archivos	commits	dependientes	puntaje	archivo_mayor
+1	SP.Player.PlayerInputDriver	6461	9	17	116	12741092	Player/PlayerInputDriver.cs
+2	SP.Operacion.OperacionDirector	8672	22	12	40	4162560	Operacion/OperacionDirector.Mando.cs
+3	SP.Vehicles.Vehicle	1134	1	14	144	2286144	Vehicles/Vehicle.cs
+4	SP.Ai.AiBrain	4117	14	15	29	1790895	Ai/AiBrain.cs
+5	SP.Presentation.AudioDirector	895	1	16	123	1761360	Presentation/AudioDirector.cs
+6	SP.Zombis.SupervivienteZombi	884	4	18	66	1050192	Vida/Zombis/Controlador/Ataques_Sabotaje.cs
+7	SP.Combat.Projectile	1339	1	12	49	787332	Combat/Projectile.cs
+8	SP.Red.CoopDeCampana	1789	5	15	19	509865	Red/Campana/CoopDeCampana.Anfitrion.cs
+9	SP.CameraSystem.CameraRig	1117	1	11	36	442332	Camera/CameraRig.cs
+10	SP.Presentation.GenericSfx	763	1	14	35	373870	Presentation/GenericSfx.cs
+11	SP.Player.OrderService	815	1	11	38	340670	Player/OrderService.cs
+12	SP.Core.SesionLog	953	1	11	32	335456	Core/SesionLog.cs
+13	SP.Presentation.ImpactFx	791	1	11	38	330638	Presentation/ImpactFx.cs
+14	SP.Tutorial.TutorialManager	2291	2	14	10	320740	Tutorial/TutorialManager.cs
+15	SP.Mision.MisionDirector	1082	1	14	21	318108	Mision/MisionDirector.cs
+16	SP.Rts.RtsDirector	1358	4	17	13	300118	Rts/RtsDirector.cs
+17	SP.Combat.WeaponHolder	1063	1	12	23	293388	Combat/WeaponHolder.cs
+18	SP.Zombis.NivelZombi	971	3	17	16	264112	Zombis/NivelZombi.cs
+19	SP.Dominio.DominioDirector	656	1	16	20	209920	Dominio/DominioDirector.cs
+20	SP.Secuencias.Secuencia	939	1	20	11	206580	Secuencias/Secuencia.cs
+21	SP.Moba.SimMoba	1330	4	11	12	175560	Moba/SimMoba.cs
+22	SP.Bestiario.InfectadoDeBestiario	703	1	14	16	157472	Bestiario/InfectadoDeBestiario.cs
+23	SP.UI.MenuDeOrdenes	1006	1	12	13	156936	UI/MenuDeOrdenes.cs
+24	SP.Vida.Gente.CuerpoCivil	652	2	11	21	150612	Vida/Civiles/Vista/CuerpoCivil.cs
+25	SP.Presentation.PauseController	1014	1	18	8	146016	Presentation/PauseController.cs
+26	SP.Presentation.SfxSintetico	1724	11	12	7	144816	Presentation/SfxSintetico.cs
+27	SP.Presentation.MinimapIcon	1061	1	11	12	140052	Presentation/MinimapIcon.cs
+28	SP.Presentation.MainMenuController	815	1	15	11	134475	Presentation/MainMenuController.cs
+29	SP.Moba.JuegoMoba	675	2	16	12	129600	Moba/JuegoMoba.cs
+30	SP.Vehicles.TurretWeapon	617	1	11	18	122166	Vehicles/TurretWeapon.cs
+31	SP.Zombis.Olas.ArenaDeOlas	642	2	15	12	115560	Zombis/Olas/ArenaDeOlas.cs
+32	SP.Operacion.HelicopteroEnemigo	689	1	12	12	99216	Operacion/HelicopteroEnemigo.cs
+33	SP.Dominio.DominioHud	758	2	18	7	95508	Dominio/DominioHud.cs
+34	SP.Mision.Helicoptero	659	1	11	11	79739	Mision/Helicoptero.cs
+35	SP.Presentation.OrderMarkerFx	779	1	11	7	59983	Presentation/OrderMarkerFx.cs
+36	SP.Operacion.CinematicaDeRapel	709	1	14	6	59556	Operacion/CinematicaDeRapel.cs
+37	SP.Estandarte.BanderaDirector	664	1	14	6	55776	Estandarte/BanderaDirector.cs
+38	SP.Zombis.VestuarioZombi	920	2	12	5	55200	Zombis/Atrezzo/VestuarioZombi.cs
+39	SP.UI.PanelAjustesExtra	700	6	15	5	52500	UI/PanelAjustesExtra.cs
+40	SP.Dominio.TiendaDeUnidades	665	1	13	6	51870	Dominio/TiendaDeUnidades.cs
+41	SP.Core.WaypointGraph	722	1	12	4	34656	Core/WaypointGraph.cs
+42	SP.Bestiario.CuerpoDeBestiario	769	2	11	4	33836	Bestiario/Siluetas.cs
+43	SP.Secuencias.MisionLancha	1027	4	16	2	32864	Secuencias/MisionLancha.cs
+44	SP.UI.AimUI	776	1	14	3	32592	UI/AimUI.cs
+45	SP.Secuencias.MisionArtillero	968	4	16	2	30976	Secuencias/MisionArtillero.cs
+46	SP.Moba.VistaMoba	636	1	11	4	27984	Moba/VistaMoba.cs
+47	SP.Core.CapturasDeBuild	1932	8	12	0	23184	Core/CapturasDeBuild.Combate.cs
+48	SP.Efectos.CintaDeSuelo	625	1	11	3	20625	Efectos/CintaDeSuelo.cs
+49	SP.Rts.RtsAuto	651	2	12	2	15624	Rts/RtsAuto.cs
+50	SP.Tutorial.TutorialAutoPlayer	975	3	12	1	11700	Tutorial/TutorialAutoPlayer.cs
+51	SP.Presentation.SfxSinteticoDeCampo	916	1	11	1	10076	Presentation/SfxSinteticoDeCampo.cs
+52	SP.Red.PruebaDeCampanaEnRed	836	3	12	0	10032	Red/Campana/PruebaDeCampanaEnRed.cs
+53	SP.Presentation.LoadingScreenController	624	1	16	1	9984	Presentation/LoadingScreenController.cs
+54	SP.Presentation.AutoDemoRunner	670	1	12	0	8040	Demo/AutoDemoRunner.cs
+55	SP.Niveles.Nivel4_RefineriaEnLlamas	721	1	11	1	7931	Niveles/Nivel4_RefineriaEnLlamas.cs
+56	SP.Presentation.AjustesDeNivelR19	645	1	11	1	7095	Presentation/AjustesDeNivelR19.cs
+57	SP.Tropa.Tipos.Obraje	842	1	3	0	2526	Tropa/Tipos/Conductas/Conducta_Ingenieros.cs
+58	SP.Tropa.Tipos.MandoUtil	726	1	3	0	2178	Tropa/Tipos/Conductas/Conducta_Mando.cs
+59	SP.Tropa.Tipos.AyudaEspeciales	658	1	2	0	1316	Tropa/Tipos/Conductas/Conducta_Especiales.cs

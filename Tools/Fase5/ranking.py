@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Ranking de los archivos de juego de mas de 600 lineas: lineas x commits que lo tocaron x archivos que dependen de sus tipos.
+"""Ranking de los TIPOS de juego de mas de 600 lineas (suma de sus partials): lineas x commits x archivos que lo nombran.
+Dependientes: archivos distintos que usan su nombre como palabra completa, sin comentarios ni cadenas.
 Uso: ranking.py [--salida DIR]. Los commits se cuentan hasta refactor-base para que el orden no cambie con la fase."""
-import argparse, collections, os, re, subprocess
+import argparse, os, re, subprocess
 import metricas as m
+import tipos
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--salida", default="Docs/FASE_5")
@@ -10,24 +12,28 @@ a = ap.parse_args()
 fs = [f for f in m.archivos(".") if m.es_juego(f)]
 cod = {f: m.limpiar(m.leer(".", f)) for f in fs}
 lineas = {f: m.leer(".", f).count("\n") for f in fs}
-log = subprocess.check_output(["git", "log", "--format=", "--name-only", "refactor-base", "--", m.CARPETA], text=True)
-commits = collections.Counter(log.split("\n"))
-# Solo tipos de primer nivel: los anidados (Paso, Estado...) tienen nombres comunes e inflan los dependientes.
-NIVEL1 = re.compile(r"^(?: {4})?(?! )[a-z ]*?\b(?:class|struct|interface|enum)\s+([A-Z]\w{2,})", re.M)
-declara = {f: set(NIVEL1.findall(cod[f])) for f in fs}
-palabras = {f: set(re.findall(r"\b[A-Z]\w+\b", c)) for f, c in cod.items()}
+log = subprocess.check_output(["git", "log", "--format=@%H", "--name-only", "refactor-base", "--", m.CARPETA], text=True)
+commits = {}
+for trozo in log.split("@")[1:]:
+    h, *rutas = trozo.split("\n")
+    for r in rutas:
+        commits.setdefault(r, set()).add(h)
+palabras = {f: set(re.findall(r"\b\w+\b", c)) for f, c in cod.items()}
 filas = []
-for f in fs:
-    if lineas[f] <= 600:
+for t, propios in tipos.agrupar(cod)[0].items():
+    n = sum(lineas[f] for f in propios)
+    if n <= 600:
         continue
-    propios = declara[f]
-    dep = sum(1 for g in fs if g != f and not (declara[g] & propios) and palabras[g] & propios)
-    filas.append((lineas[f] * max(commits[f], 1) * max(dep, 1), f, lineas[f], commits[f], dep))
+    nombre = t.split(".")[-1]
+    dep = sum(1 for g in fs if g not in propios and nombre in palabras[g])
+    c = len(set().union(*(commits.get(f, set()) for f in propios)))
+    filas.append((n * max(c, 1) * max(dep, 1), t, n, len(propios), c, dep, max(propios, key=lineas.get)))
 filas.sort(reverse=True)
 with open(os.path.join(a.salida, "ranking.tsv"), "w") as h:
-    h.write("puesto\tarchivo\tlineas\tcommits\tdependientes\tpuntaje\n")
-    for i, (p, f, l, c, d) in enumerate(filas, 1):
-        h.write("%d\t%s\t%d\t%d\t%d\t%d\n" % (i, f[len(m.CARPETA):], l, c, d, p))
-print(len(filas), "archivos")
-for p, f, l, c, d in filas[:20]:
-    print(f[len(m.CARPETA):], l, c, d)
+    h.write("puesto\ttipo\tlineas\tarchivos\tcommits\tdependientes\tpuntaje\tarchivo_mayor\n")
+    for i, (p, t, n, k, c, d, f) in enumerate(filas, 1):
+        h.write("%d\t%s\t%d\t%d\t%d\t%d\t%d\t%s\n" % (i, t, n, k, c, d, p, f[len(m.CARPETA):]))
+print(len(filas), "tipos")
+for i, (p, t, n, k, c, d, f) in enumerate(filas[:15], 1):
+    print(i, t, n, k, c, d)
+print([(i, t) for i, (p, t, *_) in enumerate(filas, 1) if t.endswith(("TutorialManager", "GenericSfx", "AudioDirector"))])
