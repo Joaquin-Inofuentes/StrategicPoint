@@ -398,7 +398,7 @@
   "SP.UI.WeaponStatusView": 445,
   "SP.Vehicles.TurretAI": 330,
   "SP.Vehicles.TurretWeapon": 617,
-  "SP.Vehicles.Vehicle": 1134,
+  "SP.Vehicles.Vehicle": 312,
   "SP.Vehicles.VehicleBrain": 337,
   "SP.Vfx.VfxNucleo": 421,
   "SP.Vfx.VfxRecetas": 413,
@@ -626,10 +626,12 @@
    "Assets/_Project/Scripts/Vehicles/TorretaFija.cs": 1,
    "Assets/_Project/Scripts/Vehicles/TurretAI.cs": 1,
    "Assets/_Project/Scripts/Vehicles/TurretWeapon.cs": 11,
-   "Assets/_Project/Scripts/Vehicles/Vehicle.cs": 22,
+   "Assets/_Project/Scripts/Vehicles/Vehicle.cs": 1,
    "Assets/_Project/Scripts/Vehicles/VehicleAudioFeedback.cs": 4,
    "Assets/_Project/Scripts/Vehicles/VehicleBrain.cs": 3,
-   "Assets/_Project/Scripts/Vehicles/VehicleMotor.cs": 2
+   "Assets/_Project/Scripts/Vehicles/VehicleDestruccion.cs": 8,
+   "Assets/_Project/Scripts/Vehicles/VehicleMotor.cs": 2,
+   "Assets/_Project/Scripts/Vehicles/VehiclePintura.cs": 13
   },
   "directas_analytics": {},
   "directas_audio": {},
@@ -709,8 +711,9 @@
    "Assets/_Project/Scripts/UI/Lobby/ServicioDeLobby.cs": 9,
    "Assets/_Project/Scripts/UI/Lobby/TextosDeLobby.cs": 16,
    "Assets/_Project/Scripts/UI/RadialIconFactory.cs": 9,
-   "Assets/_Project/Scripts/Vehicles/Vehicle.cs": 6,
+   "Assets/_Project/Scripts/Vehicles/VehicleAsientos.cs": 5,
    "Assets/_Project/Scripts/Vehicles/VehicleBrain.cs": 1,
+   "Assets/_Project/Scripts/Vehicles/VehicleDano.cs": 1,
    "Assets/_Project/Scripts/Vida/Animales/Controlador/FaunaDeNivel.cs": 1,
    "Assets/_Project/Scripts/Vida/Civiles/Controlador/GenteDeNivel.cs": 1,
    "Assets/_Project/Scripts/Vida/Zombis/Controlador/EstadosDeVictima.cs": 1,
@@ -804,7 +807,7 @@
    "Assets/_Project/Scripts/Tropa/Tipos/Conductas/Conducta_Ingenieros.cs": 3,
    "Assets/_Project/Scripts/Tropa/Tipos/Conductas/Conducta_Mando.cs": 1,
    "Assets/_Project/Scripts/Vehicles/TurretWeapon.cs": 2,
-   "Assets/_Project/Scripts/Vehicles/Vehicle.cs": 2,
+   "Assets/_Project/Scripts/Vehicles/VehicleDestruccion.cs": 2,
    "Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Acido.cs": 3,
    "Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Agarre.cs": 5,
    "Assets/_Project/Scripts/Vida/Zombis/Controlador/Ataques_Emboscada.cs": 5,
@@ -932,6 +935,6 @@
   "singletons": 85,
   "tipo_maximo": 8672,
   "tipos_mas_de_300": 220,
-  "tipos_mas_de_600": 56
+  "tipos_mas_de_600": 55
  }
 }
