@@ -2102,7 +2102,7 @@ namespace SP.Player
         // -----------------------------------------------------------
         // Coberturas: [Shift] muestra el holograma, [T] manda a cubrirse
         // -----------------------------------------------------------
-        const float RadioCoberturaPiso = 1.6f;
+        internal const float RadioCoberturaPiso = 1.6f;
         bool agachadoAntes;
         float ultimoTCoberturaTiempo = -999f;
         Soldier ultimoAliadoCobertura;

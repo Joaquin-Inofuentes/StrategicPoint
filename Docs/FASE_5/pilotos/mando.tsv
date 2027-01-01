@@ -63,3 +63,47 @@ PuntoBajoLaMira	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	692
 vehiclePrevSpeed	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	724	730	Assets/_Project/Scripts/Player/MandoVehiculoCamara.cs
 SpeedFx	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	732	746	Assets/_Project/Scripts/Player/MandoVehiculoCamara.cs
 CameraFeel	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	748	778	Assets/_Project/Scripts/Player/MandoVehiculoCamara.cs
+# Rebanada C: vista tactica (MandoRts*). Mismo commit base.
+campoAro	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	525	525	Assets/_Project/Scripts/Player/MandoRtsContexto.cs	+internal 
+camposGrupo	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	652	653	Assets/_Project/Scripts/Player/MandoRtsContexto.cs	+internal 
+seleccionarTodos	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	45	53	Assets/_Project/Scripts/Player/MandoRtsSeleccion.cs
+arrastre	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	758	853	Assets/_Project/Scripts/Player/MandoRtsSeleccion.cs	void UpdateDragSelection=>internal void UpdateDragSelection
+campoClic	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	857	857	Assets/_Project/Scripts/Player/MandoRtsSeleccion.cs
+clicAliado	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	858	865	Assets/_Project/Scripts/Player/MandoRtsSeleccion.cs	public bool=>internal bool
+rombo	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	869	888	Assets/_Project/Scripts/Player/MandoRtsSeleccion.cs	public Soldier=>internal Soldier
+canvas	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	890	918	Assets/_Project/Scripts/Player/MandoRtsSeleccion.cs
+cuadroVisual	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	920	930	Assets/_Project/Scripts/Player/MandoRtsSeleccion.cs
+enRect	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	932	960	Assets/_Project/Scripts/Player/MandoRtsSeleccion.cs
+colorAro	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	528	528	Assets/_Project/Scripts/Player/MandoRtsVistas.cs
+resaltado	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	529	549	Assets/_Project/Scripts/Player/MandoRtsVistas.cs	Soldier ActualizarResaltadoDePosesion=>internal Soldier ActualizarResaltadoDePosesion
+camposAnillo	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	551	557	Assets/_Project/Scripts/Player/MandoRtsVistas.cs
+anillo	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	746	756	Assets/_Project/Scripts/Player/MandoRtsVistas.cs	void Update=>internal void Update
+campoFantasmas	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	559	564	Assets/_Project/Scripts/Player/MandoRtsVistas.cs
+preview	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	566	637	Assets/_Project/Scripts/Player/MandoRtsVistas.cs	void UpdateFormationPreview=>internal void UpdateFormationPreview
+paneo	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	55	67	Assets/_Project/Scripts/Player/MandoRtsCamara.cs
+altura	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	76	82	Assets/_Project/Scripts/Player/MandoRtsCamara.cs
+focalizar	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	84	105	Assets/_Project/Scripts/Player/MandoRtsCamara.cs
+orbita	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	107	138	Assets/_Project/Scripts/Player/MandoRtsCamara.cs
+recentrar	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	496	521	Assets/_Project/Scripts/Player/MandoRtsCamara.cs
+marcar	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	195	210	Assets/_Project/Scripts/Player/MandoRtsOrdenes.cs
+preparar	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	214	246	Assets/_Project/Scripts/Player/MandoRtsOrdenes.cs
+cadena1	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	248	272	Assets/_Project/Scripts/Player/MandoRtsOrdenes.cs
+torreta	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	273	291	Assets/_Project/Scripts/Player/MandoRtsOrdenes.cs
+cadena2	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	292	292	Assets/_Project/Scripts/Player/MandoRtsOrdenes.cs
+piso	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	293	317	Assets/_Project/Scripts/Player/MandoRtsOrdenes.cs
+cadena3	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	318	339	Assets/_Project/Scripts/Player/MandoRtsOrdenes.cs
+montarPoseer	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	342	380	Assets/_Project/Scripts/Player/MandoRtsAtajos.cs
+minimapa	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	386	429	Assets/_Project/Scripts/Player/MandoRtsAtajos.cs	return;=>return true;
+escuadra	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	431	464	Assets/_Project/Scripts/Player/MandoRtsAtajos.cs
+cancelar	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	466	491	Assets/_Project/Scripts/Player/MandoRtsAtajos.cs
+campoGrupos	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	648	651	Assets/_Project/Scripts/Player/MandoRtsGrupos.cs
+tarjetas	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	656	675	Assets/_Project/Scripts/Player/MandoRtsGrupos.cs
+grupos	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	677	744	Assets/_Project/Scripts/Player/MandoRtsGrupos.cs	void UpdateControlGroups=>internal void UpdateControlGroups
+grupoHeld	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	43	43	Assets/_Project/Scripts/Player/MandoRtsCuadro.cs
+posesion	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	69	74	Assets/_Project/Scripts/Player/MandoRtsCuadro.cs
+cartel	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	140	145	Assets/_Project/Scripts/Player/MandoRtsCuadro.cs
+rayo	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	147	147	Assets/_Project/Scripts/Player/MandoRtsCuadro.cs
+apuntar	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	149	175	Assets/_Project/Scripts/Player/MandoRtsCuadro.cs
+clicDerecho	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	177	187	Assets/_Project/Scripts/Player/MandoRtsCuadro.cs
+pidioOrden	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	189	193	Assets/_Project/Scripts/Player/MandoRtsCuadro.cs
+gruposYPreview	Assets/_Project/Scripts/Player/PlayerInputDriver.Rts.cs	493	494	Assets/_Project/Scripts/Player/MandoRtsCuadro.cs
