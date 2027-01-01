@@ -151,7 +151,7 @@ namespace SP.Historia
             UiDeHistoria.Anclar(radio.rectTransform, x1 - 0.14f, 0.74f, x1, 0.93f);
             UiDeHistoria.Anclar(cuerpo.rectTransform, x0, 0.19f, x1, 0.70f);
             UiDeHistoria.Anclar(contador.rectTransform, x0, 0.03f, x1, 0.17f);
-            contador.text = $"{i + 1}/{lineas.Length}   ·   [ESPACIO] o clic: seguir";
+            contador.text = $"{i + 1}/{lineas.Length}   ·   {(SP.Player.PerfilesEnPantalla.EsTactil ? "Tocá para seguir" : "[ESPACIO] o clic: seguir")}";
             if (audioDeEscena != null)
             {
                 audioDeEscena.Stop();
