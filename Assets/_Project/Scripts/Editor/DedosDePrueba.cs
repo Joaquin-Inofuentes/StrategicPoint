@@ -124,6 +124,7 @@ namespace SP.EditorTools
             yield return Cuadros(3);
             if (antesDeDisparar != null) yield return antesDeDisparar();   // con el lienzo ya a 1600x720 (los gestos se hacen ahora)
             Canvas.ForceUpdateCanvases();
+            foreach (var falla in Encimados.Revisar()) System.IO.File.AppendAllText(salida + "/encimados.txt", nombre + ": " + falla + "\n");
             fondo.texture = mundo;
             if (principal != null) principal.Render();
             cam.Render();

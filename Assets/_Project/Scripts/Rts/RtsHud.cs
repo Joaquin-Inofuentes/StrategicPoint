@@ -87,7 +87,7 @@ namespace SP.Rts
             recuadro = Nodo(go.transform, "Recuadro", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
             recuadro.pivot = Vector2.zero;
             var ri = recuadro.gameObject.AddComponent<Image>(); ri.color = new Color(0.4f, 1f, 0.4f, 0.18f); ri.raycastTarget = false;
-            recuadro.gameObject.AddComponent<Outline>().effectColor = new Color(0.4f, 1f, 0.4f, 0.9f);
+            BordeDeRecuadro.Poner(recuadro, new Color(0.4f, 1f, 0.4f, 0.9f), 3f);
             recuadro.gameObject.SetActive(false);
 
             var arbol = Panel(go.transform, "Arbol", new Vector2(0.5f, 0.5f), new Vector2(0f, 30f), new Vector2(760f, 460f), 0.97f);

@@ -40,7 +40,7 @@ namespace SP.Moba
             voz.playOnAwake = false; voz.spatialBlend = 0f;
             if (EventSystem.current == null) new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
-            SP.Presentation.Pausa.Registrar(this); SP.Player.PerfilTactil.Usar(this, "moba");
+            SP.Presentation.Pausa.Registrar(this);
             Elegido = Mathf.Clamp(PlayerPrefs.GetInt("sp_moba_heroe", 0), 0, DatosMoba.Heroes.Length - 1);
             DificultadElegida = (Dificultad)Mathf.Clamp(PlayerPrefs.GetInt("sp_moba_dificultad", 1), 0, 2);
             // [fase 3] Desde el menu se entra directo: el heroe y la dificultad ya se eligieron en la pantalla de mapas. La seleccion sigue
@@ -62,7 +62,7 @@ namespace SP.Moba
 
         public void MostrarSeleccion()
         {
-            Camara.transform.SetPositionAndRotation(new Vector3(75f, 60f, 20f), Quaternion.Euler(50f, 0f, 0f));
+            SP.Player.PerfilTactil.Dejar(); Camara.transform.SetPositionAndRotation(new Vector3(75f, 60f, 20f), Quaternion.Euler(50f, 0f, 0f));
             Hud.Seleccion(Elegido, DificultadElegida, i => { Elegido = i; MostrarSeleccion(); }, d => { DificultadElegida = d; MostrarSeleccion(); },
                 () => { PlayerPrefs.SetInt("sp_moba_heroe", Elegido); PlayerPrefs.SetInt("sp_moba_dificultad", (int)DificultadElegida); Jugar(); }, AlMenu);
         }
@@ -91,7 +91,7 @@ namespace SP.Moba
         }
 
         public void Empezar(int semilla)
-        {
+        { SP.Player.PerfilTactil.Usar(this, "moba");
             var (a, c) = Equipos(semilla, Elegido);
             Montar(new SimMoba(semilla, a, c, Dificultad.Normal, DificultadElegida), !SP.Ai.Goap.InterruptorGoap.Activo, 0);   // mismo -goapoff y misma opcion que los demas modos
             GameLog.Line($"[Moba] partida {semilla}: {Yo.Nombre}, dificultad {DificultadElegida}");

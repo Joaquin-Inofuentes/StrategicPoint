@@ -231,7 +231,7 @@ namespace SP.UI
             }
             gameObject.SetActive(true);
             bool minimo = CapasDeHud.EnModoTanque;   // modo tanque: solo vida del tanque + municion (los 3 soldados los muestra el Roster)
-            if (crewPanelRoot != null && crewPanelRoot.activeSelf == minimo) crewPanelRoot.SetActive(!minimo);
+            if (crewPanelRoot != null && crewPanelRoot.activeSelf == (minimo || SP.Player.PerfilesEnPantalla.EsTactil)) crewPanelRoot.SetActive(!crewPanelRoot.activeSelf);   // con el dedo taparia el stick; los asientos son botones
             if (minimo)
             {
                 if (seatBadgeRoot != null && seatBadgeRoot.activeSelf) seatBadgeRoot.SetActive(false);

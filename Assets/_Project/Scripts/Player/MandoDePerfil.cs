@@ -46,6 +46,8 @@ namespace SP.Player
                 if (l == LugarTactil.Fila)
                 {
                     if (!porIzquierda && x - r < d.Objetivo.xMax) { x = d.Centro[(int)BotonTactil.Pausa].x; y -= paso; }
+                    // Por la izquierda entran tres antes del marcador; los demas bajan un renglon.
+                    if (porIzquierda && y > d.Segura.yMax - m - r - 1f && x > d.Segura.xMin + m + r - 2.5f * paso) { x = d.Segura.xMin + m + r - 2f * paso; y -= d.Diametro; }
                     Centro[i] = new Vector2(x, y); Radio[i] = r; x -= paso;
                 }
                 else if (l == LugarTactil.Seleccionar)

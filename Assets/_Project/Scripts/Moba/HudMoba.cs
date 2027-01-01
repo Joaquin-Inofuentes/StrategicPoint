@@ -137,7 +137,7 @@ namespace SP.Moba
             Texto(panel.transform, "\"" + e.Frase + "\"", 18, UiKit.Dorado, Centro, new Vector2(0f, 58f), new Vector2(880f, 24f));
             string[] teclas = { "1", "2", "3", "4" };
             for (int i = 0; i < 4; i++)
-                Texto(panel.transform, $"[{teclas[i]}] {e.Habilidades[i].Nombre}  -  {e.Habilidades[i].Descripcion}", 18, Color.white, Centro, new Vector2(0f, 28f - i * 27f), new Vector2(860f, 25f), TextAnchor.MiddleLeft);
+                Texto(panel.transform, $"{(SP.Player.PerfilesEnPantalla.EsTactil ? teclas[i] + " ·" : "[" + teclas[i] + "]")} {e.Habilidades[i].Nombre}  -  {e.Habilidades[i].Descripcion}", 18, Color.white, Centro, new Vector2(0f, 28f - i * 27f), new Vector2(860f, 25f), TextAnchor.MiddleLeft);
             Texto(t, "DIFICULTAD DEL ENEMIGO", 18, UiKit.TextoSuave, Centro, new Vector2(0f, -164f), new Vector2(400f, 24f));
             string[] nombres = { "FACIL", "NORMAL", "DIFICIL" };
             for (int i = 0; i < 3; i++)
@@ -147,7 +147,7 @@ namespace SP.Moba
             }
             var jugarB = Boton(t, "JUGAR", 28, UiKit.Primario, Centro, new Vector2(0f, -258f), new Vector2(300f, 54f), jugar);
             Boton(t, "VOLVER", 20, UiKit.Peligro, Centro, new Vector2(-380f, -258f), new Vector2(170f, 42f), volver);
-            Texto(t, "Clic derecho: moverte / atacar  ·  1-4: habilidades  ·  TAB: relevo  ·  B: volver a base  ·  P: tienda  ·  A: avanzar atacando", 16, UiKit.TextoSuave, Abajo, new Vector2(0f, 22f), new Vector2(1100f, 22f));
+            Texto(t, SP.Tutorial.TextosTactiles.De("Clic derecho: moverte / atacar  ·  1-4: habilidades  ·  TAB: relevo  ·  B: volver a base  ·  P: tienda  ·  A: avanzar atacando"), 16, UiKit.TextoSuave, Abajo, new Vector2(0f, 22f), new Vector2(1100f, 22f));
             UiKit.Elegir(jugarB);
         }
 

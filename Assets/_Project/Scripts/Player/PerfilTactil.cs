@@ -71,8 +71,8 @@ namespace SP.Player
                         Botones = new[]
                         {
                             M("FUEGO", LugarTactil.Disparar, MouseButton.Left), M("MIRA", LugarTactil.Apuntar, MouseButton.Right),
-                            A("MUNICIÓN", LugarTactil.Recargar, KeyBindings.Recargar), A("FRENO", LugarTactil.Saltar, KeyBindings.Frenar),
-                            T("MANEJAR", F, Key.Digit1), T("CAÑÓN", F, Key.Digit2), T("METRALLA", F, Key.Digit3), T("PASAJERO", F, Key.Digit4),
+                            A("MUNICIÓN", LugarTactil.Recargar, KeyBindings.Recargar), A("FRENO", LugarTactil.Granada, KeyBindings.Frenar),
+                            T("MANEJAR", LugarTactil.Cuchillo, Key.Digit1), T("CAÑÓN", LugarTactil.CambiarSoldado, Key.Digit2), T("METRALLA", LugarTactil.Agachar, Key.Digit3), T("PASAJERO", F, Key.Digit4),
                             A("VISTA", F, KeyBindings.AlternarVista), BotonDePerfil.R(F),
                         }
                     },
@@ -102,7 +102,7 @@ namespace SP.Player
                     Arma("secuencia", T("SALTAR", LugarTactil.Saltar, Key.Space)),
                     new PerfilTactil
                     {
-                        Id = "moba", Gestos = true,
+                        Id = "moba", Gestos = true, BajarFila = 0.6f,
                         Botones = new[]
                         {
                             T("PAUSA", LugarTactil.Pausa, Key.Escape), T("1", LugarTactil.Cuchillo, Key.Digit1), T("2", LugarTactil.Granada, Key.Digit2),
@@ -111,7 +111,7 @@ namespace SP.Player
                         }
                     },
                     // Sal Negra y olas con escuadra: encima de los controles de a pie.
-                    new PerfilTactil { Id = "linterna", Botones = new[] { T("EMPUJAR", F, Key.V), T("LINTERNA", F, Key.N), BotonDePerfil.R(F) } },
+                    new PerfilTactil { Id = "linterna", Botones = new[] { T("EMPUJAR", F, Key.V), T("LINTERNA", F, Key.N) } },
                 };
                 foreach (var p in lista) tabla[p.Id] = p;
                 return tabla;

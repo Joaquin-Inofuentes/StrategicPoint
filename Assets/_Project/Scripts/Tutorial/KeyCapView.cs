@@ -167,6 +167,7 @@ namespace SP.Tutorial
             var rt = (RectTransform)go.transform;
             rt.sizeDelta = new Vector2(v.ancho, v.alto);
 
+            if (token == "ARRASTRÁ") { v.ancho = 96; v.alto = 56; rt.sizeDelta = new Vector2(v.ancho, v.alto); v.img.texture = DibujoDeDedo.Textura(); return v; }
             if (!v.esMouse)
             {
                 var tgo = new GameObject("Etiqueta", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));

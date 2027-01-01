@@ -232,7 +232,7 @@ namespace SP.Player
             vehiculo = drv.CurrentSeat.HasValue;
             tactica = drv.Rig.Mode != ControlMode.Fps;
             if (drv.PauseRef != null && (drv.PauseRef.IsPaused || drv.PauseRef.IsControlsOverlayOpen)) return false;
-            if (drv.Outcome != null && drv.Outcome.IsShowing) return false;
+            if ((drv.Outcome != null && drv.Outcome.IsShowing) || PerfilesEnPantalla.HayVentana) return false;
             return true;
         }
 

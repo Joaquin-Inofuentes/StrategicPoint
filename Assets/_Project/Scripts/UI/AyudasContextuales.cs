@@ -202,7 +202,7 @@ namespace SP.UI
             panel.anchoredPosition = new Vector2(fijo ? 14f : -14f, -34f);
             IdActual = id; Mostradas++;
             t0 = Time.unscaledTime; acumulado = 0f; ultimoCuadro = Time.unscaledTime;
-            ArmarTeclas();
+            SP.Tutorial.TextosTactiles.UbicarAyuda(panel); ArmarTeclas();
             imgAnim.sprite = frames[0];
             panel.gameObject.SetActive(true);
             grupo.alpha = 0f;

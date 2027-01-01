@@ -23,6 +23,9 @@ namespace SP.Player
         // true mientras la capa tactil manda (en cualquier modo): los textos y voces dicen el control tactil.
         public static bool EsTactil => MandoTactilVista.Forzar || SP.Core.EscalaDeUi.Tactil;
 
+        // Con una ventana del juego abierta (la tienda) los controles se corren: se toca la ventana.
+        public static bool HayVentana => SP.Dominio.DominioHud.Activo != null && SP.Dominio.DominioHud.Activo.TiendaAbierta;
+
         // Donde esta (en pantalla) el boton de perfil con ese rotulo, si se esta mostrando.
         public static Vector2? CentroDe(string rotulo)
         {

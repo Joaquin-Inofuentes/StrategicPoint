@@ -36,6 +36,13 @@ namespace SP.EditorTools
             EditorApplication.isPlaying = true;
         }
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void ComoCelular()
+        {
+            if (!SessionState.GetBool(Clave, false)) return;
+            MandoTactilVista.Forzar = true; SP.Core.EscalaDeUi.TactilDePrueba = true;
+        }
+
         [InitializeOnLoadMethod]
         static void Enganchar()
         {
@@ -103,6 +110,8 @@ namespace SP.EditorTools
                 SP.Core.EscalaDeUi.TactilDePrueba = true;
                 Time.timeScale = 1f;
                 yield return Cuadros(150);
+                var moba = UnityEngine.Object.FindAnyObjectByType<SP.Moba.JuegoMoba>();
+                if (moba != null && moba.Sim == null) { yield return Foto(Salida, nombre + "_seleccion"); moba.Jugar(); yield return Cuadros(90); }
                 var vista = MandoTactilVista.Instancia;
                 var perfil = PerfilTactil.DelModo;
                 var botones = new List<string>();

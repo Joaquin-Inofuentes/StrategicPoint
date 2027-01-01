@@ -510,7 +510,7 @@ namespace SP.Dominio
         void ArmarOrdenes(Vector2 arriba)
         {
             var ordenes = Panel(Raiz, "Mando", new Vector2(0f, 0.5f), new Vector2(8f, 0f), new Vector2(178f, 196f));
-            UiKit.Redondear(ordenes.GetComponent<Image>());
+            UiKit.Redondear(ordenes.GetComponent<Image>()); SP.Tutorial.TextosTactiles.UbicarMando(ordenes);
             Texto(ordenes, "ORDENES", 14, arriba, new Vector2(0f, -4f), new Vector2(170f, 18f)).color = UiKit.TextoSuave;
             FondoDe(BotonConTexto(ordenes, SP.Tutorial.TextosTactiles.De("TIENDA  [Ñ]"), arriba, new Vector2(0f, -26f), new Vector2(166f, 36f), () => AbrirTienda(!TiendaAbierta))).color = UiKit.Primario;
             BotonConTexto(ordenes, SP.Tutorial.TextosTactiles.De("CONMIGO  [INSERT]"), arriba, new Vector2(0f, -68f), new Vector2(166f, 30f), () => mando?.TodosConmigo());

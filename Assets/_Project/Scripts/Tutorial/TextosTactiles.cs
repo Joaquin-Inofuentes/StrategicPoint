@@ -99,6 +99,22 @@ namespace SP.Tutorial
             "CLIC IZQUIERDO", "botón FUEGO", "clic izquierdo", "FUEGO", "CLIC DERECHO", "botón MIRA", "clic derecho", "MIRA",
         };
 
+        // La ayuda animada va arriba, entre la tarjeta del tutorial y los botones: no tapa el stick ni AGACHAR.
+        public static void UbicarAyuda(UnityEngine.RectTransform panel)
+        {
+            if (!Activo) return;
+            panel.anchorMin = panel.anchorMax = new UnityEngine.Vector2(0.5f, 1f); panel.pivot = new UnityEngine.Vector2(0f, 1f);
+            panel.anchoredPosition = new UnityEngine.Vector2(22f, -135f);
+        }
+
+        // El panel de ordenes de Captura de puestos va a la derecha del stick (a la izquierda del todo tapaba los controles).
+        public static void UbicarMando(UnityEngine.RectTransform panel)
+        {
+            if (!Activo) return;
+            panel.anchoredPosition = new UnityEngine.Vector2(188f, -20f);
+            panel.localScale = UnityEngine.Vector3.one * 0.85f;
+        }
+
         // Fichas de teclas: "Tab RMB" -> "VISTA TOCÁ".
         public static string Fichas(string fichas)
         {
@@ -117,7 +133,7 @@ namespace SP.Tutorial
         static readonly Dictionary<string, string> Layouts = new Dictionary<string, string>
         {
             { "W A S D", "STICK" }, { "W A S D E", "STICK USAR" }, { "LMB W A S D", "FUEGO STICK" }, { "Tab RMB", "VISTA TOCÁ" },
-            { "F2 A + LMB", "EJÉRCITO TOCÁ" }, { "D + LMB", "CUARTEL TOCÁ" }, { "LMB + Q", "TOCÁ" }, { "A + LMB", "TOCÁ" }, { "LMB F1", "OBRERO TOCÁ" },
+            { "F2 A + LMB", "EJÉRCITO TOCÁ" }, { "D + LMB", "CUARTEL TOCÁ" }, { "Ñ Enter", "TIENDA" }, { "LMB + Q", "TOCÁ" }, { "A + LMB", "TOCÁ" }, { "LMB F1", "OBRERO TOCÁ" },
         };
         static readonly Dictionary<string, string> Ficha = new Dictionary<string, string>
         {
@@ -178,6 +194,12 @@ namespace SP.Tutorial
             { "GRUPOS: TECLADO NUM. 1-4", "GRUPOS G1 A G4" },
             { "FLECHAS: ELEGIR Y ENVIAR", "TOCÁ LA BANDERA, LA SECCION Y LA UNIDAD. X: CERRAR" },
             { " PUNTOS  ·  [Ñ] COMPRAR", " PUNTOS  ·  TIENDA: COMPRAR  ·  TOCÁ UNA BANDERA: VAN" },
+
+            { "[Q] MANTENER → DEMOLER", "MANTENÉ ÓRDENES → DEMOLER" },
+            { "Clic derecho: moverte / atacar", "Tocá: moverte / atacar  ·  1-4: habilidades  ·  RELEVO, VOLVER y TIENDA arriba  ·  ATACAR: avanzar atacando" },
+            { "COMPRÁ REFUERZOS", "COMPRÁ REFUERZOS" },
+            { "LA TECLA Ñ ABRE LA TIENDA.", "EL BOTÓN TIENDA LA ABRE. TOCÁ UNA UNIDAD PARA COMPRARLA." },
+            { "LLEGÁ A LA META DE PUNTOS. [Ñ]", "LLEGÁ A LA META DE PUNTOS. TOCÁ TIENDA PARA COMPRAR REFUERZOS." },
 
             // ---- primeros pasos de cada modo
             { "CLIC SOBRE UNO, O F1", "MANTENÉ SELECCIONAR Y TOCÁ UNO, O TOCÁ OBRERO." },

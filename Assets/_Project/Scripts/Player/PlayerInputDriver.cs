@@ -3265,7 +3265,7 @@ namespace SP.Player
                         float dMuro = yo != null ? Demolicion.DistanciaA(yo, m) : 999f;
                         bool yoAsalto = SP.Interaction.RolRequerido.Cumple(yo, RoleType.Assault);
                         if (destacado && yoAsalto && !SP.Operacion.UiDeInteraccion.ObjetivoCercano && dMuro <= Demolicion.AlcanceMaximo * 2f) pista = "MANTENÉ [E] QUIETO PARA DEMOLER";
-                        else if (destacado && !yoAsalto && dMuro <= 40f) pista = "[Q] MANTENER → DEMOLER";
+                        else if (destacado && !yoAsalto && dMuro <= 40f) pista = SP.Tutorial.TextosTactiles.De("[Q] MANTENER → DEMOLER");
                     }
                     break;
                 }
