@@ -36,7 +36,6 @@ namespace SP.EditorTools
         static Soldier Yo => Mando.Brain.Current;
         static DisposicionTactil D => MandoTactilVista.Instancia.Redisponer();
         static Vector2 Boton(BotonTactil b) => D.Centro[(int)b];
-        static IEnumerator Real(float s) { float t = Time.realtimeSinceStartup + s; while (Time.realtimeSinceStartup < t) yield return null; }
 
         static IEnumerator Perfil(string rotulo, int cuadros = 4)
         {
@@ -57,8 +56,6 @@ namespace SP.EditorTools
         {
             int id = Apoyar(p); yield return Real(segundos); Levantar(id, p); yield return Cuadros(6);
         }
-
-        static Vector2 Cursor_(MenuDeOrdenes m) => (Vector2)typeof(MenuDeOrdenes).GetField("virtualPos", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(m);
 
         // El radial con el dedo: se mantiene ÓRDENES y se arrastra desde ahi hasta la categoria y despues hasta la opcion.
         static IEnumerator Radial(int categoria, int opcion)
@@ -114,12 +111,6 @@ namespace SP.EditorTools
         }
         static IEnumerator MirarPiso(float metros) => Mirar(Yo.transform.position + Yo.transform.forward * metros - Vector3.up * 0.7f, 10);
 
-        static Soldier[] Soldados(TeamId bando) => UnityEngine.Object.FindObjectsByType<Soldier>(FindObjectsInactive.Exclude)
-            .Where(s => s.Team == bando && s != Yo).OrderBy(s => (s.transform.position - Yo.transform.position).sqrMagnitude).ToArray();
-        static Soldier Herido() => Soldados(TeamId.Player).Where(s => s.Health.IsAlive && s.Health.Current < s.Health.MaxHealth).FirstOrDefault();
-        static Soldier Caido() => Soldados(TeamId.Player).FirstOrDefault(s => !s.Health.IsAlive);
-        static Soldier Aliado() => Soldados(TeamId.Player).FirstOrDefault(s => s.Health.IsAlive);
-        static Soldier Enemigo() => Soldados(TeamId.Enemy).FirstOrDefault(s => s.Health.IsAlive);
 
         static IEnumerator Jugar()
         {
