@@ -134,7 +134,7 @@ function protegerSalida() {
     if (document.fullscreenElement) navigator.keyboard.lock(teclas).catch(m => console.log("sin captura de teclas: " + m.name));
     else navigator.keyboard.unlock();
   };
-  document.addEventListener("fullscreenchange", capturar);
+  window.addEventListener("sp-pantalla", capturar);
   capturar();
 }
 // Si el equipo se queda sin memoria (o el juego no arranca), se explica en criollo y se ofrece reintentar.
@@ -152,6 +152,8 @@ function fallo(detalle) {
 }
 // Pantalla completa de TODA la pagina (la pide el juego o el boton). El navegador solo la da dentro de un gesto: si no hay, queda para el proximo.
 let completaPendiente = false;
+// Unity no se entera por su cuenta (cambiaria el lienzo otra vez por su lado): solo ve que cambio el tamaño. La pagina escucha "sp-pantalla".
+window.addEventListener("fullscreenchange", e => { e.stopImmediatePropagation(); window.dispatchEvent(new Event("sp-pantalla")); }, true);
 window.SP_pantallaCompleta = si => {
   const raiz = document.documentElement;
   completaPendiente = false;
@@ -195,7 +197,7 @@ createUnityInstance(canvas, {
   protegerSalida();
   // Mientras se juega (mouse capturado) no se puede tocar el boton: se esconde para no tapar nada.
   const mostrar = () => { b.style.display = document.pointerLockElement || document.fullscreenElement ? "none" : "block"; };
-  document.addEventListener("pointerlockchange", mostrar); document.addEventListener("fullscreenchange", mostrar); mostrar();
+  document.addEventListener("pointerlockchange", mostrar); window.addEventListener("sp-pantalla", mostrar); mostrar();
   canvas.focus();
 }).catch(m => { boxeo.terminar(); fallo(String(m)); });
 </script>
