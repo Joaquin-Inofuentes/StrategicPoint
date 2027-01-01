@@ -338,7 +338,7 @@ namespace SP.Operacion
 
         // Despegue: primero vertical (acelera hacia arriba sin avanzar), despues baja la nariz y acelera hacia adelante
         // trepando, como un helicoptero real (antes subia y avanzaba con una curva cubica a la vez desde el piso).
-        static Vector3 PosicionDeSalida(Vector3 origen, Vector3 rumbo, float k, float vertical, out float pitch)
+        internal static Vector3 PosicionDeSalida(Vector3 origen, Vector3 rumbo, float k, float vertical, out float pitch)
         {
             const float altura = 9f;
             if (k < vertical)
