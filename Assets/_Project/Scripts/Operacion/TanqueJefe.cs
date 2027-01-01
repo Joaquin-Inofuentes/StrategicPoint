@@ -268,8 +268,8 @@ namespace SP.Operacion
             ImpactFx.Spawn(boca, new Color(1f, 0.75f, 0.35f), 0.9f, 0.14f);
             ImpactFx.SpawnMuzzleBlast(boca, canon != null ? canon.transform.forward : transform.forward, 1.9f, new Color(1f, 0.55f, 0.2f, 1f));
             MuzzleLightPool.Flash(boca, new Color(1f, 0.75f, 0.35f));
-            AudioDirector.PlayAt(SfxKind.CannonBody, boca, 1f, 0.95f);
-            AudioDirector.PlayAt(SfxKind.CannonCrack, boca, 0.3f, 0.9f);
+            SP.Mensajeria.Suena.En(SfxKind.CannonBody, boca, 1f, 0.95f);
+            SP.Mensajeria.Suena.En(SfxKind.CannonCrack, boca, 0.3f, 0.9f);
         }
 
         void Impactar()
@@ -308,7 +308,7 @@ namespace SP.Operacion
                 MuzzleLightPool.Flash(origen, new Color(1f, 0.6f, 0.3f), 4f, 7f);
                 ImpactFx.SpawnMuzzleBlast(origen, dir, 0.9f, new Color(1f, 0.45f, 0.2f, 1f));
                 BalasDeMetralla++;
-                if ((BalasDeMetralla & 1) == 0) AudioDirector.PlayClipAt(GenericSfx.GetWeaponShot(WeaponKind.Heavy), origen, 0.7f, 0.8f, PerfilEspacial.Disparo);
+                if ((BalasDeMetralla & 1) == 0) SP.Mensajeria.Suena.ClipEn(GenericSfx.GetWeaponShot(WeaponKind.Heavy), origen, 0.7f, 0.8f, PerfilEspacial.Disparo);
             }
         }
 
@@ -347,7 +347,7 @@ namespace SP.Operacion
             mechaAdosada = SegundosDeMechaAdosada;
             CargasAdosadas++;
             ProgresoDeCarga01 = 0f;
-            AudioDirector.PlayAt(SfxKind.BombPlant, transform.position, 0.9f, 1f);
+            SP.Mensajeria.Suena.En(SfxKind.BombPlant, transform.position, 0.9f, 1f);
             AlertQueue.Push("CARGA ADOSADA AL BLINDADO · ESTALLA EN " + Mathf.CeilToInt(SegundosDeMechaAdosada) + " s", AlertPriority.Alta, 2.2f);
         }
 
@@ -356,7 +356,7 @@ namespace SP.Operacion
             mechaAdosada = -1f;
             var centro = transform.position + Vector3.up * 1.2f;
             ImpactFx.SpawnExplosion(centro, 6f, false);
-            AudioDirector.PlayAt(SfxKind.Explosion, centro, 1f, 1f, PerfilEspacial.Explosion);
+            SP.Mensajeria.Suena.En(SfxKind.Explosion, centro, 1f, 1f, PerfilEspacial.Explosion);
             // Cuenta como explosion: pasa el filtro del jefe. La escuadra no se lastima (la carga es suya).
             Vehicle.DanoDeExplosionEnCurso = true; cargaEnCurso = true;
             try { Vehiculo.TakeDamage(DanoDeCargaAdosada, quienAdosa != null ? quienAdosa.Id : -1); }
@@ -372,7 +372,7 @@ namespace SP.Operacion
             mechaAdosada = -1f;
             if (brain != null) { brain.ConfigurarPatrulla(null, false, 1f); brain.Stop(); }
             AlertQueue.Push("¡EL BLINDADO ESTA FUERA DE COMBATE!", AlertPriority.Alta, 2.5f);
-            AudioDirector.PlayAt(SfxKind.ImpactoPesado, transform.position, 1f, 1f);
+            SP.Mensajeria.Suena.En(SfxKind.ImpactoPesado, transform.position, 1f, 1f);
             SesionLog.Evento("JEFE: BLINDADO GOLIAT se rinde");
             AlRendirse?.Invoke();
         }

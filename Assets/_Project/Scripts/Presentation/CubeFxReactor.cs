@@ -151,9 +151,9 @@ namespace SP.Presentation
             // combate (te dice de donde te tiran) pero pierde contra una
             // muerte o el cañon, que son sucesos unicos.
             // Perfil de disparo (5-120 m, logaritmico): lo que suena lejos se oye lejos y lo cercano pega (bug #095).
-            AudioDirector.PlayClipAt(GenericSfx.GetWeaponShot(kind), flashPos, 0.9f, 0.6f, PerfilEspacial.Disparo);
+            SP.Mensajeria.Suena.ClipEn(GenericSfx.GetWeaponShot(kind), flashPos, 0.9f, 0.6f, PerfilEspacial.Disparo);
             // Minigun: se suma un golpe grave (el disparo de la Heavy bajado de tono) y el disparo sale a todo volumen: tiene que retumbar.
-            if (kind == SP.Combat.WeaponKind.Minigun) AudioDirector.PlayClipAt(GenericSfx.GetWeaponShot(SP.Combat.WeaponKind.Heavy), flashPos, 1f, 0.5f, PerfilEspacial.Disparo);
+            if (kind == SP.Combat.WeaponKind.Minigun) SP.Mensajeria.Suena.ClipEn(GenericSfx.GetWeaponShot(SP.Combat.WeaponKind.Heavy), flashPos, 1f, 0.5f, PerfilEspacial.Disparo);
             if (kind == SP.Combat.WeaponKind.Minigun && !propioConZoom) MinigunFx.Disparo(flashPos, muzzle != null ? muzzle.forward : transform.forward);   // chispas, casquillos, humo y empujon de camara
             // Bug #241: el francotirador tiene su propio efecto (fogonazo largo, onda de presion, estampido con ecos y golpe de camara).
             if (kind == SP.Combat.WeaponKind.Sniper)
@@ -186,7 +186,7 @@ namespace SP.Presentation
             // ganancia del canal de efectos. Prioridad un poco por encima
             // del disparo: saber que le pegaste a alguien decide si seguis
             // tirandole o pasas al siguiente.
-            if (!SP.Zombis.SonidosZombi.Dano(soldier, false)) AudioDirector.PlayAt(SfxKind.Wounded, transform.position, 0.6f, 0.65f, PerfilEspacial.Voz);
+            if (!SP.Zombis.SonidosZombi.Dano(soldier, false)) SP.Mensajeria.Suena.En(SfxKind.Wounded, transform.position, 0.6f, 0.65f, PerfilEspacial.Voz);
             StopAllCoroutines();
             StartCoroutine(FlashAndPunch());
         }
@@ -200,7 +200,7 @@ namespace SP.Presentation
             // por soldado, un disparo pasa varias veces por segundo. Si el
             // pool esta saturado, lo que tiene que sobrevivir es esto.
             // Bug #065: la muerte sonaba "al lado" y fuerte. Ahora 3D con perfil de voz (3-60 m, logaritmico) y volumen 0.5.
-            if (!SP.Zombis.SonidosZombi.Dano(soldier, true)) AudioDirector.PlayAt(SfxKind.Death, transform.position, VolumenDeMuerte, 0.8f, PerfilEspacial.Voz);
+            if (!SP.Zombis.SonidosZombi.Dano(soldier, true)) SP.Mensajeria.Suena.En(SfxKind.Death, transform.position, VolumenDeMuerte, 0.8f, PerfilEspacial.Voz);
 
             // Si la muerte llega en medio del flash de daño, StopAllCoroutines
             // corta el lerp a mitad de camino y el material queda pegado en

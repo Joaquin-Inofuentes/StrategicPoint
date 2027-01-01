@@ -139,7 +139,7 @@ namespace SP.Player
             ImpactFx.SpawnExplosion(centro, RadioDeLaCarga);
             ImpactFx.SpawnShockwaveRing(centro, RadioDeLaCarga);
             Projectile.ExplodeAt(centro, RadioDeLaCarga, DanoDeLaCarga, quien != null ? quien.Id : -1, TeamId.Player, tipo: SP.Presentation.TipoDeExplosion.Demolicion);
-            AudioDirector.PlayAt(SfxKind.CannonBody, centro, 1f, 2f);
+            SP.Mensajeria.Suena.En(SfxKind.CannonBody, centro, 1f, 2f);
             Feedback.Accion(SfxKind.CannonCrack, "¡MURO DEMOLIDO!", centro, Feedback.Ok, aviso: true, pulso: true, volumen: 0.9f);
             GameLog.Line($"{(quien != null ? quien.DisplayName : "?")} demolio {m.name}");
             m.Demoler();
@@ -168,7 +168,7 @@ namespace SP.Player
         {
             if (Time.time < proximoTic) return;
             proximoTic = Time.time + Mathf.Lerp(0.6f, 0.14f, Progreso);
-            AudioDirector.PlayAt(SfxKind.BombTick, yo.transform.position, Mathf.Lerp(0.35f, 0.9f, Progreso), 0.6f);
+            SP.Mensajeria.Suena.En(SfxKind.BombTick, yo.transform.position, Mathf.Lerp(0.35f, 0.9f, Progreso), 0.6f);
         }
         public ObstacleMarker Objetivo => objetivo;
         public bool EstaCargando => cargando;

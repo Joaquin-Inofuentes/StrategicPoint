@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections;
 using UnityEngine;
 using SP.Core;
@@ -47,13 +48,13 @@ namespace SP.Presentation
             Activa = true;
             float previa = Time.timeScale;
             SP.Core.RelojDeJuego.PedirEscala(Escala);
-            AudioDirector.PlayAt(SfxKind.KnifeHit, donde, 1f, 0.55f);   // el desgarro: el golpe de cuchillo grave y lento
-            GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.Explosion), 0.18f * AudioDirector.GainFor(SfxChannel.Sfx), 0.5f, "Desgarro");
+            Suena.En(SfxKind.KnifeHit, donde, 1f, 0.55f);   // el desgarro: el golpe de cuchillo grave y lento
+            Suena.Tono2D(GenericSfx.Get(SfxKind.Explosion), 0.18f * AudioDirector.GainFor(SfxChannel.Sfx), 0.5f, "Desgarro");
             yield return new WaitForSecondsRealtime(SegundosReales);
             Terminar();
             // Vuelve a la realidad: barrido y logro.
-            GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.CameraSwoosh), 0.8f * AudioDirector.GainFor(SfxChannel.Sfx), 1.25f, "Fiush");
-            GenericSfx.PlayOneShot2D(GenericSfx.Get(SfxKind.Logro), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1.12f, "Logro");
+            Suena.Tono2D(GenericSfx.Get(SfxKind.CameraSwoosh), 0.8f * AudioDirector.GainFor(SfxChannel.Sfx), 1.25f, "Fiush");
+            Suena.Tono2D(GenericSfx.Get(SfxKind.Logro), 0.7f * AudioDirector.GainFor(SfxChannel.Sfx), 1.12f, "Logro");
             UltimoLogro = "LOGRO · CUCHILLADA LETAL";
             SP.UI.AvisoUnico.Mostrar(UltimoLogro, 2.2f, new Color(1f, 0.85f, 0.25f), SP.UI.AvisoUnico.PrioridadAlta);
             if (previa <= 0.001f) yield break;

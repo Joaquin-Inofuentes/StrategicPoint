@@ -756,8 +756,8 @@ namespace SP.Player
             if (MinimapRef != null)
             {
                 // Gap de feedback: cambiar el tamano del minimapa solo se veia; ahora suena un clic (mas agudo al agrandar).
-                if (KeyBindings.WasPressed(KeyBindings.MinimapAgrandar)) { bool grande = MinimapRef.AlternarTamano(); SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.5f, grande ? 1.1f : 0.9f); }
-                if (KeyBindings.WasPressed(KeyBindings.MinimapCiclarTamano)) { int t = MinimapRef.CiclarTamanoFijo(); SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.5f, 0.9f + 0.1f * t); }
+                if (KeyBindings.WasPressed(KeyBindings.MinimapAgrandar)) { bool grande = MinimapRef.AlternarTamano(); SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.5f, grande ? 1.1f : 0.9f); }
+                if (KeyBindings.WasPressed(KeyBindings.MinimapCiclarTamano)) { int t = MinimapRef.CiclarTamanoFijo(); SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.5f, 0.9f + 0.1f * t); }
             }
 
             // 216: un solo consumidor de la cola de alertas. Antes cada
@@ -2524,7 +2524,7 @@ namespace SP.Player
                     || n.IndexOf("Piso", System.StringComparison.OrdinalIgnoreCase) >= 0;
                 if (!esConcreto) kind = SfxKind.FootstepGrass;
             }
-            AudioDirector.PlayAt(kind, pos, 0.55f);
+            SP.Mensajeria.Suena.En(kind, pos, 0.55f);
         }
 
         // El soldado propio y vivo que esta seleccionado SI Y SOLO SI es
@@ -2550,7 +2550,7 @@ namespace SP.Player
             // cambiar entre FPS y RTS. 2D y canal Sfx: no es un sonido
             // que ocurra en ningun punto del mundo, es feedback de UI
             // de camara.
-            AudioDirector.PlayUi2D(SfxKind.CameraSwoosh, 0.6f, 0.7f);
+            SP.Mensajeria.Suena.Ui(SfxKind.CameraSwoosh, 0.6f, 0.7f);
             // Marca que el jugador ya descubrio el cambio de modo, para
             // que el recordatorio de GameplaySceneBootstrap no vuelva a
             // aparecer nunca mas en ninguna partida futura.

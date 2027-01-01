@@ -400,7 +400,7 @@ namespace SP.Operacion
             if (blanco == null || blanco.Health == null || !blanco.Health.IsAlive) return;
             Mordidas++; bocaAbierta = 1f;
             blanco.Health.TakeDamage(dano, soldado.Id);
-            AudioDirector.PlayAt(SfxKind.Hit, blanco.transform.position + Vector3.up, 0.8f, 1f);
+            SP.Mensajeria.Suena.En(SfxKind.Hit, blanco.transform.position + Vector3.up, 0.8f, 1f);
             ImpactCubes.Spawn(blanco.transform.position + Vector3.up * 1.1f, -transform.forward, ImpactSurface.Soldier, dano);
         }
 
@@ -410,7 +410,7 @@ namespace SP.Operacion
             Ladridos++; bocaAbierta = 1f; cabezaArriba = 1f;
             PonerVoz(corto ? SfxKind.LadridoCorto : SfxKind.Ladrido, 1f);
         }
-        void PonerVoz(SfxKind k, float vol) => AudioDirector.PlayAt(k, transform.position + Vector3.up * 0.6f, vol, 1.2f);
+        void PonerVoz(SfxKind k, float vol) => SP.Mensajeria.Suena.En(k, transform.position + Vector3.up * 0.6f, vol, 1.2f);
 
         // -------------------------------------------------------------- animacion
         void Animar(float dt)
@@ -442,7 +442,7 @@ namespace SP.Operacion
                     rod = Mathf.Max(0f, Mathf.Cos(fasePaso + fase[i])) * (galope ? 55f : 38f) * (camina ? 1f : 0f) * (i >= 2 ? 1.2f : 0.8f);   // la rodilla se dobla al levantar la pata
                     if (Estado == Fase.Muerde || Estado == Fase.Alerta) { a *= 0f; rod = 0f; }
                     // paso: una pata apoya cuando el seno cruza hacia abajo
-                    if (camina && Estado != Fase.Salto) { int ciclos = Mathf.FloorToInt((fasePaso + fase[i]) / (Mathf.PI * 2f)); if (i == 0 && ciclos != pasosContados) { pasosContados = ciclos; Pasos++; AudioDirector.PlayAt(SfxKind.PasoDePerro, p, galope ? 0.7f : 0.35f, 0.4f); } }
+                    if (camina && Estado != Fase.Salto) { int ciclos = Mathf.FloorToInt((fasePaso + fase[i]) / (Mathf.PI * 2f)); if (i == 0 && ciclos != pasosContados) { pasosContados = ciclos; Pasos++; SP.Mensajeria.Suena.En(SfxKind.PasoDePerro, p, galope ? 0.7f : 0.35f, 0.4f); } }
                 }
                 if (cadera[i] != null) cadera[i].localRotation = Quaternion.Euler(a, 0f, 0f);
                 if (rodilla[i] != null) rodilla[i].localRotation = Quaternion.Euler(i >= 2 ? -rod : rod * 0.6f, 0f, 0f);

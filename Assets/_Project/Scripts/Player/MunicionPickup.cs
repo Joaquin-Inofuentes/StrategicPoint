@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using UnityEngine;
 using SP.Actors;
 using SP.Combat;
@@ -107,7 +108,7 @@ namespace SP.Player
             // generico de curacion de antes) + el mismo anillo pulsante que
             // usa el feedback de ordenes (OrderMarkerFx), sin ninguna
             // palabra en pantalla.
-            AudioDirector.PlayAt(SfxKind.AmmoPickup, transform.position, 0.5f, 0.7f);
+            Suena.En(SfxKind.AmmoPickup, transform.position, 0.5f, 0.7f);
             OrderMarkerFx.Spawn(transform.position, ColorMoneda, 0.5f);
 
             // Pedido explicito (ronda nueva): "revisa q al recojer... tenga
