@@ -28,8 +28,8 @@ namespace SP.Secuencias
                 return EnElVado && Avance - Vados[0].Desde > 10f && Avance < Vados[0].Hasta ? "vado" : null;
             }
         }
-        public override string Marcador => $"{velocidad * 3.6f:0} km/h  ·  [A/D] girar  [W/S] acelerar  [ESPACIO] saltar";
-        public override void EscribirMarcador(System.Text.StringBuilder sb) => sb.Num(Mathf.RoundToInt(velocidad * 3.6f)).Append(" km/h  ·  [A/D] girar  [W/S] acelerar  [ESPACIO] saltar");
+        public override string Marcador => $"{velocidad * 3.6f:0}" + SP.Tutorial.TextosTactiles.De(" km/h  ·  [A/D] girar  [W/S] acelerar  [ESPACIO] saltar");
+        public override void EscribirMarcador(System.Text.StringBuilder sb) => sb.Num(Mathf.RoundToInt(velocidad * 3.6f)).Append(SP.Tutorial.TextosTactiles.De(" km/h  ·  [A/D] girar  [W/S] acelerar  [ESPACIO] saltar"));
         protected override Vector2 LimiteDeElevacion => new Vector2(-30f, 20f);
         protected override float UmbralDeEsquiva => 1.4f;
 

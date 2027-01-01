@@ -28,7 +28,7 @@ namespace SP.Secuencias
         public override float Escoltado => convoy;
         public override Transform VehiculoEscoltado => camiones[camiones.Length - 1];   // el ultimo del convoy, al que le apuntan
         protected override Vector3 Boca => arma.TransformPoint(new Vector3(0f, 0f, 1.1f));
-        public override string Marcador => "Kes vuela  ·  [A/D] [W/S] pedile que esquive";
+        public override string Marcador => SP.Tutorial.TextosTactiles.De("Kes vuela  ·  [A/D] [W/S] pedile que esquive");
 
         // El tren blindado corre por la via paralela hacia el paso del convoy: hay que perseguirlo y parar la locomotora. Al rato
         // entra un helicoptero rival que se mide de igual a igual.
