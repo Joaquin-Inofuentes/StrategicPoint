@@ -33,9 +33,7 @@ namespace SP.Estandarte
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 58;
             var escala = raiz.GetComponent<CanvasScaler>();
-            escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escala.referenceResolution = new Vector2(960f, 540f);
-            escala.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            SP.Core.EscalaDeUi.Aplicar(escala, new Vector2(960f, 540f));
 
             var barra = Caja(raiz.transform, "Marcador", new Vector2(0.5f, 1f), new Vector2(0f, -4f), new Vector2(560f, 78f), UiKit.Placa);
             propio = Texto(barra, 19, new Vector2(-180f, -5f), new Vector2(190f, 46f), PaletaDeCampo.Aliado);

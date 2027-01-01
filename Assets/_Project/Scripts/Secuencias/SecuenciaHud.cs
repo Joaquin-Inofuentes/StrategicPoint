@@ -37,9 +37,7 @@ namespace SP.Secuencias
             lienzo.planeDistance = s.Camara.nearClipPlane + 0.05f;
             lienzo.sortingOrder = 100;
             var escala = GetComponent<CanvasScaler>();
-            escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escala.referenceResolution = new Vector2(1280f, 720f);
-            escala.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(escala, new Vector2(1280f, 720f));
             var r = (RectTransform)transform;
 
             dano = Panel(r, new Color(0.7f, 0f, 0f, 0f), Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);

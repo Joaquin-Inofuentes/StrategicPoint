@@ -28,9 +28,7 @@ namespace SP.UI
             c.renderMode = RenderMode.ScreenSpaceOverlay;
             c.sortingOrder = 480; // debajo del lienzo de cinematica (900), encima del HUD normal
             var scaler = raiz.GetComponent<CanvasScaler>();
-            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = new Vector2(1920f, 1080f);
-            scaler.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(scaler, new Vector2(1920f, 1080f));
 
             var panelGo = new GameObject("Caja", typeof(Image));
             panelGo.transform.SetParent(raiz.transform, false);

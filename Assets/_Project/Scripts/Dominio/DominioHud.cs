@@ -457,9 +457,7 @@ namespace SP.Dominio
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 57;
             var escala = go.GetComponent<CanvasScaler>();
-            escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escala.referenceResolution = Referencia;
-            escala.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            SP.Core.EscalaDeUi.Aplicar(escala, Referencia);
             Raiz = (RectTransform)go.transform;
             if (Application.isPlaying && EventSystem.current == null) new GameObject("EventSystem_Dominio", typeof(EventSystem), typeof(InputSystemUIInputModule));
 

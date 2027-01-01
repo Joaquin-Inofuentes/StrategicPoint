@@ -11,8 +11,7 @@ namespace SP.Historia
         {
             var go = new GameObject(nombre, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             var c = go.GetComponent<Canvas>(); c.renderMode = RenderMode.ScreenSpaceOverlay; c.sortingOrder = orden;
-            var e = go.GetComponent<CanvasScaler>(); e.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; e.referenceResolution = referencia;
-            UiKit.EscaladoSeguro(e);
+            var e = go.GetComponent<CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(e, referencia);
             return c;
         }
 

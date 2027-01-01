@@ -64,7 +64,7 @@ namespace SP.Bestiario
             var lienzo = go.GetComponent<Canvas>();
             lienzo.renderMode = RenderMode.ScreenSpaceOverlay; lienzo.sortingOrder = 5;
             var escala = go.GetComponent<CanvasScaler>();
-            escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; escala.referenceResolution = new Vector2(960f, 540f); escala.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(escala, new Vector2(960f, 540f));
             var fondo = new GameObject("Fondo", typeof(RectTransform), typeof(Image)).GetComponent<Image>();
             fondo.transform.SetParent(go.transform, false);
             fondo.color = new Color(0.02f, 0.03f, 0.05f, 0.72f); fondo.raycastTarget = false;

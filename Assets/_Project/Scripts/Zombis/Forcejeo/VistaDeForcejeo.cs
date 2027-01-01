@@ -79,9 +79,7 @@ namespace SP.Zombis
             lienzo.renderMode = RenderMode.ScreenSpaceOverlay;
             lienzo.sortingOrder = 120;   // encima de los HUD de todos los modos
             var escala = GetComponent<CanvasScaler>();
-            escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escala.referenceResolution = new Vector2(1280f, 720f);
-            escala.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(escala, new Vector2(1280f, 720f));
             var fuente = FuentesBelicas.Para(0);
 
             // Caja oscura con borde claro: se lee sobre nieve, fuego o noche.

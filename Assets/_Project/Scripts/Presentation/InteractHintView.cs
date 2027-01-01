@@ -55,9 +55,7 @@ namespace SP.Presentation
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 35;   // debajo del panel de pausa (900) y de los carteles de mision, encima del HUD de fondo
             var cs = go.GetComponent<CanvasScaler>();
-            cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            cs.referenceResolution = new Vector2(1280f, 720f);
-            SP.UI.UiKit.EscaladoSeguro(cs);
+            SP.Core.EscalaDeUi.Aplicar(cs, new Vector2(1280f, 720f));
 
             var textoGO = new GameObject("Texto", typeof(RectTransform), typeof(Text), typeof(Shadow));
             textoGO.transform.SetParent(go.transform, false);

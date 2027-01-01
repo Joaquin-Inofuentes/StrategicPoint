@@ -63,9 +63,7 @@ namespace SP.Operacion
             canvasRombo.renderMode = RenderMode.ScreenSpaceOverlay;
             canvasRombo.sortingOrder = 45;
             var cs = cgo.GetComponent<CanvasScaler>();
-            cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            cs.referenceResolution = new Vector2(1920f, 1080f);
-            cs.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(cs, new Vector2(1920f, 1080f));
 
             var r = new GameObject("Rombo", typeof(RectTransform));
             r.transform.SetParent(cgo.transform, false);

@@ -32,7 +32,7 @@ namespace SP.Niveles
             var raiz = new GameObject("CartelDeObjetivo", typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
             raiz.transform.SetParent(transform, false);
             var cv = raiz.GetComponent<Canvas>(); cv.renderMode = RenderMode.ScreenSpaceOverlay; cv.sortingOrder = 30;
-            var sc = raiz.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1280f, 720f); UiKit.EscaladoSeguro(sc);
+            var sc = raiz.GetComponent<CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1280f, 720f));
             lienzo = cv; escalador = sc;
             grupo = raiz.GetComponent<CanvasGroup>(); grupo.blocksRaycasts = false; grupo.interactable = false;
 

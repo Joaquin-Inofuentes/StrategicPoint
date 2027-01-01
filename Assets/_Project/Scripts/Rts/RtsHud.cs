@@ -46,9 +46,7 @@ namespace SP.Rts
             Lienzo = go.GetComponent<Canvas>();
             Lienzo.renderMode = RenderMode.ScreenSpaceOverlay;
             var escala = go.GetComponent<CanvasScaler>();
-            escala.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            escala.referenceResolution = new Vector2(1280f, 720f);
-            escala.matchWidthOrHeight = 0.5f;
+            SP.Core.EscalaDeUi.Aplicar(escala, new Vector2(1280f, 720f));
             if (EventSystem.current == null) new GameObject("Eventos", typeof(EventSystem), typeof(InputSystemUIInputModule)).transform.SetParent(transform, false);
 
             barras = Nodo(go.transform, "Barras", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);

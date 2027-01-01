@@ -87,7 +87,7 @@ namespace SP.UI
         {
             var raiz = new GameObject("PanelDeBriefing", typeof(Canvas), typeof(CanvasScaler), typeof(CanvasGroup));
             var cv = raiz.GetComponent<Canvas>(); cv.renderMode = RenderMode.ScreenSpaceOverlay; cv.sortingOrder = 40;
-            var sc = raiz.GetComponent<CanvasScaler>(); sc.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize; sc.referenceResolution = new Vector2(1280f, 720f); UiKit.EscaladoSeguro(sc);
+            var sc = raiz.GetComponent<CanvasScaler>(); SP.Core.EscalaDeUi.Aplicar(sc, new Vector2(1280f, 720f));
             grupo = raiz.GetComponent<CanvasGroup>(); grupo.alpha = 0f; grupo.blocksRaycasts = false; grupo.interactable = false;
             var fondo = new GameObject("Fondo", typeof(RectTransform), typeof(Image));
             var rf = (RectTransform)fondo.transform; rf.SetParent(raiz.transform, false);

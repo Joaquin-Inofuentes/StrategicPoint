@@ -90,9 +90,7 @@ namespace SP.Presentation
             cv.renderMode = RenderMode.ScreenSpaceOverlay;
             cv.sortingOrder = OrdenDeLaPausa;
             var cs = go.GetComponent<CanvasScaler>();
-            cs.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            cs.referenceResolution = BaseReferenceResolution;
-            SP.UI.UiKit.EscaladoSeguro(cs);
+            SP.Core.EscalaDeUi.Aplicar(cs, BaseReferenceResolution);
             // En la misma escena que el controlador (no en la activa, por si hay escenas aditivas).
             if (gameObject.scene.IsValid() && gameObject.scene != go.scene) UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(go, gameObject.scene);
             transform.SetParent(go.transform, false);
