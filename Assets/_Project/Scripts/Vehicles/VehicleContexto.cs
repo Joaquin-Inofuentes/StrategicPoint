@@ -10,36 +10,37 @@ using static SP.Vehicles.Vehicle;
 
 namespace SP.Vehicles
 {
-    // Base de las partes de Vehicle: la fachada y el estado, con los mismos nombres de siempre.
+    // Base de las partes de Vehicle. El estado sigue en campos de la fachada (la foto de ReservaDeVehiculos lo restaura
+    // por reflexion desde el MonoBehaviour); aca se lo expone con los mismos nombres de siempre.
     internal abstract class VehicleContexto
     {
         private protected readonly Vehicle m;
-        private protected readonly VehicleEstado e;
 
-        private protected VehicleContexto(Vehicle m, VehicleEstado e) { this.m = m; this.e = e; }
+        private protected VehicleContexto(Vehicle m) { this.m = m; }
 
-        private protected ref bool IsDestroyed => ref e.IsDestroyed;
-        private protected ref bool IsInAgony => ref e.IsInAgony;
-        private protected ref bool FinalExplosionDone => ref e.FinalExplosionDone;
-        private protected ref bool SinMetralleta => ref e.SinMetralleta;
-        private protected ref TeamId Bando => ref e.Bando;
-        private protected ref TurretWeapon torretaCanon => ref e.torretaCanon;
-        private protected ref TurretWeapon torretaMetralleta => ref e.torretaMetralleta;
-        private protected ref Transform metralletaStandPoint => ref e.metralletaStandPoint;
-        private protected ref bool torretasResueltas => ref e.torretasResueltas;
-        private protected ref GameObject diamondMarker => ref e.diamondMarker;
-        private protected ref Material diamondMaterial => ref e.diamondMaterial;
-        private protected Dictionary<VehicleSeatRole, Soldier> seats => e.seats;
-        private protected Dictionary<Soldier, Coroutine> mountAnimations => e.mountAnimations;
-        private protected Dictionary<Soldier, Vector3> mountTrueScale => e.mountTrueScale;
-        private protected Dictionary<Soldier, Vector3> escalaAlSubir => e.escalaAlSubir;
-        private protected ref Renderer[] chassisRenderers => ref e.chassisRenderers;
-        private protected ref Color[] baseColors => ref e.baseColors;
-        private protected ref Color baseColor => ref e.baseColor;
-        private protected ref bool colorCached => ref e.colorCached;
-        private protected ref List<Soldier> ocupantes => ref e.ocupantes;
-        private protected Dictionary<Soldier, Transform> padreAnterior => e.padreAnterior;
-        private protected ref Transform carritoDeParado => ref e.carritoDeParado;
+        private protected bool IsDestroyed { get => m.IsDestroyed; set => m.IsDestroyed = value; }
+        private protected bool IsInAgony { get => m.IsInAgony; set => m.IsInAgony = value; }
+        private protected bool FinalExplosionDone { get => m.FinalExplosionDone; set => m.FinalExplosionDone = value; }
+        private protected bool SinMetralleta { set => m.SinMetralleta = value; }
+        private protected TeamId Bando { get => m.Bando; set => m.Bando = value; }
+        private protected ref TurretWeapon torretaCanon => ref m.torretaCanon;
+        private protected ref TurretWeapon torretaMetralleta => ref m.torretaMetralleta;
+        private protected ref Transform metralletaStandPoint => ref m.metralletaStandPoint;
+        private protected ref bool torretasResueltas => ref m.torretasResueltas;
+        private protected ref GameObject diamondMarker => ref m.diamondMarker;
+        private protected ref Material diamondMaterial => ref m.diamondMaterial;
+        private protected Dictionary<VehicleSeatRole, Soldier> seats => m.seats;
+        private protected Dictionary<Soldier, Coroutine> mountAnimations => m.mountAnimations;
+        private protected Dictionary<Soldier, Vector3> mountTrueScale => m.mountTrueScale;
+        private protected Dictionary<Soldier, Vector3> escalaAlSubir => m.escalaAlSubir;
+        private protected ref Renderer[] chassisRenderers => ref m.chassisRenderers;
+        private protected ref Color[] baseColors => ref m.baseColors;
+        private protected ref Color baseColor => ref m.baseColor;
+        private protected ref bool colorCached => ref m.colorCached;
+        private protected ref List<Soldier> ocupantes => ref m.ocupantes;
+        private protected Dictionary<Soldier, Transform> padreAnterior => m.padreAnterior;
+        private protected ref Transform carritoDeParado => ref m.carritoDeParado;
+        private protected ref Collider colliderPrincipal => ref m.colliderPrincipal;
 
         private protected Transform transform => m.transform;
         private protected GameObject gameObject => m.gameObject;

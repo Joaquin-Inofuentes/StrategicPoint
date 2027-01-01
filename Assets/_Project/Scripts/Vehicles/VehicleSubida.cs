@@ -15,7 +15,7 @@ namespace SP.Vehicles
     {
         readonly VehicleAbordaje abordaje;
 
-        internal VehicleSubida(Vehicle m, VehicleEstado e, VehicleAbordaje abordaje) : base(m, e) { this.abordaje = abordaje; }
+        internal VehicleSubida(Vehicle m, VehicleAbordaje abordaje) : base(m) { this.abordaje = abordaje; }
 
         Vector3 DismountOffsetFor(VehicleSeatRole role) => abordaje.DismountOffsetFor(role);
 

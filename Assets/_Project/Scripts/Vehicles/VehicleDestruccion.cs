@@ -16,7 +16,7 @@ namespace SP.Vehicles
         readonly VehiclePintura pintura;
         readonly VehicleAsientos asientos;
 
-        internal VehicleDestruccion(Vehicle m, VehicleEstado e, VehiclePintura pintura, VehicleAsientos asientos) : base(m, e) { this.pintura = pintura; this.asientos = asientos; }
+        internal VehicleDestruccion(Vehicle m, VehiclePintura pintura, VehicleAsientos asientos) : base(m) { this.pintura = pintura; this.asientos = asientos; }
 
         void CacheColorIfNeeded() => pintura.CacheColorIfNeeded();
         bool Dismount(Soldier soldier) => asientos.Dismount(soldier);

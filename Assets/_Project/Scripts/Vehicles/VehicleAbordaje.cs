@@ -13,9 +13,8 @@ namespace SP.Vehicles
     // Geometria del casco: por donde se sube y donde se baja cada asiento.
     internal sealed class VehicleAbordaje : VehicleContexto
     {
-        internal VehicleAbordaje(Vehicle m, VehicleEstado e) : base(m, e) { }
+        internal VehicleAbordaje(Vehicle m) : base(m) { }
 
-        Collider colliderPrincipal;
         internal Collider ColliderPrincipal()
         {
             if (colliderPrincipal == null)

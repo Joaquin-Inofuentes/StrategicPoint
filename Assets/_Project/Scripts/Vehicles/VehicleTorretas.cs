@@ -13,7 +13,7 @@ namespace SP.Vehicles
     // Las dos torretas: resolverlas y quitar canon o metralleta.
     internal sealed class VehicleTorretas : VehicleContexto
     {
-        internal VehicleTorretas(Vehicle m, VehicleEstado e) : base(m, e) { }
+        internal VehicleTorretas(Vehicle m) : base(m) { }
 
         internal void ResolverTorretas()
         {

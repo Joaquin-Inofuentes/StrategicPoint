@@ -13,7 +13,7 @@ namespace SP.Vehicles
     // Colores del chasis por equipo, ocupacion y dano, y el rombo que marca al vehiculo.
     internal sealed class VehiclePintura : VehicleContexto
     {
-        internal VehiclePintura(Vehicle m, VehicleEstado e) : base(m, e) { }
+        internal VehiclePintura(Vehicle m) : base(m) { }
 
         // Antes de retirar de la escena unos restos: los materiales clonados no se liberan solos.
         internal void LiberarMateriales()

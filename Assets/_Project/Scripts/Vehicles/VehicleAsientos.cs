@@ -17,7 +17,7 @@ namespace SP.Vehicles
         readonly VehicleAbordaje abordaje;
         readonly VehicleSubida subida;
 
-        internal VehicleAsientos(Vehicle m, VehicleEstado e, VehiclePintura pintura, VehicleAbordaje abordaje, VehicleSubida subida) : base(m, e) { this.pintura = pintura; this.abordaje = abordaje; this.subida = subida; }
+        internal VehicleAsientos(Vehicle m, VehiclePintura pintura, VehicleAbordaje abordaje, VehicleSubida subida) : base(m) { this.pintura = pintura; this.abordaje = abordaje; this.subida = subida; }
 
         void RefreshOccupancyColor() => pintura.RefreshOccupancyColor();
         Vector3 DismountOffsetFor(VehicleSeatRole role) => abordaje.DismountOffsetFor(role);

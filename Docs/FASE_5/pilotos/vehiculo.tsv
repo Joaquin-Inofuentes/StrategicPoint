@@ -1,14 +1,6 @@
 # Plan de division de Vehicle. Lo lee Tools/Fase5/mover.py (numeros de linea del commit "base").
 # nombre	origen	desde	hasta	destino	sustituciones
 base	9705eb721
-estado	Assets/_Project/Scripts/Vehicles/VehicleEstado.cs
-campos-torretas	Assets/_Project/Scripts/Vehicles/Vehicle.cs	176	180	Assets/_Project/Scripts/Vehicles/VehicleEstado.cs	+internal
-campos-rombo	Assets/_Project/Scripts/Vehicles/Vehicle.cs	226	227	Assets/_Project/Scripts/Vehicles/VehicleEstado.cs	+internal
-campos-asientos	Assets/_Project/Scripts/Vehicles/Vehicle.cs	399	404	Assets/_Project/Scripts/Vehicles/VehicleEstado.cs	+internal
-campos-color	Assets/_Project/Scripts/Vehicles/Vehicle.cs	408	417	Assets/_Project/Scripts/Vehicles/VehicleEstado.cs	+internal
-campo-ocupantes	Assets/_Project/Scripts/Vehicles/Vehicle.cs	541	541	Assets/_Project/Scripts/Vehicles/VehicleEstado.cs	+internal
-campo-padre	Assets/_Project/Scripts/Vehicles/Vehicle.cs	734	734	Assets/_Project/Scripts/Vehicles/VehicleEstado.cs	+internal
-campo-carrito	Assets/_Project/Scripts/Vehicles/Vehicle.cs	875	875	Assets/_Project/Scripts/Vehicles/VehicleEstado.cs	+internal
 dano	Assets/_Project/Scripts/Vehicles/Vehicle.cs	60	131	Assets/_Project/Scripts/Vehicles/VehicleDano.cs	public void -> internal void;;this, -> m, 
 replicar	Assets/_Project/Scripts/Vehicles/Vehicle.cs	133	140	Assets/_Project/Scripts/Vehicles/VehicleDano.cs	public void -> internal void
 guion	Assets/_Project/Scripts/Vehicles/Vehicle.cs	145	166	Assets/_Project/Scripts/Vehicles/VehicleDano.cs	public void -> internal void;;this, -> m, 
@@ -22,7 +14,7 @@ destruccion	Assets/_Project/Scripts/Vehicles/Vehicle.cs	298	390	Assets/_Project/
 materiales	Assets/_Project/Scripts/Vehicles/Vehicle.cs	419	427	Assets/_Project/Scripts/Vehicles/VehiclePintura.cs	public void -> internal void
 cache	Assets/_Project/Scripts/Vehicles/Vehicle.cs	429	476	Assets/_Project/Scripts/Vehicles/VehiclePintura.cs	public void -> internal void;;void CacheColorIfNeeded -> internal void CacheColorIfNeeded
 rombo	Assets/_Project/Scripts/Vehicles/Vehicle.cs	478	506	Assets/_Project/Scripts/Vehicles/VehiclePintura.cs	void PintarElRombo() -> internal void PintarElRombo();;== this) -> == m)
-casco	Assets/_Project/Scripts/Vehicles/Vehicle.cs	566	600	Assets/_Project/Scripts/Vehicles/VehicleAbordaje.cs	public Vector3 -> internal Vector3;;Collider ColliderPrincipal() -> internal Collider ColliderPrincipal()
+casco	Assets/_Project/Scripts/Vehicles/Vehicle.cs	567	600	Assets/_Project/Scripts/Vehicles/VehicleAbordaje.cs	public Vector3 -> internal Vector3;;Collider ColliderPrincipal() -> internal Collider ColliderPrincipal()
 montar	Assets/_Project/Scripts/Vehicles/Vehicle.cs	657	732	Assets/_Project/Scripts/Vehicles/VehicleAsientos.cs	public bool -> internal bool;;this, -> m, 
 animacion	Assets/_Project/Scripts/Vehicles/Vehicle.cs	736	872	Assets/_Project/Scripts/Vehicles/VehicleSubida.cs	Vector3 MountOffsetFor -> internal Vector3 MountOffsetFor;;IEnumerator PlayMountAnimation -> internal IEnumerator PlayMountAnimation;;const float MountAnimationSeconds -> const float MountAnimationSeconds
 carrito-nombre	Assets/_Project/Scripts/Vehicles/Vehicle.cs	874	874	Assets/_Project/Scripts/Vehicles/VehicleSubida.cs

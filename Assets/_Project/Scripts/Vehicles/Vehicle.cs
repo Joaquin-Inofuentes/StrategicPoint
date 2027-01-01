@@ -43,12 +43,11 @@ namespace SP.Vehicles
         // bajaba pero no pasaba NADA. Ahora, al morir: expulsa a todos
         // los ocupantes, se apagan motor/torreta/IA, y el chasis queda
         // bien oscuro (carcasa quemada) en vez de su color normal.
-        public bool IsDestroyed => e.IsDestroyed;
+        public bool IsDestroyed { get; internal set; }
 
-        // Estado comun y partes (Vehicle*.cs): nada de esto se serializa.
-        readonly VehicleEstado e = new VehicleEstado();
+        // Partes (Vehicle*.cs). El estado son campos de esta clase: la foto de ReservaDeVehiculos los restaura por reflexion.
         VehiclePartes partes;
-        VehiclePartes P => partes ??= new VehiclePartes(this, e);
+        VehiclePartes P => partes ??= new VehiclePartes(this);
 
         // WP9b (#097): fraccion de la vida maxima por debajo de la cual el vehiculo NO baja nunca (el jefe "queda con poca vida y nunca baja
         // del 5 %"; el tanque de la carrera, del 20 %). 0 = sin piso. Reemplaza a la curacion "magica" que hacia el director.
@@ -79,23 +78,31 @@ namespace SP.Vehicles
         // medio: agonia (sistemas caidos, humo, todavia reconocible) y
         // explosion final (torreta por el aire, casco quemado).
         public const float AgonySeconds = 1.2f;
-        public bool IsInAgony => e.IsInAgony;
+        public bool IsInAgony { get; internal set; }
 
+        // Las dos torretas se resuelven UNA vez (antes UpdateInVehicle hacia dos Transform.Find por frame).
+        // Cada una se busca por su pivote, sin adivinar (hay dos TurretWeapon: canon y metralleta).
+        internal TurretWeapon torretaCanon, torretaMetralleta;
+        internal Transform metralletaStandPoint;
+        internal bool torretasResueltas;
         public TurretWeapon TorretaCanon { get { ResolverTorretas(); return torretaCanon; } }
         public TurretWeapon TorretaMetralleta { get { ResolverTorretas(); return torretaMetralleta; } }
-        public bool FinalExplosionDone => e.FinalExplosionDone;
+        public bool FinalExplosionDone { get; internal set; }
         public void FinalExplosion() => P.destruccion.FinalExplosion();
 
         // Vehiculo ligero de Dominio: saca el montaje entero del canon (TurretMount), no solo lo apaga.
         public void QuitarCanon() => P.torretas.QuitarCanon();
         // Bug #322 ("quita la metralleta que llevo encima, que no dispare: solo yo disparo"): el tanque de la fuga va sin ametralladora.
         // Se apaga el montaje entero (arma, modelo y asiento de tiro); quitar=false lo devuelve (el jefe enemigo si la usa).
-        public bool SinMetralleta => e.SinMetralleta;
+        public bool SinMetralleta { get; internal set; }
         public void QuitarMetralleta(bool quitar) => P.torretas.QuitarMetralleta(quitar);
 
         // Todos los vehiculos activos (para que la IA de las torretas pueda
         // elegir un tanque enemigo como blanco).
         public static readonly List<Vehicle> Todos = new List<Vehicle>();
+
+        internal GameObject diamondMarker;
+        internal Material diamondMaterial;
 
         bool esferasApagadas;
 
@@ -119,7 +126,7 @@ namespace SP.Vehicles
 
         // Equipo "dueño" del vehiculo (el de su tripulacion original): sirve
         // para pintarlo y para que las torretas sepan si es hostil.
-        public SP.Combat.TeamId Bando => e.Bando;
+        public SP.Combat.TeamId Bando { get; internal set; } = SP.Combat.TeamId.Player;
 
         // Tiñe el casco con el color del equipo (los tanques enemigos rojos).
         public void AsignarBando(SP.Combat.TeamId bando, Color tinte) => P.pintura.AsignarBando(bando, tinte);
@@ -127,7 +134,7 @@ namespace SP.Vehicles
         // Solo el bando, sin teñir (bug #047: las camionetas enemigas ya vienen pintadas de rojo, pero quedaban como
         // "Player": sin anillo de vida en la mira del cañon, barra verde y rombo azul en el minimapa).
         public void RepintarRombo() => PintarElRombo();
-        public void MarcarBando(SP.Combat.TeamId bando) { e.Bando = bando; PintarElRombo(); }   // #417: el rombo ya sale del color del bando
+        public void MarcarBando(SP.Combat.TeamId bando) { Bando = bando; PintarElRombo(); }   // #417: el rombo ya sale del color del bando
 
         // Orden de asignación automática: pasajero antes que artillero, para
         // que ese asiento quede libre si el jugador quiere pasarse ahí (2).
@@ -136,11 +143,29 @@ namespace SP.Vehicles
             VehicleSeatRole.Driver, VehicleSeatRole.Passenger1, VehicleSeatRole.Passenger2, VehicleSeatRole.Gunner
         };
 
+        internal readonly Dictionary<VehicleSeatRole, Soldier> seats = new Dictionary<VehicleSeatRole, Soldier>();
+        internal readonly Dictionary<Soldier, Coroutine> mountAnimations = new Dictionary<Soldier, Coroutine>();
+        internal readonly Dictionary<Soldier, Vector3> mountTrueScale = new Dictionary<Soldier, Vector3>();
+        // Escala del soldado al subir, para devolversela al bajar. mountTrueScale no sirve para eso: la animacion de
+        // subida la borra al terminar, y en Edit mode ni se llena.
+        internal readonly Dictionary<Soldier, Vector3> escalaAlSubir = new Dictionary<Soldier, Vector3>();
+
         public bool IsMountAnimating(Soldier soldier) => mountAnimations.ContainsKey(soldier);
 
         // Antes de retirar de la escena unos restos: los materiales clonados no se liberan solos.
         public void LiberarMateriales() => P.pintura.LiberarMateriales();
         public void RefreshOccupancyColor() => P.pintura.RefreshOccupancyColor();
+
+        // Feedback de color: el chasis se pone un poco más oscuro/saturado
+        // cuando tiene gente adentro, y vuelve a su color de base al vaciarse.
+        internal Renderer[] chassisRenderers;
+        // BUG REAL ("el material del tanque esta roto"): baseColor salia del PRIMER renderer (el cubo gris 0,5 del blockout) y se
+        // aplicaba a TODOS: los meshes del trimsheet (color blanco = la textura tal cual) quedaban multiplicados por gris 0,5 y por
+        // el oscurecimiento de ocupado/danado: el tanque se veia casi negro. Las UV y la textura estaban bien. Ahora cada renderer
+        // oscurece desde SU color, y el rombo del tanque (un Unlit propio) ya no se tine.
+        internal Color[] baseColors;
+        internal Color baseColor;
+        internal bool colorCached;
 
         // Lo pone/saca PlayerInputDriver al entrar/salir de un asiento
         // (cualquiera, no solo artillero). Mismo patron que
@@ -175,6 +200,7 @@ namespace SP.Vehicles
 
         // Se pide varias veces por cuadro (minimapa, HUD): la lista se arma solo cuando cambian los asientos. Al cambiar se
         // hace una nueva (no se toca la anterior), asi que recorrerla mientras alguien baja sigue siendo seguro.
+        internal List<Soldier> ocupantes;
         public IReadOnlyList<Soldier> Occupants
         {
             get
@@ -203,6 +229,8 @@ namespace SP.Vehicles
         // El punto del casco mas cercano (sobre la superficie, sin el margen).
         public Vector3 PuntoDelCasco(Vector3 desde) => P.abordaje.PuntoDelCasco(desde);
         public Vector3 ClosestBoardingPoint(Vector3 desde) => P.abordaje.ClosestBoardingPoint(desde);
+
+        internal Collider colliderPrincipal;
 
         public bool IsSeatFree(VehicleSeatRole role) => !seats.ContainsKey(role);
 
@@ -259,6 +287,9 @@ namespace SP.Vehicles
         }
         public bool PuedeAbordar(Soldier soldier) => PuedeAbordar(soldier, out _);
 
+        internal readonly Dictionary<Soldier, Transform> padreAnterior = new Dictionary<Soldier, Transform>();
+        internal Transform carritoDeParado;
+
         public bool Mount(Soldier soldier, VehicleSeatRole? preferredRole = null, bool instantaneo = false) => P.asientos.Mount(soldier, preferredRole, instantaneo);
         // Baja a un soldado y lo reaparece junto al vehículo.
         public bool Dismount(Soldier soldier) => P.asientos.Dismount(soldier);
@@ -298,13 +329,6 @@ namespace SP.Vehicles
         public IReadOnlyList<VehicleSeatRole> AllSeatRoles => AllRoles;
         public Soldier SoldierInSeat(VehicleSeatRole role) => seats.TryGetValue(role, out var s) ? s : null;
 
-        Dictionary<VehicleSeatRole, Soldier> seats => e.seats;
-        Dictionary<Soldier, Coroutine> mountAnimations => e.mountAnimations;
-        ref List<Soldier> ocupantes => ref e.ocupantes;
-        ref Transform carritoDeParado => ref e.carritoDeParado;
-        ref Transform metralletaStandPoint => ref e.metralletaStandPoint;
-        ref TurretWeapon torretaCanon => ref e.torretaCanon;
-        ref TurretWeapon torretaMetralleta => ref e.torretaMetralleta;
         void ResolverTorretas() => P.torretas.ResolverTorretas();
         void PurgarOcupantesDestruidos() => P.asientos.PurgarOcupantesDestruidos();
         void PintarElRombo() => P.pintura.PintarElRombo();

@@ -11,15 +11,15 @@ namespace SP.Vehicles
         internal readonly VehicleDestruccion destruccion;
         internal readonly VehicleDano dano;
 
-        internal VehiclePartes(Vehicle m, VehicleEstado e)
+        internal VehiclePartes(Vehicle m)
         {
-            pintura = new VehiclePintura(m, e);
-            torretas = new VehicleTorretas(m, e);
-            abordaje = new VehicleAbordaje(m, e);
-            subida = new VehicleSubida(m, e, abordaje);
-            asientos = new VehicleAsientos(m, e, pintura, abordaje, subida);
-            destruccion = new VehicleDestruccion(m, e, pintura, asientos);
-            dano = new VehicleDano(m, e, pintura, destruccion);
+            pintura = new VehiclePintura(m);
+            torretas = new VehicleTorretas(m);
+            abordaje = new VehicleAbordaje(m);
+            subida = new VehicleSubida(m, abordaje);
+            asientos = new VehicleAsientos(m, pintura, abordaje, subida);
+            destruccion = new VehicleDestruccion(m, pintura, asientos);
+            dano = new VehicleDano(m, pintura, destruccion);
         }
     }
 }

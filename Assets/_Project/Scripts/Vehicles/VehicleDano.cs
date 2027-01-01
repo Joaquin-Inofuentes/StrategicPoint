@@ -16,7 +16,7 @@ namespace SP.Vehicles
         readonly VehiclePintura pintura;
         readonly VehicleDestruccion destruccion;
 
-        internal VehicleDano(Vehicle m, VehicleEstado e, VehiclePintura pintura, VehicleDestruccion destruccion) : base(m, e) { this.pintura = pintura; this.destruccion = destruccion; }
+        internal VehicleDano(Vehicle m, VehiclePintura pintura, VehicleDestruccion destruccion) : base(m) { this.pintura = pintura; this.destruccion = destruccion; }
 
         void CacheColorIfNeeded() => pintura.CacheColorIfNeeded();
         void OnDestroyed() => destruccion.OnDestroyed();
