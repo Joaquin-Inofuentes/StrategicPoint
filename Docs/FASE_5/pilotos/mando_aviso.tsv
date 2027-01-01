@@ -1,0 +1,18 @@
+# Rebanada F: avisos y textos contextuales (MandoAviso*). Lo lee Tools/Fase5/mover.py (numeros de linea del commit "base").
+# nombre	origen	desde	hasta	destino	sustituciones
+base	40339ff75
+ordenes	Assets/_Project/Scripts/Player/PlayerInputDriver.Contextual.cs	17	229	Assets/_Project/Scripts/Player/MandoAvisoOrdenes.cs	public =>internal ;;void Feedback_OrdenConfirmada=>internal void Feedback_OrdenConfirmada
+bufferCercanos	Assets/_Project/Scripts/Player/PlayerInputDriver.Interaccion.cs	97	97	Assets/_Project/Scripts/Player/MandoAvisoToque.cs
+detector	Assets/_Project/Scripts/Player/PlayerInputDriver.Interaccion.cs	99	131	Assets/_Project/Scripts/Player/MandoAvisoToque.cs	public IInteractable=>internal IInteractable;;public string=>internal string;;CanInteract(this)=>CanInteract(m.Mando);;GetPrompt(this)=>GetPrompt(m.Mando)
+campoToque	Assets/_Project/Scripts/Player/PlayerInputDriver.Interaccion.cs	143	143	Assets/_Project/Scripts/Player/MandoAvisoToque.cs
+doble	Assets/_Project/Scripts/Player/PlayerInputDriver.Interaccion.cs	145	152	Assets/_Project/Scripts/Player/MandoAvisoToque.cs
+camposEnemigo	Assets/_Project/Scripts/Player/PlayerInputDriver.Interaccion.cs	160	162	Assets/_Project/Scripts/Player/MandoAvisoToque.cs
+toque	Assets/_Project/Scripts/Player/PlayerInputDriver.Interaccion.cs	165	216	Assets/_Project/Scripts/Player/MandoAvisoToque.cs	void RecordarEnemigoApuntado(AimResult r)=>internal void RecordarEnemigoApuntado(AimResult r);;public void=>internal void;;void AccionRapidaDeQ=>internal void AccionRapidaDeQ;;public bool=>internal bool;;AimResult ConMargenDeQ=>internal AimResult ConMargenDeQ;;Interact(this)=>Interact(m.Mando)
+sufijo	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	1214	1220	Assets/_Project/Scripts/Player/MandoAvisoToque.cs	string SufijoDelRadial=>internal string SufijoDelRadial
+instruccion	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	2149	2171	Assets/_Project/Scripts/Player/MandoAvisoToque.cs	string BuildFpsInstruction=>internal string BuildFpsInstruction
+contextoBase	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	2244	2352	Assets/_Project/Scripts/Player/MandoAvisoRadial.cs
+estados	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	2353	2376	Assets/_Project/Scripts/Player/MandoAvisoRadial.cs
+filtroPoseer	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	2377	2395	Assets/_Project/Scripts/Player/MandoAvisoRadial.cs
+primeraOpcion	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	2233	2238	Assets/_Project/Scripts/Player/MandoAvisoRadial.cs	int PrimeraOpcionVisible=>internal int PrimeraOpcionVisible
+alturas	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	2400	2410	Assets/_Project/Scripts/Player/MandoAvisoPrompt.cs
+prompt	Assets/_Project/Scripts/Player/PlayerInputDriver.cs	2412	2537	Assets/_Project/Scripts/Player/MandoAvisoPrompt.cs	void ActualizarPromptContextual=>internal void ActualizarPromptContextual
