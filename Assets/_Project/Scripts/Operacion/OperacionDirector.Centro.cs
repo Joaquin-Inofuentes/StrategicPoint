@@ -249,15 +249,15 @@ namespace SP.Operacion
         {
             var centro = pc + Vector3.up * 1.4f;
             StartCoroutine(DerribarElMuroTrasElEstallido(pc));   // aparte: si algo del efecto fallara, el muro igual cae
-            ImpactFx.SpawnExplosion(centro, 6.5f, false);
+            SP.Mensajeria.Dibuja.Choque.SpawnExplosion(centro, 6.5f, false);
             SP.Mensajeria.Suena.En(SfxKind.Explosion, pc, 1f);
             for (int i = 0; i < 12; i++)
-                SpriteFx.Lanzar("smoke_02", centro + UnityEngine.Random.insideUnitSphere * 1.4f, new Color(0.30f, 0.29f, 0.28f, 0.7f), 0.8f, 4.2f, UnityEngine.Random.Range(2.0f, 3.4f), UnityEngine.Random.Range(-30f, 30f), Vector3.up * UnityEngine.Random.Range(1.4f, 3.2f), 1.5f, 1);
+                SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_02", centro + UnityEngine.Random.insideUnitSphere * 1.4f, new Color(0.30f, 0.29f, 0.28f, 0.7f), 0.8f, 4.2f, UnityEngine.Random.Range(2.0f, 3.4f), UnityEngine.Random.Range(-30f, 30f), Vector3.up * UnityEngine.Random.Range(1.4f, 3.2f), 1.5f, 1);
             ApagarLaTerminal(centro, true);
             for (int i = 0; i < 3; i++)
             {
                 yield return new WaitForSeconds(0.12f);
-                ImpactFx.SpawnExplosion(centro + new Vector3(UnityEngine.Random.Range(-2.2f, 2.2f), UnityEngine.Random.Range(-0.4f, 0.8f), UnityEngine.Random.Range(-2.2f, 2.2f)), 3.4f, false);
+                SP.Mensajeria.Dibuja.Choque.SpawnExplosion(centro + new Vector3(UnityEngine.Random.Range(-2.2f, 2.2f), UnityEngine.Random.Range(-0.4f, 0.8f), UnityEngine.Random.Range(-2.2f, 2.2f)), 3.4f, false);
             }
         }
 

@@ -552,7 +552,7 @@ namespace SP.Operacion
         {
             if (s == null) return;
             var c = s.transform.position; c.y += 0.15f;
-            ImpactFx.SpawnShockwaveRing(c, new Color(0.35f, 1f, 0.5f), 1.6f, 3f);   // anillo verde pasajero a los pies
+            SP.Mensajeria.Dibuja.Choque.SpawnShockwaveRing(c, new Color(0.35f, 1f, 0.5f), 1.6f, 3f);   // anillo verde pasajero a los pies
         }
 
         // Encuadre: el mismo de CinematicaDeLasCeldas. Si la mesa o el monitor se interponen entre la camara de salida y las celdas, la camara queda fija en c1.

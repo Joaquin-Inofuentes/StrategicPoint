@@ -694,7 +694,7 @@ namespace SP.Operacion
             {
                 if (a == null || a.Muerto) continue;
                 bool cerca = camara != null && Vector3.Distance(camara.transform.position, a.transform.position) < 60f;
-                if (cerca && !a.Retirado) ImpactFx.SpawnExplosion(a.transform.position + Vector3.up, 3f);
+                if (cerca && !a.Retirado) SP.Mensajeria.Dibuja.Choque.SpawnExplosion(a.transform.position + Vector3.up, 3f);
                 Destroy(a.gameObject);
             }
             autos.Clear();

@@ -120,7 +120,7 @@ namespace SP.Operacion
                 if (a == null || a.Muerto) continue;
                 var camara = CamaraPrincipal.Actual;
                 bool cerca = camara != null && Vector3.Distance(camara.transform.position, a.transform.position) < 60f;
-                if (cerca && !a.Retirado) ImpactFx.SpawnExplosion(a.transform.position + Vector3.up, 3f);
+                if (cerca && !a.Retirado) SP.Mensajeria.Dibuja.Choque.SpawnExplosion(a.transform.position + Vector3.up, 3f);
                 Destroy(a.gameObject);
             }
             autos.Clear();
@@ -233,7 +233,7 @@ namespace SP.Operacion
                     FinalDisparo = true;
                     cine.Cartel(null, 0f);
                     var boca = canon != null && canon.Muzzle != null ? canon.Muzzle.position : tanque.transform.position + Vector3.up * 2.4f;
-                    ImpactFx.Spawn(boca, new Color(1f, 0.75f, 0.35f), 1.1f, 0.2f);
+                    SP.Mensajeria.Dibuja.Choque.Spawn(boca, new Color(1f, 0.75f, 0.35f), 1.1f, 0.2f);
                     MuzzleLightPool.Flash(boca, new Color(1f, 0.75f, 0.35f));
                     SP.Mensajeria.Suena.En(SfxKind.CannonBody, boca, 1f, 0.9f);
                     SP.Mensajeria.Suena.En(SfxKind.CannonCrack, boca, 0.4f, 0.85f);
@@ -381,7 +381,7 @@ namespace SP.Operacion
                 i++;
             }
             tanque.DestruirPorGuion();
-            ImpactFx.SpawnExplosion(tanque.transform.position + Vector3.up, 6f, false);
+            SP.Mensajeria.Dibuja.Choque.SpawnExplosion(tanque.transform.position + Vector3.up, 6f, false);
             SesionLog.Evento("FINAL: el tanque explota, la escuadra queda en pie");
         }
     }

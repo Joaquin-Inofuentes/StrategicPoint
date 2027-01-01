@@ -259,7 +259,7 @@ namespace SP.Operacion
                 dir = (dir + Random.insideUnitSphere * 0.03f).normalized;
                 pool.Spawn(boca, dir, -1, TeamId.Enemy, 0, new Color(1f, 0.45f, 0.25f));
                 MuzzleLightPool.Flash(boca, new Color(1f, 0.6f, 0.3f), 4f, 7f);
-                SpriteFx.Lanzar("muzzle_01", boca + dir * 0.2f, new Color(1f, 0.78f, 0.4f, 1f), 0.4f, 0.65f, 0.05f, Random.Range(0f, 360f), default, 0f, 6);
+                SP.Mensajeria.Dibuja.Sprites.Lanzar("muzzle_01", boca + dir * 0.2f, new Color(1f, 0.78f, 0.4f, 1f), 0.4f, 0.65f, 0.05f, Random.Range(0f, 360f), default, 0f, 6);
                 EventBus.Instance.Publish(new ShotFiredEvent(s.Id));
                 if ((restantesTiro[i] & 1) == 0) SP.Mensajeria.Suena.En(SfxKind.Shoot, boca, 0.3f);
                 ultimoTiro[s] = Time.unscaledTime;
@@ -276,7 +276,7 @@ namespace SP.Operacion
                 proximaExplosionDeLaToma = Time.time + Random.Range(0.12f, 0.3f);
                 var alrededor = Random.onUnitSphere * Random.Range(5f, 13f);
                 var p = heli.position + alrededor;
-                SpriteFx.Explosion(p, Random.Range(1.6f, 3.2f));
+                SP.Mensajeria.Dibuja.Sprites.Explosion(p, Random.Range(1.6f, 3.2f));
                 SP.Mensajeria.Suena.En(SfxKind.Explosion, p, 0.5f);
                 ExplosionesDeLaToma++;
             }
@@ -285,7 +285,7 @@ namespace SP.Operacion
                 proximaExplosionEnElTecho = Time.time + Random.Range(0.45f, 0.95f);
                 var c = posCamaraFinal; c.y = heli != null ? heli.position.y : posCamaraFinal.y;
                 var p = new Vector3(Random.Range(MansionGeometria.X0 + 3f, MansionGeometria.X1 - 3f), MansionGeometria.Nivel(3) + 0.2f, Random.Range(MansionGeometria.Z0 + 3f, MansionGeometria.Z1 - 3f));
-                SpriteFx.Explosion(p, Random.Range(2.2f, 3.6f));
+                SP.Mensajeria.Dibuja.Sprites.Explosion(p, Random.Range(2.2f, 3.6f));
                 SP.Mensajeria.Suena.En(SfxKind.Explosion, p, 0.7f);
                 ScreenFlashView.Explosion(0.18f);
                 ExplosionesDeLaToma++;
