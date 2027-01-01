@@ -1,0 +1,27 @@
+# Plan de division de Vehicle. Lo lee Tools/Fase5/mover.py (numeros de linea del commit "base").
+# nombre	origen	desde	hasta	destino	sustituciones
+base	9705eb721
+dano	Assets/_Project/Scripts/Vehicles/Vehicle.cs	60	131	Assets/_Project/Scripts/Vehicles/VehicleDano.cs	public void -> internal void;;this, -> m, 
+replicar	Assets/_Project/Scripts/Vehicles/Vehicle.cs	133	140	Assets/_Project/Scripts/Vehicles/VehicleDano.cs	public void -> internal void
+guion	Assets/_Project/Scripts/Vehicles/Vehicle.cs	145	166	Assets/_Project/Scripts/Vehicles/VehicleDano.cs	public void -> internal void;;this, -> m, 
+resolver	Assets/_Project/Scripts/Vehicles/Vehicle.cs	183	197	Assets/_Project/Scripts/Vehicles/VehicleTorretas.cs	@internal
+canon	Assets/_Project/Scripts/Vehicles/Vehicle.cs	200	208	Assets/_Project/Scripts/Vehicles/VehicleTorretas.cs	public void -> internal void
+metralleta	Assets/_Project/Scripts/Vehicles/Vehicle.cs	213	220	Assets/_Project/Scripts/Vehicles/VehicleTorretas.cs	public void -> internal void
+crear-rombo	Assets/_Project/Scripts/Vehicles/Vehicle.cs	241	251	Assets/_Project/Scripts/Vehicles/VehiclePintura.cs
+bando	Assets/_Project/Scripts/Vehicles/Vehicle.cs	263	279	Assets/_Project/Scripts/Vehicles/VehiclePintura.cs	public void -> internal void
+consultas	Assets/_Project/Scripts/Vehicles/Vehicle.cs	286	296	Assets/_Project/Scripts/Vehicles/VehiclePintura.cs
+destruccion	Assets/_Project/Scripts/Vehicles/Vehicle.cs	298	390	Assets/_Project/Scripts/Vehicles/VehicleDestruccion.cs	public void -> internal void;;this) -> m);;void OnDestroyed -> internal void OnDestroyed;;Invoke(nameof -> m.Invoke(nameof
+materiales	Assets/_Project/Scripts/Vehicles/Vehicle.cs	419	427	Assets/_Project/Scripts/Vehicles/VehiclePintura.cs	public void -> internal void
+cache	Assets/_Project/Scripts/Vehicles/Vehicle.cs	429	476	Assets/_Project/Scripts/Vehicles/VehiclePintura.cs	public void -> internal void;;void CacheColorIfNeeded -> internal void CacheColorIfNeeded
+rombo	Assets/_Project/Scripts/Vehicles/Vehicle.cs	478	506	Assets/_Project/Scripts/Vehicles/VehiclePintura.cs	void PintarElRombo() -> internal void PintarElRombo();;== this) -> == m)
+casco	Assets/_Project/Scripts/Vehicles/Vehicle.cs	567	600	Assets/_Project/Scripts/Vehicles/VehicleAbordaje.cs	public Vector3 -> internal Vector3;;Collider ColliderPrincipal() -> internal Collider ColliderPrincipal()
+montar	Assets/_Project/Scripts/Vehicles/Vehicle.cs	657	732	Assets/_Project/Scripts/Vehicles/VehicleAsientos.cs	public bool -> internal bool;;this, -> m, 
+animacion	Assets/_Project/Scripts/Vehicles/Vehicle.cs	736	872	Assets/_Project/Scripts/Vehicles/VehicleSubida.cs	Vector3 MountOffsetFor -> internal Vector3 MountOffsetFor;;IEnumerator PlayMountAnimation -> internal IEnumerator PlayMountAnimation;;const float MountAnimationSeconds -> const float MountAnimationSeconds
+carrito-nombre	Assets/_Project/Scripts/Vehicles/Vehicle.cs	874	874	Assets/_Project/Scripts/Vehicles/VehicleSubida.cs
+carrito	Assets/_Project/Scripts/Vehicles/Vehicle.cs	877	898	Assets/_Project/Scripts/Vehicles/VehicleSubida.cs
+desmontar	Assets/_Project/Scripts/Vehicles/Vehicle.cs	900	972	Assets/_Project/Scripts/Vehicles/VehicleAsientos.cs	public bool -> internal bool;;this, -> m, 
+purgar	Assets/_Project/Scripts/Vehicles/Vehicle.cs	974	985	Assets/_Project/Scripts/Vehicles/VehicleAsientos.cs	void PurgarOcupantesDestruidos -> internal void PurgarOcupantesDestruidos
+seguir-rombo	Assets/_Project/Scripts/Vehicles/Vehicle.cs	1002	1026	Assets/_Project/Scripts/Vehicles/VehiclePintura.cs
+cambiar	Assets/_Project/Scripts/Vehicles/Vehicle.cs	1029	1072	Assets/_Project/Scripts/Vehicles/VehicleAsientos.cs	public bool -> internal bool;;this, -> m, 
+bajada	Assets/_Project/Scripts/Vehicles/Vehicle.cs	1074	1105	Assets/_Project/Scripts/Vehicles/VehicleAbordaje.cs	Vector3 DismountOffsetFor -> internal Vector3 DismountOffsetFor
+etiqueta	Assets/_Project/Scripts/Vehicles/Vehicle.cs	1113	1125	Assets/_Project/Scripts/Vehicles/VehicleAsientos.cs

@@ -1,0 +1,10 @@
+# Reenvios por parte (mover.py --acoplamiento). No cuenta el estado compartido ni los miembros de Contexto.
+parte	reenvios	destinos	detalle
+Asientos	3	3	Abordaje: DismountOffsetFor; Pintura: RefreshOccupancyColor; Subida: PlayMountAnimation
+Dano	2	2	Destruccion: OnDestroyed; Pintura: CacheColorIfNeeded
+Destruccion	2	2	Asientos: Dismount; Pintura: CacheColorIfNeeded
+Subida	1	1	Abordaje: DismountOffsetFor
+Abordaje	0	0	
+Pintura	0	0	
+Torretas	0	0	
+total	8		

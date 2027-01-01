@@ -86,6 +86,18 @@
 - Verificación: `porton.sh f5-audio --rapido`: suite OK, 810 de coherencia, 13 rojas: las 12 conocidas y
   TOT-HIS-CAMPANA (pide JugarCampana). 38 lentas salteadas. Sin escucha manual ni build.
 
+## Hecho: Vehicle (rama claude/f5-vehiculo)
+- Antes 1.134 líneas en un tipo. Después: fachada 336, `VehicleContexto`, `VehiclePartes` y 7 partes sealed de 53 a 249.
+  Plan `pilotos/vehiculo.tsv` (24 rangos, 821 líneas, idénticas); 8 reenvíos (`vehiculo_acoplamiento.tsv`).
+- Aquí NO hay clase de estado: `ReservaDeVehiculos` restaura por reflexión los campos del `MonoBehaviour`, así que el
+  estado sigue en la fachada (campos `internal`, `private set` pasó a `internal set`). Un primer intento con
+  `VehicleEstado` dejó `UNI-RESERVA-02` en rojo. Antes de sacar estado de un tipo, ver si lo fotografía `FotoDeSoldado`.
+- `mover.py //@accesos e` genera líneas falsas con campos inicializados con `new Dictionary<A, B>()`, y solo expande
+  la marca en archivos que son destino del plan.
+- N1 contra 9705eb721: la guardia marca `VehicleEstado.cs.meta` (nació y se borró dentro de la rama); el resto OK.
+- Verificación: `porton.sh f5-vehiculo --rapido`: suite OK, 810 de coherencia, 13 rojas (las 12 conocidas y
+  TOT-HIS-CAMPANA). Táctil 10/10, 0 fallas.
+
 ## Pruebas re-apuntadas
 - F6-T-TEXTOS: lee todos los `Tutorial/TutorialManager*.cs` (antes dos archivos).
 - Permiso de `Estabilizado = true`: `TutorialManager.cs` pasa a `TutorialManagerPasosRadial.cs`.
