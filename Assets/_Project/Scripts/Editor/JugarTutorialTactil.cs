@@ -58,6 +58,7 @@ namespace SP.EditorTools
                 InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
                 limite = Time.realtimeSinceStartup + 1500f;
                 MandoTactilVista.Forzar = true;
+                SP.Core.EscalaDeUi.TactilDePrueba = true;
                 rutina = Aplanar(Jugar());
             }
             EditorApplication.QueuePlayerLoopUpdate();

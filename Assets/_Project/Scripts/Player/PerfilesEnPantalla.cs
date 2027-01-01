@@ -23,7 +23,7 @@ namespace SP.Player
         }
 
         // true mientras la capa tactil manda (en cualquier modo): los textos y voces dicen el control tactil.
-        public static bool EsTactil => MandoTactilVista.Forzar || MandoTactil.Activo || (MandoTactilVista.Instancia != null && MandoTactilVista.Instancia.Visible) || Application.isMobilePlatform;
+        public static bool EsTactil => MandoTactilVista.Forzar || SP.Core.EscalaDeUi.Tactil;
 
         // Donde esta (en pantalla) el boton de perfil con ese rotulo, si se esta mostrando.
         public static Vector2? CentroDe(string rotulo)

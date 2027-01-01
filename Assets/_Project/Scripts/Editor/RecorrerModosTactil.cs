@@ -100,6 +100,7 @@ namespace SP.EditorTools
                 yield return Cuadros(5);
                 MandoTactilVista.Asegurar();
                 MandoTactilVista.Forzar = true;
+                SP.Core.EscalaDeUi.TactilDePrueba = true;
                 Time.timeScale = 1f;
                 yield return Cuadros(150);
                 var vista = MandoTactilVista.Instancia;

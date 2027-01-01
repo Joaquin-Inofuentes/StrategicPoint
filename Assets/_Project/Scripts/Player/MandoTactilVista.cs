@@ -134,9 +134,7 @@ namespace SP.Player
             Vector2 px = lienzo != null ? lienzo.renderingDisplaySize : Vector2.zero;
             if (px.x < 1f || px.y < 1f) px = new Vector2(Screen.width, Screen.height);
             float w = px.x, h = px.y;
-            // El area segura es de la pantalla real; si el lienzo se esta dibujando a otro tamano (capturas) vale el lienzo entero.
-            bool esLaPantalla = Mathf.Abs(w - Screen.width) < 1f && Mathf.Abs(h - Screen.height) < 1f;
-            Rect segura = esLaPantalla ? Screen.safeArea : new Rect(0f, 0f, w, h);
+            Rect segura = SP.Core.EscalaDeUi.ZonaSegura(w, h);
             float dpi = DpiDePrueba > 0f ? DpiDePrueba : Screen.dpi;
             // La escala real del HUD de la partida (su lienzo): con ella se sabe cuanto ocupan las fichas, el arma, el minimapa y el objetivo.
             float hud = 0f;
