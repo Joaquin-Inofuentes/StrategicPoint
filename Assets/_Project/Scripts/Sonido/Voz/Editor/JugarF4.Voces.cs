@@ -66,11 +66,15 @@ namespace SP.EditorTools
             }
             Anotar(peor < 200, $"{n} dialogos pedidos, el mas caro {peor} ms (tope 200)");
 
+            var (cargados, bytes) = vista.Memoria();
+            Anotar(cargados <= ClipsRecientes.Tope, $"despues de {n} dialogos quedan {cargados} clips de voz cargados, {bytes / 1024} KB (tope {ClipsRecientes.Tope})");
             Dialogo.Decir(linea.Texto, PrioridadDeVoz.Historia, "Aldana", "Historia/n1_a1", true);
             yield return Segundos(0.5f);
             SceneManager.LoadScene("SC_MainMenu");
             yield return Segundos(1f);
             Anotar(!fuente.isPlaying || fuente.clip != clip, "al cambiar de escena se corta");
+            var despues = vista.Memoria();
+            Anotar(despues.clips <= 5, $"al cambiar de escena se sueltan: quedan {despues.clips} clips, {despues.bytes / 1024} KB");
             Anotar(true, $"memoria de audio del editor: {UnityEngine.Profiling.Profiler.GetAllocatedMemoryForGraphicsDriver() / 1048576} MB graficos; clips reproducidos {VistaDeVoz.Reproducidos}");
         }
     }

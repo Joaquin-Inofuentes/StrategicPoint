@@ -17,6 +17,7 @@ namespace SP.Sonido.Voz
         TablaDeDuraciones tabla;
         FilaDeVoz fila;
         bool pausada;
+        readonly ClipsRecientes recientes = new ClipsRecientes();
         int sinVoz;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -54,10 +55,31 @@ namespace SP.Sonido.Voz
             return c.loadState == AudioDataLoadState.Loading ? CargaDeClip.Cargando : CargaDeClip.SinCargar;
         }
 
-        static void Pedir(string ruta)
+        void Pedir(string ruta)
         {
             var c = RecursosCache.Cargar<AudioClip>(ruta);
             if (c != null && c.loadState == AudioDataLoadState.Unloaded) c.LoadAudioData();
+            var sobra = recientes.Usar(ruta);
+            if (sobra != null) Soltar(sobra);
+        }
+
+        void Soltar(string ruta)
+        {
+            var c = RecursosCache.Cargar<AudioClip>(ruta);
+            if (c != null && c != fuente.clip) c.UnloadAudioData();
+        }
+
+        // Cuantos clips de voz siguen con datos cargados y cuanto ocupan (para el informe y las pruebas).
+        public (int clips, long bytes) Memoria()
+        {
+            int n = 0; long b = 0;
+            foreach (var r in recientes.Todos)
+            {
+                var c = RecursosCache.Cargar<AudioClip>(r);
+                if (c == null || c.loadState != AudioDataLoadState.Loaded) continue;
+                n++; b += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(c);
+            }
+            return (n, b);
         }
 
         // Deja en el registro lo que hizo falta decir y no tenia voz, y cualquier pedido que haya frenado el cuadro.
@@ -71,7 +93,13 @@ namespace SP.Sonido.Voz
         }
         void AlCallar(CallarVozEvent e) => controlador.Callar();
         void AlOrdenar(OrdenHabladaEvent e) { if (GainDeVoz > 0f) controlador.Orden(); }
-        void AlCargar(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m) => controlador.Callar();
+        // Cambiar de escena corta la voz y suelta todo lo cargado.
+        void AlCargar(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m)
+        {
+            controlador.Callar();
+            foreach (var r in recientes.Todos) Soltar(r);
+            recientes.Vaciar();
+        }
 
         static float GainDeVoz => AudioDirector.GainFor(SfxChannel.Voice);
 

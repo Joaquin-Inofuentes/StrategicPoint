@@ -109,7 +109,8 @@ namespace SP.Sonido
         {
             if (seco == null || sinCola.Contains(seco)) return null;
             if (colas.TryGetValue(seco, out var porLugar) && porLugar[(int)lugar] != null) return porLugar[(int)lugar];
-            if (!SP.Presentation.SfxDuracion.Cargado(seco)) { SP.Presentation.SfxDuracion.De(seco, 0f); return null; }   // en web: se arma la cola cuando llegue
+            SP.Presentation.SfxDuracion.De(seco, 0f);   // manda cargar (en el editor llega en el acto; en web, mas tarde)
+            if (!SP.Presentation.SfxDuracion.Cargado(seco)) return null;
             if (seco.length > SecoMaximo || (porLugar == null && colas.Count >= ColasMaximas)) { sinCola.Add(seco); return null; }
             if (!Leer(seco, out var m)) { if (seco.loadState == AudioDataLoadState.Failed) sinCola.Add(seco); return null; }
             // A media frecuencia: la cola no lleva agudos y ocupa la mitad.
@@ -205,6 +206,7 @@ namespace SP.Sonido
         {
             if (seco == null) return null;
             if (apagados.TryGetValue(seco, out var hecho) && hecho != null) return hecho;
+            SP.Presentation.SfxDuracion.De(seco, 0f);
             if (!SP.Presentation.SfxDuracion.Cargado(seco) || seco.length > 30f || !Leer(seco, out var m)) return null;
             Apagar(m, seco.frequency);
             var clip = AudioClip.Create(seco.name + "~apagado", m.Length, 1, seco.frequency, false);

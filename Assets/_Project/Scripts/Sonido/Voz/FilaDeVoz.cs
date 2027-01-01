@@ -50,6 +50,28 @@ namespace SP.Sonido.Voz
         }
     }
 
+    // Memoria: quedan cargados los ultimos clips usados; los que sobran se devuelven para soltar sus datos.
+    public sealed class ClipsRecientes
+    {
+        public const int Tope = 40;
+        readonly List<string> orden = new List<string>();
+
+        public int Cantidad => orden.Count;
+        public IReadOnlyList<string> Todos => orden;
+
+        public string Usar(string ruta)
+        {
+            orden.Remove(ruta);
+            orden.Add(ruta);
+            if (orden.Count <= Tope) return null;
+            var sobra = orden[0];
+            orden.RemoveAt(0);
+            return sobra;
+        }
+
+        public void Vaciar() => orden.Clear();
+    }
+
     // Que clips de voz hay y cuanto dura cada uno (Audio/Voces/duraciones.txt, lo escribe el generador). Permite saber si algo se
     // puede decir sin cargar nada.
     public sealed class TablaDeDuraciones
