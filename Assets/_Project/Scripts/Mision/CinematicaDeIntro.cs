@@ -147,7 +147,7 @@ namespace SP.Mision
             var clip = GenericSfx.GetWeaponShot(WeaponKind.Rifle);
             var cam = SP.Core.CamaraPrincipal.Actual;
             if (cam == null) return;
-            AudioDirector.PlayClipAt(clip, cam.transform.position + cam.transform.forward * 6f, 0.7f, 1f, PerfilEspacial.Disparo);
+            SP.Mensajeria.Suena.ClipEn(clip, cam.transform.position + cam.transform.forward * 6f, 0.7f, 1f, PerfilEspacial.Disparo);
         }
 
         void ArmarLienzo()

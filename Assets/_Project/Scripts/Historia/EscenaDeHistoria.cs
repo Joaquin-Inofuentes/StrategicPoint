@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -155,9 +156,9 @@ namespace SP.Historia
             if (audioDeEscena != null)
             {
                 audioDeEscena.Stop();
-                SP.Sonido.SonidosDeHistoria.Empezar();
+                Suena.Historia.Empezar();
                 SP.Sonido.Voz.Dialogo.Callar();
-                if (l.PorRadio) audioDeEscena.PlayOneShot(SonidoDeRadio.Chasquido(), SonidoDeRadio.Volumen);
+                if (l.PorRadio) Suena.UnaVez(audioDeEscena, SonidoDeRadio.Chasquido(), SonidoDeRadio.Volumen);
                 SP.Sonido.Voz.Dialogo.Decir(l.Texto, SP.Sonido.Voz.PrioridadDeVoz.Historia, l.Quien.ToString(),
                     $"Historia/{Capitulo.Id}_{(Momento == Momento.Antes ? "a" : "d")}{i + 1}", enPausaTambien: true);
             }
@@ -176,7 +177,7 @@ namespace SP.Historia
             if (!completo)
             {
                 letras = avanzar ? texto.Length : Mathf.Min(texto.Length, (int)(enLinea * LetrasPorSegundo));
-                if (audioDeEscena != null && enLinea >= proximaLetra) { proximaLetra = enLinea + 0.075f; audioDeEscena.PlayOneShot(SonidoDeRadio.Letra(lineas[Indice].Quien), SonidoDeRadio.Volumen * 0.6f); }
+                if (audioDeEscena != null && enLinea >= proximaLetra) { proximaLetra = enLinea + 0.075f; Suena.UnaVez(audioDeEscena, SonidoDeRadio.Letra(lineas[Indice].Quien), SonidoDeRadio.Volumen * 0.6f); }
                 if (letras >= texto.Length) enLinea = texto.Length / LetrasPorSegundo;
             }
             else if (avanzar || enLinea >= texto.Length / LetrasPorSegundo + 3.5f + texto.Length * 0.035f)

@@ -345,7 +345,7 @@ namespace SP.Horda
             if (voz == null || horda.Count == 0 || (proximoGemido -= dt) > 0f) return;
             proximoGemido = Mathf.Max(0.5f, 3f - horda.Count * 0.12f);
             var clip = SP.Zombis.SonidosZombi.Clip("gemido");
-            if (clip != null) voz.PlayOneShot(clip, 0.4f * SP.Zombis.SonidosZombi.Volumen);
+            if (clip != null) SP.Mensajeria.Suena.UnaVez(voz, clip, 0.4f * SP.Zombis.SonidosZombi.Volumen);
         }
 
         protected override void Update()

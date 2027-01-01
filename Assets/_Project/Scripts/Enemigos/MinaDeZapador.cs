@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -57,7 +58,7 @@ namespace SP.Enemigos
             m.luz = KitDeEnemigo.Pieza(t, "Luz", MallaProcedural.Capsula(0.035f, 0.09f, 8), KitDeEnemigo.Luz(KitDeEnemigo.AcentoRojo), new Vector3(0f, 0.2f, 0f));
             m.oyente = EventBus.Instance.Subscribe<EnvironmentHitEvent>(m.AlPegarCerca);
             activas.Add(m);
-            if (Application.isPlaying) AudioDirector.PlayAt(SfxKind.MinaArmada, suelo, 0.8f, 1f);
+            if (Application.isPlaying) Suena.En(SfxKind.MinaArmada, suelo, 0.8f, 1f);
             return m;
         }
 
@@ -81,7 +82,7 @@ namespace SP.Enemigos
             if (reloj >= proximoPitido)
             {
                 proximoPitido = reloj + Mathf.Lerp(0.25f, 0.08f, k);
-                if (Application.isPlaying) AudioDirector.PlayAt(SfxKind.MinaPitido, transform.position, 1f, 1f + 0.5f * k);
+                if (Application.isPlaying) Suena.En(SfxKind.MinaPitido, transform.position, 1f, 1f + 0.5f * k);
             }
             if (k >= 1f) { Aviso = reloj - pisadaEn; Detonar(duenoId); }
         }
@@ -176,7 +177,7 @@ namespace SP.Enemigos
             }
             finally { Vehicle.DanoDeExplosionEnCurso = previo; }
             if (!Application.isPlaying) return;
-            AudioDirector.PlayAt(SfxKind.Explosion, punto, 1f, 1.1f);
+            Suena.En(SfxKind.Explosion, punto, 1f, 1.1f);
             ImpactFx.SpawnExplosion(centro, radio);
         }
     }

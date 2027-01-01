@@ -214,7 +214,7 @@ namespace SP.Enemigos
         {
             esperaTiro = 2.4f;
             destello = 0.12f;
-            if (Application.isPlaying) AudioDirector.PlayAt(SfxKind.Shoot, transform.position + Vector3.up, 0.8f, 1.15f);
+            if (Application.isPlaying) SP.Mensajeria.Suena.En(SfxKind.Shoot, transform.position + Vector3.up, 0.8f, 1.15f);
             if (Blanco == null || !KitDeEnemigo.LineaLibre(transform.position + Vector3.up * 0.5f, Blanco.transform.position, transform)) return;
             Blanco.Health.TakeDamage(DanoDePistola, Soldado.Id);
         }

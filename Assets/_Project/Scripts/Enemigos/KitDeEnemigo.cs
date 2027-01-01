@@ -414,7 +414,7 @@ namespace SP.Enemigos
         {
             if (Avisando) return;
             InicioDelAviso = Reloj; Avisos++;
-            if (Application.isPlaying) AudioDirector.PlayAt(sonido, transform.position + Vector3.up, volumen, 1f);
+            if (Application.isPlaying) SP.Mensajeria.Suena.En(sonido, transform.position + Vector3.up, volumen, 1f);
         }
 
         protected void CancelarAviso() => InicioDelAviso = -1f;
