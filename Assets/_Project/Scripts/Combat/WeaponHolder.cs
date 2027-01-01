@@ -997,8 +997,8 @@ namespace SP.Combat
                 UltimoClipDeRecarga = clip != null ? clip.name : "";
                 UltimaRecargaFue2D = propia;
                 float fuerte = CurrentWeaponKind == WeaponKind.Sniper ? 1.7f : 1f;   // bug #241: la recarga del francotirador suena fuerte
-                if (propia) SP.Presentation.AudioDirector.PlayClipAt(clip, transform.position, Mathf.Min(1f, VolumenDeRecargaPropia * fuerte), 0.55f, SP.Presentation.PerfilEspacial.Ui);
-                else SP.Presentation.AudioDirector.PlayClipAt(clip, Muzzle != null ? Muzzle.position : transform.position, Mathf.Min(1f, VolumenDeRecargaAjena * fuerte), 0.55f);
+                if (propia) SP.Mensajeria.Suena.ClipEn(clip, transform.position, Mathf.Min(1f, VolumenDeRecargaPropia * fuerte), 0.55f, SP.Presentation.PerfilEspacial.Ui);
+                else SP.Mensajeria.Suena.ClipEn(clip, Muzzle != null ? Muzzle.position : transform.position, Mathf.Min(1f, VolumenDeRecargaAjena * fuerte), 0.55f);
             }
         }
 
@@ -1013,14 +1013,14 @@ namespace SP.Combat
         public void SonarDesenfunde()
         {
             if (!Application.isPlaying) return;
-            SP.Presentation.AudioDirector.PlayClipAt(SP.Presentation.GenericSfx.GetWeaponDraw(CurrentWeaponKind), Muzzle != null ? Muzzle.position : transform.position, 0.7f, 0.6f);
+            SP.Mensajeria.Suena.ClipEn(SP.Presentation.GenericSfx.GetWeaponDraw(CurrentWeaponKind), Muzzle != null ? Muzzle.position : transform.position, 0.7f, 0.6f);
         }
 
         // Gatillo apretado sin balas: clic seco, distinto segun el arma.
         public void SonarGatilloVacio()
         {
             if (!Application.isPlaying) return;
-            SP.Presentation.AudioDirector.PlayClipAt(SP.Presentation.GenericSfx.GetWeaponDry(CurrentWeaponKind), Muzzle != null ? Muzzle.position : transform.position, 0.7f, 0.7f);
+            SP.Mensajeria.Suena.ClipEn(SP.Presentation.GenericSfx.GetWeaponDry(CurrentWeaponKind), Muzzle != null ? Muzzle.position : transform.position, 0.7f, 0.7f);
         }
 
         // Granadas de mano ([G]): tres por soldado.

@@ -706,9 +706,9 @@ namespace SP.Combat
             // Estatico y con Instance null-safe: si todavia no hay
             // director (Edit mode, o antes de que se construya) devuelve
             // false en silencio en vez de tirar.
-            AudioDirector.PlayAt(sfx, point, volume, priority);
+            SP.Mensajeria.Suena.En(sfx, point, volume, priority);
             // Capa extra de "tac" + ping de rebote contra blindaje: el impacto contra un vehiculo sonaba plano.
-            if (kind == EnvironmentHitKind.Vehicle) AudioDirector.PlayAt(SfxKind.BalaImpacto, point, volume * 0.8f, priority);
+            if (kind == EnvironmentHitKind.Vehicle) SP.Mensajeria.Suena.En(SfxKind.BalaImpacto, point, volume * 0.8f, priority);
         }
 
         // ------------------------------------------------------------------
@@ -799,7 +799,7 @@ namespace SP.Combat
             // Prioridad BAJA a proposito (item 194): es ambientacion, no
             // informacion accionable. Si el pool esta saturado por disparos
             // e impactos, este es el primero que sobra.
-            AudioDirector.PlayAt(SfxKind.BulletWhizz, transform.position, 0.4f, 0.2f);
+            SP.Mensajeria.Suena.En(SfxKind.BulletWhizz, transform.position, 0.4f, 0.2f);
         }
 
         // Granada del tanque: reparte daño a todo lo que esté adentro del
@@ -897,7 +897,7 @@ namespace SP.Combat
                 DebrisPool.Spawn(punto, dir.normalized * Random.Range(1.5f, 4.5f), ColorSangre, Random.Range(0.05f, 0.09f), Random.Range(1.2f, 2f));
             }
             SP.Presentation.ImpactFx.Spawn(punto, Color.white, 0.9f, 0.18f);
-            SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.ImpactoPesado, punto, 0.9f, 1f, SP.Presentation.PerfilEspacial.Disparo, 1.5f);
+            SP.Mensajeria.Suena.En(SP.Presentation.SfxKind.ImpactoPesado, punto, 0.9f, 1f, SP.Presentation.PerfilEspacial.Disparo, 1.5f);
         }
 
         static void SpawnSangre(Vector3 punto)
@@ -1153,9 +1153,9 @@ namespace SP.Combat
             // explosion ES Ground, y inventarle un SfxKind aparte seria
             // diseño nuevo, no el item 192.
             // Ronda 7: la explosion tiene estruendo propio (trueno grave + crack + escombros que caen).
-            SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.Explosion, point, 1f, 1f);
+            SP.Mensajeria.Suena.En(SP.Presentation.SfxKind.Explosion, point, 1f, 1f);
             // Obus de tanque (radio grande): golpe seco y trueno extra, para que se sienta el peso del cañon.
-            if (radius >= 4.5f) SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.ImpactoPesado, point, 1f, 1f);
+            if (radius >= 4.5f) SP.Mensajeria.Suena.En(SP.Presentation.SfxKind.ImpactoPesado, point, 1f, 1f);
             SP.Core.PerfSec.F(S_FxAudio, tfx); tfx = SP.Core.PerfSec.T();
             ImpactFx.SpawnExplosion(point, radius, true, EstiloDeFuego.Explosion(tipo, EstiloDeFuego.SuperficieEn(point, null), spareTeam));
             SP.Core.PerfSec.F(S_FxSprites, tfx); tfx = SP.Core.PerfSec.T();

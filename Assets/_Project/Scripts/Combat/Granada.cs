@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using UnityEngine;
 using SP.Core;
@@ -145,7 +146,7 @@ namespace SP.Combat
             g.ConstruirVisual();
             Activas.Add(g);
             Lanzadas++;
-            AudioDirector.PlayAt(SfxKind.GrenadeThrow, origen, 0.8f, 0.8f);
+            Suena.En(SfxKind.GrenadeThrow, origen, 0.8f, 0.8f);
             EventBus.Instance.Publish(new GrenadeThrownEvent(g.duenoId));
             if (SP.Red.Sesion.EnRed) SP.Red.CoopDeCampana.PedirGranada(origen, v, dueno);
             return g;
@@ -239,7 +240,7 @@ namespace SP.Combat
             float restante = Fusible - edad;
             if (edad >= proximoTic && restante > 0.05f)
             {
-                AudioDirector.PlayAt(SfxKind.BombTick, transform.position, Mathf.Lerp(0.35f, 0.9f, 1f - restante / Fusible), 0.5f);
+                Suena.En(SfxKind.BombTick, transform.position, Mathf.Lerp(0.35f, 0.9f, 1f - restante / Fusible), 0.5f);
                 proximoTic = edad + Mathf.Lerp(0.5f, 0.12f, 1f - restante / Fusible);
             }
             if (luz != null)
@@ -268,7 +269,7 @@ namespace SP.Combat
                     var tangente = velocidad - normalV;
                     if (-vn > 2.2f && sinRebote <= 0f)
                     {
-                        AudioDirector.PlayAt(SfxKind.GrenadeBounce, hit.point, Mathf.Clamp01(-vn / 8f) * 0.8f + 0.2f, 0.75f);
+                        Suena.En(SfxKind.GrenadeBounce, hit.point, Mathf.Clamp01(-vn / 8f) * 0.8f + 0.2f, 0.75f);
                         ImpactFx.Spawn(hit.point, new Color(1f, 0.9f, 0.6f), 0.18f, 0.12f);
                         sinRebote = 0.08f;
                     }

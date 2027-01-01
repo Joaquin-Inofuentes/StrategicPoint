@@ -13,7 +13,7 @@ namespace SP.UI
             Boton(panel, SP.Presentation.FuentesBelicas.Para(0), BotonAdaptativa, SP.Core.Loc.T("DIFICULTAD ADAPTATIVA"), () =>
             {
                 SP.Adaptativa.Adaptacion.Activada = !SP.Adaptativa.Adaptacion.Activada;
-                SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
+                SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
                 Refrescar(panel);
             });
         }

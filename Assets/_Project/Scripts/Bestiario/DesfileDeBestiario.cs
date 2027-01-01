@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using SP.Core;
 using SP.Presentation;
@@ -125,7 +126,7 @@ namespace SP.Bestiario
             if (porSonar >= 8 || proximaVozDeFila > 0f) return;
             int i = fila * 8 + porSonar++;
             proximaVozDeFila = 0.5f;
-            if (i < Cuerpos.Count && voz != null) voz.PlayOneShot(clips[i], 0.8f * SP.Zombis.SonidosZombi.Volumen);
+            if (i < Cuerpos.Count && voz != null) Suena.UnaVez(voz, clips[i], 0.8f * SP.Zombis.SonidosZombi.Volumen);
         }
 
         void Update()

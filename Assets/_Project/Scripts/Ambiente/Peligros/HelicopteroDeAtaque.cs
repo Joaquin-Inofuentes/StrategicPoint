@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using UnityEngine;
 using SP.Combat;
@@ -188,7 +189,7 @@ namespace SP.Ambiente
                     if (reloj >= EntreRafagas)
                     {
                         Blanco = BuscarBlanco();
-                        if (Blanco != null) { Fase = FaseDelHeli.Fijando; reloj = 0f; SP.Sonido.SonidosDeAmbiente.Helicoptero(Blanco.transform.position); }
+                        if (Blanco != null) { Fase = FaseDelHeli.Fijando; reloj = 0f; Suena.Ambiente.Helicoptero(Blanco.transform.position); }
                         else reloj = EntreRafagas - 0.4f;
                     }
                     break;

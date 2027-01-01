@@ -778,7 +778,7 @@ namespace SP.Core
             string d = $"Se capturo: estado de la partida · posicion de {enemigos} enemigos y {aliados} aliados y la tuya · vida de los soldados · toma de camara · estado de la mision ({e.resumen.Split('|')[0].Trim()})\nDecime \"agarra el bug {n}\" para retomar desde aca";
             MostrarCartel(t, d);
             SP.UI.AlertQueue.Push($"BUG #{n:000} REGISTRADO", SP.UI.AlertPriority.Alta, 2.5f);
-            SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.RadialConfirm, 0.8f, 0.7f);
+            SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.RadialConfirm, 0.8f, 0.7f);
         }
 
         // ---- cartel ----

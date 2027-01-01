@@ -221,7 +221,7 @@ namespace SP.Ambiente
             MoverBalas(dt);
             if (Estado == EstadoAmbiente.Jugando && (!Jugador.Salud.IsAlive || Jugador.transform.position.y < -8f)) 
             {
-                Estado = EstadoAmbiente.Perdido; SP.Sonido.SonidosDeAmbiente.Fin(false);
+                Estado = EstadoAmbiente.Perdido; SP.Mensajeria.Suena.Ambiente.Fin(false);
                 // Fase 3: donde y por que cayo, y fin de partida. Puntaje de una derrota: 10 por baja.
                 SP.Metricas.Partida.Muerte(Jugador.Salud.IsAlive ? "caida_al_vacio" : "ambiente", Jugador.transform.position);
                 SP.Metricas.Partida.Terminar(false, Bajas * 10, Jugador.Salud.IsAlive ? "caida_al_vacio" : "sin_vida", Bajas, -1, -1, -1, Tiempo);
@@ -239,7 +239,7 @@ namespace SP.Ambiente
             // Fase 3: fin de partida (metricas y record). Puntaje: 500 por llegar + 10 por baja + 1 por segundo que sobro de 5 minutos.
             SP.Metricas.Partida.Terminar(true, 500 + Bajas * 10 + Mathf.Max(0, 300 - Mathf.RoundToInt(Tiempo)), "llegada", Bajas, -1, -1, -1, Tiempo);
             foreach (var marca in MarcasDeLlegada) marca.SetActive(false);
-            SP.Sonido.SonidosDeAmbiente.Fin(true);
+            SP.Mensajeria.Suena.Ambiente.Fin(true);
             SP.UI.Modos.CatalogoDeModos.MarcarGanado("catastrofes");
             GameLog.Line("[Ambiente] nivel ganado en " + Mathf.RoundToInt(Tiempo) + " s");
         }
@@ -258,7 +258,7 @@ namespace SP.Ambiente
                 {
                     i.Hecha = true; InteraccionCerca = null;
                     if (i.Luz != null) SP.Enemigos.KitDeEnemigo.Iluminar(i.Luz, new Color(0.1f, 1f, 0.3f), 4f);
-                    SP.Sonido.SonidosDeAmbiente.Interaccion(i.Donde);
+                    SP.Mensajeria.Suena.Ambiente.Interaccion(i.Donde);
                     i.Al?.Invoke();
                 }
                 break;
@@ -272,7 +272,7 @@ namespace SP.Ambiente
             b.vel = Jugador.Mirada * 130f; b.edad = 0f; b.viva = true;
             SP.Metricas.Partida.ContarDisparo();
             retroceso = 1f;
-            if (Application.isPlaying) voz.PlayOneShot(KitDeAmbiente.Sonido("disparo"), 0.5f * KitDeAmbiente.Volumen);
+            if (Application.isPlaying) SP.Mensajeria.Suena.UnaVez(voz, KitDeAmbiente.Sonido("disparo"), 0.5f * KitDeAmbiente.Volumen);
         }
 
         void MoverBalas(float dt)

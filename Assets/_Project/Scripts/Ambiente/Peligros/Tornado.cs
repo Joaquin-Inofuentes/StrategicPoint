@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using UnityEngine;
 using SP.Enemigos;
 
@@ -129,7 +130,7 @@ namespace SP.Ambiente
                 if (pega && r < Nucleo && reloj - desde >= SegundosDeAviso) { Danar(h, DanoPorGolpe); Golpes++; }
             }
             Sacudida.Sumar(transform.position, 0.45f, Radio * 2f);
-            SP.Sonido.SonidosDeAmbiente.Tornado(transform.position, Radio);
+            Suena.Ambiente.Tornado(transform.position, Radio);
         }
     }
 }
