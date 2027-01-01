@@ -1,0 +1,50 @@
+# Plan de division de CameraRig. Lo lee Tools/Fase5/mover.py (numeros de linea del commit "base").
+# nombre	origen	desde	hasta	destino	sustituciones
+base	226c5077
+orbitar	Assets/_Project/Scripts/Camera/CameraRig.cs	81	95	Assets/_Project/Scripts/Camera/CameraRigVista.cs	public void OrbitarRts=>internal void OrbitarRts
+mostrar-rutas	Assets/_Project/Scripts/Camera/CameraRig.cs	165	170	Assets/_Project/Scripts/Camera/CameraRigVista.cs	public void MostrarRutas=>internal void MostrarRutas
+aplicar-rutas	Assets/_Project/Scripts/Camera/CameraRig.cs	172	179	Assets/_Project/Scripts/Camera/CameraRigVista.cs	void AplicarRutasEnCamara=>internal void AplicarRutasEnCamara
+set-zoomed	Assets/_Project/Scripts/Camera/CameraRig.cs	181	187	Assets/_Project/Scripts/Camera/CameraRigCuadro.cs	public void SetZoomed=>internal void SetZoomed
+reiniciar-zoom	Assets/_Project/Scripts/Camera/CameraRig.cs	189	195	Assets/_Project/Scripts/Camera/CameraRigCuadro.cs	public void ReiniciarZoom=>internal void ReiniciarZoom
+rebote	Assets/_Project/Scripts/Camera/CameraRig.cs	207	215	Assets/_Project/Scripts/Camera/CameraRigCuadro.cs	public float FactorDeReboteDeZoom=>internal float FactorDeReboteDeZoom
+respiracion	Assets/_Project/Scripts/Camera/CameraRig.cs	230	239	Assets/_Project/Scripts/Camera/CameraRigCuadro.cs
+factor-zoom	Assets/_Project/Scripts/Camera/CameraRig.cs	244	248	Assets/_Project/Scripts/Camera/CameraRigCuadro.cs	public void SetZoomFactor=>internal void SetZoomFactor
+late-update	Assets/_Project/Scripts/Camera/CameraRig.cs	260	313	Assets/_Project/Scripts/Camera/CameraRigCuadro.cs	void LateUpdate=>internal void LateUpdate
+piso-rts	Assets/_Project/Scripts/Camera/CameraRig.cs	315	331	Assets/_Project/Scripts/Camera/CameraRigVista.cs	public float PisoRtsBajoElFoco=>internal float PisoRtsBajoElFoco
+posicion-rts	Assets/_Project/Scripts/Camera/CameraRig.cs	333	340	Assets/_Project/Scripts/Camera/CameraRigVista.cs	Vector3 RtsCameraPositionFor=>internal Vector3 RtsCameraPositionFor
+bob	Assets/_Project/Scripts/Camera/CameraRig.cs	420	429	Assets/_Project/Scripts/Camera/CameraRigCuadro.cs
+offsets	Assets/_Project/Scripts/Camera/CameraRig.cs	431	441	Assets/_Project/Scripts/Camera/CameraRigCuadro.cs
+quitar-offset	Assets/_Project/Scripts/Camera/CameraRig.cs	449	454	Assets/_Project/Scripts/Camera/CameraRigCuadro.cs	void QuitarOffsetPrevio=>internal void QuitarOffsetPrevio
+set-mode	Assets/_Project/Scripts/Camera/CameraRig.cs	470	512	Assets/_Project/Scripts/Camera/CameraRigVista.cs	public void SetMode=>internal void SetMode
+restaurar	Assets/_Project/Scripts/Camera/CameraRig.cs	514	541	Assets/_Project/Scripts/Camera/CameraRigVista.cs	public void RestoreOrSetRtsView=>internal void RestoreOrSetRtsView
+pose-inicial	Assets/_Project/Scripts/Camera/CameraRig.cs	543	571	Assets/_Project/Scripts/Camera/CameraRigVista.cs
+gizmos	Assets/_Project/Scripts/Camera/CameraRig.cs	573	581	Assets/_Project/Scripts/Camera/CameraRigVista.cs	void OnDrawGizmosSelected=>internal void OnDrawGizmosSelected
+centrar	Assets/_Project/Scripts/Camera/CameraRig.cs	585	601	Assets/_Project/Scripts/Camera/CameraRigVista.cs	public void CentrarRtsEn=>internal void CentrarRtsEn
+cancelar	Assets/_Project/Scripts/Camera/CameraRig.cs	611	619	Assets/_Project/Scripts/Camera/CameraRigTransicion.cs	void CancelTransition=>internal void CancelTransition
+comenzar	Assets/_Project/Scripts/Camera/CameraRig.cs	621	629	Assets/_Project/Scripts/Camera/CameraRigTransicion.cs	public void BeginTransition=>internal void BeginTransition
+rutina	Assets/_Project/Scripts/Camera/CameraRig.cs	631	660	Assets/_Project/Scripts/Camera/CameraRigTransicion.cs
+follow-fps	Assets/_Project/Scripts/Camera/CameraRig.cs	662	668	Assets/_Project/Scripts/Camera/CameraRigSeguimiento.cs	public void FollowFps=>internal void FollowFps
+ventana-nota	Assets/_Project/Scripts/Camera/CameraRig.cs	670	681	Assets/_Project/Scripts/Camera/CameraRigTransicion.cs
+blend-nota	Assets/_Project/Scripts/Camera/CameraRig.cs	684	695	Assets/_Project/Scripts/Camera/CameraRigTransicion.cs
+blend-inicio	Assets/_Project/Scripts/Camera/CameraRig.cs	702	709	Assets/_Project/Scripts/Camera/CameraRigTransicion.cs	public void BeginFollowBlend=>internal void BeginFollowBlend
+blend-avance	Assets/_Project/Scripts/Camera/CameraRig.cs	713	723	Assets/_Project/Scripts/Camera/CameraRigTransicion.cs	float BlendEased=>internal float BlendEased
+blend-mirada	Assets/_Project/Scripts/Camera/CameraRig.cs	725	745	Assets/_Project/Scripts/Camera/CameraRigTransicion.cs	Quaternion BlendLookThenFrame=>internal Quaternion BlendLookThenFrame
+hombro-nota	Assets/_Project/Scripts/Camera/CameraRig.cs	749	777	Assets/_Project/Scripts/Camera/CameraRigSeguimiento.cs
+despejar-nota	Assets/_Project/Scripts/Camera/CameraRig.cs	779	784	Assets/_Project/Scripts/Camera/CameraRigSeguimiento.cs
+despejar	Assets/_Project/Scripts/Camera/CameraRig.cs	786	805	Assets/_Project/Scripts/Camera/CameraRigSeguimiento.cs
+hombro	Assets/_Project/Scripts/Camera/CameraRig.cs	807	839	Assets/_Project/Scripts/Camera/CameraRigSeguimiento.cs	public void FollowOverShoulder=>internal void FollowOverShoulder
+ancla	Assets/_Project/Scripts/Camera/CameraRig.cs	841	848	Assets/_Project/Scripts/Camera/CameraRigSeguimiento.cs	public void FollowAnchor=>internal void FollowAnchor
+tercera-nota	Assets/_Project/Scripts/Camera/CameraRig.cs	850	862	Assets/_Project/Scripts/Camera/CameraRigSeguimiento.cs
+tercera	Assets/_Project/Scripts/Camera/CameraRig.cs	867	888	Assets/_Project/Scripts/Camera/CameraRigSeguimiento.cs	public void FollowThirdPerson=>internal void FollowThirdPerson
+apuntada	Assets/_Project/Scripts/Camera/CameraRig.cs	890	936	Assets/_Project/Scripts/Camera/CameraRigSeguimiento.cs	public void FollowThirdPersonAimed=>internal void FollowThirdPersonAimed
+vista-rts	Assets/_Project/Scripts/Camera/CameraRig.cs	938	947	Assets/_Project/Scripts/Camera/CameraRigVista.cs	public void SetRtsView=>internal void SetRtsView
+paneo-nota	Assets/_Project/Scripts/Camera/CameraRig.cs	953	958	Assets/_Project/Scripts/Camera/CameraRigPaneo.cs
+limite-nota	Assets/_Project/Scripts/Camera/CameraRig.cs	964	974	Assets/_Project/Scripts/Camera/CameraRigVista.cs
+altura	Assets/_Project/Scripts/Camera/CameraRig.cs	983	993	Assets/_Project/Scripts/Camera/CameraRigPaneo.cs	public float MoverAlturaRts=>internal float MoverAlturaRts
+acotar	Assets/_Project/Scripts/Camera/CameraRig.cs	995	1015	Assets/_Project/Scripts/Camera/CameraRigVista.cs	void AcotarAlMapa=>internal void AcotarAlMapa
+pan	Assets/_Project/Scripts/Camera/CameraRig.cs	1017	1022	Assets/_Project/Scripts/Camera/CameraRigPaneo.cs	public void Pan=>internal void Pan
+recentrar	Assets/_Project/Scripts/Camera/CameraRig.cs	1024	1035	Assets/_Project/Scripts/Camera/CameraRigPaneo.cs	public void RecenterOn=>internal void RecenterOn
+zoom	Assets/_Project/Scripts/Camera/CameraRig.cs	1042	1054	Assets/_Project/Scripts/Camera/CameraRigPaneo.cs	public void Zoom=>internal void Zoom
+suelo-pixel	Assets/_Project/Scripts/Camera/CameraRig.cs	1056	1067	Assets/_Project/Scripts/Camera/CameraRigPaneo.cs
+zoom-cursor	Assets/_Project/Scripts/Camera/CameraRig.cs	1069	1083	Assets/_Project/Scripts/Camera/CameraRigPaneo.cs	public void ZoomHaciaCursor=>internal void ZoomHaciaCursor
+animar	Assets/_Project/Scripts/Camera/CameraRig.cs	1089	1111	Assets/_Project/Scripts/Camera/CameraRigPaneo.cs	void AnimarZoom=>internal void AnimarZoom
