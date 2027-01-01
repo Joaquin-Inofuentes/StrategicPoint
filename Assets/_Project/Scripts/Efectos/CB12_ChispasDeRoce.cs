@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using SP.Presentation;
 using UnityEngine;
 
@@ -121,7 +122,7 @@ namespace SP.Efectos
         void Anotar(Vector3 punto)
         {
             Roces++;
-            SonidoDeCampo.Golpe(SfxKind.ChispasDeRoce, punto, 0.4f);
+            Suena.Golpe(SfxKind.ChispasDeRoce, punto, 0.4f);
             rafagas.Agregar(0.8f);
             ContarDisparo();
             if (hastaElRuido > 0f) return;

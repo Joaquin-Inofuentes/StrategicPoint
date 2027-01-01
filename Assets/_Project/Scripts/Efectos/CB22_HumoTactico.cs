@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using SP.Presentation;
 using UnityEngine;
@@ -51,7 +52,7 @@ namespace SP.Efectos
                 Centro = punto, Radio = radio, Vida = segundos > 0f ? segundos : SegundosPorDefecto, Forma = azar.Next(3),
                 Color = new Color(g, g * Entre(0.96f, 1f), g * Entre(0.9f, 1f), 0.5f)
             });
-            AudioDirector.PlayAt(SfxKind.VaporFuga, punto, 0.8f, 0.6f);
+            Suena.En(SfxKind.VaporFuga, punto, 0.8f, 0.6f);
             ContarDisparo();
         }
 

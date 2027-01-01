@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using SP.Core;
 using SP.Presentation;
@@ -76,8 +77,8 @@ namespace SP.Efectos
             for (int i = 0; i < 12; i++) chispas.Emitir(p, new Vector3(Entre(-5f, 5f), Entre(1f, 7f), Entre(-5f, 5f)), 1);
             for (int i = azar.Next(1, 4); i > 0; i--) trazas.Emitir(p, new Vector3(Entre(-6f, 6f), Entre(9f, 18f), Entre(-6f, 6f)), 1);
             humo.Emitir(p, Contexto.Viento * 0.5f + Vector3.up * 1.2f, 3);
-            if (Application.isPlaying) AudioDirector.PlayAt(SfxKind.Explosion, p, 0.35f, 0.5f);
-            SonidoDeCampo.Golpe(SfxKind.MunicionEstalla, p, 0.6f);
+            if (Application.isPlaying) Suena.En(SfxKind.Explosion, p, 0.35f, 0.5f);
+            Suena.Golpe(SfxKind.MunicionEstalla, p, 0.6f);
             CB07_Aceite.Encender(p, RadioDeEstallido, c.Vehiculo);
             Herir(p);
         }

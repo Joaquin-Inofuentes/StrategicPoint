@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using SP.Combat;
 using SP.Core;
 using SP.Presentation;
@@ -85,7 +86,7 @@ namespace SP.Efectos
             MallasDeMando.Pintar(e.Tela, new Color(0.5f, 0.46f, 0.38f));
             ContarDisparo();
             if (Application.isPlaying)
-                AudioDirector.PlayClipAt(GenericSfx.Get(SfxKind.RefuerzoLlegando), punto, 0.7f, 0.6f, PerfilEspacial.Para(SfxKind.RefuerzoLlegando), 1f);
+                Suena.ClipEn(GenericSfx.Get(SfxKind.RefuerzoLlegando), punto, 0.7f, 0.6f, PerfilEspacial.Para(SfxKind.RefuerzoLlegando), 1f);
         }
 
         protected override void AlTick(float dt)

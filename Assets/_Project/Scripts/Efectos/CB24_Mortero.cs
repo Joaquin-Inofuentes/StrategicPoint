@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using SP.Presentation;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -108,7 +109,7 @@ namespace SP.Efectos
             // Un poco mas que el aviso: el impacto la quita.
             a.Zona = InfluenciaDeCampo.Agregar(TipoDeInfluencia.Peligro, a.Centro, RadioDeAviso, a.Vida + 0.2f);
             Dibujar(a);
-            AudioDirector.PlayAt(SfxKind.MorteroSilbido, a.Centro, 0.9f, 0.95f);
+            Suena.En(SfxKind.MorteroSilbido, a.Centro, 0.9f, 0.95f);
             ContarDisparo();
         }
 
@@ -167,7 +168,7 @@ namespace SP.Efectos
             }
             embudos.Poner(centro, Vector3.up, Entre(2.6f, 3.8f), Entre(2.6f, 3.8f), Entre(0f, 360f), new Color(0.05f, 0.04f, 0.03f, 0.85f), 30f, 10f);
             embudos.Poner(centro + Vector3.up * 0.005f, Vector3.up, 1.4f, 1.6f, Entre(0f, 360f), new Color(0.02f, 0.015f, 0.01f, 0.9f), 30f, 10f);
-            AudioDirector.PlayAt(SfxKind.Explosion, centro, 1f, 1f);
+            Suena.En(SfxKind.Explosion, centro, 1f, 1f);
         }
 
         protected override void AlTick(float dt)

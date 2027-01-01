@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using SP.Core;
 using SP.Presentation;
@@ -175,7 +176,7 @@ namespace SP.Efectos
                 if (t.resta > 0f) { truenos[i] = t; continue; }
                 truenos.RemoveAt(i);
                 TruenosSonados++;
-                AudioDirector.PlayAt(SfxKind.Trueno, (hayOjo ? ojo : centro) + Direccion(t.azimut) * 40f, t.volumen, 0.2f, PerfilEspacial.Para(SfxKind.Trueno), t.tono);
+                Suena.En(SfxKind.Trueno, (hayOjo ? ojo : centro) + Direccion(t.azimut) * 40f, t.volumen, 0.2f, PerfilEspacial.Para(SfxKind.Trueno), t.tono);
             }
         }
 

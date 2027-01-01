@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using SP.Core;
 using SP.Presentation;
@@ -79,7 +80,7 @@ namespace SP.Efectos
                 if (c.Crujido <= 0f && brillo > 0f)
                 {
                     c.Crujido = 7f;
-                    SonidoDeCampo.Golpe(SfxKind.CrujidoDeCarcasa, centro, 0.45f * brillo + 0.1f);
+                    Suena.Golpe(SfxKind.CrujidoDeCarcasa, centro, 0.45f * brillo + 0.1f);
                 }
                 c.Luz.enabled = brillo > 0f;
                 c.Luz.intensity = 2.5f * brillo * Intensidad * (0.85f + 0.15f * Mathf.PerlinNoise(c.Edad * 6f, i));

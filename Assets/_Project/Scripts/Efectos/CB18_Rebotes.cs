@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System;
 using SP.Combat;
 using SP.Presentation;
@@ -101,7 +102,7 @@ namespace SP.Efectos
             for (int i = 0; i < n; i++)
                 chispas.Emitir(punto, (salida + Azar() * 0.6f) * Entre(3f, 9f), 1);
             CB19_Supresion.Castigar(punto, bando, 0.2f);
-            AudioDirector.PlayAt(SfxKind.ReboteDeBala, punto, 0.6f, 0.35f);
+            Suena.En(SfxKind.ReboteDeBala, punto, 0.6f, 0.35f);
             ContarDisparo();
         }
 

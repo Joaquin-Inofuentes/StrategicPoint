@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using SP.Presentation;
 using UnityEngine;
@@ -136,7 +137,7 @@ namespace SP.Efectos
                 {
                     r.Sono = true;
                     Truenos++;
-                    AudioDirector.PlayAt(SfxKind.Trueno, ojo + Quaternion.Euler(0f, r.Azimut, 0f) * Vector3.forward * 30f, r.Volumen, 0.5f, PerfilEspacial.Para(SfxKind.Trueno), r.Tono);
+                    Suena.En(SfxKind.Trueno, ojo + Quaternion.Euler(0f, r.Azimut, 0f) * Vector3.forward * 30f, r.Volumen, 0.5f, PerfilEspacial.Para(SfxKind.Trueno), r.Tono);
                     Tapar();
                 }
                 if (r.Sono && r.Edad >= r.Trueno + SegundosDeTrueno) rayos.RemoveAt(i);

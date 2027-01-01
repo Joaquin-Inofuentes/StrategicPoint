@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System.Collections.Generic;
 using SP.Core;
 using SP.Presentation;
@@ -141,7 +142,7 @@ namespace SP.Efectos
                 {
                     ContarDisparo();
                     InfluenciaDeCampo.Agregar(TipoDeInfluencia.Humo, t.position + t.forward * 1.2f, RadioDeVapor, SegundosDeChorro);
-                    if (Application.isPlaying) AudioDirector.PlayAt(SfxKind.VaporFuga, t.position, 0.4f, 0.4f);
+                    if (Application.isPlaying) Suena.En(SfxKind.VaporFuga, t.position, 0.4f, 0.4f);
                 }
             }
 
@@ -192,7 +193,7 @@ namespace SP.Efectos
             var p = f.Punto.transform.position;
             for (int i = 0; i < 12; i++)
                 Emitir(chispas, p, new Vector3(Entre(-2f, 2f), Entre(-0.5f, 2.5f), Entre(-2f, 2f)), new Color(1f, 0.8f, 0.45f));
-            SonidoDeCampo.Golpe(SfxKind.ChispasDeRoce, p, 0.3f);
+            Suena.Golpe(SfxKind.ChispasDeRoce, p, 0.3f);
         }
 
         void Parpadear(Fuente f)

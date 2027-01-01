@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using SP.Presentation;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -92,7 +93,7 @@ namespace SP.Efectos
             b.Luz.intensity = 0f;
             b.Raiz.position = b.Suelo + Vector3.up * 1.5f;
             b.Paracaidas.gameObject.SetActive(false);
-            AudioDirector.PlayAt(SfxKind.BengalaSilbido, b.Suelo, 0.9f, 0.8f);
+            Suena.En(SfxKind.BengalaSilbido, b.Suelo, 0.9f, 0.8f);
             ContarDisparo();
         }
 
