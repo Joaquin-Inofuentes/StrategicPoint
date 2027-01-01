@@ -13,7 +13,7 @@ namespace SP.UI
             Boton(panel, SP.Presentation.FuentesBelicas.Para(0), BotonTutoriales, SP.Core.Loc.T("TUTORIALES DE MODOS"), () =>
             {
                 SP.Tutorial.Modos.GuardadoDeModos.Reactivar();
-                SP.Presentation.AudioDirector.PlayUi2D(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
+                SP.Mensajeria.Suena.Ui(SP.Presentation.SfxKind.UiClick, 0.55f, 1f);
                 Refrescar(panel);
             });
         }

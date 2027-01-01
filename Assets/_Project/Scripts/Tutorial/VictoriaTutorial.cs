@@ -58,7 +58,7 @@ namespace SP.Tutorial
         {
             fuente = SP.Presentation.FuentesBelicas.Para(0);
             TutorialLog.Escribir("[VICTORIA]", "EFECTO DE VICTORIA: fanfarria + fuegos artificiales + confeti + panel final");
-            AudioDirector.PlayUi2D(SfxKind.TutVictory, 0.9f, 0.3f);
+            SP.Mensajeria.Suena.Ui(SfxKind.TutVictory, 0.9f, 0.3f);
             manager.Ui.DestelloDePaso("¡TUTORIAL COMPLETADO!", new Color(1f, 0.86f, 0.30f));
             manager.Ui.Mensaje("¡TUTORIAL COMPLETADO!", new Color(1f, 0.86f, 0.30f));
             foreach (var c in new[] { new Color(1f, 0.25f, 0.25f), new Color(1f, 0.85f, 0.2f), new Color(0.3f, 0.95f, 0.4f), new Color(0.3f, 0.75f, 1f), new Color(0.9f, 0.4f, 1f), Color.white })
@@ -92,7 +92,7 @@ namespace SP.Tutorial
         void Rafaga()
         {
             var p = centro + new Vector3(Random.Range(-9f, 9f), Random.Range(6f, 12f), Random.Range(-4f, 6f));
-            AudioDirector.PlayAt(SfxKind.CannonCrack, p, 0.5f, 0.6f);
+            SP.Mensajeria.Suena.En(SfxKind.CannonCrack, p, 0.5f, 0.6f);
             int n = 46;
             for (int i = 0; i < n; i++)
             {

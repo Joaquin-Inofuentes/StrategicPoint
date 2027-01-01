@@ -221,7 +221,7 @@ namespace SP.Tutorial
             if (p && !eraApretada)
             {
                 salto = 1f;
-                if (Application.isPlaying) AudioDirector.PlayUi2D(SfxKind.TutKey, 0.35f, 0.5f);
+                if (Application.isPlaying) SP.Mensajeria.Suena.Ui(SfxKind.TutKey, 0.35f, 0.5f);
             }
             eraApretada = p;
             Encendida = p;

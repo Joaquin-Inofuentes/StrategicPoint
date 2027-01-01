@@ -196,7 +196,7 @@ namespace SP.Tutorial.Modos
             if (!pausa && !Tutorial.Terminado && Tutorial.Revisar())
             {
                 brillo = 1f;
-                AudioDirector.PlayUi2D(SfxKind.TutKey, 0.6f, 0.8f);
+                SP.Mensajeria.Suena.Ui(SfxKind.TutKey, 0.6f, 0.8f);
                 Mostrar();
                 if (Tutorial.Terminado) listo = SegundosDeListo;
             }
