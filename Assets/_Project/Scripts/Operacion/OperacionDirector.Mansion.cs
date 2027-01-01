@@ -115,7 +115,7 @@ namespace SP.Operacion
 
         // ApoyoEnElPiso tira el rayo desde 4 m arriba: adentro de la mansion pega contra el piso de arriba y deja al soldado un piso mas alto.
         // Aca se apoya sobre el NavMesh del piso pedido (la altura del pivote es PivoteSobrePiso sobre la superficie).
-        static void ColocarEnElPiso(Transform t, Vector3 piso)
+        internal static void ColocarEnElPiso(Transform t, Vector3 piso)
         {
             var p = piso;
             if (UnityEngine.AI.NavMesh.SamplePosition(piso + Vector3.up * 0.3f, out var h, 1.4f, UnityEngine.AI.NavMesh.AllAreas)) p = h.position;

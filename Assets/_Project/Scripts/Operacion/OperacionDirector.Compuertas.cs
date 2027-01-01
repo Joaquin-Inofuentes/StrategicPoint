@@ -157,17 +157,18 @@ namespace SP.Operacion
         // (escuadra o miliciano) que lleva mas de SegundosDeRezagoDePiso en otro piso (mas de 3,5 m de diferencia de altura) o a mas de 40 m del que
         // manejas se acerca al jugador: reaparece a 2-4 m de el, sobre el NavMesh de SU piso.
         public const float SegundosDeRezagoDePiso = 8f, DiferenciaDePisoParaRezago = 3.5f, DistanciaDeRezago = 40f;
-        readonly Dictionary<int, float> rezagadosDePiso = new Dictionary<int, float>();
-        float proximoRescateDePiso;
-        public int AliadosReubicadosDePiso { get; private set; }
+        RezagadosDeLaMansion rezagados;
+        RezagadosDeLaMansion rezagadosDeLaMansion => rezagados ??= new RezagadosDeLaMansion(new AdaptadorDeRezagados(this));
+        public int AliadosReubicadosDePiso => rezagadosDeLaMansion.AliadosReubicadosDePiso;
 
         // #413 ("quedaron atrapados"): el aliado DENTRO de una torre cuya reja de bajada esta trabada y que esta en un piso <= al del jugador no
         // tiene camino: se lo trae a los 3 s (no a los 8). #406: a cada piso nuevo, a los SegundosDeCortesiaDePiso se trae detras del jugador a los que
         // quedaron abajo o en una torre. Contadores propios (AliadosReubicadosDePiso lo mide Bug384a y no cambia de semantica).
         public const float SegundosDeRezagoEnReja = 3f, SegundosDeCortesiaDePiso = 6f;
-        public int AliadosLiberadosDeCompuerta { get; private set; }
-        public int AliadosTraidosAlCambiarDePiso { get; private set; }
-        int pisoDeCortesia = -1; float cortesiaDesde = -1f;
+        public int AliadosLiberadosDeCompuerta => rezagadosDeLaMansion.AliadosLiberadosDeCompuerta;
+        public int AliadosTraidosAlCambiarDePiso => rezagadosDeLaMansion.AliadosTraidosAlCambiarDePiso;
+        int pisoDeCortesia { get => rezagadosDeLaMansion.pisoDeCortesia; set => rezagadosDeLaMansion.pisoDeCortesia = value; }
+        float cortesiaDesde { get => rezagadosDeLaMansion.cortesiaDesde; set => rezagadosDeLaMansion.cortesiaDesde = value; }
 
         bool EncerradoTrasCompuerta(Soldier a, Soldier yo)
         {
@@ -178,101 +179,28 @@ namespace SP.Operacion
             return false;
         }
 
-        // Pone al aliado 'atras' m detras del jugador (y 'lado' m al costado), sobre el NavMesh del piso del jugador.
-        void TraerAliadoAlJugador(Soldier a, Soldier yo, float atras, float lado)
-        {
-            var f = yo.transform.forward; f.y = 0f; if (f.sqrMagnitude < 0.01f) f = Vector3.forward; f.Normalize();
-            var d = yo.transform.position - f * atras + Vector3.Cross(Vector3.up, f) * lado;
-            d.y = yo.transform.position.y - SP.Actors.SoldierMotor.PivoteSobrePiso;
-            ColocarEnElPiso(a.transform, d);
-            a.Brain.CancelOrder(); a.Brain.ReactivarNavegacion();
-        }
-
-        void TraerAliadosAlPisoNuevo(Soldier yo)
-        {
-            if (yo == null || pisoDeCortesia < 1) return;
-            if (G.EnTorre(yo.transform.position, out _, 0.8f) || G.NivelDe(yo.transform.position) < pisoDeCortesia) { cortesiaDesde = -1f; return; }
-            if (cortesiaDesde < 0f) { cortesiaDesde = Time.time; return; }
-            if (Time.time - cortesiaDesde < SegundosDeCortesiaDePiso) return;
-            int n = 0;
-            foreach (var a in AliadosAEvacuar(true))
-            {
-                if (a == null || a.Health == null || !a.Health.IsAlive || !a.gameObject.activeInHierarchy || a.Brain == null || a.Brain.IsPossessedByPlayer || a == yo) continue;
-                if (G.NivelDe(a.transform.position) >= pisoDeCortesia && !G.EnTorre(a.transform.position, out _, 0.8f)) continue;
-                TraerAliadoAlJugador(a, yo, 3f, (n % 2 == 0 ? 1f : -1f) * (0.8f + 0.5f * (n / 2)));
-                n++; AliadosTraidosAlCambiarDePiso++; rezagadosDePiso.Remove(a.Id);
-                GameLog.Line($"[Operacion] {a.DisplayName} no habia pasado al piso {pisoDeCortesia}: reaparece detras del jugador");
-            }
-            pisoDeCortesia = -1;
-        }
-
-        void RescatarAliadosDeOtroPiso(Soldier yo)
-        {
-            if (yo == null || Time.time < proximoRescateDePiso) return;
-            proximoRescateDePiso = Time.time + 1f;
-            foreach (var a in AliadosAEvacuar(true))
-            {
-                if (a == null || a.Health == null || !a.Health.IsAlive || !a.gameObject.activeInHierarchy || a.Brain == null || a.Brain.IsPossessedByPlayer || a == yo) continue;
-                // Con el mando tactico las unidades obedecen al operador de la radio (que se queda abajo): la que sube al campanario a proposito, o va
-                // camino de otro lado por orden, no esta "trabada en otro piso". Traerla de vuelta a los pocos segundos deshacia la orden (#101i:
-                // Vega subia a 6,5 m y reaparecia en el piso de la plaza).
-                if (MandoActivo && (a.Brain.TieneOrden || EstaEnElCampanario(a))) { rezagadosDePiso.Remove(a.Id); continue; }
-                bool encerrado = EncerradoTrasCompuerta(a, yo);
-                bool lejos = encerrado || Mathf.Abs(a.transform.position.y - yo.transform.position.y) > DiferenciaDePisoParaRezago || Plano(a.transform.position, yo.transform.position).magnitude > DistanciaDeRezago;
-                if (!lejos) { rezagadosDePiso.Remove(a.Id); continue; }
-                rezagadosDePiso.TryGetValue(a.Id, out float t);
-                t += 1f;
-                if (t < (encerrado ? SegundosDeRezagoEnReja : SegundosDeRezagoDePiso)) { rezagadosDePiso[a.Id] = t; continue; }
-                rezagadosDePiso.Remove(a.Id);
-                if (encerrado)
-                {
-                    TraerAliadoAlJugador(a, yo, 3f, 0.8f * ((a.Id % 3) - 1));
-                    AliadosLiberadosDeCompuerta++;
-                    GameLog.Line($"[Operacion] {a.DisplayName} estaba encerrado tras una reja: reaparece detras del jugador");
-                    continue;
-                }
-                float ang = UnityEngine.Random.value * Mathf.PI * 2f, r = UnityEngine.Random.Range(2f, 4f);
-                var destino = new Vector3(yo.transform.position.x + Mathf.Cos(ang) * r, yo.transform.position.y - SP.Actors.SoldierMotor.PivoteSobrePiso, yo.transform.position.z + Mathf.Sin(ang) * r);
-                ColocarEnElPiso(a.transform, destino);
-                a.Brain.CancelOrder(); a.Brain.ReactivarNavegacion();
-                AliadosReubicadosDePiso++;
-                GameLog.Line($"[Operacion] {a.DisplayName} estaba trabado en otro piso/lejos: reaparece junto al jugador");
-            }
-        }
 
         // Bug #013 (build, Extraer): "no logran subir los pisos para subirse al helicoptero y se perdieron". Con el helicoptero posado en la azotea, el
         // aliado (escuadra o miliciano) que lleva mas de 8 s sin llegar al techo (trabado en una escalera o en otro piso, sin camino) se
         // acerca al helicoptero; asi nadie queda atras y se puede subir.
         public const float SegundosDeRezagoAlHeli = 8f, SegundosDeRezagoEnElTecho = 12f;
-        readonly Dictionary<int, float> rezagadosDelHeli = new Dictionary<int, float>();
-        float proximaAyudaAlHeli;
-        public int AliadosAyudadosAlHeli { get; private set; }
+        Dictionary<int, float> rezagadosDelHeli => rezagadosDeLaMansion.rezagadosDelHeli;
+        float proximaAyudaAlHeli { get => rezagadosDeLaMansion.proximaAyudaAlHeli; set => rezagadosDeLaMansion.proximaAyudaAlHeli = value; }
+        public int AliadosAyudadosAlHeli { get => rezagadosDeLaMansion.AliadosAyudadosAlHeli; private set => rezagadosDeLaMansion.AliadosAyudadosAlHeli = value; }
 
-        void AyudarALaEscuadraAlHeli()
+        void TraerAliadosAlPisoNuevo(Soldier yo) => rezagadosDeLaMansion.TraerAliadosAlPisoNuevo(yo);
+        void RescatarAliadosDeOtroPiso(Soldier yo) => rezagadosDeLaMansion.RescatarAliadosDeOtroPiso(yo);
+        void AyudarALaEscuadraAlHeli() => rezagadosDeLaMansion.AyudarALaEscuadraAlHeli();
+
+        sealed class AdaptadorDeRezagados : IOperacionRezagados
         {
-            if (heli == null || Time.time < proximaAyudaAlHeli) return;
-            proximaAyudaAlHeli = Time.time + 1.5f;
-            // El helicoptero de rescate espera en el aire (pad + 16 m): la altura del techo es la del helipad, no la del helicoptero.
-            float techo = heliAterrizaje != null ? heliAterrizaje.position.y : heli.position.y;
-            if (techo < 10f) return;   // el helicoptero no esta en la azotea: nada que subir
-            foreach (var a in AliadosAEvacuar(false))
-            {
-                if (a == null || a.Health == null || !a.Health.IsAlive || !a.gameObject.activeInHierarchy || a.Brain == null || a.Brain.IsPossessedByPlayer) continue;
-                // #395 ("se trabo no avanza"): ya en el techo pero parado contra un parapeto/mueble lejos del heli: tambien se lo acerca (a los 12 s).
-                bool enElTecho = a.transform.position.y >= techo - 4f;
-                if (enElTecho && Plano(a.transform.position, heli.position).magnitude <= RadioDeLaZonaDeSubida - 1f) { rezagadosDelHeli.Remove(a.Id); continue; }
-                rezagadosDelHeli.TryGetValue(a.Id, out float t);
-                t += 1.5f;
-                if (t < (enElTecho ? SegundosDeRezagoEnElTecho : SegundosDeRezagoAlHeli)) { rezagadosDelHeli[a.Id] = t; continue; }
-                rezagadosDelHeli.Remove(a.Id);
-                float ang = UnityEngine.Random.value * Mathf.PI * 2f, r = UnityEngine.Random.Range(3.5f, 7f);
-                var destino = new Vector3(heli.position.x + Mathf.Cos(ang) * r, techo - 0.3f, heli.position.z + Mathf.Sin(ang) * r);
-                if (UnityEngine.AI.NavMesh.SamplePosition(destino, out var h, 3f, UnityEngine.AI.NavMesh.AllAreas)) destino = h.position;
-                ColocarEnElPiso(a.transform, destino);
-                a.Brain.CancelOrder(); a.Brain.ReactivarNavegacion();
-                AliadosAyudadosAlHeli++;
-                GameLog.Line($"[Operacion] Extraccion: {a.DisplayName} no llegaba a la azotea, se lo acerca al helicoptero");
-            }
+            readonly OperacionDirector d;
+            internal AdaptadorDeRezagados(OperacionDirector d) { this.d = d; }
+            public Transform Heli => d.heli;
+            public Transform HeliAterrizaje => d.heliAterrizaje;
+            public bool MandoActivo => d.MandoActivo;
+            public bool EstaEnElCampanario(Soldier a) => d.EstaEnElCampanario(a);
+            public bool EncerradoTrasCompuerta(Soldier a, Soldier yo) => d.EncerradoTrasCompuerta(a, yo);
         }
     }
 }

@@ -1,0 +1,5 @@
+# Rebanada 3 de OperacionDirector: la plaza (civil, ancla y francotiradores). Numeros de linea del commit "base".
+base	4b97fea9
+civil	Assets/_Project/Scripts/Operacion/OperacionDirector.Plaza.cs	26	29	Assets/_Project/Scripts/Operacion/PlazaDeResistir.cs
+azoteasEstado	Assets/_Project/Scripts/Operacion/OperacionDirector.Plaza.cs	57	62	Assets/_Project/Scripts/Operacion/PlazaDeResistir.cs	AzoteasActivadas { get; private set; }=>AzoteasActivadas { get; internal set; };;readonly List<=>internal readonly List<
+plaza	Assets/_Project/Scripts/Operacion/OperacionDirector.Plaza.cs	64	231	Assets/_Project/Scripts/Operacion/PlazaDeResistir.cs	void IniciarLaPlaza()=>internal void IniciarLaPlaza();;void TickCivilDeLaPlaza(=>internal void TickCivilDeLaPlaza(;;void TickAnclaDeLaPlaza(=>internal void TickAnclaDeLaPlaza(;;void TickFrancotiradoresDeAzotea()=>internal void TickFrancotiradoresDeAzotea();;FrancotiradorDeAzotea ActivarFrancotirador(=>internal FrancotiradorDeAzotea ActivarFrancotirador(;;void QuitarLaPlaza()=>internal void QuitarLaPlaza();;Instantiate(=>Object.Instantiate(;;Destroy(=>Object.Destroy(;;Perder("=>m.Perder("
