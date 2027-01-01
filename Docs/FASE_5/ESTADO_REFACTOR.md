@@ -17,8 +17,31 @@
 ## Sigue
 - El usuario decidió que primero va la fase de celular. La Etapa 1 la retoma otra sesión con estas reglas: bus de analytics y luego de sonido.
 
+## Hecho: piloto de la Etapa 2 (TutorialManager, rama claude/f5-tutorial)
+- Antes: 1 tipo, 2.291 líneas (2 partial). Después: fachada 306 y 15 tipos de 75 a 282, sin partial.
+- Método: `Tools/Fase5/mover.py` + `Docs/FASE_5/pilotos/tutorial.tsv` (98 rangos, 1.880 líneas; `--verificar` los compara).
+  Orden: escribir los esqueletos con marcas `//@mover nombre`, correr el script, retocar la fachada a mano, compilar.
+- Para los demás gigantes: el estado compartido va a una clase `...Estado`; una base `...Contexto` recibe la fachada y
+  `//@accesos e` genera los accesos con el mismo nombre (lo movido no cambia). Con `@protected` los métodos pasan a la
+  base. Las partes se encadenan por herencia (Contexto > Consultas > Practica > Olas > Presentacion): es el precio de
+  mover sin reescribir. Un bloque largo de datos se parte en un método por elemento y no suma "métodos largos".
+- Antes de dividir: `grep` del nombre del archivo en las pruebas (varias leen el código fuente).
+- N2: coherencia `-rapida` (38 lentas salteadas), suite headless exit 0, táctil 10/10 con 0 fallas, JugarTutoriales sin
+  fallas. Además, el autoplay del tutorial completo (36 pasos): 35 bien y `fps` en timeout, igual en 69e38e25.
+- Rojas fuera de la lista conocida, las tres también rojas en 69e38e25: MIL-PRE-COSTO y VIDA-ZOM-COSTO (tiempos de
+  esta máquina) y TOT-HIS-CAMPANA (pide correr JugarCampana).
+- Costo: sesión de unos 100 min para 1.880 líneas. Dividir y compilar, unos 30 min (incluye escribir mover.py, que ya
+  no se repite); el resto es Unity (instalar 15, N2 40, comparar el tutorial completo 15). Tokens: la sesión no los
+  informa; estimación gruesa, 100 a 130 mil por cada 1.000 líneas movidas, sin contar relecturas de caché.
+- Extrapolado: un gigante de 2.000 a 3.000 líneas entra en una sesión de 2 a 3 h. PlayerInputDriver y OperacionDirector
+  tienen más estado y llamadas cruzadas que el tutorial (que es casi todo datos): contar de más, un gigante por sesión.
+- Pendiente: `trinquete.py --bajar` no corre porque exige verde y `SP.Player.KeyBindings` ya está rojo en 69e38e25
+  (432 líneas, tope 428, entró con c7c58f93). Correrlo al arreglar eso.
+
 ## Pruebas re-apuntadas
-- Ninguna.
+- F6-T-TEXTOS: lee todos los `Tutorial/TutorialManager*.cs` (antes dos archivos).
+- Permiso de `Estabilizado = true`: `TutorialManager.cs` pasa a `TutorialManagerPasosRadial.cs`.
+- `cambios.py`: fusionar un partial ya no cuenta como diferencia de firma.
 
 ## Lista difícil
 - Vacía.
