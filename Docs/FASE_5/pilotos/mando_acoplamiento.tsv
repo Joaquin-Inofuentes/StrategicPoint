@@ -6,4 +6,10 @@ Tanque	2	1	Tropa: DestinatariosDeOrden PuntoApuntadoParaOrdenes
 Apoyo	1	1	Tropa: DestinatariosDeOrden
 Torreta	1	1	Tropa: DestinatariosDeOrden
 Tropa	0	0	
-total	16		
+VehiculoCuadro	5	3	Asientos: ClearVehicleSeatState ExitVehicle SwitchSeat; Camara: UpdateVehicleCamera; Orden: OrdenDeVehiculoConT
+VehiculoPuestos	3	2	Camara: UpdateVehicleCamera UpdateVehicleCameraAimed; Punteria: ApuntarConLaCamara
+VehiculoAsientos	0	0	
+VehiculoCamara	0	0	
+VehiculoOrden	0	0	
+VehiculoPunteria	0	0	
+total	24		

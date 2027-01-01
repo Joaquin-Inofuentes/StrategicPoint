@@ -30,3 +30,36 @@ ActualizarTorreta	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	703
 Demolicion	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	732	765	Assets/_Project/Scripts/Player/MandoRadialApoyo.cs	@internal
 AvisarDeCombate	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	767	771	Assets/_Project/Scripts/Player/MandoRadialEjecucion.cs
 CycleLivingAlly	Assets/_Project/Scripts/Player/PlayerInputDriver.Radial.cs	778	794	Assets/_Project/Scripts/Player/MandoRadialTropa.cs	@internal
+EnterVehicle	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	29	79	Assets/_Project/Scripts/Player/MandoVehiculoAsientos.cs	public void=>internal void
+EnterPossessed	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	81	99	Assets/_Project/Scripts/Player/MandoVehiculoAsientos.cs	@internal
+EnterFromRts	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	101	124	Assets/_Project/Scripts/Player/MandoVehiculoAsientos.cs	@internal
+ClearSeat	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	126	137	Assets/_Project/Scripts/Player/MandoVehiculoAsientos.cs	@internal
+AsientoDeRed	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	139	157	Assets/_Project/Scripts/Player/MandoVehiculoAsientos.cs	public void=>internal void
+ExitVehicle	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	159	180	Assets/_Project/Scripts/Player/MandoVehiculoAsientos.cs	public void=>internal void
+miraDelCanonFijada	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	182	184	Assets/_Project/Scripts/Player/MandoVehiculoContexto.cs	bool miraDelCanonFijada;=>internal bool miraDelCanonFijada;
+zoomDeseado	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	186	186	Assets/_Project/Scripts/Player/MandoVehiculoContexto.cs	+internal 
+MiraFijaPorDefecto	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	187	187	Assets/_Project/Scripts/Player/MandoVehiculoContexto.cs	static bool=>protected static bool
+PedirMiraFija	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	188	188	Assets/_Project/Scripts/Player/MandoVehiculoAsientos.cs
+UpdateInVehicle	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	190	198	Assets/_Project/Scripts/Player/MandoVehiculoCuadro.cs	@internal
+CuadroInicio	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	202	300	Assets/_Project/Scripts/Player/MandoVehiculoCuadro.cs
+VistaTactica	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	304	318	Assets/_Project/Scripts/Player/MandoVehiculoPuestos.cs
+CuadroAsientos	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	322	353	Assets/_Project/Scripts/Player/MandoVehiculoCuadro.cs
+Conducir	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	357	389	Assets/_Project/Scripts/Player/MandoVehiculoPuestos.cs
+ApuntarCanon	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	393	434	Assets/_Project/Scripts/Player/MandoVehiculoPuestos.cs
+ComentarioMetralleta	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	436	440	Assets/_Project/Scripts/Player/MandoVehiculoPuestos.cs
+ApuntarMetralleta	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	443	457	Assets/_Project/Scripts/Player/MandoVehiculoPuestos.cs
+CuadroFinal	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	464	466	Assets/_Project/Scripts/Player/MandoVehiculoCuadro.cs
+SwitchSeat	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	469	524	Assets/_Project/Scripts/Player/MandoVehiculoAsientos.cs	public void=>internal void
+autoConduccion	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	526	529	Assets/_Project/Scripts/Player/MandoVehiculoContexto.cs	bool autoConduccion;=>internal bool autoConduccion;
+SueloTrasElVehiculo	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	531	551	Assets/_Project/Scripts/Player/MandoVehiculoOrden.cs	@internal
+OrdenConT	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	553	592	Assets/_Project/Scripts/Player/MandoVehiculoOrden.cs	@internal
+UpdateCamera	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	594	615	Assets/_Project/Scripts/Player/MandoVehiculoCamara.cs	@internal
+UpdateCameraAimed	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	617	655	Assets/_Project/Scripts/Player/MandoVehiculoCamara.cs	@internal
+golpesDeMira	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	663	663	Assets/_Project/Scripts/Player/MandoVehiculoPunteria.cs
+puntoDeMira	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	665	665	Assets/_Project/Scripts/Player/MandoVehiculoPunteria.cs
+ApuntarConLaCamara	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	667	680	Assets/_Project/Scripts/Player/MandoVehiculoPunteria.cs	@internal
+Cobertura	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	683	690	Assets/_Project/Scripts/Player/MandoVehiculoPunteria.cs
+PuntoBajoLaMira	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	692	722	Assets/_Project/Scripts/Player/MandoVehiculoPunteria.cs	public bool=>internal bool
+vehiclePrevSpeed	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	724	730	Assets/_Project/Scripts/Player/MandoVehiculoCamara.cs
+SpeedFx	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	732	746	Assets/_Project/Scripts/Player/MandoVehiculoCamara.cs
+CameraFeel	Assets/_Project/Scripts/Player/PlayerInputDriver.Vehiculo.cs	748	778	Assets/_Project/Scripts/Player/MandoVehiculoCamara.cs
