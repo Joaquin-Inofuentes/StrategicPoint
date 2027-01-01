@@ -1,0 +1,12 @@
+#!/bin/bash
+# Para el build web en Linux: Unity comprime todo el audio con el ffmpeg del sistema a 128 kbps fijos (no mira la calidad del importador)
+# y las voces quedan 4 veces mas grandes que el original. Lo que es mono y casi no tiene nada por encima de 12 kHz (38 dB menos que el
+# total: las voces nacen en 22050 Hz) va a 48 kbps. El resto pasa igual.
+# Uso: PATH="$PWD/Tools/Web/ffmpeg_web:$PATH" Tools/Linux/unity_cola.sh ...   (solo cuenta al importar: lo ya importado queda como estaba)
+real=/usr/bin/ffmpeg
+if [ "$1" = -i ] && [[ " $* " == *" -codec aac -b:a 128000 "* ]]; then
+  nivel() { $real -hide_banner -i "$1" -af "$2volumedetect" -f null - 2>&1 | grep -oP 'mean_volume: \K-?[0-9]+|mean_volume: \K-inf' | head -1; }
+  todo=$(nivel "$2" ""); agudos=$(nivel "$2" "highpass=f=12000:p=2,highpass=f=12000:p=2,highpass=f=12000:p=2,"); [ "$agudos" = -inf ] && agudos=-200
+  if $real -hide_banner -i "$2" 2>&1 | grep -qE "Audio: pcm.*(mono|1 channels)" && [ "${todo:--inf}" != -inf ] && [ $((todo - agudos)) -ge 38 ]; then exec $real "${@/#128000/48000}"; fi
+fi
+exec $real "$@"
