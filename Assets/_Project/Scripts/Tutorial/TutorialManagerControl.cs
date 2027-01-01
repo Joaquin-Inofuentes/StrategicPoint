@@ -17,9 +17,22 @@ using static SP.Tutorial.TutorialManager;
 namespace SP.Tutorial
 {
     // Control del paso actual: arranque, evaluacion cuadro a cuadro, ayudas y cierre.
-    sealed class TutorialManagerControl : TutorialManagerPresentacion
+    sealed class TutorialManagerControl : TutorialManagerContexto
     {
-        internal TutorialManagerControl(TutorialManager m) : base(m) { }
+        readonly TutorialManagerConsultas consultas;
+        readonly TutorialManagerOlas olas;
+        readonly TutorialManagerPresentacion presentacion;
+        internal TutorialManagerControl(TutorialManager m, TutorialManagerConsultas consultas, TutorialManagerOlas olas, TutorialManagerPresentacion presentacion) : base(m) { this.consultas = consultas; this.olas = olas; this.presentacion = presentacion; }
+
+        // Reenvios a otras partes (los genera mover.py).
+        float Yaw() => consultas.Yaw();
+        void AcosarAlTanque() => olas.AcosarAlTanque();
+        void Protecciones() => olas.Protecciones();
+        void AplicarPistaDeRadial(Paso p) => presentacion.AplicarPistaDeRadial(p);
+        bool[] HechasDe(Paso p) => presentacion.HechasDe(p);
+        string[] TextosDe(Paso p) => presentacion.TextosDe(p);
+        float ProgresoTotal() => presentacion.ProgresoTotal();
+        Transform ObjetivoDeAyuda(Paso p) => presentacion.ObjetivoDeAyuda(p);
 
         internal void Empezar(int i)
         {

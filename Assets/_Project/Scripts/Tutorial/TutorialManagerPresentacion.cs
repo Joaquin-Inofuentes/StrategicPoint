@@ -17,12 +17,16 @@ using static SP.Tutorial.TutorialManager;
 namespace SP.Tutorial
 {
     // Lo que se muestra del paso actual: casillas, textos, barra de progreso, pista del radial y blanco de la flecha.
-    abstract class TutorialManagerPresentacion : TutorialManagerOlas
+    sealed class TutorialManagerPresentacion : TutorialManagerContexto
     {
-        protected TutorialManagerPresentacion(TutorialManager m) : base(m) { }
+        readonly TutorialManagerOlas olas;
+        internal TutorialManagerPresentacion(TutorialManager m, TutorialManagerOlas olas) : base(m) { this.olas = olas; }
+
+        // Reenvios a otras partes (los genera mover.py).
+        Transform EnemigoVivoDeLaOla() => olas.EnemigoVivoDeLaOla();
 
         // Categoria/opcion del radial que el paso actual pide elegir: se dibuja latiendo en celeste.
-        protected void AplicarPistaDeRadial(Paso p)
+        internal void AplicarPistaDeRadial(Paso p)
         {
             int cat = -1, opc = -1;
             var f = Flags;
@@ -51,14 +55,14 @@ namespace SP.Tutorial
             SP.UI.MenuDeOrdenes.PonerPista(cat, opc);
         }
 
-        protected bool[] HechasDe(Paso p)
+        internal bool[] HechasDe(Paso p)
         {
             var r = new bool[p.Subs.Length];
             for (int i = 0; i < r.Length; i++) r[i] = p.Subs[i].Hecha;
             return r;
         }
 
-        protected string[] TextosDe(Paso p)
+        internal string[] TextosDe(Paso p)
         {
             if (p.OcultarSubs) return new string[0];
             var r = new string[p.Subs.Length];
@@ -66,7 +70,7 @@ namespace SP.Tutorial
             return r;
         }
 
-        protected float ProgresoTotal()
+        internal float ProgresoTotal()
         {
             if (Indice < 0) return 0f;
             var p = pasos[Indice];
@@ -76,7 +80,7 @@ namespace SP.Tutorial
         }
 
         // A que apunta la flecha de ayuda segun el paso (solo los pasos con un blanco concreto).
-        protected Transform ObjetivoDeAyuda(Paso p)
+        internal Transform ObjetivoDeAyuda(Paso p)
         {
             switch (p.Id)
             {

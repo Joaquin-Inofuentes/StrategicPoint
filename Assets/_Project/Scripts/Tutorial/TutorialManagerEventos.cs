@@ -17,9 +17,13 @@ using static SP.Tutorial.TutorialManager;
 namespace SP.Tutorial
 {
     // Escucha lo que pasa en el juego y marca las banderas de los pasos.
-    sealed class TutorialManagerEventos : TutorialManagerConsultas
+    sealed class TutorialManagerEventos : TutorialManagerContexto
     {
-        internal TutorialManagerEventos(TutorialManager m) : base(m) { }
+        readonly TutorialManagerConsultas consultas;
+        internal TutorialManagerEventos(TutorialManager m, TutorialManagerConsultas consultas) : base(m) { this.consultas = consultas; }
+
+        // Reenvios a otras partes (los genera mover.py).
+        void PostureDeAliados(CombatStance postura) => consultas.PostureDeAliados(postura);
 
         internal void Suscribir()
         {

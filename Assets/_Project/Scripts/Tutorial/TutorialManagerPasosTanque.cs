@@ -17,9 +17,22 @@ using static SP.Tutorial.TutorialManager;
 namespace SP.Tutorial
 {
     // Pasos como datos: mira del tanque, avanzar, llegar, bajar y victoria.
-    sealed class TutorialManagerPasosTanque : TutorialManagerOlas
+    sealed class TutorialManagerPasosTanque : TutorialManagerContexto
     {
-        internal TutorialManagerPasosTanque(TutorialManager m) : base(m) { }
+        readonly TutorialManagerConsultas consultas;
+        readonly TutorialManagerOlas olas;
+        internal TutorialManagerPasosTanque(TutorialManager m, TutorialManagerConsultas consultas, TutorialManagerOlas olas) : base(m) { this.consultas = consultas; this.olas = olas; }
+
+        // Reenvios a otras partes (los genera mover.py).
+        void PostureDeAliados(CombatStance postura) => consultas.PostureDeAliados(postura);
+        void ArmarAliados() => consultas.ArmarAliados();
+        int ABordo() => consultas.ABordo();
+        float DistanciaAMeta() => consultas.DistanciaAMeta();
+        TurretWeapon Canon() => consultas.Canon();
+        void LanzarOlaA() => olas.LanzarOlaA();
+        void RellenarOlaA() => olas.RellenarOlaA();
+        void LanzarOlaB() => olas.LanzarOlaB();
+        static void AlertQueueSafe(string texto) => TutorialManagerPractica.AlertQueueSafe(texto);
 
         internal void Definir()
         {

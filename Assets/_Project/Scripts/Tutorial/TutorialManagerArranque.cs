@@ -17,9 +17,24 @@ using static SP.Tutorial.TutorialManager;
 namespace SP.Tutorial
 {
     // Arma el tutorial al empezar: escena, eventos, lista de pasos y aviso de progreso guardado.
-    sealed class TutorialManagerArranque : TutorialManagerConsultas
+    sealed class TutorialManagerArranque : TutorialManagerContexto
     {
-        internal TutorialManagerArranque(TutorialManager m) : base(m) { }
+        readonly TutorialManagerConsultas consultas;
+        readonly TutorialManagerEventos eventos;
+        readonly TutorialManagerPasosBasicos basicos;
+        readonly TutorialManagerPasosTacticos tacticos;
+        readonly TutorialManagerPasosRadial radial;
+        readonly TutorialManagerPasosEquipo equipo;
+        readonly TutorialManagerPasosTanque tanque;
+        readonly TutorialManagerVariantesSimples variantes;
+        internal TutorialManagerArranque(TutorialManager m, TutorialManagerConsultas consultas, TutorialManagerEventos eventos, TutorialManagerPasosBasicos basicos, TutorialManagerPasosTacticos tacticos, TutorialManagerPasosRadial radial, TutorialManagerPasosEquipo equipo, TutorialManagerPasosTanque tanque, TutorialManagerVariantesSimples variantes)
+            : base(m)
+        {
+            this.consultas = consultas; this.eventos = eventos; this.basicos = basicos; this.tacticos = tacticos; this.radial = radial; this.equipo = equipo; this.tanque = tanque; this.variantes = variantes;
+        }
+
+        // Reenvios a otras partes (los genera mover.py).
+        void PostureDeAliados(CombatStance postura) => consultas.PostureDeAliados(postura);
 
         // Se llama desde Start, con el HUD ya creado.
         internal void Preparar()
@@ -55,13 +70,13 @@ namespace SP.Tutorial
 
             // Los aliados no le disparan al enemigo de practica (lo tiene que derribar el jugador).
             PostureDeAliados(CombatStance.AltoElFuego);
-            m.Eventos.Suscribir();
+            eventos.Suscribir();
 
             DefinirPasos(); if (!ModoSimple) SP.Player.PerfilTactil.Sumar(m,  "tutorial");
             // R17 2.13: en modo simple quedan solo los pasos de IdsSimples (el orden original se conserva).
             if (ModoSimple) pasos.RemoveAll(paso0 => !IdsSimples.Contains(paso0.Id));
             // R19 (punto 3): el simple v2 cambia gestos y textos de 4 pasos e inserta canon_simple (ver TutorialManager.Simple.cs).
-            if (ModoSimple) new TutorialManagerVariantesSimples(m).AplicarVariantesSimples();
+            if (ModoSimple) variantes.AplicarVariantesSimples();
             TutorialLog.Escribir("[INICIO]", $"Tutorial listo: {pasos.Count} pasos. Escena {SceneManager.GetActiveScene().name}");
             int guardado = PasoGuardado;
             if (guardado >= 2 && guardado < pasos.Count - 1)
@@ -76,11 +91,11 @@ namespace SP.Tutorial
 
         void DefinirPasos()
         {
-            new TutorialManagerPasosBasicos(m).Definir();
-            new TutorialManagerPasosTacticos(m).Definir();
-            new TutorialManagerPasosRadial(m).Definir();
-            new TutorialManagerPasosEquipo(m).Definir();
-            new TutorialManagerPasosTanque(m).Definir();
+            basicos.Definir();
+            tacticos.Definir();
+            radial.Definir();
+            equipo.Definir();
+            tanque.Definir();
         }
 
         void EmpezarPaso(int i) => m.EmpezarPaso(i);

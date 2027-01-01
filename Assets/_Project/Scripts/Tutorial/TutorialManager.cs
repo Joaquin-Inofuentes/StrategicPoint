@@ -22,7 +22,7 @@ namespace SP.Tutorial
     // estar aprendiendo.
     //
     // Esta clase es la fachada: escena, banderas, miembros publicos y ciclo de Unity. La logica esta en clases planas:
-    // Estado (modelo), Pasos* (pasos como datos), Control (paso actual), Presentacion, Eventos, Arranque y Variantes.
+    // Partes (las arma), Estado (modelo), Pasos* (pasos como datos), Control (paso actual), Presentacion, Eventos, Arranque y Variantes.
     public class TutorialManager : MonoBehaviour
     {
         // ---- Escena (se buscan por nombre si no estan asignados) ----
@@ -46,10 +46,8 @@ namespace SP.Tutorial
 
         // ---- Partes (se arman la primera vez que se usan) y accesos al estado compartido ----
         internal readonly TutorialManagerEstado e = new TutorialManagerEstado();
-        TutorialManagerControl control;
-        TutorialManagerEventos eventos;
-        TutorialManagerControl Control => control ?? (control = new TutorialManagerControl(this));
-        internal TutorialManagerEventos Eventos => eventos ?? (eventos = new TutorialManagerEventos(this));
+        TutorialManagerPartes partes;
+        TutorialManagerPartes Partes => partes ?? (partes = new TutorialManagerPartes(this));
         List<Paso> pasos => e.pasos;
         List<float> duraciones => e.duraciones;
         ref TutorialUI ui => ref e.ui;
@@ -92,7 +90,7 @@ namespace SP.Tutorial
             Health.RegeneracionPermitida = true;
             Demolicion.Segundos = Demolicion.SegundosNormales;
             if (Instance == this) Instance = null;
-            Eventos.Desuscribir();
+            Partes.Eventos.Desuscribir();
             TutorialBeacon.QuitarTodas();
         }
 
@@ -103,7 +101,7 @@ namespace SP.Tutorial
             var cv = driver != null && driver.AimUiRef != null ? driver.AimUiRef.transform.parent : null;
             if (cv == null) { GameLog.Line("[Tutorial] no hay canvas de HUD: el tutorial no puede arrancar"); enabled = false; return; }
             ui = TutorialUI.Crear(cv);
-            new TutorialManagerArranque(this).Preparar();
+            Partes.Arranque.Preparar();
         }
 
 
@@ -176,10 +174,10 @@ namespace SP.Tutorial
         {
             Indice = i;
             SP.Metricas.TutorialMedido.Paso(IdDeMetricas, i, pasos.Count);   // fase 3: un evento por paso alcanzado
-            Control.Empezar(i);
+            Partes.Control.Empezar(i);
         }
 
-        void Update() => Control.Actualizar();
+        void Update() => Partes.Control.Actualizar();
 
         // Da el paso por cumplido (lo usan [F8], el retomado y las pruebas).
         public void SaltarPaso()
@@ -249,7 +247,7 @@ namespace SP.Tutorial
         }
 
         // Si te saltaste pasos los aliados pueden haber quedado lejos: se los trae a tu lado (menos los que estan en un vehiculo).
-        public void RegruparAliados(float distanciaMaxima = 14f) => Control.Regrupar(distanciaMaxima);
+        public void RegruparAliados(float distanciaMaxima = 14f) => Partes.Practica.Regrupar(distanciaMaxima);
 
         // "El objetivo esta a tu DERECHA >> · 12 m": dice hacia donde girar, sin depender de que este en pantalla.
         public static string DireccionHacia(Vector3 desde, float yawGrados, Vector3 objetivo)
