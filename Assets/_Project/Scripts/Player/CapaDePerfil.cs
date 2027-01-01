@@ -19,6 +19,12 @@ namespace SP.Player
             raiz.anchorMin = Vector2.zero; raiz.anchorMax = Vector2.one; raiz.offsetMin = raiz.offsetMax = Vector2.zero;
         }
 
+        // Corre todos los botones hacia abajo (para un segundo perfil que no pise al primero).
+        public void Bajar(float cuanto)
+        {
+            for (int i = 0; i < fondos.Length; i++) fondos[i].rectTransform.anchoredPosition = Mando.Centro[i] -= new Vector2(0f, cuanto);
+        }
+
         public void Acomodar(PerfilTactil p, DisposicionTactil d)
         {
             Mando.Acomodar(p, d);

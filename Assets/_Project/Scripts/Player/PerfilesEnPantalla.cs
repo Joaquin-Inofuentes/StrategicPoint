@@ -11,12 +11,10 @@ namespace SP.Player
         static PerfilesEnPantalla actuales;
         static readonly List<RaycastResult> golpes = new List<RaycastResult>();
         static PointerEventData puntero;
-        readonly RectTransform raiz;
         readonly CapaDePerfil capa, extra;
 
         public PerfilesEnPantalla(RectTransform lienzo)
         {
-            raiz = lienzo;
             capa = new CapaDePerfil(lienzo, "Perfil");
             extra = new CapaDePerfil(lienzo, "PerfilExtra");
             actuales = this;
@@ -68,9 +66,7 @@ namespace SP.Player
             if (agregado == null) return resto;
             extra.Acomodar(agregado, d);
             // La fila del agregado va un renglon mas abajo que la del perfil.
-            var centros = extra.Mando.Centro;
-            for (int i = 0; i < centros.Length; i++) centros[i].y -= 2.3f * d.Diametro;
-            foreach (Transform t in raiz.Find("PerfilExtra")) ((RectTransform)t).anchoredPosition = centros[t.GetSiblingIndex()];
+            extra.Bajar(2.3f * d.Diametro);
             resto = extra.Mando.Procesar(resto, d, sobreInterfaz, Time.unscaledTime);
             extra.Pintar();
             return resto;
