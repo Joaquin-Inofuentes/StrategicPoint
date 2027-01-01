@@ -174,7 +174,7 @@ namespace SP.UI
                 var ocupante = v.SoldierInSeat(Asientos[i]);
                 bool mio = miAsiento.HasValue && miAsiento.Value == Asientos[i];
                 string quien = ocupante == null ? "<color=#6b7688>libre</color>"
-                    : (mio ? "<color=#7fe8a2>vos</color>" : $"<color=#ffd27a>{ocupante.DisplayName}</color>");
+                    : (mio ? "<color=#7fe8a2>vos</color>" : $"<color=#ffd27a>{NombresVisibles.Limpiar(ocupante.DisplayName)}</color>");
                 string accion = mio ? "" : (ocupante == null ? "  <color=#6b7688>(ir)</color>" : "  <color=#ffb35c>(intercambiar)</color>");
                 sb.AppendLine($"{Chip(Teclas[i], mio)} {(mio ? "► " : "")}{NombresDeAsiento[i]}: {quien}{accion}");
             }

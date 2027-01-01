@@ -428,6 +428,7 @@ namespace SP.Operacion
 
         public void Aviso(string texto, float segundos = 3.5f)
         {
+            texto = SP.UI.NombresVisibles.Limpiar(texto);
             SP.Sonido.Voz.Dialogo.Decir(texto);
             if (aviso != null) aviso.text = texto;
             avisoHasta = Time.unscaledTime + segundos;

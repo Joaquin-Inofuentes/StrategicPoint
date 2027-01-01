@@ -61,6 +61,7 @@ namespace SP.UI
         public static string Normalizar(string t)
         {
             if (string.IsNullOrEmpty(t)) return "";
+            t = NombresVisibles.Limpiar(t);
             t = etiquetas.Replace(t, "");
             t = espacios.Replace(t.Trim(), " · ");
             return t.ToUpperInvariant();

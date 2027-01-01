@@ -319,7 +319,7 @@ namespace SP.UI
                 {
                     var hp = occupante.Health;
                     // La vida vive SOLO en el roster (abajo a la izquierda): aca no se repite.
-                    crewNameLabels[i].text = $"{occupante.DisplayName} · {RoleLabel(role)}";
+                    crewNameLabels[i].text = $"{NombresVisibles.Limpiar(occupante.DisplayName)} · {RoleLabel(role)}";
                 }
                 if (crewHealthFills != null && crewHealthFills[i] != null)
                 {

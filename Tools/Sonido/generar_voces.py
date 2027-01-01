@@ -42,6 +42,8 @@ ARREGLOS = {  # palabras que en el codigo van sin tilde: sin ella la voz acentua
 
 
 def hablado(t):
+    if re.fullmatch(r'\s*([WASD]\s*)+', t):   # teclas sueltas: se deletrean
+        return ', '.join({'W': 'doble ve', 'A': 'a', 'S': 'ese', 'D': 'de'}[c] for c in t if c.strip())
     t = re.sub(r'^VERA:\s*', '', t).replace('·', '.').replace('\n', ' ')
     t = re.sub(r'\[([^\]]*)\]', lambda m: 'la tecla ' + {'Ñ': 'eñe', 'Y': 'i griega'}.get(m.group(1), m.group(1).lower()), t)
     letras = [c for c in t if c.isalpha()]
