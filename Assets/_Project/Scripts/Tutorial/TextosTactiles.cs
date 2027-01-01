@@ -201,6 +201,10 @@ namespace SP.Tutorial
             { "LA TECLA Ñ ABRE LA TIENDA.", "EL BOTÓN TIENDA LA ABRE. TOCÁ UNA UNIDAD PARA COMPRARLA." },
             { "LLEGÁ A LA META DE PUNTOS. [Ñ]", "LLEGÁ A LA META DE PUNTOS. TOCÁ TIENDA PARA COMPRAR REFUERZOS." },
 
+            { " km/h  ·  [A/D] girar", " km/h  ·  mové el stick: girar y acelerar  ·  SALTAR" },
+            { "Kes maneja  ·  [A/D]", "Kes maneja  ·  mové el stick: pedile que esquive" },
+            { "Kes vuela  ·  [A/D]", "Kes vuela  ·  mové el stick: pedile que esquive" },
+
             // ---- primeros pasos de cada modo
             { "CLIC SOBRE UNO, O F1", "MANTENÉ SELECCIONAR Y TOCÁ UNO, O TOCÁ OBRERO." },
             { "CON EL OBRERO ELEGIDO, CLIC DERECHO", "CON EL OBRERO ELEGIDO, TOCÁ UNA VETA DE COMBUSTIBLE." },

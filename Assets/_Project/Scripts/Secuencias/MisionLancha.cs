@@ -23,11 +23,11 @@ namespace SP.Secuencias
         protected override Vector2 LimiteDeRumbo => new Vector2(-110f, 110f);
         protected override Vector2 LimiteDeElevacion => new Vector2(-25f, 22f);
         protected override float UmbralDeEsquiva => 2.4f;
-        public override string Marcador => jefe != null && jefe.Vivo ? $"LA URRACA  {Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)}%" : "Kes maneja  ·  [A/D] pedile que esquive";
+        public override string Marcador => jefe != null && jefe.Vivo ? $"LA URRACA  {Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)}%" : SP.Tutorial.TextosTactiles.De("Kes maneja  ·  [A/D] pedile que esquive");
         public override void EscribirMarcador(System.Text.StringBuilder sb)
         {
             if (jefe != null && jefe.Vivo) sb.Append("LA URRACA  ").Num(Mathf.CeilToInt(100f * jefe.Vida / VidaDelJefe)).Append('%');
-            else sb.Append("Kes maneja  ·  [A/D] pedile que esquive");
+            else sb.Append(SP.Tutorial.TextosTactiles.De("Kes maneja  ·  [A/D] pedile que esquive"));
         }
 
         public const float VueltaAlMedio = 1.2f;
