@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using UnityEngine;
 using SP.Actors;
 using SP.Combat;
@@ -85,7 +86,7 @@ namespace SP.Vehicles
                 // Pedido explicito: "sonido al atropellar enemigos" -- el
                 // golpe del casco no tenia NINGUN sonido, a diferencia de
                 // cualquier otro impacto del juego.
-                SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.ImpactMetal, s.transform.position, 0.8f);
+                Suena.En(SP.Presentation.SfxKind.ImpactMetal, s.transform.position, 0.8f);
                 if (!s.Health.IsAlive) Derribar(s, direccion);
                 atropellados++;
             }

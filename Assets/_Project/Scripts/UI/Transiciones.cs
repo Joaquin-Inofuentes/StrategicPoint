@@ -154,7 +154,7 @@ namespace SP.UI
             {
                 float volumen = VolumenDeInterfaz * (t == Tipo.Victoria || t == Tipo.Derrota ? 0.8f : t == Tipo.EscenaSale || t == Tipo.EscenaEntra ? 0.5f : 0.4f);
                 if (volumen <= 0.001f) return;
-                Corredor.Fuente().PlayOneShot(Clip(t), volumen);
+                SP.Mensajeria.Suena.UnaVez(Corredor.Fuente(), Clip(t), volumen);
             }
             catch (Exception e) { Debug.LogWarning("[Transiciones] sin sonido: " + e.Message); }
         }

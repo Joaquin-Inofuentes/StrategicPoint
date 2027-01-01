@@ -345,8 +345,8 @@ namespace SP.Vehicles
             if (Application.isPlaying && GetComponent<SP.Operacion.OperacionAuto>() == null)
             {
                 var pe = transform.position + Vector3.up;
-                SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.Explosion, pe, 1f, 1f);
-                SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.DestruccionVehiculo, pe, 0.9f, 0.95f);
+                SP.Mensajeria.Suena.En(SP.Presentation.SfxKind.Explosion, pe, 1f, 1f);
+                SP.Mensajeria.Suena.En(SP.Presentation.SfxKind.DestruccionVehiculo, pe, 0.9f, 0.95f);
             }
             DetachTurret();
         }
@@ -360,7 +360,7 @@ namespace SP.Vehicles
                 yield return new WaitForSeconds(esperas[i]);
                 var p = centro + new Vector3(UnityEngine.Random.Range(-1.4f, 1.4f), UnityEngine.Random.Range(0.1f, 0.9f), UnityEngine.Random.Range(-1.8f, 1.8f));
                 SP.Presentation.ImpactFx.SpawnExplosion(p, radios[i], false);
-                SP.Presentation.AudioDirector.PlayAt(SP.Presentation.SfxKind.Explosion, p, 0.8f, 0.9f);
+                SP.Mensajeria.Suena.En(SP.Presentation.SfxKind.Explosion, p, 0.8f, 0.9f);
             }
         }
 

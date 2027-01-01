@@ -217,7 +217,7 @@ namespace SP.Zombis
         {
             var c = id == "arma" ? GenericSfx.Get(SfxKind.AmmoPickup) : SonidosZombi.Clip(id);
             if (c == null) return;
-            efectos.PlayOneShot(c, 0.8f * SonidosZombi.Volumen);
+            SP.Mensajeria.Suena.UnaVez(efectos, c, 0.8f * SonidosZombi.Volumen);
             SP.Sonido.EntornoSonoro.AcompanarAlOyente(c, 0.8f * SonidosZombi.Volumen);   // sub37: la cola del lugar
         }
 

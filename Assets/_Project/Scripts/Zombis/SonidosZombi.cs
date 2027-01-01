@@ -1,3 +1,4 @@
+using SP.Mensajeria;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -54,7 +55,7 @@ namespace SP.Zombis
             }
             var c = Clip("gemido");
             if (elegido == null || c == null) return;
-            AudioDirector.PlayClipAt(c, elegido.transform.position + Vector3.up * 1.5f, 0.55f, 0.5f, PerfilEspacial.Voz, UnityEngine.Random.Range(0.9f, 1.1f));
+            Suena.ClipEn(c, elegido.transform.position + Vector3.up * 1.5f, 0.55f, 0.5f, PerfilEspacial.Voz, UnityEngine.Random.Range(0.9f, 1.1f));
         }
 
         // Balazo o muerte de un soldado que es un infectado: true = ya sono como zombi (no va el quejido humano).
@@ -66,13 +67,13 @@ namespace SP.Zombis
             if (ahora >= proximoImpacto || muerte)
             {
                 proximoImpacto = ahora + 0.08f;
-                AudioDirector.PlayClipAt(Grabada("impacto"), donde, 0.6f, 0.65f, PerfilEspacial.Voz, UnityEngine.Random.Range(0.9f, 1.1f));
+                Suena.ClipEn(Grabada("impacto"), donde, 0.6f, 0.65f, PerfilEspacial.Voz, UnityEngine.Random.Range(0.9f, 1.1f));
             }
-            if (muerte) AudioDirector.PlayClipAt(Grabada("muerte"), donde, 0.6f, 0.8f, PerfilEspacial.Voz, UnityEngine.Random.Range(0.9f, 1.1f));
+            if (muerte) Suena.ClipEn(Grabada("muerte"), donde, 0.6f, 0.8f, PerfilEspacial.Voz, UnityEngine.Random.Range(0.9f, 1.1f));
             else if (ahora >= proximaQueja)
             {
                 proximaQueja = ahora + 0.9f;
-                AudioDirector.PlayClipAt(Grabada("gemido"), donde, 0.45f, 0.6f, PerfilEspacial.Voz, UnityEngine.Random.Range(1.1f, 1.3f));
+                Suena.ClipEn(Grabada("gemido"), donde, 0.45f, 0.6f, PerfilEspacial.Voz, UnityEngine.Random.Range(1.1f, 1.3f));
             }
             return true;
         }
