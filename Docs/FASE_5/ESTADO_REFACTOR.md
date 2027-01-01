@@ -35,8 +35,6 @@
   informa; estimación gruesa, 100 a 130 mil por cada 1.000 líneas movidas, sin contar relecturas de caché.
 - Extrapolado: un gigante de 2.000 a 3.000 líneas entra en una sesión de 2 a 3 h. PlayerInputDriver y OperacionDirector
   tienen más estado y llamadas cruzadas que el tutorial (que es casi todo datos): contar de más, un gigante por sesión.
-- Pendiente: `trinquete.py --bajar` no corre porque exige verde y `SP.Player.KeyBindings` ya está rojo en 69e38e25
-  (432 líneas, tope 428, entró con c7c58f93). Correrlo al arreglar eso.
 
 ## Pruebas re-apuntadas
 - F6-T-TEXTOS: lee todos los `Tutorial/TutorialManager*.cs` (antes dos archivos).
