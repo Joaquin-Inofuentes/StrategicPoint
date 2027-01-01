@@ -703,7 +703,9 @@ namespace SP.EditorTools
             string txt = panel.UltimoTexto;
             Check("El panel de teclas del tanque explica el radial: TANQUE > subir todos / bajar todos", txt.Contains("TANQUE") && txt.Contains("subir todos") && txt.Contains("bajar todos"));
             Check("...y los 4 asientos con quien los ocupa y 'intercambiar' si esta ocupado",
-                txt.Contains("[1]") && txt.Contains("[2]") && txt.Contains("[3]") && txt.Contains("[4]") && txt.Contains("intercambiar") && txt.Contains(kes.DisplayName));
+                txt.Contains("[1]") && txt.Contains("[2]") && txt.Contains("[3]") && txt.Contains("[4]") && txt.Contains("intercambiar")
+                // Fase 4 (H): lo que se muestra no lleva nombres internos ("Soldado_2_Kes" es Kes).
+                && txt.Contains(SP.UI.NombresVisibles.Limpiar(kes.DisplayName)) && !txt.Contains("Soldado_"));
             UnityEngine.Object.DestroyImmediate(canvasGo);
 
             SP.Presentation.Feedback.Reset();
