@@ -71,6 +71,21 @@
 - Código nuevo: pedir sonidos y métricas solo por esas dos fachadas.
 - Pendiente: `GenericSfx.Get` y `AudioDirector.GainFor` siguen usándose fuera del canal para armar clip y volumen.
 
+## Hecho: audio (AudioDirector y GenericSfx, rama claude/f5-audio)
+- AudioDirector: fachada de 396 líneas de archivo, 4 clases estáticas (ganancia, nivel, curvas, reloj) y estado,
+  Contexto, Partes y 3 partes sealed (piscina, oyente, voces). GenericSfx: fachada con las cachés (251), catálogo,
+  síntesis y horneado. Plan `pilotos/audio.tsv` (20 rangos, 1.021 líneas, idénticas); 18 reenvíos (`audio_acoplamiento.tsv`).
+- Firmas: `GrupoDeVoz` pasa de privado a `internal`; `Suena.Tono2D(SfxKind...)` y `Suena.Aviso2D` son nuevos.
+- Bug065 (SfxKind.Revive): el switch quedó en `GenericSfxCatalogo.cs`; el filtro lo exceptúa igual que a `GenericSfx.cs`.
+- Fuera del canal quedan 25 `GenericSfx.Get` y 35 `AudioDirector.GainFor`: fuentes propias en lazo o con volumen por
+  cuadro (ambiente, vehículos, helicóptero, música, lazos), caché de clips de cada modo (zombis, olas, Moba, Secuencia),
+  `PlayFlat` con tono (rachas, bajas) y galería de sonidos. Sacarlos pide que el canal entregue clips y ganancias o
+  administre esas fuentes.
+- `SON-CANAL-SINMEMORIA`: 300 pedidos de disparo, paso e impacto, 0 B. Mide en Edit mode, hasta antes de `Play()`.
+  Visto y no tocado (por lectura, sin medir): en Play, `Registrar` y `Subtitulos.Anunciar` leen `clip.name`.
+- Verificación: `porton.sh f5-audio --rapido`: suite OK, 810 de coherencia, 13 rojas: las 12 conocidas y
+  TOT-HIS-CAMPANA (pide JugarCampana). 38 lentas salteadas. Sin escucha manual ni build.
+
 ## Pruebas re-apuntadas
 - F6-T-TEXTOS: lee todos los `Tutorial/TutorialManager*.cs` (antes dos archivos).
 - Permiso de `Estabilizado = true`: `TutorialManager.cs` pasa a `TutorialManagerPasosRadial.cs`.
