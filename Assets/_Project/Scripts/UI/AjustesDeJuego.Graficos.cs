@@ -53,7 +53,14 @@ namespace SP.UI
 
         static void AplicarCalidad()
         {
-            TomarOriginales();
+            if (!originalesTomados)
+            {
+                originalesTomados = true;
+                lodBiasOriginal = QualitySettings.lodBias; anisoOriginal = QualitySettings.anisotropicFiltering; mipOriginal = QualitySettings.globalTextureMipmapLimit;
+                urpOriginal = QualitySettings.renderPipeline != null ? QualitySettings.renderPipeline : UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
+                // al salir (tambien al terminar el Play del Editor) se devuelve el asset original: la copia no sobrevive
+                Application.quitting += RestaurarCalidadOriginal;
+            }
             int n = CalidadActual;
             SP.Efectos.PresupuestoDeEfectos.Calidad = n == 0 ? SP.Efectos.CalidadDeCampo.Baja : n == 1 ? SP.Efectos.CalidadDeCampo.Media : SP.Efectos.CalidadDeCampo.Alta;
             QualitySettings.globalTextureMipmapLimit = n == 0 ? Mathf.Max(mipOriginal, 2) : n == 1 ? Mathf.Max(mipOriginal, 1) : mipOriginal;
@@ -70,28 +77,6 @@ namespace SP.UI
             OclusionAmbiental(baseUrp, n != 0);
             EscalaDeRenderActual = copia.renderScale;
             QualitySettings.renderPipeline = copia;
-        }
-
-        static void TomarOriginales()
-        {
-            if (originalesTomados) return;
-            originalesTomados = true;
-            lodBiasOriginal = QualitySettings.lodBias; anisoOriginal = QualitySettings.anisotropicFiltering; mipOriginal = QualitySettings.globalTextureMipmapLimit;
-            urpOriginal = QualitySettings.renderPipeline != null ? QualitySettings.renderPipeline : UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;
-            // al salir (tambien al terminar el Play del Editor) se devuelve el asset original: la copia no sobrevive
-            Application.quitting += RestaurarCalidadOriginal;
-        }
-
-        // Cambiar de asset (aunque sea por otra copia igual) hace que Unity destruya el pipeline y lo arme de nuevo con texturas nuevas.
-        public static void RearmarPipeline()
-        {
-            TomarOriginales();
-            var vieja = urpCopia;
-            var actual = vieja != null ? vieja : urpOriginal;
-            if (actual == null) return;
-            urpCopia = Object.Instantiate(actual);
-            QualitySettings.renderPipeline = urpCopia;
-            if (vieja != null) Object.Destroy(vieja);
         }
 
         // SSAO apagado en BAJA. Solo en la build: en el Editor la funcion vive en el asset del proyecto y quedaria cambiada.
