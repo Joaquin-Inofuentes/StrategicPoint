@@ -93,7 +93,7 @@ namespace SP.EditorTools
         }
 
         // ------------------------------------------------------------ foto 1600x720 (interfaz y mundo)
-        public static IEnumerator Foto(string salida, string nombre)
+        public static IEnumerator Foto(string salida, string nombre, Func<IEnumerator> antesDeDisparar = null)
         {
             var go = new GameObject("__camaraDeUi", typeof(Camera));
             go.transform.position = new Vector3(0f, 5000f, 0f);
@@ -114,6 +114,7 @@ namespace SP.EditorTools
                 c.renderMode = RenderMode.ScreenSpaceCamera; c.worldCamera = cam; c.planeDistance = 1f;
             }
             yield return Cuadros(3);
+            if (antesDeDisparar != null) yield return antesDeDisparar();   // con el lienzo ya a 1600x720 (los gestos se hacen ahora)
             Canvas.ForceUpdateCanvases();
             fondo.texture = mundo;
             if (principal != null) principal.Render();

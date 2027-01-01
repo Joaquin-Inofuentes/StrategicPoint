@@ -114,6 +114,18 @@ namespace SP.EditorTools
             }
         }
 
+        static int fotoBoton, fotoOtro;
+        // Para la foto: SELECCIONAR apretado y el otro dedo a medio arrastrar.
+        static IEnumerator CuadroAMedias()
+        {
+            var sel = PerfilesEnPantalla.CentroDe("SELECCIONAR");
+            if (sel == null) yield break;
+            fotoBoton = Apoyar(sel.Value); yield return Cuadros(3);
+            var a = new Vector2(420f, 600f); var b = new Vector2(1150f, 200f);
+            fotoOtro = Apoyar(a); yield return Cuadros(3);
+            for (int i = 1; i <= 4; i++) { Mover(fotoOtro, Vector2.Lerp(a, b, i / 4f)); yield return Cuadros(2); }
+        }
+
         static IEnumerator Estrategia()
         {
             var c = UnityEngine.Object.FindAnyObjectByType<SP.Rts.RtsControles>();
@@ -128,6 +140,9 @@ namespace SP.EditorTools
             Levantar(boton, sel.Value); yield return Cuadros(4);
             Anotar(c.Seleccion.Count > 0 || c.Edificio != null, $"Estrategia: el cuadro con dos dedos elige {c.Seleccion.Count} unidades{(c.Edificio != null ? " y un edificio" : "")}");
             yield return Foto(Salida, "SC_RTS_seleccion");
+            yield return Foto(Salida, "SC_RTS_cuadro_dibujandose", CuadroAMedias);
+            Levantar(fotoOtro, Vector2.zero); Levantar(fotoBoton, Vector2.zero);
+            yield return Cuadros(10);
             var medio = new Vector2(Screen.width * 0.5f, Screen.height * 0.5f);
             yield return Tocar(medio);
             yield return Cuadros(10);
