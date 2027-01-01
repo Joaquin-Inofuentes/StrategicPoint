@@ -34,6 +34,7 @@ namespace SP.Player
         public bool PanConTeclas; // el arrastre mueve la camara con W A S D (vista tactica); si no, con el boton del medio (Estrategia)
         public bool ToqueIzquierdo; // el toque es clic izquierdo (menus en el mundo)
         public float PisoDeSeleccionar, BajarFila;   // en fraccion del alto y en diametros: para no tapar el HUD del modo
+        public MouseButton Arrastre = MouseButton.Middle;   // el boton con que el arrastre mueve la camara
         public BotonDePerfil[] Botones = new BotonDePerfil[0];
 
         const LugarTactil F = LugarTactil.Fila;
@@ -99,6 +100,9 @@ namespace SP.Player
                         T("LINTERNA", LugarTactil.Agachar, Key.F)),
                     // Cinematicas de la campana: pasar de plano o saltarla.
                     new PerfilTactil { Id = "cine", Botones = new[] { M("SIGUIENTE", LugarTactil.Disparar, MouseButton.Left), T("SALTAR", LugarTactil.Saltar, Key.Space) } },
+                    // Pantallas para mirar: las galerias (arrastrar orbita, dos dedos acercan) y el desfile del bestiario.
+                    new PerfilTactil { Id = "galeria", Gestos = true, Arrastre = MouseButton.Right, Botones = new[] { T("ATRÁS", LugarTactil.Pausa, Key.Escape) } },
+                    new PerfilTactil { Id = "atras", Botones = new[] { T("ATRÁS", LugarTactil.Pausa, Key.Escape) } },
                     Arma("secuencia", T("SALTAR", LugarTactil.Saltar, Key.Space)),
                     new PerfilTactil
                     {

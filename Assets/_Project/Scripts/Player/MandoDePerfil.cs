@@ -193,7 +193,7 @@ namespace SP.Player
                 lastCamara[toques[n].Id] = toques[n].Pos;
                 // Se arrastra el mapa: la camara va al reves que el dedo.
                 if (Perfil.PanConTeclas) Direccion(-total / (MilimetrosDeArrastre * mm), 1f);
-                else { EntradaTactilVirtual.Puntero(toques[n].Pos); EntradaTactilVirtual.Boton(MouseButton.Middle); EntradaTactilVirtual.Girar(paso); }
+                else { EntradaTactilVirtual.Puntero(toques[n].Pos); EntradaTactilVirtual.Boton(Perfil.Arrastre); EntradaTactilVirtual.Girar(paso); }
             }
         }
         readonly Dictionary<int, Vector2> lastCamara = new Dictionary<int, Vector2>();

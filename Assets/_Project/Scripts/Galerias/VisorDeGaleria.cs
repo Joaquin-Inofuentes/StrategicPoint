@@ -46,7 +46,7 @@ namespace SP.Galerias
         Transform panelDeAcciones;
         bool saliendo, listo;
 
-        void Start() => Armar();
+        void Start() { SP.Player.PerfilTactil.Usar(this, "galeria"); Armar(); }
 
         // Publico para las pruebas en modo edicion (no corre Start).
         public void Armar()
