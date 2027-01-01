@@ -1,6 +1,7 @@
 using UnityEngine;
 using SP.Combat;
 using SP.Efectos;
+using SP.Mensajeria;
 
 namespace SP.Presentation
 {
@@ -178,7 +179,7 @@ namespace SP.Presentation
             {
                 var dir = (normal + Random.insideUnitSphere * 0.8f).normalized;
                 var vel = dir * e.Dispersion + Vector3.up * e.Subida * (e.Forma == FormaDeImpacto.Columna ? i + 1 : 1) * 0.6f;
-                SpriteFx.Lanzar(e.Sprite, punto + normal * 0.08f, e.Color, e.TamanoInicial, e.TamanoFinal, e.Segundos, Random.Range(-60f, 60f), vel, 2.5f, 2);
+                Dibuja.Sprites.Lanzar(e.Sprite, punto + normal * 0.08f, e.Color, e.TamanoInicial, e.TamanoFinal, e.Segundos, Random.Range(-60f, 60f), vel, 2.5f, 2);
             }
         }
 
@@ -211,10 +212,10 @@ namespace SP.Presentation
                 default: Destello("muzzle_01", pos + dir * 0.3f * t, e.Color, 0.9f * t, 3f * t, e.Segundos); break;
             }
             for (int i = 0; i < e.Chispas; i++)
-                SpriteFx.Lanzar("spark_01", pos, e.Color, 0.35f * t, 0.06f, 0.2f + e.Segundos, 0f, (dir * 2f + Random.insideUnitSphere).normalized * Random.Range(7f, 15f) * t, 3f, 6);
+                Dibuja.Sprites.Lanzar("spark_01", pos, e.Color, 0.35f * t, 0.06f, 0.2f + e.Segundos, 0f, (dir * 2f + Random.insideUnitSphere).normalized * Random.Range(7f, 15f) * t, 3f, 6);
         }
 
         static void Destello(string sprite, Vector3 pos, Color color, float t0, float t1, float seg) =>
-            SpriteFx.Lanzar(sprite, pos, color, t0, t1, seg, 0f, default, 0f, 7);
+            Dibuja.Sprites.Lanzar(sprite, pos, color, t0, t1, seg, 0f, default, 0f, 7);
     }
 }

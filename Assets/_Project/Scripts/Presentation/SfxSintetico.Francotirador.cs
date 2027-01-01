@@ -53,13 +53,13 @@ namespace SP.Presentation
             // Visual: fogonazo grande y largo hacia adelante + chispas + una onda que se expande por el piso desde la boca (con la mira
             // de zoom puesta no se dibuja: taparia el visor, igual que el fogonazo normal del bug #204).
             if (conVisual) {
-            ImpactFx.SpawnMuzzleBlast(boca, dir, 1.6f, Tinte);
+            SP.Mensajeria.Dibuja.Choque.SpawnMuzzleBlast(boca, dir, 1.6f, Tinte);
             float pisoY = DestruccionDeVehiculo.AlturaDelPiso(boca);
-            ImpactFx.SpawnShockwaveRing(new Vector3(boca.x, pisoY + 0.1f, boca.z), Tinte, 5.5f, 0.5f, 0f, 0.8f);
-            ImpactFx.SpawnShockwaveRing(new Vector3(boca.x, pisoY + 0.12f, boca.z), new Color(1f, 1f, 1f, 1f), 3.2f, 0.35f, 0.05f, 0.5f);
+            SP.Mensajeria.Dibuja.Choque.SpawnShockwaveRing(new Vector3(boca.x, pisoY + 0.1f, boca.z), Tinte, 5.5f, 0.5f, 0f, 0.8f);
+            SP.Mensajeria.Dibuja.Choque.SpawnShockwaveRing(new Vector3(boca.x, pisoY + 0.12f, boca.z), new Color(1f, 1f, 1f, 1f), 3.2f, 0.35f, 0.05f, 0.5f);
             // Estela: una raya luminosa corta delante de la boca (el aire quemado por la bala supersonica).
             for (int i = 0; i < 4; i++)
-                SpriteFx.Lanzar("flare_01", boca + dir * (1.2f + i * 1.7f), new Color(0.85f, 0.93f, 1f, 0.9f - i * 0.18f), 0.9f, 0.2f, 0.18f, 0f, dir * 40f, 0f, 9);
+                SP.Mensajeria.Dibuja.Sprites.Lanzar("flare_01", boca + dir * (1.2f + i * 1.7f), new Color(0.85f, 0.93f, 1f, 0.9f - i * 0.18f), 0.9f, 0.2f, 0.18f, 0f, dir * 40f, 0f, 9);
             MuzzleLightPool.Flash(boca, Tinte);
             }
             // Sonido: el estampido propio (grave + ecos), por encima del disparo base.

@@ -86,18 +86,18 @@ namespace SP.Presentation
             }
 
             // Chispas mas grandes (las de siempre, dos veces, mas un puñado de brasas) y un fogonazo.
-            ImpactFx.SpawnArmorSparks(boca, frente);
-            ImpactFx.SpawnArmorSparks(centro, Vector3.up);
+            Dibuja.Choque.SpawnArmorSparks(boca, frente);
+            Dibuja.Choque.SpawnArmorSparks(centro, Vector3.up);
             for (int i = 0; i < 8; i++)
             {
                 var dir = Vector3.Slerp(frente, Random.onUnitSphere, 0.7f).normalized;
                 DebrisPool.Spawn(boca, dir * Random.Range(3f, 8f), new Color(1f, Random.Range(0.55f, 0.85f), 0.2f), Random.Range(0.07f, 0.13f), Random.Range(0.6f, 1.1f));
             }
-            SpriteFx.Lanzar("spark_01", boca, new Color(1f, 0.95f, 0.7f, 1f), 0.9f, 0.3f, 0.18f, 0f, default, 0f, 6);
+            Dibuja.Sprites.Lanzar("spark_01", boca, new Color(1f, 0.95f, 0.7f, 1f), 0.9f, 0.3f, 0.18f, 0f, default, 0f, 6);
 
             // Humo breve que sube de la carcasa.
             for (int i = 0; i < 3; i++)
-                SpriteFx.Lanzar("smoke_02", centro + Random.insideUnitSphere * 0.15f, new Color(0.38f, 0.37f, 0.36f, 0.7f), 0.5f, Random.Range(1.6f, 2.4f), Random.Range(1.2f, 1.8f), Random.Range(-40f, 40f), Vector3.up * Random.Range(0.8f, 1.5f), 1.2f, 1);
+                Dibuja.Sprites.Lanzar("smoke_02", centro + Random.insideUnitSphere * 0.15f, new Color(0.38f, 0.37f, 0.36f, 0.7f), 0.5f, Random.Range(1.6f, 2.4f), Random.Range(1.2f, 1.8f), Random.Range(-40f, 40f), Vector3.up * Random.Range(0.8f, 1.5f), 1.2f, 1);
 
             // Vidrio roto + chisporroteo.
             Suena.En(SfxKind.VidrioRoto, centro, 1f, 1f, PerfilEspacial.Disparo);

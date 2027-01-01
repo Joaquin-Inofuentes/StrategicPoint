@@ -280,7 +280,7 @@ namespace SP.Presentation
         public static int PolvosAlCaer { get; private set; }
         static void Polvo(Soldier s)
         {
-            SpriteFx.Lanzar("smoke_02", s.transform.position + Vector3.up * 0.05f, new Color(0.62f, 0.58f, 0.52f, 0.30f), 0.35f, 0.9f, 0.7f, Random.Range(-30f, 30f), Vector3.up * 0.2f, 1.0f, 1);
+            SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_02", s.transform.position + Vector3.up * 0.05f, new Color(0.62f, 0.58f, 0.52f, 0.30f), 0.35f, 0.9f, 0.7f, Random.Range(-30f, 30f), Vector3.up * 0.2f, 1.0f, 1);
             PolvosAlCaer++;
         }
 
