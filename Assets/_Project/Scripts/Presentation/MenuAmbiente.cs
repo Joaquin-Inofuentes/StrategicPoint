@@ -19,9 +19,10 @@ namespace SP.Presentation
         RectTransform[] contactos;
         Image[] imagenes;
         float[] fase;
-        AudioSource musica, deSelector;
-        float pesoSelector, proximaMirada;
-        bool enSelector;
+        AudioSource musica;
+
+        // La pantalla del menu, mientras exista: la mira MusicaDeUsuario para poner menu o selector.
+        public static MenuAmbiente Actual => actual;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Iniciar()
@@ -102,9 +103,8 @@ namespace SP.Presentation
                 fase[i] = i * 0.9f + 0.4f;
             }
 
-            // Fase 4 (H): menu.* y selector.* del usuario (Resources/Audio/Usuario). Sin menu.* suena Calm; sin selector.* sigue el del menu.
-            var clip = SP.Sonido.MusicaDeUsuario.Clip(SP.Sonido.Pista.Menu);
-            if (clip == null) clip = SP.Core.RecursosCache.Cargar<AudioClip>("Audio/Music/Calm");
+            // Con menu del usuario lo toca VistaDeMusica; si no, lo de antes.
+            var clip = SP.Sonido.MusicaDeUsuario.Hay(SP.Sonido.Pista.Menu) ? null : SP.Core.RecursosCache.Cargar<AudioClip>("Audio/Music/Calm");
             if (clip != null)
             {
                 var m = new GameObject("MusicaDelMenu");
@@ -114,50 +114,26 @@ namespace SP.Presentation
                 musica.volume = 0f;   // entra con fundido desde Mezclar
                 musica.Play();
             }
-            var otro = SP.Sonido.MusicaDeUsuario.Clip(SP.Sonido.Pista.Selector);
-            if (otro != null)
-            {
-                var ms = new GameObject("MusicaDelSelector");
-                ms.transform.SetParent(transform, false);
-                deSelector = ms.AddComponent<AudioSource>();
-                deSelector.clip = otro; deSelector.loop = true; deSelector.spatialBlend = 0f; deSelector.playOnAwake = false;
-                deSelector.volume = 0f;
-            }
             Animar(0f);
         }
 
         float entrada;
 
-        // PM2: el slider de Musica se oye en vivo en el menu. Fase 4: entrada con fundido y cruce menu <-> selector.
+        // PM2: el slider de Musica se oye en vivo en el menu. Fase 4: entrada con fundido.
         void Mezclar(float dt)
         {
+            if (musica == null) return;
             entrada = SP.Sonido.MusicaDeUsuario.Fundido(entrada, 1f, dt);
-            if (deSelector != null)
-            {
-                if (Time.unscaledTime >= proximaMirada) { proximaMirada = Time.unscaledTime + SP.Sonido.MusicaDeUsuario.CadaCuanto; enSelector = HaySelector(); }
-                pesoSelector = SP.Sonido.MusicaDeUsuario.Fundido(pesoSelector, enSelector ? 1f : 0f, dt);
-            }
-            float v = SP.Sonido.MusicaDeUsuario.Volumen * AudioDirector.GainFor(SfxChannel.Music) * entrada;
-            if (musica != null) musica.volume = v * (1f - pesoSelector);
-            if (deSelector == null) return;
-            deSelector.volume = v * pesoSelector;
-            if (pesoSelector > 0f && !deSelector.isPlaying) deSelector.Play();
-            else if (pesoSelector <= 0f && deSelector.isPlaying) deSelector.Stop();
+            musica.volume = SP.Sonido.MusicaDeUsuario.Volumen * AudioDirector.GainFor(SfxChannel.Music) * entrada;
         }
 
         // El selector es cualquiera de las pantallas para elegir que jugar: todas cuelgan del lienzo del menu (solo cuentan las activas).
-        bool HaySelector()
+        public bool HaySelector()
         {
             var lienzo = transform.parent;
             if (lienzo.GetComponentInChildren<SP.UI.Modos.PantallaDeModos>() != null || lienzo.GetComponentInChildren<SP.UI.Inicio.PantallaDeMapas>() != null) return true;
             var menu = lienzo.GetComponentInChildren<MainMenuController>();
             return menu != null && menu.PanelNiveles != null && menu.PanelNiveles.activeInHierarchy;
-        }
-
-        void OnDestroy()
-        {
-            var sonando = deSelector != null && deSelector.volume > (musica != null ? musica.volume : 0f) ? deSelector : musica;
-            if (sonando != null) SP.Sonido.MusicaDeUsuario.Despedir(sonando.clip, sonando.time, sonando.volume);
         }
 
         void Animar(float t)

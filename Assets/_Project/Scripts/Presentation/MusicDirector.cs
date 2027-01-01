@@ -58,14 +58,9 @@ namespace SP.Presentation
         // 1 = normal; la mision la baja para dejar sola a la musica tensa del final.
         public static float Atenuacion { get; set; } = 1f;
 
-        // Fase 4 (H): lo baja MusicaDeUsuario mientras suena la introduccion (el juego esta frenado y Tick puede no llegar).
-        public static float FactorDeFondo { get; private set; } = 1f;
-        public static void PonerFactorDeFondo(float f)
-        {
-            if (Mathf.Approximately(f, FactorDeFondo)) return;
-            FactorDeFondo = Mathf.Clamp01(f);
-            if (Application.isPlaying && fuentesListas) AplicarAAudioFuentes(combateUltimo);
-        }
+        // Hay un nivel en marcha (la raiz muere con la escena): lo mira MusicaDeUsuario, que pone ahi calma y accion.
+        public static bool EnMision => raiz != null;
+        static GameObject raiz;
 
         static AudioSource estrategiaSource;
         static AudioSource luchaSource;
@@ -85,7 +80,7 @@ namespace SP.Presentation
         public static float VolumenVictoria => victoriaSource != null ? victoriaSource.volume : 0f;
         public static bool VictoriaReproduciendo => victoriaSource != null && victoriaSource.isPlaying;
         // Mayor volumen entre los dos loops de combate/calma (para auditar que quedan en silencio).
-        public static float VolumenDeLoops => Mathf.Max(estrategiaSource != null ? estrategiaSource.volume : 0f, luchaSource != null ? luchaSource.volume : 0f);
+        public static float VolumenDeLoops => Mathf.Max(SP.Sonido.VistaDeMusica.VolumenDeMision, Mathf.Max(estrategiaSource != null ? estrategiaSource.volume : 0f, luchaSource != null ? luchaSource.volume : 0f));
         // 1 = normal; baja a 0 durante la victoria (loops de combate; el ambiente baja a 0.25).
         public static float FactorOtros { get; private set; } = 1f;
         public const float VolumenDeVictoria = 0.95f;
@@ -185,7 +180,7 @@ namespace SP.Presentation
             GananciaLucha = 0f;
             CombateForzado = false;
             Atenuacion = 1f;
-            FactorDeFondo = 1f;
+            raiz = null;
             fuentesListas = false;
             estrategiaSource = null;
             luchaSource = null;
@@ -218,13 +213,11 @@ namespace SP.Presentation
         public static bool CombateForzado;
         public static bool MusicaDeAccionActiva = false;
 
-        static bool AccionDelUsuario => Application.isPlaying && SP.Sonido.MusicaDeUsuario.Hay(SP.Sonido.Pista.Accion);
-
         static bool HayCombateCerca()
         {
             if (CombateForzado) return true;
-            // bug #144: "no deberia haber musica de accion". Fase 4: con accion.* del usuario en la carpeta, el pidio el loop: se activa (solo en Play).
-            if (!MusicaDeAccionActiva && !AccionDelUsuario) return false;
+            // bug #144: "no deberia haber musica de accion" por cercania. Con temas del usuario, el combate lo decide DetectorDeCombate (golpes).
+            if (!MusicaDeAccionActiva) return false;
             var cam = SP.Core.CamaraPrincipal.Actual;
             if (cam == null) return false;
             var pos = cam.transform.position;
@@ -246,7 +239,7 @@ namespace SP.Presentation
             // de la musica: si el dia de mañana hay un slider de ambiente,
             // la musica lo respeta gratis, sin que este director tenga que
             // saber nada de PlayerPrefs.
-            float maestro = AudioDirector.GainFor(SfxChannel.Music) * Atenuacion * FactorOtros * FactorDeFondo;
+            float maestro = AudioDirector.GainFor(SfxChannel.Music) * Atenuacion * FactorOtros;
 
             // El progreso lineal (GananciaLucha) solo decide LA RAMPA en el
             // tiempo (por eso el test de Fases8a12 lo puede medir en
@@ -267,27 +260,29 @@ namespace SP.Presentation
         static void AsegurarFuentes()
         {
             // La de accion solo se crea si puede sonar: cargada y en lazo a volumen 0 ocupaba memoria y una voz.
-            bool hayLucha = MusicaDeAccionActiva || CombateForzado || AccionDelUsuario;
-            if (fuentesListas && estrategiaSource != null)
+            bool hayLucha = MusicaDeAccionActiva || CombateForzado;
+            if (fuentesListas && raiz != null)
             {
-                if (hayLucha && luchaSource == null)
-                    luchaSource = CrearFuenteLoop(estrategiaSource.transform.parent, "Lucha", ClipDeAccion());
+                if (hayLucha && luchaSource == null && estrategiaSource != null)
+                    luchaSource = CrearFuenteLoop(raiz.transform, "Lucha", ClipDeAccion());
                 return;
             }
             fuentesListas = true;
 
-            var root = new GameObject("MusicDirector");
-            var calma = SP.Sonido.MusicaDeUsuario.Clip(SP.Sonido.Pista.Calma);
-            if (calma == null) calma = CargarORespaldo(GenerarLoopEstrategia, "SA_Calma", "Calm");
+            raiz = new GameObject("MusicDirector");
+            estrategiaSource = null;
+            luchaSource = null;
+            // Con temas del usuario no hay fuentes propias: los toca VistaDeMusica.
+            if (SP.Sonido.MusicaDeUsuario.Hay(SP.Sonido.Pista.Calma)) return;
+            var calma = CargarORespaldo(GenerarLoopEstrategia, "SA_Calma", "Calm");
             volumenDeCalma = calma.name == "SA_Calma" ? VolumenDeCalma : VolumenBase;
-            estrategiaSource = CrearFuenteLoop(root.transform, "Estrategia", calma);
-            luchaSource = hayLucha ? CrearFuenteLoop(root.transform, "Lucha", ClipDeAccion()) : null;
+            estrategiaSource = CrearFuenteLoop(raiz.transform, "Estrategia", calma);
+            if (hayLucha) luchaSource = CrearFuenteLoop(raiz.transform, "Lucha", ClipDeAccion());
         }
 
         static AudioClip ClipDeAccion()
         {
-            var propio = SP.Sonido.MusicaDeUsuario.Clip(SP.Sonido.Pista.Accion);
-            return propio != null ? propio : CargarORespaldo(GenerarLoopLucha, "SA_Accion", "Action");
+            return CargarORespaldo(GenerarLoopLucha, "SA_Accion", "Action");
         }
 
         // Pedido explicito: musica real de fondo en vez de los lechos

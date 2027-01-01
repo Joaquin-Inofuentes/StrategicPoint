@@ -23,6 +23,8 @@ namespace SP.EditorTools
             s.loadType = corto ? AudioClipLoadType.DecompressOnLoad : AudioClipLoadType.CompressedInMemory;
             s.compressionFormat = AudioCompressionFormat.Vorbis;
             s.quality = voz ? 0.3f : 0.45f;
+            // La musica se decodifica entera (solo asi el navegador empalma el lazo sin hueco) y recien cuando va a sonar.
+            if (!voz) { s.loadType = AudioClipLoadType.DecompressOnLoad; s.preloadAudioData = false; }
             imp.defaultSampleSettings = s;
             imp.loadInBackground = true;   // en web se decodifican sin frenar el cuadro; la vista espera a que esten
         }
