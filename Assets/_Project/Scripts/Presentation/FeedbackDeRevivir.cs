@@ -52,7 +52,7 @@ namespace SP.Presentation
             Suena.En(SfxKind.Revive, pos, Volumen, 0.9f);
             var centro = new Vector3(pos.x, SueloBajo(s) + AlturaSobreElPiso, pos.z);
             for (int i = 0; i < Anillos; i++)
-                ImpactFx.SpawnShockwaveRing(centro, VerdeClaro, RadioFinal, DuracionDeCadaAnillo, i * EscalonSegundos);
+                Dibuja.Choque.SpawnShockwaveRing(centro, VerdeClaro, RadioFinal, DuracionDeCadaAnillo, i * EscalonSegundos);
         }
     }
 }

@@ -1,4 +1,5 @@
 using UnityEngine;
+using SP.Mensajeria;
 
 namespace SP.Presentation
 {
@@ -60,7 +61,7 @@ namespace SP.Presentation
             ps.Emit(Mathf.Clamp(cantidad, 1, 160));
             Rafagas++;
             // el destello del golpe: un fogonazo corto sobre el metal
-            SparkleBurstFx.Spawn(punto + normal.normalized * 0.05f, new Color(1f, 0.92f, 0.55f), 0.16f, 0.5f, 5, 0f);
+            Dibuja.Brillo.Spawn(punto + normal.normalized * 0.05f, new Color(1f, 0.92f, 0.55f), 0.16f, 0.5f, 5, 0f);
         }
 
         // Particulas vivas en todo el pool (para medirlo desde un check).

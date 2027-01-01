@@ -95,9 +95,9 @@ namespace SP.Operacion
             var arma = soldado.Weapon;
             var boca = arma != null && arma.Muzzle != null ? arma.Muzzle.position : transform.position + transform.forward * 0.8f + Vector3.up * 1.25f;
             var dir = arma != null && arma.Muzzle != null ? arma.Muzzle.forward : transform.forward;
-            ImpactFx.Spawn(boca, new Color(1f, 0.75f, 0.25f), 0.3f, 0.12f);
+            Dibuja.Choque.Spawn(boca, new Color(1f, 0.75f, 0.25f), 0.3f, 0.12f);
             ChispasDeMetal.Spawn(boca, dir, 10);
-            SparkleBurstFx.Spawn(boca + dir * 0.15f, new Color(1f, 0.6f, 0.15f), 0.35f, 0.7f, 10, 0.8f);
+            Dibuja.Brillo.Spawn(boca + dir * 0.15f, new Color(1f, 0.6f, 0.15f), 0.35f, 0.7f, 10, 0.8f);
             DisparosConParticulas++;
         }
 

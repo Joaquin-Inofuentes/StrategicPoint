@@ -28,7 +28,7 @@ namespace SP.Vida.Plaga
         public override float Enfriamiento => 7f;
         public override float Distancia => 8f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Suelo(blanco), Radio, Aviso + Fermento, Lima);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Suelo(blanco), Radio, Aviso + Fermento, Lima);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -114,7 +114,7 @@ namespace SP.Vida.Plaga
             if (Yo.Fase == 0) herido = true;
         }
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Pos, Radio, Aviso, Salpicadura.Sangre);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Pos, Radio, Aviso, Salpicadura.Sangre);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -142,7 +142,7 @@ namespace SP.Vida.Plaga
         public override float Enfriamiento => 7f;
         public override bool NecesitaLinea => false;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(new Vector3(blanco.x, CampoDeEfectos.Piso, blanco.z), Radio, Aviso + Vuelo, Salpicadura.Verde);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(new Vector3(blanco.x, CampoDeEfectos.Piso, blanco.z), Radio, Aviso + Vuelo, Salpicadura.Verde);
 
         public override void Iniciar(Vector3 blanco)
         {

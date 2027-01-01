@@ -200,7 +200,7 @@ namespace SP.Enemigos
                 InfluenciaDeCampo.Explosion(centro, RadioDeTanques);
             }
             if (!Application.isPlaying) return;
-            ImpactFx.SpawnExplosion(centro, conDano ? RadioDeTanques * 0.7f : 1.5f, conDano);
+            SP.Mensajeria.Dibuja.Choque.SpawnExplosion(centro, conDano ? RadioDeTanques * 0.7f : 1.5f, conDano);
             SP.Mensajeria.Suena.En(SfxKind.Explosion, centro, conDano ? 1f : 0.6f, 1f);
         }
 

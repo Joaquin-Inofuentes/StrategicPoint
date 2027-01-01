@@ -57,7 +57,7 @@ namespace SP.Operacion
         static void Polvo(Vector3 pos)
         {
             for (int i = 0; i < 4; i++)
-                SP.Presentation.ImpactFx.Spawn(pos + new Vector3(Random.Range(-1f, 1f), 0.3f + i * 0.4f, Random.Range(-1f, 1f)), new Color(0.6f, 0.55f, 0.45f), 1.6f, 0.6f);
+                SP.Mensajeria.Dibuja.Choque.Spawn(pos + new Vector3(Random.Range(-1f, 1f), 0.3f + i * 0.4f, Random.Range(-1f, 1f)), new Color(0.6f, 0.55f, 0.45f), 1.6f, 0.6f);
         }
     }
 }

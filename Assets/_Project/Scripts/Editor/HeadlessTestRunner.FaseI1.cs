@@ -20,7 +20,7 @@ namespace SP.EditorTools
             // #81: el paso 'disparar' apunta solo, una vez.
             Check("I1/#81: el paso 'disparar' del tutorial apunta una vez al enemigo", FuenteH1("Tutorial/TutorialManager.Simple.cs").Contains("ApuntarUnaVezA(objDummy)"));
             // #84: el botiquin suelta particulas al recogerlo.
-            Check("I1/#84: la caja de suministros (botiquin) lanza particulas al recogerla", FuenteH1("Player/CajaDeSuministros.cs").Contains("SparkleBurstFx.Spawn"));
+            Check("I1/#84: la caja de suministros (botiquin) lanza particulas al recogerla", FuenteH1("Player/CajaDeSuministros.cs").Contains("Dibuja.Brillo.Spawn"));
             // #85: x1,5 de velocidad en TODOS los vehiculos y x2 de dano del canon del jugador contra vehiculos.
             Check($"I1/#85: multiplicador de velocidad de los vehiculos = {SP.Vehicles.VehicleMotor.MultiplicadorDeVelocidad:0.0}", Mathf.Approximately(SP.Vehicles.VehicleMotor.MultiplicadorDeVelocidad, 1.5f));
             Check("I1/#85: el canon del jugador hace el doble de dano a vehiculos", Regex.IsMatch(FuenteH1("Vehicles/TurretWeapon.cs"), @"multiplicadorVsVehiculo:\s*SP\.Combat\.Bandos\.ConVentaja\(team\) \? 2f : 1f")

@@ -1,6 +1,7 @@
 using UnityEngine;
 using SP.Core;
 using SP.Presentation;
+using SP.Mensajeria;
 using static SP.Combat.Projectile;
 
 namespace SP.Combat
@@ -224,7 +225,7 @@ namespace SP.Combat
                     AvisarImpacto(transform.position, Vector3.up, transform.forward, null, ownerTeam);
                     EventBus.Instance.Publish(new EnvironmentHitEvent(ownerId, EnvironmentHitKind.Ground, transform.position));
                     PlayImpactSfx(EnvironmentHitKind.Ground, transform.position, 0.45f);
-                    if (esDeVehiculoEnemigo) ImpactFx.SpawnImpactoDeMetralla(transform.position, Vector3.up);   // bug #187
+                    if (esDeVehiculoEnemigo) Dibuja.Choque.SpawnImpactoDeMetralla(transform.position, Vector3.up);   // bug #187
                     else ImpactCubes.Spawn(transform.position, Vector3.up, ImpactSurface.Ground, damage);
                     EstiloDeFuego.DibujarImpacto(transform.position, Vector3.up, EstiloDeFuego.SuperficieEn(transform.position, null), Arma);
                     // Bug #238: el decal se apoya sobre el piso real (los pisos miden 5-9 cm: a 0,02 la marca quedaba enterrada).

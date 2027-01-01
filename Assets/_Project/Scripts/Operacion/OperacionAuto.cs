@@ -222,7 +222,7 @@ namespace SP.Operacion
             Embestidas++;
             if (vehiculoObjetivo != null && !vehiculoObjetivo.IsDestroyed) vehiculoObjetivo.TakeDamage(danoDeEmbestida, -2, transform.position);   // Ronda 13 (T4): origen = el auto que embiste
             Vehiculo.TakeDamage(Mathf.Max(8, Vehiculo.Health != null ? Vehiculo.Health.MaxHealth / 4 : 20), -1);
-            SP.Presentation.ImpactFx.SpawnArmorSparks(Vector3.Lerp(transform.position, objetivo.position, 0.5f) + Vector3.up * 1.2f, -delta.normalized);
+            SP.Mensajeria.Dibuja.Choque.SpawnArmorSparks(Vector3.Lerp(transform.position, objetivo.position, 0.5f) + Vector3.up * 1.2f, -delta.normalized);
             SP.Mensajeria.Suena.En(SP.Presentation.SfxKind.Explosion, transform.position, 0.45f, 1.5f);
             // Rebote lateral: se aparta para volver a tomar carrera.
             offsetDeseado.z -= 6f;

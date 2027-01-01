@@ -56,7 +56,7 @@ namespace SP.Vida.Plaga
         public override float Enfriamiento => 7f;
         public override float FactorDeVelocidad => huyendo > 0f ? 1.35f : 1f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Plano(blanco - Pos).magnitude, 1f, Aviso, Oro);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Plano(blanco - Pos).magnitude, 1f, Aviso, Oro);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -97,8 +97,8 @@ namespace SP.Vida.Plaga
             botin.TryGetValue(v, out var ya);
             botin[v] = ya + new Vector2Int(c, r);
             Danar(v, Dano);
-            SP.Vfx.Vfx.Texto(v.transform.position + Vector3.up * 1.4f, "-" + (c + r) + " BALAS", Oro);
-            SP.Vfx.Vfx.Rayo(v.transform.position + Vector3.up * 0.3f, Boca, Oro, 0.1f, 0.3f);
+            SP.Mensajeria.Dibuja.Zona.Texto(v.transform.position + Vector3.up * 1.4f, "-" + (c + r) + " BALAS", Oro);
+            SP.Mensajeria.Dibuja.Zona.Rayo(v.transform.position + Vector3.up * 0.3f, Boca, Oro, 0.1f, 0.3f);
         }
 
         public override void AlMorir()
@@ -108,8 +108,8 @@ namespace SP.Vida.Plaga
             {
                 if (par.Key == null) continue;
                 par.Key.DevolverMunicion(par.Value.x, par.Value.y);
-                SP.Vfx.Vfx.Rayo(Pos + Vector3.up, par.Key.transform.position + Vector3.up * 0.3f, Oro, 0.1f, 0.4f);
-                SP.Vfx.Vfx.Texto(par.Key.transform.position + Vector3.up * 1.4f, "+" + (par.Value.x + par.Value.y) + " BALAS", Oro);
+                SP.Mensajeria.Dibuja.Zona.Rayo(Pos + Vector3.up, par.Key.transform.position + Vector3.up * 0.3f, Oro, 0.1f, 0.4f);
+                SP.Mensajeria.Dibuja.Zona.Texto(par.Key.transform.position + Vector3.up * 1.4f, "+" + (par.Value.x + par.Value.y) + " BALAS", Oro);
             }
             botin.Clear();
         }
@@ -128,14 +128,14 @@ namespace SP.Vida.Plaga
         public override float Aviso => 0.9f;
         public override float Enfriamiento => 10f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Largo, AnchoDeLinea, Aviso, Rojo);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Largo, AnchoDeLinea, Aviso, Rojo);
 
         public override void Iniciar(Vector3 blanco)
         {
             var dir = Plano(blanco - Pos).normalized;
             if (dir == Vector3.zero) dir = Frente;
             Zona(new Zona { Forma = Forma.Linea, Pos = Pos, Dir = dir, Radio = Largo, Ancho = AnchoDeLinea, Vida = 0.25f, Dano = Dano, Aspecto = Aspecto.Hilos, Color = Rojo, AlAlcanzar = Desarmar });
-            SP.Vfx.Vfx.Rayo(Pos + Vector3.up, Pos + dir * Largo + Vector3.up * 0.6f, Rojo, 0.16f, 0.25f);
+            SP.Mensajeria.Dibuja.Zona.Rayo(Pos + Vector3.up, Pos + dir * Largo + Vector3.up * 0.6f, Rojo, 0.16f, 0.25f);
         }
 
         void Desarmar(Zona golpe, SupervivienteZombi v)
@@ -158,7 +158,7 @@ namespace SP.Vida.Plaga
                 if (DistPlana(v.transform.position, caida) > z.Radio) return;
                 EstadosDeVictima.Quitar(v, EstadoV.Desarmado);
                 z.Terminada = true;
-                SP.Vfx.Vfx.Texto(caida + Vector3.up, "ARMA RECUPERADA", new Color(0.86f, 0.82f, 0.68f));
+                SP.Mensajeria.Dibuja.Zona.Texto(caida + Vector3.up, "ARMA RECUPERADA", new Color(0.86f, 0.82f, 0.68f));
             };
         }
 
@@ -194,7 +194,7 @@ namespace SP.Vida.Plaga
         public override float Aviso => 1.1f;
         public override float Enfriamiento => 11f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Pos, Radio, Aviso, Azul);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Pos, Radio, Aviso, Azul);
 
         public override int Mitigar(int dano, Vector3 desde) => queda > 0f && DistPlana(desde, Pos) > Hueco ? 0 : dano;
 
@@ -239,7 +239,7 @@ namespace SP.Vida.Plaga
                 if (d > Radio || d <= Hueco) continue;
                 Danar(v, Dano);
                 Poner(v, EstadoV.MiraSacudida, 0.8f);
-                SP.Vfx.Vfx.Rayo(v.transform.position + Vector3.up * 0.4f, Pos + Vector3.up * Yo.Cuerpo.Alto, Azul, 0.06f, 0.2f);
+                SP.Mensajeria.Dibuja.Zona.Rayo(v.transform.position + Vector3.up * 0.4f, Pos + Vector3.up * Yo.Cuerpo.Alto, Azul, 0.06f, 0.2f);
             }
         }
 
@@ -275,7 +275,7 @@ namespace SP.Vida.Plaga
         {
             var d = Plano(blanco - Pos);
             centro = Suelo(Pos + d.normalized * Mathf.Max(0f, d.magnitude - Delante));
-            SP.Vfx.Vfx.AvisoCircular(centro, Radio, Aviso, Violeta);
+            SP.Mensajeria.Dibuja.Zona.AvisoCircular(centro, Radio, Aviso, Violeta);
         }
 
         public override void Iniciar(Vector3 blanco)
@@ -329,7 +329,7 @@ namespace SP.Vida.Plaga
                     EstadosDeVictima.Quitar(v, EstadoV.Atraido);
                     Danar(v, Dano);
                     Poner(v, EstadoV.Derribado, 1.2f);
-                    SP.Vfx.Vfx.Explosion(ojo, 0.5f);
+                    SP.Mensajeria.Dibuja.Zona.Explosion(ojo, 0.5f);
                 }
                 v.Arrastrar((d.sqrMagnitude > 0.04f ? d.normalized : Frente) * (10f * dt));
             }
@@ -352,7 +352,7 @@ namespace SP.Vida.Plaga
         public override float Aviso => 1.2f;
         public override float Enfriamiento => 13f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Suelo(blanco), Radio, Aviso, Cian);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Suelo(blanco), Radio, Aviso, Cian);
 
         // Lo que se dispara desde adentro llega con la mitad de fuerza.
         public override int Mitigar(int dano, Vector3 desde) =>

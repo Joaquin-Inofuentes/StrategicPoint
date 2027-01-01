@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using SP.Core;
 using SP.Presentation;
+using SP.Mensajeria;
 using static SP.Combat.Projectile;
 
 namespace SP.Combat
@@ -41,7 +42,7 @@ namespace SP.Combat
             // Obus de tanque (radio grande): golpe seco y trueno extra, para que se sienta el peso del cañon.
             if (radius >= 4.5f) SP.Mensajeria.Suena.En(SfxKind.ImpactoPesado, point, 1f, 1f);
             SP.Core.PerfSec.F(S_FxAudio, tfx); tfx = SP.Core.PerfSec.T();
-            ImpactFx.SpawnExplosion(point, radius, true, EstiloDeFuego.Explosion(tipo, EstiloDeFuego.SuperficieEn(point, null), spareTeam));
+            Dibuja.Choque.SpawnExplosion(point, radius, true, EstiloDeFuego.Explosion(tipo, EstiloDeFuego.SuperficieEn(point, null), spareTeam));
             SP.Core.PerfSec.F(S_FxSprites, tfx); tfx = SP.Core.PerfSec.T();
             ImpactFx.MarcarBando(point, radius, spareTeam);   // bug #162: celeste = mia, roja = del enemigo
             SP.Core.PerfSec.F(S_FxBando, tfx); tfx = SP.Core.PerfSec.T();

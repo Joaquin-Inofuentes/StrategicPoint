@@ -474,8 +474,8 @@ namespace SP.Operacion
                 var origen = transform.position + transform.forward * 1.4f + Vector3.down * 0.9f;
                 var dir = (objetivo - origen).normalized;
                 pool.Spawn(origen, dir, -3, TeamId.Enemy, DanoDeCanon, new Color(1f, 0.5f, 0.1f), RadioDelCanon, 0f);
-                ImpactFx.Spawn(origen, new Color(1f, 0.6f, 0.2f), 0.7f, 0.12f);
-                ImpactFx.SpawnMuzzleBlast(origen, dir, 1.7f);
+                SP.Mensajeria.Dibuja.Choque.Spawn(origen, new Color(1f, 0.6f, 0.2f), 0.7f, 0.12f);
+                SP.Mensajeria.Dibuja.Choque.SpawnMuzzleBlast(origen, dir, 1.7f);
                 MuzzleLightPool.Flash(origen, new Color(1f, 0.6f, 0.3f), 8f, 12f);
                 SP.Mensajeria.Suena.En(SfxKind.CannonBody, origen, 1f, 0.9f, PerfilEspacial.Disparo);
             }
@@ -645,8 +645,8 @@ namespace SP.Operacion
             if (Time.time >= proxChispa)
             {
                 proxChispa = Time.time + 0.08f;
-                SpriteFx.Lanzar("smoke_04", transform.position, new Color(0.1f, 0.1f, 0.1f, 0.9f), 1.0f, 3.4f, 1.6f, Random.Range(-25f, 25f), Vector3.up * 1.5f, 0.3f, 2);
-                if (Random.value < 0.4f) SpriteFx.Lanzar("fire_02", transform.position, new Color(1f, 0.5f, 0.15f, 0.9f), 0.6f, 1.4f, 0.5f, Random.Range(-50f, 50f), Vector3.up, 0.4f, 3);
+                SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_04", transform.position, new Color(0.1f, 0.1f, 0.1f, 0.9f), 1.0f, 3.4f, 1.6f, Random.Range(-25f, 25f), Vector3.up * 1.5f, 0.3f, 2);
+                if (Random.value < 0.4f) SP.Mensajeria.Dibuja.Sprites.Lanzar("fire_02", transform.position, new Color(1f, 0.5f, 0.15f, 0.9f), 0.6f, 1.4f, 0.5f, Random.Range(-50f, 50f), Vector3.up, 0.4f, 3);
             }
             if (transform.position.y <= 1.2f || tCaida > 3.2f) Estallar();
         }
@@ -661,15 +661,15 @@ namespace SP.Operacion
             Situacion = Estado.Muerto;
             Explosiones++;
             var p = transform.position; p.y = Mathf.Max(p.y, 1.2f);
-            ImpactFx.SpawnExplosion(p, ImpactoConElEscenario ? 9f : 6f, false);
+            SP.Mensajeria.Dibuja.Choque.SpawnExplosion(p, ImpactoConElEscenario ? 9f : 6f, false);
             if (ImpactoConElEscenario)
             {
                 // bola de fuego grande y humo negro que se ven desde lejos
-                ImpactFx.SpawnExplosion(p + Vector3.up * 1.5f, 6f, false);
+                SP.Mensajeria.Dibuja.Choque.SpawnExplosion(p + Vector3.up * 1.5f, 6f, false);
                 for (int i = 0; i < 6; i++)
-                    SpriteFx.Lanzar("fire_02", p + Random.insideUnitSphere * 1.5f, new Color(1f, 0.55f, 0.15f, 0.95f), 1.2f, 3.2f, 1.1f, Random.Range(-60f, 60f), Vector3.up * Random.Range(2f, 5f), 0.5f, 4);
+                    SP.Mensajeria.Dibuja.Sprites.Lanzar("fire_02", p + Random.insideUnitSphere * 1.5f, new Color(1f, 0.55f, 0.15f, 0.95f), 1.2f, 3.2f, 1.1f, Random.Range(-60f, 60f), Vector3.up * Random.Range(2f, 5f), 0.5f, 4);
                 for (int i = 0; i < 4; i++)
-                    SpriteFx.Lanzar("smoke_04", p + Random.insideUnitSphere, new Color(0.08f, 0.08f, 0.08f, 0.9f), 1.5f, 5f, 2.8f, Random.Range(-30f, 30f), Vector3.up * 3f, 0.3f, 2);
+                    SP.Mensajeria.Dibuja.Sprites.Lanzar("smoke_04", p + Random.insideUnitSphere, new Color(0.08f, 0.08f, 0.08f, 0.9f), 1.5f, 5f, 2.8f, Random.Range(-30f, 30f), Vector3.up * 3f, 0.3f, 2);
             }
             SP.Mensajeria.Suena.En(SfxKind.Explosion, p, 1f, 0.9f, PerfilEspacial.Explosion);
             foreach (var r in GetComponentsInChildren<Renderer>(true)) if (r != null) r.enabled = false;

@@ -261,7 +261,7 @@ namespace SP.Tropa.Tipos
                 o.AlTerminar = obra =>
                 {
                     ObrasDeTropa.Explotar(obra, obra.Pos, obra.Radio, 40);
-                    if (Application.isPlaying) SP.Vfx.Vfx.Explosion(obra.Pos, 1.4f);
+                    if (Application.isPlaying) SP.Mensajeria.Dibuja.Zona.Explosion(obra.Pos, 1.4f);
                 };
             }
         }

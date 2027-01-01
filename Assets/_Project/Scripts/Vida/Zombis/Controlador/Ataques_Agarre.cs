@@ -33,7 +33,7 @@ namespace SP.Vida.Plaga
         public override float Distancia => 8f;
         public override float Aviso => 1.2f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(Pos, Eje + Largo, Aviso, Rosa);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(Pos, Eje + Largo, Aviso, Rosa);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -89,7 +89,7 @@ namespace SP.Vida.Plaga
 
         VistaAgarre.PoseViva Pose => pose ??= VistaAgarre.Viva(Yo.Cuerpo);
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Plano(blanco - Pos).magnitude, 1.4f, Aviso, Carne);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Plano(blanco - Pos).magnitude, 1.4f, Aviso, Carne);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -165,7 +165,7 @@ namespace SP.Vida.Plaga
         public override float Aviso => 1f;
         public override float Enfriamiento => 10f;
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoCircular(new Vector3(blanco.x, CampoDeEfectos.Piso, blanco.z), Radio, Aviso + Vuelo, Ambar);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoCircular(new Vector3(blanco.x, CampoDeEfectos.Piso, blanco.z), Radio, Aviso + Vuelo, Ambar);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -212,7 +212,7 @@ namespace SP.Vida.Plaga
 
         VistaAgarre.PoseViva Pose => pose ??= VistaAgarre.Viva(Yo.Cuerpo);
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Plano(blanco - Pos).magnitude, 1.6f, Aviso, Carne);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Plano(blanco - Pos).magnitude, 1.6f, Aviso, Carne);
 
         public override void Iniciar(Vector3 blanco)
         {
@@ -297,7 +297,7 @@ namespace SP.Vida.Plaga
 
         VistaAgarre.PoseViva Pose => pose ??= VistaAgarre.Viva(Yo.Cuerpo);
 
-        public override void AlAvisar(Vector3 blanco) => SP.Vfx.Vfx.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Plano(blanco - Pos).magnitude, 0.6f, Aviso, Trance);
+        public override void AlAvisar(Vector3 blanco) => SP.Mensajeria.Dibuja.Zona.AvisoLinea(Pos, Plano(blanco - Pos).normalized, Plano(blanco - Pos).magnitude, 0.6f, Aviso, Trance);
 
         public override void Iniciar(Vector3 blanco)
         {

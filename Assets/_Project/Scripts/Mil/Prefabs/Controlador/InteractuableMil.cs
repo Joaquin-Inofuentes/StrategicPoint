@@ -63,13 +63,13 @@ namespace SP.Mil.Piezas.Controlador
             if (Vida > 0) return;
             Estado = Datos.Estados - 1; Vista.Estado(Estado, 1f);
             if (Datos.Efecto == "explosion") Explotar();
-            else if (Application.isPlaying) SP.Vfx.Vfx.Caida(transform.position, 1f);
+            else if (Application.isPlaying) SP.Mensajeria.Dibuja.Zona.Caida(transform.position, 1f);
         }
 
         void Explotar()
         {
             SP.Enemigos.KitDeEnemigo.DanarEnRadio(transform.position + Vector3.up * 0.5f, Datos.Radio, Datos.Cantidad, -1);
-            if (Application.isPlaying) SP.Vfx.Vfx.Explosion(transform.position, Datos.Radio / 4f);
+            if (Application.isPlaying) SP.Mensajeria.Dibuja.Zona.Explosion(transform.position, Datos.Radio / 4f);
         }
 
         public string GetPrompt(PlayerInputDriver player) => Asegurar() ? Datos.Texto.Replace('_', ' ').ToUpperInvariant() : "USAR";
@@ -108,13 +108,13 @@ namespace SP.Mil.Piezas.Controlador
                 case "explosion": Vida = 0; Vista.Dano(0f); Explotar(); break;
                 case "trampa": SP.Enemigos.KitDeEnemigo.DanarEnRadio(arriba, Datos.Radio, Datos.Cantidad, -1, false); break;
                 case "captura": Bando = actor == null || actor.Team == TeamId.Player ? Bando.Aliado : Bando.Enemigo; break;
-                case "senal": if (Application.isPlaying) SP.Vfx.Vfx.AvisoCircular(transform.position, Datos.Radio, 3f); break;
+                case "senal": if (Application.isPlaying) SP.Mensajeria.Dibuja.Zona.AvisoCircular(transform.position, Datos.Radio, 3f); break;
                 case "curar_zona":
                     foreach (var s in ActorRegistry.All)
                         if (s != null && s.Team == TeamId.Player && s.Health != null && s.Health.IsAlive && (s.transform.position - transform.position).sqrMagnitude <= Datos.Radio * Datos.Radio) s.Health.Heal(Datos.Cantidad);
                     break;
             }
-            if (Application.isPlaying && Datos.Efecto != "ninguno") SP.Vfx.Vfx.Texto(arriba, Datos.Texto.Replace('_', ' '), Color.white);
+            if (Application.isPlaying && Datos.Efecto != "ninguno") SP.Mensajeria.Dibuja.Zona.Texto(arriba, Datos.Texto.Replace('_', ' '), Color.white);
         }
 
         // ---- guardado ----

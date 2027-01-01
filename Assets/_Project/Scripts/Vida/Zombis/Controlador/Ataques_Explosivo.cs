@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SP.Enemigos;
 using SP.Zombis;
 using UnityEngine;
+using SP.Mensajeria;
 
 namespace SP.Vida.Plaga
 {
@@ -31,7 +32,7 @@ namespace SP.Vida.Plaga
         {
             var z = Zona(new Zona { Pos = Pos, Radio = 4f, Vida = 0.3f, Dano = Dano, AEnemigos = true, Aspecto = Aspecto.Fuego, Color = new Color(1f, 0.4f, 0.05f) });
             z.AlAlcanzar = (zona, v) => { var d = Plano(v.transform.position - zona.Pos).normalized; v.Arrastrar(d * 1.8f); Poner(v, EstadoV.Derribado, 0.7f); };
-            SP.Vfx.Vfx.Explosion(Pos + Vector3.up, 1.6f);
+            Dibuja.Zona.Explosion(Pos + Vector3.up, 1.6f);
             Yo.Salud.TakeDamage(100000, Autor);
         }
     }
@@ -59,7 +60,7 @@ namespace SP.Vida.Plaga
         protected void Mecha(ObjetoPlaga carga, Zona estallido, float mecha)
         {
             estallido.Demora = mecha; estallido.Vida = 0.3f;
-            estallido.AlTerminar = z => { if (z.Activa) SP.Vfx.Vfx.Explosion(z.Pos + Vector3.up * 0.4f, z.Radio * 0.4f); };
+            estallido.AlTerminar = z => { if (z.Activa) Dibuja.Zona.Explosion(z.Pos + Vector3.up * 0.4f, z.Radio * 0.4f); };
             var zona = Zona(estallido);
             carga.Segundos = mecha;
             var modelo = Modelo(carga);
@@ -149,7 +150,7 @@ namespace SP.Vida.Plaga
                         Pos = aro.Pos, Radio = 2.2f, Vida = 0.2f, Dano = dano, Aspecto = Aspecto.Fuego, Color = Fuego,
                         Estado = EstadoV.Sangrado, EstadoSegundos = 4f, EstadoMag = 3f
                     });
-                    SP.Vfx.Vfx.Explosion(aro.Pos + Vector3.up * 0.3f, 0.8f);
+                    Dibuja.Zona.Explosion(aro.Pos + Vector3.up * 0.3f, 0.8f);
                     x.Terminar();
                     return;
                 }

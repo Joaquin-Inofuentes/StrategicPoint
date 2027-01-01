@@ -161,7 +161,7 @@ namespace SP.Operacion
                 var d = transform.right * 0.7f;
                 sogas[0].SetPosition(0, transform.position - Vector3.up * 0.8f - d); sogas[0].SetPosition(1, punto + d * 0.3f);
                 sogas[1].SetPosition(0, transform.position - Vector3.up * 0.8f + d); sogas[1].SetPosition(1, punto - d * 0.3f);
-                if (Time.frameCount % 12 == 0) ImpactFx.Spawn(punto + new Vector3(Random.Range(-1.5f, 1.5f), 0.3f, Random.Range(-1.5f, 1.5f)), new Color(0.6f, 0.55f, 0.45f), 1.6f, 0.6f);
+                if (Time.frameCount % 12 == 0) Dibuja.Choque.Spawn(punto + new Vector3(Random.Range(-1.5f, 1.5f), 0.3f, Random.Range(-1.5f, 1.5f)), new Color(0.6f, 0.55f, 0.45f), 1.6f, 0.6f);
             }
         }
 
@@ -187,7 +187,7 @@ namespace SP.Operacion
             if (Time.time >= proxChispa)
             {
                 proxChispa = Time.time + 0.08f;
-                SpriteFx.Lanzar("smoke_04", transform.position, new Color(0.1f, 0.1f, 0.1f, 0.9f), 1.0f, 3.4f, 1.6f, Random.Range(-25f, 25f), Vector3.up * 1.5f, 0.3f, 2);
+                Dibuja.Sprites.Lanzar("smoke_04", transform.position, new Color(0.1f, 0.1f, 0.1f, 0.9f), 1.0f, 3.4f, 1.6f, Random.Range(-25f, 25f), Vector3.up * 1.5f, 0.3f, 2);
             }
             var paso = velocidadCaida * dt;
             if (tCaida > 0.15f && paso.sqrMagnitude > 1e-6f)
@@ -207,11 +207,11 @@ namespace SP.Operacion
             if (Estado == Fase.Muerto) return;
             Estado = Fase.Muerto;
             p.y = Mathf.Max(p.y, 1.2f);
-            ImpactFx.SpawnExplosion(p, 9f, false);
-            ImpactFx.SpawnExplosion(p + Vector3.up * 1.5f, 6f, false);
+            Dibuja.Choque.SpawnExplosion(p, 9f, false);
+            Dibuja.Choque.SpawnExplosion(p + Vector3.up * 1.5f, 6f, false);
             Suena.En(SfxKind.Explosion, p, 1f, 0.9f, PerfilEspacial.Explosion);
             for (int i = 0; i < 6; i++)
-                SpriteFx.Lanzar("fire_02", p + Random.insideUnitSphere * 1.5f, new Color(1f, 0.55f, 0.15f, 0.95f), 1.2f, 3.2f, 1.1f, Random.Range(-60f, 60f), Vector3.up * Random.Range(2f, 5f), 0.5f, 4);
+                Dibuja.Sprites.Lanzar("fire_02", p + Random.insideUnitSphere * 1.5f, new Color(1f, 0.55f, 0.15f, 0.95f), 1.2f, 3.2f, 1.1f, Random.Range(-60f, 60f), Vector3.up * Random.Range(2f, 5f), 0.5f, 4);
             Explosiones++;
             foreach (var r in GetComponentsInChildren<Renderer>(true)) if (r != null) r.enabled = false;
             foreach (var c in GetComponentsInChildren<Collider>(true)) if (c != null) c.enabled = false;

@@ -113,6 +113,18 @@
 - Verificación: `porton.sh f5-proyectil --rapido`: suite OK, 812 de coherencia, 14 rojas: las 12 conocidas,
   TOT-HIS-CAMPANA (pide JugarCampana) y VIDA-ZOM-COSTO (tiempo de esta máquina). Táctil: 10/10, 0 fallas. Sin build.
 - Visto y no tocado: `Projectile.ChocoContraElMundo` y `SpawnSangre` no los llama nadie (quedaron en Mundo y Soldados).
+## Hecho: canal de efectos (Etapa 4, rama claude/f5-efectos)
+- Catálogo y fachada `Dibuja.*` en `Mensajeria/EventosDeEfectos.cs`; un suscriptor: `Efectos/Canal/SuscriptorDeEfectos.cs`.
+  No se llama `Efecto` porque `AtaqueZombi.Efecto` e `InteractuableMil.Efecto` la taparían.
+- Directas vfx: 205 → 25. Script: `Tools/Fase5/efectos_al_bus.py` (en tipos de más de 300 líneas escribe `SP.Mensajeria.Dibuja`).
+- Directas a propósito (8): `SelectionRingFx.Spawn` (7) y `OrderMarkerFx.SpawnPlan` (1), devuelven un objeto que se sigue usando.
+- Pendientes (17, otra sesión las tenía abiertas): `Projectile.cs` 5, `PlayerInputDriver.cs` 1, `OperacionDirector.*` 11.
+  Pasar el script con esos archivos como argumentos.
+- Código nuevo: pedir efectos por `Dibuja.*`.
+- `VFX-CANAL-SINMEMORIA`: 7 clases de pedido, 0 B (Edit mode, sin dibujar: mide el canal, no el efecto).
+- Como en audio, una excepción dentro del efecto ahora la atrapa y registra el bus; no sube al que pidió.
+- Verificación: `porton.sh f5-efectos --rapido`: suite OK, 811 de coherencia, 14 rojas: las 12 conocidas, TOT-HIS-CAMPANA y
+  UNI-TIPO-JUGADO; esta quedó verde al rejugar los tipos (`tipos_jugados.tsv`, 200 OK). Sin prueba visual manual ni build.
 
 ## Pruebas re-apuntadas
 - H2 (máscara de `OverlapSphereNonAlloc`) y "Las muertes por explosion llaman al ragdoll": de `Combat/Projectile.cs` a
@@ -122,6 +134,7 @@
 - `cambios.py`: fusionar un partial ya no cuenta como diferencia de firma.
 - TOT-CARGA-POR-LA-CARGA: carga_tiempo y sus datos se buscan ahora en `Metricas/SuscriptorDeAnalytics.cs` (antes en
   `LoadingScreenController.cs`, donde se exige la llamada `Estadisticas.CargaTiempo`).
+- I1/#84 (caja de suministros): busca `Dibuja.Brillo.Spawn` (antes `SparkleBurstFx.Spawn`).
 
 ## Lista difícil
 - Vacía.
