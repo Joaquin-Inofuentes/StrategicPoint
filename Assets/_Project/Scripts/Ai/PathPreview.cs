@@ -51,9 +51,7 @@ namespace SP.Ai
             if (line != null)
             {
                 // El hijo pudo quedar guardado en la escena con el material Lit viejo (gris/negro): se renueva.
-                line.material = SP.Presentation.SafeMaterial.CreateLinea(Color.white);
-                line.startColor = PathColor;
-                line.endColor = PathColor;
+                Pintar();
                 return;
             }
 
@@ -62,10 +60,15 @@ namespace SP.Ai
             line = go.AddComponent<LineRenderer>();
             line.useWorldSpace = true;
             line.widthMultiplier = 0.16f;
+            Pintar();
+            line.positionCount = 0;
+        }
+
+        void Pintar()
+        {
             line.material = SP.Presentation.SafeMaterial.CreateLinea(Color.white);
             line.startColor = PathColor;
             line.endColor = PathColor;
-            line.positionCount = 0;
         }
 
         // Devuelve false si no hay ruta: el llamador puede usar eso para
