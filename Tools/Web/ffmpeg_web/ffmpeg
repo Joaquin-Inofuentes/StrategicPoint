@@ -9,7 +9,7 @@ if [ "$1" = -i ] && [[ " $* " =~ " -codec aac -b:a "([0-9]+)" " ]]; then
   nivel() { $real -hide_banner -i "$1" -af "$2volumedetect" -f null - 2>&1 | grep -oP 'mean_volume: \K-?[0-9]+|mean_volume: \K-inf' | head -1; }
   todo=$(nivel "$2" ""); agudos=$(nivel "$2" "highpass=f=12000:p=2,highpass=f=12000:p=2,highpass=f=12000:p=2,"); [ "$agudos" = -inf ] && agudos=-200
   if $real -hide_banner -i "$2" 2>&1 | grep -qE "Audio: pcm.*(mono|1 channels)" && [ "${todo:--inf}" != -inf ] && [ $((todo - agudos)) -ge 38 ]; then exec $real "${@/#$tasa/40000}"; fi
-  # La musica (mas de un minuto) va a 96 kbps: el archivo de datos del build tiene que quedar por debajo de 200 MB (itch.io).
-  if $real -hide_banner -i "$2" 2>&1 | grep -oP 'Duration: \K[0-9:]+' | awk -F: '{exit !($1*60+$2 >= 1)}'; then exec $real "${@/#$tasa/96000}"; fi
+  # La musica (estereo de mas de 5 s, o cualquier cosa de mas de un minuto) va a 96 kbps: el archivo de datos del build tiene que quedar por debajo de 200 MB (itch.io).
+  if $real -hide_banner -i "$2" 2>&1 | awk -F'[:, ]+' '/Duration/{s=$3*3600+$4*60+$5} /Audio: pcm.*(stereo|2 channels)/{e=1} END{exit !(s>=60 || (e && s>=5))}'; then exec $real "${@/#$tasa/96000}"; fi
 fi
 exec $real "$@"
