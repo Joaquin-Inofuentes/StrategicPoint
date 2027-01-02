@@ -36,3 +36,5 @@ Arranque (MB hasta el menú), descarga total, wasm, datos, peso por categoría c
   donde ya haya orden de mover o atacar. MVC, SÓLID y event bus.
 - Modo Catástrofes: soldados y personajes con los mismos modelos que el resto del juego. Entregar captura antes/después.
 - Hacerlo después de la tabla antes/después de peso, y volver a medir al final, para no mezclar las dos cosas.
+- Video explicando y haciendo el tutorial de RTS en modo móvil y en modo PC (textual: "agrega que quiero un vídeo
+  explicando y haciendo el tutorial en modo móvil y modo pc"). Con rótulos o voz que expliquen cada paso, y con sonido.
