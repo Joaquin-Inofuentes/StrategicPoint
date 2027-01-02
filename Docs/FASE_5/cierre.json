@@ -1,17 +1,95 @@
 {
  "fecha": "2 de enero de 2027",
  "resumen": "Los archivos más grandes del juego quedaron repartidos en piezas chicas y los pedidos de sonido, estadísticas y efectos pasan por un canal único. El juego da los mismos resultados en las pruebas y en los recorridos. Tres clases siguen siendo muy grandes: el modo Operación, la inteligencia de los soldados y el control del jugador.",
- "ficha_pruebas": ["12 de 12", "capítulos de la campaña ganados por el jugador automático"],
- "gigantes": [
-  {"nombre": "Control del jugador", "base": "Player/PlayerInputDriver", "partes": ["Player/PlayerInputDriver", "Player/Mando"]},
-  {"nombre": "Tutorial", "base": "Tutorial/TutorialManager", "solo": true, "partes": ["Tutorial/TutorialManager"]},
-  {"nombre": "Modo Operación", "base": "Operacion/OperacionDirector", "partes": ["Operacion/(OperacionDirector|TerminalDeLasCeldas|CamaraDeLaTomaFinal|PlazaDeResistir|RezagadosDeLaMansion)"]},
-  {"nombre": "Inteligencia de los soldados", "base": "Ai/AiBrain", "partes": ["Ai/Ai"]},
-  {"nombre": "Vehículos", "base": "Vehicles/Vehicle", "partes": ["Vehicles/Vehicle"]},
-  {"nombre": "Director de sonido", "base": "Presentation/AudioDirector", "partes": ["Presentation/AudioDirector"]},
-  {"nombre": "Generador de sonidos", "base": "Presentation/GenericSfx", "partes": ["Presentation/GenericSfx"]},
-  {"nombre": "Proyectiles", "base": "Combat/Projectile", "partes": ["Combat/Projectile"]},
-  {"nombre": "Cámara", "base": "Camera/CameraRig", "partes": ["Camera/CameraRig"]}
+ "ficha_pruebas": [
+  "12 de 12",
+  "capítulos de la campaña ganados por el jugador automático"
  ],
- "hecho": [], "pruebas": [], "no_logrado": [], "seguir": []
+ "gigantes": [
+  {
+   "nombre": "Control del jugador",
+   "base": "Player/PlayerInputDriver",
+   "partes": [
+    "Player/PlayerInputDriver",
+    "Player/Mando"
+   ]
+  },
+  {
+   "nombre": "Tutorial",
+   "base": "Tutorial/TutorialManager",
+   "solo": true,
+   "partes": [
+    "Tutorial/TutorialManager"
+   ]
+  },
+  {
+   "nombre": "Modo Operación",
+   "base": "Operacion/OperacionDirector",
+   "partes": [
+    "Operacion/(OperacionDirector|TerminalDeLasCeldas|CamaraDeLaTomaFinal|PlazaDeResistir|RezagadosDeLaMansion)"
+   ]
+  },
+  {
+   "nombre": "Inteligencia de los soldados",
+   "base": "Ai/AiBrain",
+   "partes": [
+    "Ai/Ai"
+   ]
+  },
+  {
+   "nombre": "Vehículos",
+   "base": "Vehicles/Vehicle",
+   "partes": [
+    "Vehicles/Vehicle"
+   ]
+  },
+  {
+   "nombre": "Director de sonido",
+   "base": "Presentation/AudioDirector",
+   "partes": [
+    "Presentation/AudioDirector"
+   ]
+  },
+  {
+   "nombre": "Generador de sonidos",
+   "base": "Presentation/GenericSfx",
+   "partes": [
+    "Presentation/GenericSfx"
+   ]
+  },
+  {
+   "nombre": "Proyectiles",
+   "base": "Combat/Projectile",
+   "partes": [
+    "Combat/Projectile"
+   ]
+  },
+  {
+   "nombre": "Cámara",
+   "base": "Camera/CameraRig",
+   "partes": [
+    "Camera/CameraRig"
+   ]
+  }
+ ],
+ "hecho": [
+  "Nueve clases gigantes repartidas en clases chicas de un solo tema. El código se movió tal cual, con una herramienta que compara línea por línea, en vez de reescribirlo.",
+  "Seis de las nueve quedaron terminadas: tutorial, vehículos, director de sonido, generador de sonidos, proyectiles y cámara.",
+  "Un canal único para sonidos, otro para estadísticas y otro para efectos visuales. Quien quiere un sonido lo pide por el canal y no conoce a quien lo reproduce.",
+  "Controles automáticos nuevos que no dejan que los archivos vuelvan a crecer ni que se agreguen pedidos directos.",
+  "Dos errores de la versión web que ya estaban publicados, arreglados: uno intermitente al cargar sonidos, que podía cortar los sonidos o cerrar el juego, y la tecla U, que colgaba la página al enviar un reporte."
+ ],
+ "pruebas": [],
+ "no_logrado": [
+  "Tres clases siguen siendo muy grandes: modo Operación (8.126 líneas), inteligencia de los soldados (3.225) y control del jugador (3.001).",
+  "Quedan 8 efectos pedidos en forma directa, a propósito: devuelven un objeto que se sigue usando.",
+  "Quedan 25 pedidos de archivos de sonido y 35 cálculos de volumen fuera del canal. No figuran en las medidas de arriba.",
+  "El orden por capas no se alcanzó en todo el juego: bajó de 221 a 184 mezclas, no a cero.",
+  "El juego tiene más líneas que antes, y no se midió que sea más rápido ni que gaste menos memoria."
+ ],
+ "seguir": [
+  "Terminar las tres clases grandes con la misma receta, una por vez.",
+  "Fase 7: bajar el peso de la descarga y el tiempo de arranque, midiendo antes y después.",
+  "Fase 8: las correcciones de juego y de estrategia pedidas el 1 y 2 de enero."
+ ]
 }
