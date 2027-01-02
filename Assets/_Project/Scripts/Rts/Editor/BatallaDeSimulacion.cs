@@ -108,6 +108,7 @@ namespace SP.EditorTools
                     .Append(AiBrain.HuidasDeGranada + d.Combate.Esquivadas).Append('\n');
                 if (fin >= 0f && cuadro / PorSegundo >= fin + 3f && !GrabadorDeJuego.Pedido) break;
             }
+            if (SimulacionDeBatalla.Diagnostico) Debug.Log("[motivos] orden,timeout,sinTiro,flanco,nuevo,suelta,granada = " + string.Join(",", d.Combate.Motivos));
             int inactivos = 0;
             float peor = 0f;
             foreach (var m in tropa) { if (m.PeorInactivo > SegundosDeInactivo) inactivos++; peor = Mathf.Max(peor, m.PeorInactivo); }

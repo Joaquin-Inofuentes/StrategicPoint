@@ -86,6 +86,7 @@ namespace SP.Rts
             cumplioOrden = false;
             ancla = u.Posicion;
             retirado = false;
+            if (tienePuesto) combate.Motivos[0]++;
             SoltarPuesto();
         }
 
@@ -144,7 +145,7 @@ namespace SP.Rts
             if (tienePuesto)
             {
                 // Si no logra llegar (camino tapado) lo deja.
-                if (!llego) { enCamino += dt; if (enCamino > 8f) SoltarPuesto(); return; }
+                if (!llego) { enCamino += dt; if (enCamino > 8f) { combate.Motivos[1]++; SoltarPuesto(); } return; }
                 enElPuesto += dt;
                 var estado = combate.Cobertura.Evaluar(puesto, e);
                 flanqueado = estado == EstadoDeCobertura.Descubierto ? flanqueado + dt : 0f;
@@ -152,6 +153,7 @@ namespace SP.Rts
                 if (!ReglasDeCombate.DebeReubicarse(flanqueado, sinTiro, enElPuesto)) return;
                 // Se muda solo si hay adonde: flanqueado sin otro puesto, aguanta; sin tiro y sin otro, sale a buscarlo.
                 if (!combate.PuedeBuscar()) return;
+                combate.Motivos[sinTiro >= RtsCatalogo.SegundosSinTiro ? 2 : 3]++;
                 if (Elegir(e, d, out var otro) && Plano(otro, puesto) > ModeloDeCobertura.SeparacionEntrePuestos) Ocupar(otro);
                 else if (sinTiro >= RtsCatalogo.SegundosSinTiro) SoltarPuesto();
                 else flanqueado = 0f;
@@ -160,7 +162,7 @@ namespace SP.Rts
             reintento -= dt;
             if (reintento > 0f || !combate.PuedeBuscar()) return;
             reintento = 1f;
-            if (Elegir(e, d, out var p)) Ocupar(p);
+            if (Elegir(e, d, out var p)) { combate.Motivos[4]++; Ocupar(p); }
         }
 
         bool Elegir(Vector3 e, float d, out Vector3 p)
@@ -259,6 +261,7 @@ namespace SP.Rts
                     var lejos = u.Posicion - bomba; lejos.y = 0f;
                     p = bomba + (lejos.sqrMagnitude > 0.01f ? lejos.normalized : -u.Raiz.forward) * (radio + 0.7f);
                 }
+                combate.Motivos[6]++;
                 SoltarPuesto();
                 if (aCubierto && Tomado && orden != Orden.Mover) Ocupar(p);
                 esquiva.Ir(p);
@@ -285,6 +288,7 @@ namespace SP.Rts
         {
             if (!Tomado) return;
             Tomado = false;
+            if (tienePuesto) combate.Motivos[5]++;
             SoltarPuesto();
             tirador?.Cortar(0f);
             var cerebro = u.Soldado != null ? u.Soldado.Brain : null;

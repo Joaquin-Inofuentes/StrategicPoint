@@ -19,6 +19,7 @@ namespace SP.Rts
         readonly Dictionary<RtsUnidad, SoldadoEnCombate> soldados = new Dictionary<RtsUnidad, SoldadoEnCombate>(128);
         internal readonly float[] GranadaDelBando = new float[2];
         public int Retiradas { get; internal set; }
+        public readonly int[] Motivos = new int[8];
         public int Esquivadas { get; internal set; }   // carreras para salir del radio de una granada
         public float UltimoTiroDeFrancotirador(RtsUnidad u) => soldados.TryGetValue(u, out var s) ? s.UltimoTiroDeFrancotirador : -100f;
         float cajasDe = -99f, busquedasDe = -99f;
