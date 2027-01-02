@@ -1,4 +1,5 @@
 using UnityEngine;
+using SP.Core;
 
 namespace SP.Vehicles
 {
@@ -22,7 +23,7 @@ namespace SP.Vehicles
             engineSource = GetComponent<AudioSource>();
             // Pedido: "sonido real de movimiento de tanque". Si hay grabacion real de orugas en Resources/Audio/Sfx/
             // OrugasChirrido/ (CC0, ver CREDITS.txt) reemplaza al diente de sierra sintetico.
-            var reales = Resources.LoadAll<AudioClip>("Audio/Sfx/OrugasChirrido");
+            var reales = RecursosCache.CargarTodos<AudioClip>("Audio/Sfx/OrugasChirrido");
             chirridoReal = reales != null && reales.Length > 0 && motor != null;
             engineSource.clip = chirridoReal ? reales[0] : GetOrBuildLoopClip();
             engineSource.loop = true;

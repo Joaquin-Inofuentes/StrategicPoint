@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using SP.Combat;
+using SP.Core;
 
 namespace SP.Presentation
 {
@@ -66,8 +67,8 @@ namespace SP.Presentation
             if (propias.Length > 0) return propias;
             if (!realClipsCache.TryGetValue(folderKey, out var arr))
             {
-                arr = Resources.LoadAll<AudioClip>("Audio/Sfx/" + folderKey);
-                realClipsCache[folderKey] = arr;
+                arr = RecursosCache.CargarTodos<AudioClip>("Audio/Sfx/" + folderKey);
+                if (!PaquetesWeb.EnCamino("Audio/Sfx/" + folderKey)) realClipsCache[folderKey] = arr;
             }
             return arr;
         }

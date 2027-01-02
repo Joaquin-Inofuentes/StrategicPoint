@@ -12,6 +12,8 @@ namespace SP.EditorTools
     static class PaquetesEnWeb
     {
         sealed class Grupo { public string nombre; public bool deFondo; public string[] carpetas, extensiones; }
+        // Lo que suena con solo mirar el menu: queda en el arranque.
+        static readonly string[] SonidosDelMenu = { "UiClick", "UiHover", "RadialOpen", "RadialTick", "RadialConfirm", "RadialCancel", "Logro", "ObjetivoCumplido", "CompraRechazada" };
 
         const string Raiz = "Assets/_Project/Resources/", Variantes = "Assets/_Project/Resources/VariantesWeb";
         static readonly string[] EnElArranque = { "SC_MainMenu", "SC_Loading" };
@@ -20,6 +22,7 @@ namespace SP.EditorTools
         // El orden es el de bajada. "deFondo": empieza con el menu a la vista.
         static readonly Grupo[] Grupos =
         {
+            new Grupo { nombre = "sonidos", deFondo = true, carpetas = new[] { "Audio/Propio/", "Audio/Sfx/", "Audio/Heli/" }, extensiones = new[] { ".ogg", ".wav" } },
             new Grupo { nombre = "historia", deFondo = true, carpetas = new[] { "Audio/Historia/", "Audio/Cine/" }, extensiones = new[] { ".ogg", ".wav" } },
             new Grupo { nombre = "apoyo", deFondo = true, carpetas = new[] { "Ayudas/", "UI/Impactos/" }, extensiones = new[] { ".png", ".jpg" } },
             new Grupo { nombre = "voces", deFondo = true, carpetas = new[] { "Audio/Voces/", "Audio/Zombis/" }, extensiones = new[] { ".ogg", ".wav" } },
@@ -29,7 +32,7 @@ namespace SP.EditorTools
         static readonly Grupo Tropa = new Grupo { nombre = "comun", deFondo = true, carpetas = new[] { "Soldados/", "Weapons/", "Pickups/", "Campana/", "Mil/", "Minimapas/" },
             extensiones = new[] { ".prefab", ".mat", ".asset", ".controller", ".png" } };
         // Lo que un nivel espera en su pantalla de carga ademas de lo suyo. La musica no: entra cuando llega.
-        static readonly string[] ParaTodoNivel = { "comun", "historia", "apoyo", "voces" };
+        static readonly string[] ParaTodoNivel = { "comun", "sonidos", "historia", "apoyo", "voces" };
 
         public static string Manifiesto { get; private set; }
         public static string[] EscenasDelArranque => EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes).Where(e => EnElArranque.Contains(Path.GetFileNameWithoutExtension(e))).ToArray();
@@ -121,6 +124,7 @@ namespace SP.EditorTools
                 {
                     if (!g.extensiones.Contains(Path.GetExtension(f).ToLowerInvariant())) continue;
                     if (c == "Audio/Usuario/" && MusicaDelMenu.Any(m => Path.GetFileName(f).StartsWith(m))) continue;
+                    if (g.nombre == "sonidos" && f.Split('/').Any(SonidosDelMenu.Contains)) continue;
                     string a = Destino(f);
                     Directory.CreateDirectory(Path.GetDirectoryName(a));
                     Mover(f, a); movidos.Add((f, a));

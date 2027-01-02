@@ -140,6 +140,6 @@ namespace SP.Core
         }
 
         // El recurso existe pero su archivo todavia esta bajando: el que pregunta no tiene que recordar el "no hay".
-        public static bool EnCamino(string ruta) => !leido || (indice?.DelRecurso(ruta) != null && Abierto(ruta) == null);
+        public static bool EnCamino(string ruta) => Application.platform == RuntimePlatform.WebGLPlayer && (!leido || (indice?.DelRecurso(ruta) != null && Abierto(ruta) == null));
     }
 }

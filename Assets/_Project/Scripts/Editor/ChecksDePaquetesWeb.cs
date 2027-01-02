@@ -37,7 +37,7 @@ namespace SP.EditorTools
             {
                 if (ruta.Contains("/Editor/") || ruta.EndsWith("/RecursosCache.cs")) continue;
                 foreach (var l in File.ReadAllLines(ruta).Select(l => l.Trim()))
-                    if (!l.StartsWith("//") && directo.IsMatch(l) && !l.Contains("\"Audio/Sfx/")) f.Add(Path.GetFileName(ruta) + ": " + l);
+                    if (!l.StartsWith("//") && directo.IsMatch(l)) f.Add(Path.GetFileName(ruta) + ": " + l);
             }
             return f;
         }

@@ -90,6 +90,7 @@ namespace SP.Sonido
             {
                 var l = new List<AudioClip>(f.Elegidas.Length);
                 foreach (int v in f.Elegidas) { var c = Variante(clave, v); if (c != null) l.Add(c); }
+                if (l.Count == 0 && PaquetesWeb.EnCamino(Raiz + clave)) return System.Array.Empty<AudioClip>();   // web: todavia esta bajando
                 f.Clips = l.ToArray();
             }
             return f.Clips;
