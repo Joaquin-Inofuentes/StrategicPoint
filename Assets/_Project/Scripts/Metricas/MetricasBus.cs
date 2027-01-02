@@ -33,6 +33,8 @@ namespace SP.Metricas
         public const string Pausa = "pausa";                         // motivo: tecla | puntero | boton | foco ; abierta: true/false
         public const string PantallaVista = "pantalla_vista";        // pantalla (para saber donde abandonan)
 
+        public const string ReporteJugador = "reporte_jugador";      // lo que se manda con la tecla U
+
         // Los que arma el propio sistema de metricas (SP.Metricas.Partida y ControladorDeMetricas).
         public const string SesionInicio = "sesion_inicio";
         public const string SesionFin = "sesion_fin";

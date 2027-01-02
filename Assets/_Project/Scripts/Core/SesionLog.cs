@@ -723,7 +723,7 @@ namespace SP.Core
             string jsonTexto = JsonUtility.ToJson(e, true);
             // Columnas nuevas (plan de Opus): se arman SIEMPRE (tambien en el Editor), con el estado exacto del instante.
             List<KeyValuePair<string, string>> columnasExtra = null;
-            try { columnasExtra = ContextoDeBug.Columnas(e, ContextoDeBug.SiguienteOrdenEnSesion()); }
+            try { columnasExtra = ContextoDeBug.Columnas(e, ContextoDeBug.SiguienteOrdenEnSesion()); FichaDeReporte.Publicar(e, columnasExtra); }
             catch (Exception ex) { Debug.LogWarning("[SesionLog] No se pudieron armar las columnas nuevas: " + ex.Message); }
             try
             {

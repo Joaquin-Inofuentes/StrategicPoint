@@ -124,8 +124,6 @@ namespace SP.Core
             }
         }
 
-        // ------------------------------------------------------------------ id y orden
-        public static string BugId(int n) => $"{(Application.isEditor ? "ED" : "EX")}-{Environment.MachineName}-{n:000}";
         public static int SiguienteOrdenEnSesion() => ++bugsEnLaSesion;
 
         // ------------------------------------------------------------------ estado de control
@@ -227,7 +225,7 @@ namespace SP.Core
             string F(float v) => v.ToString("0.##", CultureInfo.InvariantCulture);
             string clasif = Clasificar(e.nota, Desplazamiento10s(), Errores);
             var c = clasif.Split('·');
-            A("Bug_id", BugId(e.numero));
+            A("Bug_id", FichaDeReporte.Id(e.numero));
             A("Build", Build);
             A("Estado_control", EstadoDeControl(e));
             string sub = null; foreach (var k in e.mision) if (k.k == "Operacion.subfase") { sub = k.v; break; }
@@ -244,6 +242,7 @@ namespace SP.Core
             A("Estado", "Nuevo");
             A("Clase", c.Length > 0 ? c[0] : ""); A("Area", c.Length > 1 ? c[1] : ""); A("Prioridad", c.Length > 2 ? c[2] : "");
             A("Duplicado_de", ""); A("Commit_fix", ""); A("Notas_dev", "");
+            FichaDeReporte.Completar(l);
             return l;
         }
 

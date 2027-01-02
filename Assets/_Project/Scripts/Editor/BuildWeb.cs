@@ -37,6 +37,7 @@ namespace SP.EditorTools
             try
             {
                 apartados = ApartarVariantesNoElegidas();
+                SelloDelBuild.Poner();
                 PlayerSettings.WebGL.compressionFormat = System.Array.IndexOf(args, "-brotli") >= 0 ? WebGLCompressionFormat.Brotli : WebGLCompressionFormat.Gzip;
                 PlayerSettings.WebGL.decompressionFallback = true;
                 PlayerSettings.WebGL.dataCaching = true;
@@ -79,6 +80,7 @@ namespace SP.EditorTools
                 PlayerSettings.SetShaderChunkSizeInMBForPlatform(BuildTarget.WebGL, bloqueMb);
                 PlayerSettings.SetShaderChunkCountForPlatform(BuildTarget.WebGL, bloques);
                 PlayerSettings.SetOverrideShaderChunkSettingsForPlatform(BuildTarget.WebGL, bloquesPropios);
+                SelloDelBuild.Sacar();
                 DevolverVariantes(apartados);
                 AssetDatabase.SaveAssets();
                 DevolverCalidades(calidades);

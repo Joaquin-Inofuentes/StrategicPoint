@@ -41,6 +41,15 @@ namespace SP.Mensajeria
         public TutorialRespondido(string respuesta) { Respuesta = respuesta; }
     }
 
+    // Lo que el jugador manda con la tecla U: la copia que va a las estadisticas (la planilla se escribe aparte).
+    public readonly struct ReporteDelJugador
+    {
+        public readonly string Id, Build, Clase, Area, Prioridad, Escena, Texto;
+        public readonly float Fps; public readonly int MemoriaMb, Errores;
+        public ReporteDelJugador(string id, string build, string clase, string area, string prioridad, string escena, string texto, float fps, int memoriaMb, int errores)
+        { Id = id; Build = build; Clase = clase; Area = area; Prioridad = prioridad; Escena = escena; Texto = texto ?? ""; Fps = fps; MemoriaMb = memoriaMb; Errores = errores; }
+    }
+
     public static class Estadisticas
     {
         public static Action Conectar;
@@ -60,5 +69,6 @@ namespace SP.Mensajeria
         public static void ModoElegido(string modo) => Anotar(new ModoEscogido(modo));
         public static void MapaElegido(string modo, string mapa) => Anotar(new MapaEscogido(modo, mapa));
         public static void TutorialRespuesta(string respuesta) => Anotar(new TutorialRespondido(respuesta));
+        public static void Reporte(in ReporteDelJugador reporte) => Anotar(reporte);
     }
 }

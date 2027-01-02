@@ -37,6 +37,8 @@ namespace SP.Metricas
             { EventosDeMetricas.CargaTiempo, new[] { P("escena", T), P("segundos", D), P("golpes", E) } },
             { EventosDeMetricas.Pausa, new[] { P("motivo", T), P("abierta", B) } },
             { EventosDeMetricas.PantallaVista, new[] { P("pantalla", T) } },
+            { EventosDeMetricas.ReporteJugador, new[] { P("reporte", T), P("build_sello", T), P("clase", T), P("area_reporte", T), P("prioridad", T), P("escena", T), P("texto_1", T), P("texto_2", T), P("texto_3", T), P("texto_4", T),
+                P("equipo", T), P("ancho_px", E), P("alto_px", E), P("fps_medio", D), P("memoria_uso_mb", E), P("errores", E) } },
             { EventosDeMetricas.PartidaInicio, new[] { P("modo", T), P("mapa", T), P("escena", T), P("desde_menu", B), P("intento", E) } },
             { EventosDeMetricas.PartidaFin, new[] { P("modo", T), P("mapa", T), P("escena", T), P("resultado", T), P("motivo", T), P("duracion_s", D), P("puntaje", E), P("bajas", E), P("muertes", E),
                 P("disparos", E), P("aciertos", E), P("punteria_pct", E), P("fps_medio", D), P("pausas", E), P("es_record", B) } },

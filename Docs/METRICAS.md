@@ -21,7 +21,7 @@ coincidan en nombres y tipos. **No cambiar nombres sin avisar**: obliga a dar de
   INTEGER, FLOAT, BOOLEAN.
 - Lo que la documentación **no dice** y por eso no se afirma acá: largo máximo de nombres y de textos, máximo de
   parámetros por evento, y si hace falta marcar cada parámetro como obligatorio u opcional. Por las dudas: los textos se
-  recortan a 96 caracteres, ningún evento pasa de 18 parámetros, y **conviene dar de alta todos los parámetros como
+  recortan a 96 caracteres, ningún evento pasa de 19 parámetros, y **conviene dar de alta todos los parámetros como
   opcionales** (el juego siempre los manda todos, pero así un evento no se invalida si alguno falta).
 
 ## Parámetros de contexto (van en TODOS los eventos)
@@ -206,11 +206,35 @@ Hay que asignarlos a cada evento de la lista.
 | `pausas` | INTEGER | `1` | Pausas abiertas hasta ahí. |
 | `paso` | INTEGER | `-1` | Paso de tutorial en el que estaba; -1 si no era un tutorial. |
 
+### reporte_jugador
+
+**Cuándo se manda:** Al confirmar un pedido o error con la tecla U. Es la copia de la fila que va a la planilla (sin la captura); se cruzan por `reporte` = columna `Bug_id`.
+
+| Parámetro | Tipo | Ejemplo | Qué es |
+|---|---|---|---|
+| `reporte` | STRING | `WEB-3fa91c07-001` | Número único del reporte, el mismo que en la planilla. |
+| `build_sello` | STRING | `0.1.0+e1367ee` | Versión y commit del juego. |
+| `clase` | STRING | `Pedido` | Defecto, Pedido, Balance o Pregunta (lo decide el juego por el texto). |
+| `area_reporte` | STRING | `UI/Minimapa` | Parte del juego de la que habla. |
+| `prioridad` | STRING | `P2` | P0 a P3. |
+| `escena` | STRING | `SC_RTS` | Nombre de la escena de Unity. |
+| `texto_1` | STRING | `quiero que la camara` | Lo que escribió el jugador, caracteres 1 a 96. |
+| `texto_2` | STRING | `(vacío)` | Caracteres 97 a 192 (vacío si no llega). |
+| `texto_3` | STRING | `(vacío)` | Caracteres 193 a 288. |
+| `texto_4` | STRING | `(vacío)` | Caracteres 289 a 384; el texto entero está en la planilla. |
+| `equipo` | STRING | `Chrome 142 Windows 10` | Navegador o equipo y sistema operativo. |
+| `ancho_px` | INTEGER | `1280` | Ancho de la pantalla de juego en píxeles. |
+| `alto_px` | INTEGER | `720` | Alto de la pantalla de juego en píxeles. |
+| `fps_medio` | FLOAT | `41.5` | Cuadros por segundo de los últimos 5 segundos. |
+| `memoria_uso_mb` | INTEGER | `512` | Memoria que usaba el juego (MB). |
+| `errores` | INTEGER | `0` | Errores de consola en la visita. |
+
 ## Lo que NO se manda nunca desde el juego
 
 - Nada por cuadro ni por disparo: disparos, aciertos y bajas se cuentan como enteros y viajan sumados en `partida_fin`
   (o en `partida_abandono`).
-- Ningún dato personal: ni nombre, ni correo, ni teléfono, ni ubicación, ni texto escrito por el jugador. Los textos que
+- Ningún dato personal: ni nombre, ni correo, ni teléfono, ni ubicación. El único texto escrito por el jugador que
+  viaja es el que confirma a propósito con la tecla U (`reporte_jugador`). Los demás textos que
   viajan son ids fijos del juego (modo, mapa, escena, pantalla, causa) y datos técnicos del dispositivo.
 - Con **ESTADÍSTICAS ANÓNIMAS** apagado no sale ningún evento, se vacía la cola pendiente y al SDK de Unity se le niega
   el consentimiento de analítica (deja de recolectar y de mandar, también sus eventos automáticos).
