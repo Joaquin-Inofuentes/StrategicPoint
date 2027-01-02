@@ -226,9 +226,8 @@ namespace SP.Rts
             llego = tienePuesto;
             // Parado: agachado, la boca no pasa por encima de un parapeto.
             motor.SetCrouching(false);
-            if (blanco == null) { tirador?.Cortar(dt); return true; }
             if (tirador != null) tirador.Apuntar(blanco, enemigo, dt);
-            else Tirar(blanco, dt);
+            else if (blanco != null) Tirar(blanco, dt);
             return true;
         }
 

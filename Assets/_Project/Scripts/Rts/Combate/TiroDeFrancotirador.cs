@@ -38,8 +38,12 @@ namespace SP.Rts
             cuadros++;
             // Se queda con el que ya apuntaba mientras lo vea: cambiar de blanco vacia la carga.
             var blanco = SeVe(apuntado) ? apuntado : SeVe(otro) ? otro : null;
-            apuntado = blanco;
+            // Si al apuntado lo bajo otro, no se perdio de vista: la punteria sigue en el siguiente.
+            if (blanco != null && blanco != apuntado && apuntado != null && !apuntado.Health.IsAlive) carga.Heredar(blanco.Id);
+            if (blanco != null || apuntado != null && apuntado.Health.IsAlive) apuntado = blanco;
             if (blanco != null) yo.Motor.LookTowards(blanco.transform.position, dt);
+            // Entre que cae uno y aparece el otro la carga espera; al perder de vista a uno vivo se vacia.
+            if (blanco == null && apuntado != null && !apuntado.Health.IsAlive) { vista.Cargar(null, 0f); return; }
             bool dispara = carga.Avanzar(dt, blanco != null ? blanco.Id : -1);
             vista.Cargar(blanco != null && (enemigo == null || !enemigo.Oculta) ? blanco.transform : null, carga.Fraccion);
             if (!dispara) return;
