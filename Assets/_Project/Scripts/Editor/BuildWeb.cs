@@ -45,7 +45,7 @@ namespace SP.EditorTools
                 PlayerSettings.WebGL.dataCaching = true;
                 // "-trazas": errores con la linea exacta (mas pesado y lento; solo para investigar).
                 PlayerSettings.WebGL.exceptionSupport = System.Array.IndexOf(args, "-trazas") >= 0 ? WebGLExceptionSupport.FullWithStacktrace : WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
-                PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Medium);
+                PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.High);
                 PlayerSettings.defaultWebScreenWidth = 1280;
                 PlayerSettings.defaultWebScreenHeight = 720;
                 PlayerSettings.WebGL.debugSymbolMode = System.Array.IndexOf(args, "-simbolos") >= 0 ? WebGLDebugSymbolMode.Embedded : WebGLDebugSymbolMode.Off;
