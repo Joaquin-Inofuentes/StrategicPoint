@@ -123,12 +123,13 @@ const boxeo = (() => {
 })();
 if (/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) { const a = document.getElementById("aviso"); a.style.display = "block"; setTimeout(() => a.style.display = "none", 7000); }
 // Ctrl+W, F5 o cerrar la pestaña cortaban la partida. Ningun sitio puede anular Ctrl+W en una pestaña normal: se pide confirmacion, y en
-// pantalla completa se capturan las teclas (Keyboard Lock: solo Chrome y Edge, y no dentro de un marco de otro sitio). Esc queda libre para salir.
+// pantalla completa se capturan las teclas (Keyboard Lock: solo Chrome y Edge, y no dentro de un marco de otro sitio). Con Esc capturado, tocarlo pausa el juego
+// y mantenerlo apretado sale (lo decide el navegador, que lo avisa en pantalla).
 let preguntarAlSalir = false;
 function protegerSalida() {
   preguntarAlSalir = true;
   window.addEventListener("beforeunload", e => { if (!preguntarAlSalir) return; e.preventDefault(); e.returnValue = "¿Salir de la partida?"; });
-  const teclas = ["KeyW", "KeyT", "KeyN", "KeyR", "KeyQ", "KeyS", "KeyD", "KeyA", "Tab", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "ControlLeft", "ControlRight", "AltLeft", "MetaLeft"];
+  const teclas = ["Escape", "KeyW", "KeyT", "KeyN", "KeyR", "KeyQ", "KeyS", "KeyD", "KeyA", "Tab", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "ControlLeft", "ControlRight", "AltLeft", "MetaLeft"];
   const capturar = () => {
     if (!navigator.keyboard || !navigator.keyboard.lock) return;
     if (document.fullscreenElement) navigator.keyboard.lock(teclas).catch(m => console.log("sin captura de teclas: " + m.name));
@@ -151,20 +152,28 @@ function fallo(detalle) {
   document.body.appendChild(d); console.error("fallo: " + detalle);
 }
 // Pantalla completa de TODA la pagina (la pide el juego o el boton). El navegador solo la da dentro de un gesto: si no hay, queda para el proximo.
-let completaPendiente = false;
+let completaPendiente = false, laSoltoElJuego = false;
 // Unity no se entera por su cuenta (cambiaria el lienzo otra vez por su lado): solo ve que cambio el tamaño. La pagina escucha "sp-pantalla".
-window.addEventListener("fullscreenchange", e => { e.stopImmediatePropagation(); window.dispatchEvent(new Event("sp-pantalla")); }, true);
+window.addEventListener("fullscreenchange", e => {
+  e.stopImmediatePropagation();
+  // Si salio por Esc (donde no se puede capturar) y no por el menu del juego, el proximo clic la devuelve. Otro Esc lo cancela.
+  if (!document.fullscreenElement) { completaPendiente = !laSoltoElJuego; laSoltoElJuego = false; }
+  window.dispatchEvent(new Event("sp-pantalla"));
+}, true);
 window.SP_pantallaCompleta = si => {
   const raiz = document.documentElement;
   completaPendiente = false;
-  if (!si) { if (document.fullscreenElement) document.exitFullscreen(); return; }
+  if (!si) { if (document.fullscreenElement) { laSoltoElJuego = true; document.exitFullscreen(); } return; }
   if (document.fullscreenElement || !raiz.requestFullscreen) return;
   if (navigator.userActivation && !navigator.userActivation.isActive) { completaPendiente = true; return; }
   raiz.requestFullscreen({ navigationUI: "hide" }).then(() => {
     if (matchMedia("(pointer: coarse)").matches && screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {});
   }).catch(() => { completaPendiente = true; });
 };
-for (const gesto of ["pointerup", "keydown"]) window.addEventListener(gesto, () => { if (completaPendiente) SP_pantallaCompleta(true); }, true);
+for (const gesto of ["pointerup", "keydown"]) window.addEventListener(gesto, e => {
+  if (e.key === "Escape") completaPendiente = false;
+  else if (completaPendiente) SP_pantallaCompleta(true);
+}, true);
 // Unity rehace sus texturas de pantalla cada vez que cambia el lienzo; dos cambios seguidos (barra del navegador + pantalla completa) a veces
 // lo dejan dibujando sobre una textura borrada: imagen oscura o blanca. Se le informa el tamaño nuevo recien cuando lleva un rato quieto.
 (() => {
