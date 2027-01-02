@@ -105,7 +105,7 @@ namespace SP.Rts
         struct Golpe { public Vector3 Boca, Fin; public byte Bando; public bool Obus; }
         readonly List<Golpe> golpes = new List<Golpe>();
 
-        void Anotar(Vector3 boca, Vector3 fin, TeamId b, bool obus) { if (Sesion.EnRed && !EsCopia && golpes.Count < 200) golpes.Add(new Golpe { Boca = boca, Fin = fin, Bando = (byte)b, Obus = obus }); }
+        internal void Anotar(Vector3 boca, Vector3 fin, TeamId b, bool obus) { if (Sesion.EnRed && !EsCopia && golpes.Count < 200) golpes.Add(new Golpe { Boca = boca, Fin = fin, Bando = (byte)b, Obus = obus }); }
 
         void MandarGolpes()
         {

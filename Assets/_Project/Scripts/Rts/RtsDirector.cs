@@ -57,6 +57,7 @@ namespace SP.Rts
         bool alReves;
         public ProjectilePool Pool { get; private set; }
         public CaidasDeTropa Caidas { get; private set; }   // 10 s para levantar al caido; despues muere de verdad
+        public CombateRts Combate { get; private set; }     // cobertura y fuego de la infanteria (solo en Play)
 
         public RtsBando Bando(TeamId b) => Bandos[(int)b];
         public static TeamId Rival(TeamId b) => b == TeamId.Player ? TeamId.Enemy : TeamId.Player;
@@ -100,6 +101,7 @@ namespace SP.Rts
             malla = RtsMundo.Escenario(Mapa, arena);
             if (Application.isPlaying)
             {
+                Combate = new CombateRts(this);
                 var g = new GameObject("Proyectiles");
                 g.transform.SetParent(raiz, false);
                 Pool = g.AddComponent<ProjectilePool>();
@@ -507,7 +509,7 @@ namespace SP.Rts
             foreach (var u in Unidades)
             {
                 if (u.Salud == null) continue;
-                u.Salud.FactorDeDano = Bando(Rival(u.Bando)).FactorDeDano / Bando(u.Bando).FactorDeBlindaje;
+                u.Salud.FactorDeDano = Bando(Rival(u.Bando)).FactorDeDano / Bando(u.Bando).FactorDeBlindaje * (Combate?.FactorDe(u) ?? 1f);
                 if (u.Soldado != null && u.Soldado.Motor != null)
                     u.Soldado.Motor.SpeedMultiplier = Bando(u.Bando).Tiene(Mejora.Marcha) ? 1f + RtsCatalogo.BonoDeMarcha : 1f;
             }

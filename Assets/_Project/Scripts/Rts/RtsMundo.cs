@@ -28,7 +28,7 @@ namespace SP.Rts
             foreach (var r in mapa.Rocas)
             {
                 Cubo(raiz, "Roca", r.Centro, r.Tam, piedra, true);
-                for (int i = 0; i < 4; i++)
+                for (int i = 0; i < 4 && r.Tam.y >= ModeloDeCobertura.AltoQueTapaElTiro; i++)
                 {
                     float x = ((float)azar.NextDouble() - 0.5f) * r.Tam.x * 0.6f, z = ((float)azar.NextDouble() - 0.5f) * r.Tam.z * 0.6f;
                     float t = 1f + (float)azar.NextDouble() * 1.8f;
