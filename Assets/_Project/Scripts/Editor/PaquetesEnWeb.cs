@@ -11,7 +11,7 @@ namespace SP.EditorTools
     // lo que se usa en todos lados. Solo mueve archivos mientras dura el build; BuildWeb los devuelve.
     static class PaquetesEnWeb
     {
-        sealed class Grupo { public string nombre; public bool deFondo; public string[] carpetas, extensiones; }
+        sealed class Grupo { public string nombre, raiz = Raiz; public bool deFondo; public string[] carpetas, extensiones; }
         // Lo que suena con solo mirar el menu: queda en el arranque.
         static readonly string[] SonidosDelMenu = { "UiClick", "UiHover", "RadialOpen", "RadialTick", "RadialConfirm", "RadialCancel", "Logro", "ObjetivoCumplido", "CompraRechazada" };
 
@@ -31,6 +31,9 @@ namespace SP.EditorTools
         // Lo que usan todos los niveles y no el menu: va con "comun", asi no se repite lo que ya comparten las escenas.
         static readonly Grupo Tropa = new Grupo { nombre = "comun", deFondo = true, carpetas = new[] { "Soldados/", "Weapons/", "Pickups/", "Campana/", "Mil/", "Minimapas/" },
             extensiones = new[] { ".prefab", ".mat", ".asset", ".controller", ".png" } };
+        // Los efectos (sombreadores, mallas, sonidos) cuelgan de un solo prefab que se pide al entrar a un nivel.
+        const string RaizDeEfectos = "Assets/E_VFX/Final/Integration/SP/Resources/";
+        static readonly Grupo Efectos = new Grupo { nombre = "comun", raiz = RaizDeEfectos, carpetas = new[] { "VFXFinal/" }, extensiones = new[] { ".prefab" } };
         // Lo que un nivel espera en su pantalla de carga ademas de lo suyo. La musica no: entra cuando llega.
         static readonly string[] ParaTodoNivel = { "comun", "sonidos", "historia", "apoyo", "voces" };
 
@@ -45,6 +48,8 @@ namespace SP.EditorTools
             var armado = new List<AssetBundleBuild>();
             foreach (var g in Grupos) armado.Add(Sacar(g, movidos));
             var tropa = Sacar(Tropa, movidos);
+            var efectos = Sacar(Efectos, movidos);
+            tropa.assetNames = tropa.assetNames.Concat(efectos.assetNames).ToArray(); tropa.addressableNames = tropa.addressableNames.Concat(efectos.addressableNames).ToArray();
             AssetDatabase.Refresh();
 
             var escenas = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes).Where(e => !EnElArranque.Contains(Path.GetFileNameWithoutExtension(e))).ToArray();
@@ -66,7 +71,7 @@ namespace SP.EditorTools
             Manifiesto = Temporal + "/" + Path.GetFileName(Temporal) + ".manifest";
 
             foreach (var g in Grupos) indice.paquetes.Add(Ficha(m, g.nombre, g.deFondo, g.carpetas));
-            indice.paquetes.Insert(1, Ficha(m, "comun", true, Tropa.carpetas));
+            indice.paquetes.Insert(1, Ficha(m, "comun", true, Tropa.carpetas.Concat(Efectos.carpetas).ToArray()));
             foreach (var n in niveles)
             {
                 indice.paquetes.Add(Ficha(m, n.Key, false));
@@ -119,24 +124,24 @@ namespace SP.EditorTools
             var archivos = new List<string>(); var nombres = new List<string>();
             foreach (var c in g.carpetas)
             {
-                if (!Directory.Exists(Raiz + c)) continue;
-                foreach (var f in Directory.GetFiles(Raiz + c, "*", SearchOption.AllDirectories).Select(x => x.Replace('\\', '/')).OrderBy(x => x, System.StringComparer.Ordinal))
+                if (!Directory.Exists(g.raiz + c)) continue;
+                foreach (var f in Directory.GetFiles(g.raiz + c, "*", SearchOption.AllDirectories).Select(x => x.Replace('\\', '/')).OrderBy(x => x, System.StringComparer.Ordinal))
                 {
                     if (!g.extensiones.Contains(Path.GetExtension(f).ToLowerInvariant())) continue;
                     if (c == "Audio/Usuario/" && MusicaDelMenu.Any(m => Path.GetFileName(f).StartsWith(m))) continue;
                     if (g.nombre == "sonidos" && f.Split('/').Any(SonidosDelMenu.Contains)) continue;
-                    string a = Destino(f);
+                    string a = Destino(f, g.raiz);
                     Directory.CreateDirectory(Path.GetDirectoryName(a));
                     Mover(f, a); movidos.Add((f, a));
                     // El minimapa se pide por su prefab; la imagen y el material de igual nombre entran detras de el.
                     if (c == "Minimapas/" && !f.EndsWith(".prefab")) continue;
-                    archivos.Add(a); nombres.Add(Path.ChangeExtension(f.Substring(Raiz.Length), null).ToLowerInvariant());
+                    archivos.Add(a); nombres.Add(Path.ChangeExtension(f.Substring(g.raiz.Length), null).ToLowerInvariant());
                 }
             }
             return new AssetBundleBuild { assetBundleName = g.nombre, assetNames = archivos.ToArray(), addressableNames = nombres.ToArray() };
         }
 
-        static string Destino(string f) => "Assets/_Project/FueraDelArranqueWeb/" + f.Substring(Raiz.Length);
+        static string Destino(string f, string raiz) => "Assets/_Project/FueraDelArranqueWeb/" + f.Substring(raiz.Length);
         static void Mover(string de, string a) { File.Move(de, a); if (File.Exists(de + ".meta")) File.Move(de + ".meta", a + ".meta"); }
 
         public static void Devolver(List<(string de, string a)> movidos)
@@ -154,7 +159,7 @@ namespace SP.EditorTools
             AssetDatabase.DeleteAsset(Variantes);
             Directory.CreateDirectory(Variantes); AssetDatabase.Refresh();
             var vistas = new HashSet<string>();
-            foreach (var ruta in rutas.Where(r => r.EndsWith(".mat")).Distinct())
+            foreach (var ruta in rutas.Where(r => r.EndsWith(".mat") && !r.StartsWith("Assets/E_VFX/")).Distinct())
             {
                 var m = AssetDatabase.LoadAssetAtPath<Material>(ruta);
                 if (m == null || m.shader == null) continue;
