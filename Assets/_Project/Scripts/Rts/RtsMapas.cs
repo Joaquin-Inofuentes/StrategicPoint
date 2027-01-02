@@ -30,6 +30,22 @@ namespace SP.Rts
             Yacimientos.Add(new Yacimiento { Punto = Espejo(p), Tipo = t, Cantidad = cantidad });
         }
 
+        // Muros bajos (se tira por encima) en escalera a lo largo de la diagonal x + z = suma, con un paso libre en el medio.
+        // Par pone los mismos del otro bando. No pisan rocas ni yacimientos.
+        void Parapetos(float suma, float hasta)
+        {
+            int k = 0;
+            for (float t = -hasta; t <= hasta; t += 3f, k++)
+            {
+                float x = suma * 0.5f + t, z = suma * 0.5f - t;
+                bool tumbado = k % 2 == 0, pisa = Mathf.Abs(t) < PasoLibre || Bloqueado(x, z, 1.6f);
+                for (int i = 0; i < Yacimientos.Count && !pisa; i++)
+                    pisa = Mathf.Abs(Yacimientos[i].Punto.x - x) < 3.2f && Mathf.Abs(Yacimientos[i].Punto.z - z) < 3.2f;
+                if (!pisa) Par(x, z, tumbado ? 3f : 1f, AltoDeParapeto, tumbado ? 1f : 3f);
+            }
+        }
+        const float PasoLibre = 2.5f, AltoDeParapeto = 1f;
+
         public static readonly string[] Nombres = { "VALLE PARTIDO", "CANTERA ROJA" };
 
         public static RtsMapa Crear(int indice)
@@ -52,6 +68,9 @@ namespace SP.Rts
                 m.Veta(-52f, 8f, TipoDeRecurso.Chatarra, 2000);
                 m.Veta(-52f, 16f, TipoDeRecurso.Combustible, 1500);
                 m.Veta(-8f, -8f, TipoDeRecurso.Chatarra, 2500);
+                m.Parapetos(-4f, 6f);
+                m.Parapetos(-9f, 12f);
+                m.Parapetos(-15f, 18f);
             }
             else
             {
@@ -64,19 +83,13 @@ namespace SP.Rts
                 m.Par(-40f, -14f, 12f, 2.6f, 4f);
                 m.Par(-14f, -42f, 4f, 2.6f, 12f);
                 m.Par(-46f, 34f, 8f, 3f, 8f);
-                // Parapetos a la altura del pecho en la tierra de nadie: se tira por encima y tapan a quien esta detras.
-                m.Par(-11f, -5f, 4f, 1.1f, 1f);
-                m.Par(-5f, -11f, 1f, 1.1f, 4f);
-                m.Par(-22f, -8f, 5f, 1.1f, 1f);
-                m.Par(-8f, -22f, 1f, 1.1f, 5f);
-                m.Par(-20f, -20f, 4f, 1.1f, 1f);
-                m.Par(-2f, -3f, 1f, 1.1f, 3f);
-                m.Par(-24f, 8f, 5f, 1.1f, 1f);
-                m.Par(-9f, 9f, 1f, 1.1f, 4f);
                 m.Veta(-6f, 6f, TipoDeRecurso.Chatarra, 3000);
                 m.Veta(-6f, -6f, TipoDeRecurso.Combustible, 2500);
                 m.Veta(-52f, 14f, TipoDeRecurso.Chatarra, 2000);
                 m.Veta(-20f, 50f, TipoDeRecurso.Combustible, 1500);
+                m.Parapetos(-6f, 18f);
+                m.Parapetos(-11f, 21f);
+                m.Parapetos(-17f, 21f);
             }
             return m;
         }

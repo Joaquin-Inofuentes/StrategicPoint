@@ -5,22 +5,24 @@ using SP.Core;
 namespace SP.Rts
 {
     // Un soldado en combate: decide cada paso del director y se mueve y tira cada cuadro (como conducta de su cerebro, que
-    // queda pasivo: no persigue, no sensa y no tira granadas por su cuenta).
-    public sealed class SoldadoEnCombate : IConductaDeIA
+    // mientras lo lleva queda pasivo: no persigue ni sensa). Las granadas las tira y las esquiva siempre el, no el cerebro.
+    public sealed class SoldadoEnCombate : IConductaConGranadas
     {
         const float Llegada = 0.4f, Punteria = 15f;
 
         readonly CombateRts combate;
         readonly RtsUnidad u;
-        readonly VistaDeFrancotirador vista;
-        IConductaDeIA anterior;
+        readonly TiroDeFrancotirador tirador;
+        readonly EsquivaDeGranada esquiva = new EsquivaDeGranada();
+        readonly IConductaDeIA anterior;
         RtsUnidad enemigo;
         Vector3 puesto, destino, ancla;
         Orden orden;
-        CargaDeFrancotirador carga;
         bool tienePuesto, llego, retirado, hayTiro, cumplioOrden;
-        float sinBlanco, flanqueado, sinTiro, enElPuesto, enCamino, sinGolpes = 99f, reintento, proximaGranada;
+        float sinBlanco, flanqueado, sinTiro, enElPuesto, enCamino, sinGolpes = 99f, reintento, proximaGranada, sinTiroSuelto;
         int vida;
+
+        public float UltimoTiroDeFrancotirador => tirador != null ? tirador.UltimoTiro : -100f;
 
         public bool Tomado { get; private set; }
 
@@ -30,12 +32,14 @@ namespace SP.Rts
             this.u = u;
             vida = u.Salud.Current;
             destino = ancla = u.Posicion;
-            if (u.Tipo == TipoDeUnidad.Francotirador) vista = new VistaDeFrancotirador(u);
+            if (u.Tipo == TipoDeUnidad.Francotirador) tirador = new TiroDeFrancotirador(combate, u);
+            anterior = u.Soldado.Brain.Conducta;
+            u.Soldado.Brain.Conducta = this;
         }
 
         public float FactorDeDano =>
             !Tomado ? 1f
-            : orden == Orden.Mover ? (sinGolpes < 3f ? RtsCatalogo.DanoAvanzando : 1f)
+            : orden == Orden.Mover ? RtsCatalogo.DanoAvanzando
             : tienePuesto && llego ? RtsCatalogo.DanoACubierto
             : tienePuesto && sinGolpes < 3f ? RtsCatalogo.DanoAvanzando : 1f;
 
@@ -52,7 +56,9 @@ namespace SP.Rts
             if (orden == Orden.Recolectar || orden == Orden.Construir) { Soltar(); return false; }
             Apuntar();
             float d = enemigo != null ? Plano(u.Posicion, enemigo.Posicion) : float.MaxValue;
-            bool aTiro = d <= Alcance * (Tomado ? 1.15f : 1f);
+            // Avanzando se busca cobertura antes de estar encima; quieto o en marcha, recien a tiro.
+            float entrada = orden == Orden.AtacarMover || orden == Orden.Patrullar || orden == Orden.Quieto ? Alcance + RtsCatalogo.AnticipoDeCobertura : Alcance;
+            bool aTiro = d <= (Tomado ? entrada + 1f : entrada);
             if (!Tomado)
             {
                 if (!(aTiro && hayTiro) && !(orden == Orden.Mover && sinGolpes < 3f && enemigo != null)) return false;
@@ -62,6 +68,7 @@ namespace SP.Rts
             sinBlanco = aTiro || tienePuesto && !llego ? 0f : sinBlanco + dt;
             if (sinBlanco >= RtsCatalogo.SegundosSinBlanco || enemigo == null && orden == Orden.Atacar) { Soltar(); return false; }
             if (orden == Orden.Mover || orden == Orden.AtacarMover) Llegar();
+            sinTiroSuelto = !hayTiro && !tienePuesto ? sinTiroSuelto + dt : 0f;
             if (orden != Orden.Mover && enemigo != null) { Puesto(dt); Granada(); }
             return true;
         }
@@ -177,27 +184,30 @@ namespace SP.Rts
         // ------------------------------------------------------------ cada cuadro
         public bool Tick(float dt)
         {
+            if (Esquivar(dt)) return true;
             if (!Tomado) return false;
             var cerebro = u.Soldado.Brain;
             var motor = u.Soldado.Motor;
             var blanco = enemigo != null && enemigo.Viva ? enemigo.Soldado : null;
-            var meta = orden == Orden.Mover || !tienePuesto ? destino : puesto;
-            bool marcha = (tienePuesto || orden == Orden.Mover || orden == Orden.AtacarMover && (blanco == null || Plano(u.Posicion, enemigo.Posicion) > Alcance))
+            // Sin puesto y sin tiro un rato: va hacia el blanco hasta verlo.
+            bool rodear = blanco != null && sinTiroSuelto > 2f && orden != Orden.Mover && orden != Orden.Mantener;
+            var meta = orden == Orden.Mover ? destino : tienePuesto ? puesto : rodear ? enemigo.Posicion : destino;
+            bool marcha = (tienePuesto || rodear || orden == Orden.Mover || orden == Orden.AtacarMover && (blanco == null || Plano(u.Posicion, enemigo.Posicion) > Alcance))
                           && Plano(u.Posicion, meta) > Llegada;
             if (marcha)
             {
                 llego = false;
+                motor.SetRunning(orden == Orden.Mover);   // cruza corriendo y disparando
                 cerebro.GoapMover(meta, blanco, Llegada, dt);
-                carga.Avanzar(dt, -1);
-                vista?.Cargar(null, 0f);
+                tirador?.Cortar(dt);
                 if (blanco != null) Tirar(blanco, dt);
                 return true;
             }
             llego = tienePuesto;
             // Parado: agachado, la boca no pasa por encima de un parapeto.
             motor.SetCrouching(false);
-            if (blanco == null) { carga.Avanzar(dt, -1); vista?.Cargar(null, 0f); return true; }
-            if (vista != null) Francotirar(blanco, dt);
+            if (blanco == null) { tirador?.Cortar(dt); return true; }
+            if (tirador != null) tirador.Apuntar(blanco, enemigo, dt);
             else Tirar(blanco, dt);
             return true;
         }
@@ -209,23 +219,34 @@ namespace SP.Rts
             yo.Motor.LookTowards(blanco.transform.position, dt);
             var arma = yo.Weapon;
             if (arma == null || !hayTiro || hacia.magnitude > Alcance || Vector3.Angle(yo.transform.forward, hacia) > Punteria) return;
-            var boca = arma.Muzzle != null ? arma.Muzzle.position : yo.transform.position;
-            // Al pecho: apuntando a la cadera, un parapeto delante del blanco se comia todas las balas.
-            arma.TryFire(yo.transform.position, (Coberturas.PuntoDeTiro(blanco) - boca).normalized);
+            // Del hombro al pecho: desde la mano o a la cadera, un parapeto se comia las balas.
+            var boca = yo.transform.position + Vector3.up * Coberturas.AlturaDeLaBocaDePie + hacia.normalized * 0.5f;
+            arma.TryFire(yo.transform.position, (Coberturas.PuntoDeTiro(blanco) - boca).normalized, 0f, boca);
         }
 
-        // Quieto: la carga corre mientras vea al blanco a tiro; al llenarse, un tiro y cae.
-        void Francotirar(SP.Actors.Soldier blanco, float dt)
+        // Una granada a su alcance real: se corre una vez, unos metros y hacia una cobertura, y vuelve a pelear.
+        bool Esquivar(float dt)
         {
-            var yo = u.Soldado;
-            yo.Motor.LookTowards(blanco.transform.position, dt);
-            bool visto = Plano(u.Posicion, enemigo.Posicion) <= Alcance && combate.Director.Niebla(u.Bando).Visible(enemigo.Posicion) && Linea(enemigo);
-            bool dispara = carga.Avanzar(dt, visto ? blanco.Id : -1);
-            vista.Cargar(visto && !enemigo.Oculta ? blanco.transform : null, carga.Fraccion);
-            if (!dispara) return;
-            var boca = yo.transform.position + Vector3.up * 0.5f + yo.transform.forward * 0.9f;
-            vista.Disparo(combate.Director, boca, blanco.transform.position);
-            blanco.Health.Ejecutar(yo.Id, true);
+            if (esquiva.Nueva(u.Posicion, out var bomba))
+            {
+                combate.Esquivadas++;
+                float radio = SP.Combat.Granada.RadioDeExplosion;
+                var contra = enemigo != null ? enemigo.Posicion : u.Posicion - u.Raiz.forward * 10f;
+                bool aCubierto = combate.Cobertura.Buscar(u.Soldado.Id, u.Posicion, u.Posicion, radio + 2f, contra, 0f, 60f, out var p, bomba, radio);
+                if (!aCubierto)
+                {
+                    var lejos = u.Posicion - bomba; lejos.y = 0f;
+                    p = bomba + (lejos.sqrMagnitude > 0.01f ? lejos.normalized : -u.Raiz.forward) * (radio + 0.7f);
+                }
+                SoltarPuesto();
+                if (aCubierto && Tomado) Ocupar(p);
+                esquiva.Ir(p);
+            }
+            if (!esquiva.Yendo(u.Posicion, dt, out var meta)) return false;
+            tirador?.Cortar(dt);
+            u.Soldado.Motor.SetRunning(true);
+            u.Soldado.Brain.GoapMover(meta, null, Llegada, dt);
+            return true;
         }
 
         // ------------------------------------------------------------ toma y suelta
@@ -234,8 +255,6 @@ namespace SP.Rts
             var cerebro = u.Soldado.Brain;
             cerebro.CancelOrder();
             cerebro.Pasivo = true;
-            anterior = cerebro.Conducta;
-            cerebro.Conducta = this;
             Tomado = true;
             sinBlanco = 0f;
             ancla = u.Posicion;
@@ -246,11 +265,10 @@ namespace SP.Rts
             if (!Tomado) return;
             Tomado = false;
             SoltarPuesto();
-            vista?.Cargar(null, 0f);
+            tirador?.Cortar(0f);
             var cerebro = u.Soldado != null ? u.Soldado.Brain : null;
             if (cerebro == null) return;
             cerebro.Pasivo = false;
-            cerebro.Conducta = anterior;
             if (cerebro.Quieto != (u.Orden == Orden.Mantener)) cerebro.Quieto = u.Orden == Orden.Mantener;
             u.RelojDeReorden = 1.5f;   // retoma la marcha en el mismo paso
         }
@@ -260,7 +278,9 @@ namespace SP.Rts
         {
             Soltar();
             SoltarPuesto();
-            vista?.Quitar();
+            tirador?.Quitar();
+            var cerebro = u.Soldado != null ? u.Soldado.Brain : null;
+            if (cerebro != null && ReferenceEquals(cerebro.Conducta, this)) cerebro.Conducta = anterior;
         }
     }
 }

@@ -103,7 +103,7 @@ namespace SP.Ai
                 float dist = d.magnitude;
                 if (dist < RadioDeHuidaGranada && dist < mejor) { mejor = dist; peor = g; }
             }
-            if (peor == null) return false;
+            if (peor == null || Conducta is IConductaConGranadas) return false;   // la esquiva ella
             var lejos = yo - peor.transform.position; lejos.y = 0f;
             if (lejos.sqrMagnitude < 0.01f) lejos = -self.transform.forward;
             if (!HuyendoDeGranada) { HuidasDeGranada++; AvisoDeRadio("GRANADA! ALEJENSE!"); }
@@ -116,7 +116,7 @@ namespace SP.Ai
 
         void IntentarLanzarGranada()
         {
-            if (Time.time < proximaGranadaIA) return;
+            if (Conducta is IConductaConGranadas || Time.time < proximaGranadaIA) return;
             if (target == null || !target.Health.IsAlive || self.Weapon.Granadas <= 0) return;
             bool aliado = Bandos.ComoPropio(self.Team);
             // C2: los enemigos tiran granadas en TODAS las dificultades de la partida principal (antes solo en DIFICIL): cuantas llevan y cada
