@@ -254,7 +254,8 @@ namespace SP.Rts
         // Una granada a su alcance real: se corre una vez, unos metros y hacia una cobertura, y vuelve a pelear.
         bool Esquivar(float dt)
         {
-            if (esquiva.Nueva(u.Raiz, out var bomba))
+            // El que cumple una orden de ir ya va corriendo: sigue.
+            if (orden != Orden.Mover && esquiva.Nueva(u.Raiz, out var bomba))
             {
                 combate.Esquivadas++;
                 float radio = SP.Combat.Granada.RadioDeExplosion;
@@ -267,7 +268,7 @@ namespace SP.Rts
                 }
                 combate.Motivos[6]++;
                 SoltarPuesto();
-                if (aCubierto && Tomado && orden != Orden.Mover) Ocupar(p);
+                if (aCubierto && Tomado) Ocupar(p);
                 esquiva.Ir(p);
             }
             if (!esquiva.Yendo(u.Posicion, dt, out var meta)) return false;
