@@ -66,7 +66,7 @@ namespace SP.EditorTools
 
             if (Directory.Exists(Temporal)) Directory.Delete(Temporal, true);
             Directory.CreateDirectory(Temporal);
-            var m = BuildPipeline.BuildAssetBundles(Temporal, armado.ToArray(), BuildAssetBundleOptions.ChunkBasedCompression | BuildAssetBundleOptions.StrictMode | BuildAssetBundleOptions.DisableWriteTypeTree, BuildTarget.WebGL);
+            var m = BuildPipeline.BuildAssetBundles(Temporal, armado.ToArray(), BuildAssetBundleOptions.StrictMode | BuildAssetBundleOptions.DisableWriteTypeTree, BuildTarget.WebGL);
             if (m == null) throw new System.Exception("no se pudieron armar los paquetes web");
             Manifiesto = Temporal + "/" + Path.GetFileName(Temporal) + ".manifest";
 
