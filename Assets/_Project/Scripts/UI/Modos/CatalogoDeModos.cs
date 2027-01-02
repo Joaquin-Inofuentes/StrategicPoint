@@ -209,12 +209,7 @@ namespace SP.UI.Modos
             }
 
             // ---- RTS
-            var mapasDeRts = new Mapa[SP.Rts.RtsMapa.Nombres.Length];
-            for (int i = 0; i < mapasDeRts.Length; i++)
-            {
-                int k = i;
-                mapasDeRts[i] = Nivel(Id(SP.Rts.RtsMapa.Nombres[i]), SP.Rts.RtsMapa.Nombres[i], SP.Rts.RtsDirector.Escena, () => SP.Rts.RtsAjustes.Mapa = k);
-            }
+            var mapasDeRts = SP.Rts.TutorialDeRts.MapasDelMenu();   // TUTORIAL y despues los mapas
 
             // ---- en vehiculo
             var mapasDeVehiculos = new Mapa[SP.Secuencias.Catalogo.Escenas.Length];
