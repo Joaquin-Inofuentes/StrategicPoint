@@ -23,6 +23,8 @@
   1. `AudioClip.GetData` de Unity: un mono recién cargado puede figurar como estéreo y escribir el doble de lo pedido (borra
      memoria ajena: RankException, IndexOutOfRange o "null function"). Siempre leer por `LecturaDeMuestras`.
   2. La tecla U usaba `HttpClient`, que cuelga la página. En web todo pedido de red va por `UnityWebRequest` (`EnvioDeReporte`).
+- Publicado 2/1 00:23 (BA): itch #3036975, código 90c965ee8. Coherencia con los audios importados para WebGL da 3 rojas falsas
+  (F4-H-PESO, SON-NIVELES, TOT-AUD-AVISOS): correr esas en plataforma Linux.
 - El PDF no afirma: MVC/SOLID logrado en todo, menor acoplamiento, mejor rendimiento, menos líneas ni tokens exactos. Dice "mismos
   resultados en pruebas y recorridos", no "comportamiento idéntico".
 
