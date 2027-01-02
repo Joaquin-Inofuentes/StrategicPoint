@@ -38,7 +38,19 @@ namespace SP.Rts
         float relojDeAviso, relojDeMapa;
 
         public string TextoDeRecursos => recursos[0].text + " " + recursos[1].text + " " + recursos[2].text + " " + recursos[3].text;
+        public GameObject[] PanelesDePartida { get; private set; }   // recursos y seleccion: el tutorial los esconde
         public bool FinalVisible => panelFinal.activeSelf;
+
+        RectTransform ArmarRecursos(Transform padre)
+        {
+            var arriba = Panel(padre, "Recursos", new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(520f, 36f), 0.88f);
+            for (int i = 0; i < recursos.Length; i++)
+            {
+                IconoRts.Crear(arriba, 28f, new Vector2(-232f + i * 130f, 0f)).Poner(iconosDeRecursos[i]);
+                recursos[i] = Texto(Nodo(arriba, "Valor" + i, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-165f + i * 130f, 0f), new Vector2(96f, 30f)), "", 20, TextAnchor.MiddleLeft);
+            }
+            return arriba;
+        }
 
         public void Iniciar(RtsControles controles)
         {
@@ -55,12 +67,7 @@ namespace SP.Rts
             barras = Nodo(go.transform, "Barras", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             barras.offsetMin = barras.offsetMax = Vector2.zero;
 
-            var arriba = Panel(go.transform, "Recursos", new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(520f, 36f), 0.88f);
-            for (int i = 0; i < recursos.Length; i++)
-            {
-                IconoRts.Crear(arriba, 28f, new Vector2(-232f + i * 130f, 0f)).Poner(iconosDeRecursos[i]);
-                recursos[i] = Texto(Nodo(arriba, "Valor" + i, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-165f + i * 130f, 0f), new Vector2(96f, 30f)), "", 20, TextAnchor.MiddleLeft);
-            }
+            var arriba = ArmarRecursos(go.transform);
             aviso = Texto(Nodo(go.transform, "Aviso", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(900f, 30f)), "", 18, TextAnchor.MiddleCenter);
             aviso.color = new Color(1f, 0.86f, 0.3f);
             iconoDeModo = IconoRts.Crear(go.transform, 44f, new Vector2(0f, -100f), new Vector2(0.5f, 1f));
@@ -73,7 +80,8 @@ namespace SP.Rts
             pixeles = new Color32[PixelesDeMinimapa * PixelesDeMinimapa];
             raw.texture = mapa;
 
-            ficha = new FichaRts(Panel(go.transform, "Seleccion", new Vector2(0.5f, 0f), new Vector2(-80f, 52f), new Vector2(520f, 96f), 0.9f));
+            var sel = Panel(go.transform, "Seleccion", new Vector2(0.5f, 0f), new Vector2(-80f, 52f), new Vector2(520f, 96f), 0.9f);
+            ficha = new FichaRts(sel); PanelesDePartida = new[] { arriba.gameObject, sel.gameObject };
             comandos = new VistaDeComandos(go.transform);
             produccion = new VistaDeProduccion(go.transform, c);
 

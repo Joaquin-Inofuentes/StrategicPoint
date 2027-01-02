@@ -42,7 +42,7 @@ namespace SP.Rts
             subOrden = EventBus.Instance.Subscribe<OrdenEnRts>(AlOrdenar);
             tactil = SP.Tutorial.TextosTactiles.Activo;
             // Aca no se junta ni se construye: esos dos paneles solo distraen.
-            foreach (var panel in new[] { "Recursos", "Seleccion" }) c.Hud.Lienzo.transform.Find(panel).gameObject.SetActive(false);
+            foreach (var panel in c.Hud.PanelesDePartida) panel.SetActive(false);
             Pintar();
         }
 

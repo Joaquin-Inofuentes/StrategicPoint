@@ -58,7 +58,7 @@ namespace SP.EditorTools
             foreach (PasoDeTutorialRts paso in Enum.GetValues(typeof(PasoDeTutorialRts)))
                 foreach (bool tactil in new[] { false, true })
                 {
-                    string t = TextosDeTutorialRts.De(paso, tactil);
+                    string t = TextosDeTutorialRts.LeyendaDePaso(paso, tactil);
                     if (string.IsNullOrEmpty(t) || t.Split(' ').Length > 4) f.Add($"{paso} ({(tactil ? "tactil" : "raton")}): texto vacio o de mas de 4 palabras");
                     if (paso != PasoDeTutorialRts.Listo && tactil && t.Contains("CLIC")) f.Add(paso + ": el texto tactil habla de clic");
                 }
