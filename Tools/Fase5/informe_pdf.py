@@ -68,20 +68,20 @@ G = [g for g in G if g[1] != g[2]]; G.sort(key=lambda g: -g[1])
 antes, ahora, nuevas = sum(g[1] for g in G), sum(g[2] for g in G), partes([p for g in G for p in g[3]])
 total = v(A, "tamano.juego.lineas")
 mov = lambda r: f"{num(v(A, r))} → {num(v(D, r))}"
-M = [("Sonidos pedidos por llamada directa", "directas.audio.total", "Ahora pasan por el bus"), ("Estadísticas enviadas por llamada directa", "directas.analytics.total", "Ahora pasan por el bus"),
-     ("Efectos visuales por llamada directa", "directas.vfx.total", ""), ("Capas mezcladas (reglas que usan pantalla o sonido)", "capas_violaciones.total", ""),
+M = [("Sonidos pedidos por llamada directa", "directas.audio.total", "Ahora pasan por el canal único"), ("Estadísticas enviadas por llamada directa", "directas.analytics.total", "Ahora pasan por el canal único"),
+     ("Efectos visuales por llamada directa", "directas.vfx.total", ""), ("Capas mezcladas (reglas que usan pantalla o sonido)", "capas_violaciones.total", f"Mejoró el total, pero en más archivos ({num(v(A, 'capas_violaciones.archivos'))} → {num(v(D, 'capas_violaciones.archivos'))})"),
      ("Archivos de más de 600 líneas", "tamano.juego.mas_de_600", ""), ("Archivos de más de 300 líneas", "tamano.juego.mas_de_300", ""),
      ("Clases (sumando sus partes) de más de 300", "tamano.juego_por_tipo.mas_de_300", ""), ("Métodos de más de 60 líneas", "metodos_mas_de_60.total", ""),
-     ("Singletons", "singletons.total", "Fuera de alcance: solo no podían subir"), ("Búsquedas en la escena", "busquedas.total", "Fuera de alcance: solo no podían subir"),
+     ("Objetos únicos globales (singletons)", "singletons.total", "Fuera de alcance: solo no podían subir"), ("Búsquedas en la escena", "busquedas.total", "Fuera de alcance: solo no podían subir"),
      ("Uso directo de la red", "directas.red.total", "Fuera de alcance: solo no podía subir"), ("Líneas del juego", "tamano.juego.lineas", "Sube: separar en clases agrega encabezados"),
      ("Código duplicado (%)", "duplicacion_pct", ""), ("Comprobaciones automáticas", "pruebas.coherencia_atributos", "Más pruebas que antes")]
 def lectura(r, nota):
     a, d = v(A, r), v(D, r)
-    return nota or ("Sin cambios" if a == d else "Mejoró" if d < a else "Empeoró apenas")
+    return nota or ("Sin cambios" if a == d else "Casi igual" if 0 < a - d <= a * .02 else "Mejoró" if d < a else "Empeoró apenas")
 
 e = [Paragraph("Fase 5: el código, antes y después", H1), Paragraph(f"StrategicPoint · {C['fecha']} · comparación entre {A['commit'][:9]} y {D['commit'][:9]}", N),
      Paragraph(C["resumen"], P), Spacer(1, 4),
-     fichas([(mov("directas.audio.total"), "sonidos pedidos sin pasar por el bus"), (mov("directas.analytics.total"), "estadísticas enviadas sin pasar por el bus"),
+     fichas([(mov("directas.audio.total"), "sonidos pedidos sin pasar por el canal"), (mov("directas.analytics.total"), "estadísticas enviadas sin pasar por el canal"),
              (f"{num(antes)} → {num(ahora)}", f"líneas concentradas en {len(G)} clases gigantes"), (C["ficha_pruebas"][0], C["ficha_pruebas"][1])]),
      Paragraph("Qué se hizo", H2)] + [Paragraph("• " + x, P) for x in C["hecho"]] + [
      KeepTogether([Paragraph("Las clases gigantes", H2), Paragraph("Líneas de la clase principal. Lo que salió está en clases nuevas de un solo tema.", P), Barras([g[:3] for g in G]), Spacer(1, 4),
