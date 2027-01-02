@@ -101,8 +101,6 @@ namespace SP.Presentation
         public static string UltimaEscena { get; private set; } = "";
         public static int CargasCompletadas { get; private set; }
 
-        const float ParteDeLaBajada = 0.7f;   // en web, cuanto de la barra es bajar el nivel (el resto es armarlo)
-
         IEnumerator CargarEscenaDestino()
         {
             string destino = SP.Core.SceneLoader.Destino;
@@ -139,14 +137,13 @@ namespace SP.Presentation
                 float ahora = Time.realtimeSinceStartup, dt = ahora - previo;
                 previo = ahora;
                 if (++cuadros > 2) CuadroMasLargo = Mathf.Max(CuadroMasLargo, dt);   // los dos primeros cuadros son la propia SC_Loading
-                float bajado = 0f;
-                if (op == null && regla.TocaEmpezar && SP.Core.PaquetesWeb.Lista(destino, out bajado))
+                if (op == null && regla.TocaEmpezar && SP.Core.PaquetesWeb.Lista(destino))
                 {
                     op = SceneManager.LoadSceneAsync(destino);
                     op.allowSceneActivation = false;
                 }
                 // SceneManager tapa el avance en 0,9 hasta que se activa la escena: ese es el "cargado".
-                bool lista = regla.Avanzar(dt, op == null ? bajado * ParteDeLaBajada : Mathf.Lerp(SP.Core.PaquetesWeb.Activo ? ParteDeLaBajada : 0f, 1f, op.progress / TopeProgresoReal));
+                bool lista = regla.Avanzar(dt, SP.Core.PaquetesWeb.Avance(op == null ? -1f : op.progress / TopeProgresoReal));
                 SetProgreso(regla.Progreso);
                 if (lista) break;
             }

@@ -79,23 +79,29 @@ namespace SP.Core
         }
 
         // Pide lo que el nivel necesita y suelta lo de los otros niveles. Se puede llamar en cada cuadro.
-        public static bool Lista(string escena, out float avance)
+        public static bool Lista(string escena)
         {
-            avance = 1f;
-            if (!leido) { avance = 0f; if (anfitrion == null) Arrancar(); return leido; }
+            bajado = 1f;
+            if (!leido) { bajado = 0f; if (anfitrion == null) Arrancar(); return leido; }
             var n = indice?.De(escena);
             if (n == null) return true;
-            long total = 0; double bajado = 0; bool todo = true;
+            long total = 0; double llego = 0; bool todo = true;
             foreach (var nombre in n.paquetes)
             {
                 var p = indice.Por(nombre);
                 if (!bajadas.TryGetValue(nombre, out var b) || !b.pedida) { anfitrion.StartCoroutine(Bajar(p)); b = bajadas[nombre]; }
-                total += p.bytes; bajado += p.bytes * (double)b.avance; todo &= b.lista;
+                total += p.bytes; llego += p.bytes * (double)b.avance; todo &= b.lista;
             }
-            avance = total > 0 ? (float)(bajado / total) : 1f;
+            bajado = total > 0 ? (float)(llego / total) : 1f;
             if (todo) SoltarOtros(n);
             return todo;
         }
+
+        const float ParteDeLaBajada = 0.7f;   // cuanto de la barra de carga es bajar; el resto es armar la escena
+        static float bajado;
+
+        // Avance de la pantalla de carga. armado: 0 a 1, o negativo si la escena todavia no empezo.
+        public static float Avance(float armado) => !Activo ? Mathf.Max(0f, armado) : armado < 0f ? bajado * ParteDeLaBajada : Mathf.Lerp(ParteDeLaBajada, 1f, armado);
 
         static void SoltarOtros(IndiceDePaquetes.Nivel actual)
         {
