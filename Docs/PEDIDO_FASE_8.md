@@ -39,3 +39,19 @@ ESC me sale del fullscreen solucionalo q no me salga del fullscreen corrijelo y 
 12. ESC no debe sacar de pantalla completa. Límite: el navegador reserva ESC; dentro del marco de itch probablemente no se pueda bloquear. Alternativa: otra tecla para pausar y, si se sale, pausa con botón para volver.
 
 MVC, SÓLID y event bus como en las fases anteriores. No aflojar pruebas.
+
+## Aclaración del usuario sobre la "U" (reporte de bugs y pedidos)
+"La U es para reportar un bug fijate q cuando lo pido se traba todo revisa por q. Si hace una request a una appscript de google para completar un sheet [...] y revisa q funcione bien"
+"todo eso todo y tambien los pedidos de U fijate q cuando apretas U sale un cartel y alli ingresas un pedido y se registra son pedidos para luego implementarlos validalo testea y revisa q luego esos pedidos puedas leerlos son como comentarios para saber q merjorar y revisa q otros parametros necesitarias"
+
+Análisis (lectura de código, sin probar en navegador):
+- `SubidaDeBug` usa `HttpClient`, que Unity no admite en WebGL, y `ConfigureAwait(false)` (sin hilos en web). Causa probable
+  de que no suba; usar `UnityWebRequest` con corrutina. En `SesionLog.MarcarBugInterno` hay trabajo síncrono pesado
+  (PNG a resolución completa, JSON, archivos): candidato del trabón; medir.
+- La hoja de reportes se puede leer (223 filas, la última del 15/12). El enlace lo tiene el usuario; no va al repo.
+- La URL y el token del Apps Script están en el código de un repo público y dentro del build. No copiarlos a documentos.
+  Cambiar el token requiere al usuario; agregar límites en el script.
+- Columnas propuestas: Tipo (bug/pedido), Estado, Prioridad, Versión del build, Plataforma y navegador, Resolución,
+  FPS y memoria, Commit que lo resuelve.
+- Copia en servicios de Unity (estadísticas, progreso y pedidos), por event bus: analytics (consultable con SQL) y Cloud
+  Save; confirmar límites antes de diseñar.
