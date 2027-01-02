@@ -57,6 +57,7 @@ namespace SP.Rts
         bool alReves;
         public ProjectilePool Pool { get; private set; }
         public CaidasDeTropa Caidas { get; private set; }   // 10 s para levantar al caido; despues muere de verdad
+        public CombateRts Combate { get; private set; }     // cobertura y fuego de la infanteria (solo en Play)
 
         public RtsBando Bando(TeamId b) => Bandos[(int)b];
         public static TeamId Rival(TeamId b) => b == TeamId.Player ? TeamId.Enemy : TeamId.Player;
@@ -100,6 +101,7 @@ namespace SP.Rts
             malla = RtsMundo.Escenario(Mapa, arena);
             if (Application.isPlaying)
             {
+                Combate = new CombateRts(this);
                 var g = new GameObject("Proyectiles");
                 g.transform.SetParent(raiz, false);
                 Pool = g.AddComponent<ProjectilePool>();
@@ -342,42 +344,22 @@ namespace SP.Rts
             if (!listo) e.Salud.RestaurarVida(Mathf.Max(1, f.Vida / 5));
             e.VidaVista = e.Salud.Current;
             e.Reunion = p + (-p).normalized * (f.Lado * 0.5f + 3f);
-            e.Marca = Anillo(g.transform, f.Lado * 0.72f, RtsMundo.ColorDe(b), 0.22f);
-            e.Anillo = Anillo(g.transform, f.Lado * 0.8f, new Color(0.3f, 1f, 0.3f), 0.18f);
+            e.Marca = RtsAnillos.Crear(g.transform, f.Lado * 0.72f, RtsMundo.ColorDe(b), 0.22f);
+            e.Anillo = RtsAnillos.Crear(g.transform, f.Lado * 0.8f, new Color(0.3f, 1f, 0.3f), 0.18f);
             e.Anillo.SetActive(false);
             e.Modelo.localScale = new Vector3(1f, Mathf.Max(0.15f, e.Avance), 1f);
             Edificios.Add(e);
             return e;
         }
 
-        // Cada unidad nueva pedia sus mallas: los mismos tres o cuatro anillos y las dos piezas del obrero.
-        static readonly Dictionary<(float, float), Mesh> anillos = new Dictionary<(float, float), Mesh>();
-        static Mesh cupulaDeCasco, cajaDeMochila;
-        static Mesh MallaDeAnillo(float radio, float grosor)
-        {
-            if (!anillos.TryGetValue((radio, grosor), out var m) || m == null) anillos[(radio, grosor)] = m = MallaProcedural.Anillo(radio, grosor, 24);
-            return m;
-        }
-
         // Los anillos de unidad y las piezas del obrero, hechos en la carga: si no, nacen con la primera unidad de cada tipo.
+        static Mesh cupulaDeCasco, cajaDeMochila;
         static void PrepararMallas()
         {
-            MallaDeAnillo(RadioAPie * 0.85f, 0.09f); MallaDeAnillo(RadioAPie * 1.15f, 0.1f);
-            MallaDeAnillo(RadioDeVehiculo * 0.85f, 0.16f); MallaDeAnillo(RadioDeVehiculo * 1.15f, 0.1f);
+            RtsAnillos.Malla(RadioAPie * 0.85f, 0.09f); RtsAnillos.Malla(RadioAPie * 1.15f, 0.1f);
+            RtsAnillos.Malla(RadioDeVehiculo * 0.85f, 0.16f); RtsAnillos.Malla(RadioDeVehiculo * 1.15f, 0.1f);
             if (cupulaDeCasco == null) cupulaDeCasco = MallaProcedural.Cupula(0.34f, 10, 3);
             if (cajaDeMochila == null) cajaDeMochila = MallaProcedural.Caja(new Vector3(0.55f, 0.6f, 0.35f), 0.06f);
-        }
-
-        static GameObject Anillo(Transform padre, float radio, Color color, float grosor)
-        {
-            var go = new GameObject("Anillo");
-            go.transform.SetParent(padre, false);
-            go.transform.localPosition = new Vector3(0f, 0.08f, 0f);
-            go.AddComponent<MeshFilter>().sharedMesh = MallaDeAnillo(radio, grosor);
-            var r = go.AddComponent<MeshRenderer>();
-            r.sharedMaterial = KitDeEnemigo.Material("rts_anillo_" + ColorUtility.ToHtmlStringRGB(color), color, 0f, 0f, color);
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            return go;
         }
 
         public RtsUnidad CrearUnidad(TeamId b, TipoDeUnidad tipo, Vector3 p)
@@ -407,8 +389,8 @@ namespace SP.Rts
             var f = u.Ficha;
             float r = f.Vehiculo ? RadioDeVehiculo : RadioAPie;
             u.Radio = r;
-            u.Marca = Anillo(u.Raiz, r * 0.85f, RtsMundo.ColorDe(b), f.Vehiculo ? 0.16f : 0.09f);
-            u.Anillo = Anillo(u.Raiz, r * 1.15f, new Color(0.3f, 1f, 0.3f), 0.1f);
+            u.Marca = RtsAnillos.Crear(u.Raiz, r * 0.85f, RtsMundo.ColorDe(b), f.Vehiculo ? 0.16f : 0.09f);
+            u.Anillo = RtsAnillos.Crear(u.Raiz, r * 1.15f, new Color(0.3f, 1f, 0.3f), 0.1f);
             u.Anillo.SetActive(false);
             if (!f.Vehiculo)
             {
@@ -527,7 +509,7 @@ namespace SP.Rts
             foreach (var u in Unidades)
             {
                 if (u.Salud == null) continue;
-                u.Salud.FactorDeDano = Bando(Rival(u.Bando)).FactorDeDano / Bando(u.Bando).FactorDeBlindaje;
+                u.Salud.FactorDeDano = Bando(Rival(u.Bando)).FactorDeDano / Bando(u.Bando).FactorDeBlindaje * (Combate?.FactorDe(u) ?? 1f);
                 if (u.Soldado != null && u.Soldado.Motor != null)
                     u.Soldado.Motor.SpeedMultiplier = Bando(u.Bando).Tiene(Mejora.Marcha) ? 1f + RtsCatalogo.BonoDeMarcha : 1f;
             }

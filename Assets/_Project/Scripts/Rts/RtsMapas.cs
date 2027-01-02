@@ -64,6 +64,15 @@ namespace SP.Rts
                 m.Par(-40f, -14f, 12f, 2.6f, 4f);
                 m.Par(-14f, -42f, 4f, 2.6f, 12f);
                 m.Par(-46f, 34f, 8f, 3f, 8f);
+                // Parapetos a la altura del pecho en la tierra de nadie: se tira por encima y tapan a quien esta detras.
+                m.Par(-11f, -5f, 4f, 1.1f, 1f);
+                m.Par(-5f, -11f, 1f, 1.1f, 4f);
+                m.Par(-22f, -8f, 5f, 1.1f, 1f);
+                m.Par(-8f, -22f, 1f, 1.1f, 5f);
+                m.Par(-20f, -20f, 4f, 1.1f, 1f);
+                m.Par(-2f, -3f, 1f, 1.1f, 3f);
+                m.Par(-24f, 8f, 5f, 1.1f, 1f);
+                m.Par(-9f, 9f, 1f, 1.1f, 4f);
                 m.Veta(-6f, 6f, TipoDeRecurso.Chatarra, 3000);
                 m.Veta(-6f, -6f, TipoDeRecurso.Combustible, 2500);
                 m.Veta(-52f, 14f, TipoDeRecurso.Chatarra, 2000);

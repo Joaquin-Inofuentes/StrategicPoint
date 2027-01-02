@@ -100,6 +100,7 @@ namespace SP.Rts
         // ------------------------------------------------------------ unidades
         void TickUnidad(RtsUnidad u, float dt)
         {
+            if (Combate != null && Combate.Lleva(u, dt)) return;   // en combate: cobertura y fuego propios
             if (!u.Viva) { Enterrar(u, dt); return; }
             u.RelojDeReorden += dt; u.RelojDeDisparo -= dt;
             switch (u.Orden)

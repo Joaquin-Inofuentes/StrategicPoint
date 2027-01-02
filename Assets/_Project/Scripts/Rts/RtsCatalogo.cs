@@ -55,12 +55,19 @@ namespace SP.Rts
             BonoDeMarcha = 0.2f, BonoDeOptica = 0.25f, BonoDeAsedio = 0.6f;
         public const float AlcanceDeTorreta = 18f, CadenciaDeTorreta = 0.45f; public const int DanoDeTorreta = 14;
 
+        // Combate de la infanteria: fraccion del dano que entra, cobertura, retirada, granadas y francotirador.
+        public const float DanoACubierto = 0.5f, DanoAvanzando = 0.75f, VidaDeRetirada = 0.2f;
+        public const float RadioDeCobertura = 14f, RadioAlLlegar = 8f, MinimoEnElPuesto = 4f, SegundosFlanqueado = 2f, SegundosSinTiro = 3f, SegundosSinBlanco = 2.5f;
+        public const float SegundosDeGranadaPorBando = 12f, SegundosDeGranadaPorUnidad = 40f, RadioDeGrupo = 4f;
+        public const int EnemigosParaGranada = 3;
+        public const float CargaDeFrancotirador = 2.5f, EsperaDeFrancotirador = 4f;
+
         static readonly FichaDeUnidad[] deSiempre =
         {
             U(TipoDeUnidad.Obrero, "Obrero", 50, 0, 1, 80, 8, 12, 0, 0, 1f, TipoDeEdificio.Centro, clase: ClaseDeTropa.Obrero),
             U(TipoDeUnidad.Fusilero, "Fusilero", 60, 0, 1, 150, 9, 18, 13, 10, 0.5f, TipoDeEdificio.Cuartel, clase: ClaseDeTropa.Fusilero),
             U(TipoDeUnidad.Asalto, "Asalto", 75, 25, 2, 210, 13, 18, 12, 30, 1f, TipoDeEdificio.Cuartel, clase: ClaseDeTropa.Asalto),
-            U(TipoDeUnidad.Francotirador, "Francotirador", 75, 40, 2, 120, 14, 26, 21, 12, 1.2f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal, ClaseDeTropa.Francotirador),
+            U(TipoDeUnidad.Francotirador, "Francotirador", 75, 40, 2, 120, 14, 34, 30, 12, 1.2f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal, ClaseDeTropa.Francotirador),
             U(TipoDeUnidad.Medico, "Medico", 60, 30, 1, 130, 11, 18, 11, 6, 0.6f, TipoDeEdificio.Cuartel, TipoDeEdificio.Arsenal, ClaseDeTropa.Medico),
             U(TipoDeUnidad.Todoterreno, "Todoterreno", 130, 50, 3, 320, 18, 24, 16, 26, 0.5f, TipoDeEdificio.Fabrica, ligero: true, escala: 0.65f, rapidez: 1.5f),
             U(TipoDeUnidad.Tanque, "Tanque", 220, 120, 5, 650, 28, 24, 19, 90, 1.6f, TipoDeEdificio.Fabrica, TipoDeEdificio.Arsenal, escala: 0.85f),
