@@ -13,6 +13,8 @@ namespace SP.Tutorial.Modos
             SP.Player.PerfilTactil.Usar(c, "estrategia");
             SP.Player.MandoDePerfil.ToqueEsIzquierdo = () => c != null && (c.Modo != ModoDeClic.Normal || (c.Seleccion.Count == 0 && c.Edificio == null));
             if (c.Director.GetComponent<RtsAuto>() != null) return;   // IA contra IA: nadie a quien ensenar
+            // El tutorial trae su propio cartel: el de primeros pasos no se muestra a la vez.
+            if (TutorialDeRts.Para(c)) { ControladorDeTutorialRts.Iniciar(c); return; }
             Enganche.Mostrar(c, Crear(c.Director, c), Esquina.ArribaDerecha, 46f, () => !c.Director.Terminada && !c.Arbol && !c.Pausado);
         }
 

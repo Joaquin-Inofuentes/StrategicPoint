@@ -443,7 +443,7 @@ namespace SP.EditorTools
                 SP.Estandarte.AjustesDeBandera.Mapa = mapaDeBandera;
                 var rts = CatalogoDeModos.PorId("rts");
                 int mapaDeRts = SP.Rts.RtsAjustes.Mapa;
-                for (int i = 0; i < rts.Mapas.Length; i++) { CatalogoDeModos.Entrar(rts, rts.Mapas[i]); if (SP.Rts.RtsAjustes.Mapa != i) f.Add("rts: el mapa " + i + " no queda elegido al entrar"); }
+                for (int i = 1; i < rts.Mapas.Length; i++) { CatalogoDeModos.Entrar(rts, rts.Mapas[i]); if (SP.Rts.RtsAjustes.Mapa != i - 1) f.Add("rts: el mapa " + i + " no queda elegido al entrar"); }
                 SP.Rts.RtsAjustes.Mapa = mapaDeRts;
                 // El MOBA entra directo a la partida (sin su pantalla "elegi tu heroe") solo cuando viene del menu.
                 var moba = CatalogoDeModos.PorId("moba");

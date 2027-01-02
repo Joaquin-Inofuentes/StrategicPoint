@@ -100,10 +100,7 @@ namespace SP.Rts
             if (Modo == ModoDeClic.Construir && !HayObreros()) Cancelar();
         }
 
-        static void Podar(List<RtsUnidad> l)
-        {
-            for (int i = l.Count - 1; i >= 0; i--) if (!l[i].Viva) l.RemoveAt(i);
-        }
+        static void Podar(List<RtsUnidad> l) => l.RemoveAll(u => !u.Viva);
 
         bool HayObreros()
         {
@@ -116,6 +113,7 @@ namespace SP.Rts
         {
             foreach (var u in Seleccion) if (u.Anillo != null) u.Anillo.SetActive(si && u.Viva);
             if (Edificio != null && Edificio.Anillo != null) Edificio.Anillo.SetActive(si);
+            if (si) SP.Mensajeria.InformaRts.Seleccion(Seleccion.Count);
         }
 
         public void Seleccionar(IEnumerable<RtsUnidad> unidades, bool sumar = false)
@@ -246,6 +244,7 @@ namespace SP.Rts
             if (Edificio != null && Edificio.Bando == Mio) { Director.FijarReunion(Edificio, punto); Director.Avisar(Mio, "Punto de reunion"); return; }
             if (Seleccion.Count == 0) return;
             SP.Vfx.VfxModos.OrdenRts(punto, Modo == ModoDeClic.AtacarMover || (debajo != null && debajo.Bando != Mio));
+            SP.Mensajeria.InformaRts.Orden(punto, debajo != null && debajo.Bando != Mio);
             if (Modo == ModoDeClic.AtacarMover) { Director.OrdenarGrupo(Seleccion, Orden.AtacarMover, punto); Cancelar(); return; }
             if (Modo == ModoDeClic.Patrullar) { Director.OrdenarGrupo(Seleccion, Orden.Patrullar, punto); Cancelar(); return; }
             if (debajo != null && debajo.Bando != Mio)
