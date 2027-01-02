@@ -45,8 +45,6 @@ namespace SP.Rts
             return s.Decidir(dt);
         }
 
-        public bool Lleva(RtsUnidad u) => soldados.TryGetValue(u, out var s) && s.Tomado;
-
         public float FactorDe(RtsUnidad u) => !Apagado && soldados.TryGetValue(u, out var s) ? s.FactorDeDano : 1f;
 
         // Escalonado: pocas busquedas de puesto por paso.
