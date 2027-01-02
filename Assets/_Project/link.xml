@@ -1,0 +1,33 @@
+<linker>
+  <!-- El recorte de codigo de la web (BuildWeb) saca lo que nadie usa de Unity y .NET. Lo nuestro y la red quedan enteros:
+       se buscan clases por reflexion (fichas, familias, tipos de tropa). -->
+  <assembly fullname="Assembly-CSharp" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Assembly-CSharp-firstpass" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Audio" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Bridge" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Catalog" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Composition" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Config.Gameplay" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Config.View" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Controller" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Core" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Cursada" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Events.Cues" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Events.Domain" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Game.UI" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Model" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Rendering" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Settings" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.Showcase" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="DaVinci.VFXFinal.View" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Fusion.Common" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Fusion.Log" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Fusion.Realtime" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Fusion.Runtime" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Fusion.Sockets" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Fusion.Unity" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Photon3Unity3D" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="PhotonRealtime" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="PhotonWebSocket" preserve="all" ignoreIfMissing="1"/>
+  <assembly fullname="Unity.AI.Navigation" preserve="all" ignoreIfMissing="1"/>
+</linker>

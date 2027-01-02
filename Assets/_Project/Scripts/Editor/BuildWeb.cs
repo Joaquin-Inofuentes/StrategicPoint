@@ -7,8 +7,8 @@ namespace SP.EditorTools
 {
     // Build para navegador (WebGL), pensado para subir a una pagina de juegos: comprimido con gzip y con el descompresor de respaldo,
     // para que ande en cualquier servidor sin configurar cabeceras. Los ajustes del proyecto quedan como estaban.
-    // El recorte de codigo va al minimo: el juego busca clases por reflexion (fuentes de fichas, catalogos) y con el recorte alto
-    // del proyecto esas clases no llegan al navegador ("no hay ninguna IFuenteDeFichas" al abrir el menu).
+    // El recorte de codigo es medio y Assets/_Project/link.xml deja entero lo nuestro: el juego busca clases por reflexion (fuentes
+    // de fichas, catalogos) y sin eso no llegan al navegador ("no hay ninguna IFuenteDeFichas" al abrir el menu).
     // Las excepciones lanzadas a mano se dejan atrapables: hay codigo que cuenta con sus try/catch.
     //   -executeMethod SP.EditorTools.BuildWeb.Construir -salida ruta/carpeta [-simbolos] [-entero]
     // -simbolos deja los nombres de las funciones dentro del wasm, para ver en el depurador del navegador donde se traba algo.
@@ -42,7 +42,7 @@ namespace SP.EditorTools
                 PlayerSettings.WebGL.dataCaching = true;
                 // "-trazas": errores con la linea exacta (mas pesado y lento; solo para investigar).
                 PlayerSettings.WebGL.exceptionSupport = System.Array.IndexOf(args, "-trazas") >= 0 ? WebGLExceptionSupport.FullWithStacktrace : WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
-                PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Minimal);
+                PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.Medium);
                 PlayerSettings.defaultWebScreenWidth = 1280;
                 PlayerSettings.defaultWebScreenHeight = 720;
                 PlayerSettings.WebGL.debugSymbolMode = System.Array.IndexOf(args, "-simbolos") >= 0 ? WebGLDebugSymbolMode.Embedded : WebGLDebugSymbolMode.Off;
