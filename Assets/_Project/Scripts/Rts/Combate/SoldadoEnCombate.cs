@@ -16,7 +16,7 @@ namespace SP.Rts
         readonly EsquivaDeGranada esquiva = new EsquivaDeGranada();
         readonly IConductaDeIA anterior;
         RtsUnidad enemigo;
-        Vector3 puesto, destino, ancla;
+        Vector3 puesto, destino, ancla, llegada;
         Orden orden;
         bool tienePuesto, llego, retirado, hayTiro, cumplioOrden;
         float sinBlanco, flanqueado, sinTiro, enElPuesto, enCamino, sinGolpes = 99f, reintento, proximaGranada, sinTiroSuelto;
@@ -79,6 +79,8 @@ namespace SP.Rts
         void NuevaOrden()
         {
             orden = u.Orden; destino = u.Destino;
+            // Un punto pedido sobre un muro no se alcanza: se camina al piso mas cercano.
+            llegada = UnityEngine.AI.NavMesh.SamplePosition(destino, out var piso, 3f, UnityEngine.AI.NavMesh.AllAreas) ? piso.position : destino;
             // Al cumplir la orden de ir, el puesto se busca junto al punto pedido.
             cumplioOrden = false;
             ancla = u.Posicion;
@@ -88,7 +90,7 @@ namespace SP.Rts
 
         void Llegar()
         {
-            if (Plano(u.Posicion, destino) >= u.Radio + 1f) { if (!tienePuesto) ancla = u.Posicion; return; }
+            if (Plano(u.Posicion, llegada) >= u.Radio + 1f) { if (!tienePuesto) ancla = u.Posicion; return; }
             u.Orden = orden = Orden.Quieto;
             ancla = destino;
             cumplioOrden = true;
@@ -152,7 +154,9 @@ namespace SP.Rts
             if (reintento > 0f || !combate.PuedeBuscar()) return;
             reintento = 1.5f;
             float radio = orden == Orden.Mantener ? 1.5f : cumplioOrden ? RtsCatalogo.RadioAlLlegar : RtsCatalogo.RadioDeCobertura;
-            if (combate.Cobertura.Buscar(u.Soldado.Id, u.Posicion, ancla, radio, e, 4f, Alcance, out var p)) Ocupar(p);
+            // No meterse encima del enemigo para cubrirse.
+            float minima = Mathf.Max(4f, Mathf.Min(d - 1f, Alcance * 0.6f));
+            if (combate.Cobertura.Buscar(u.Soldado.Id, u.Posicion, ancla, radio, e, minima, Alcance, out var p)) Ocupar(p);
         }
 
         void Ocupar(Vector3 p)
@@ -194,13 +198,13 @@ namespace SP.Rts
             var blanco = enemigo != null && enemigo.Viva ? enemigo.Soldado : null;
             // Sin puesto y sin tiro un rato: va hacia el blanco hasta verlo.
             bool rodear = blanco != null && sinTiroSuelto > 2f && orden != Orden.Mover && orden != Orden.Mantener;
-            var meta = orden == Orden.Mover ? destino : tienePuesto ? puesto : rodear ? enemigo.Posicion : destino;
+            var meta = orden == Orden.Mover ? llegada : tienePuesto ? puesto : rodear ? enemigo.Posicion : destino;
             bool marcha = (tienePuesto || rodear || orden == Orden.Mover || orden == Orden.AtacarMover && (blanco == null || Plano(u.Posicion, enemigo.Posicion) > Alcance))
                           && Plano(u.Posicion, meta) > Llegada;
             if (marcha)
             {
                 llego = false;
-                motor.SetRunning(orden == Orden.Mover);   // cruza corriendo y disparando
+                motor.SetRunning(orden == Orden.Mover || tienePuesto && Plano(u.Posicion, puesto) > 1.5f);   // cruza o se cubre corriendo
                 cerebro.GoapMover(meta, blanco, Llegada, dt);
                 tirador?.Cortar(dt);
                 if (blanco != null) Tirar(blanco, dt);
@@ -230,7 +234,7 @@ namespace SP.Rts
         // Una granada a su alcance real: se corre una vez, unos metros y hacia una cobertura, y vuelve a pelear.
         bool Esquivar(float dt)
         {
-            if (esquiva.Nueva(u.Posicion, out var bomba))
+            if (esquiva.Nueva(u.Raiz, out var bomba))
             {
                 combate.Esquivadas++;
                 float radio = SP.Combat.Granada.RadioDeExplosion;
@@ -242,7 +246,7 @@ namespace SP.Rts
                     p = bomba + (lejos.sqrMagnitude > 0.01f ? lejos.normalized : -u.Raiz.forward) * (radio + 0.7f);
                 }
                 SoltarPuesto();
-                if (aCubierto && Tomado) Ocupar(p);
+                if (aCubierto && Tomado && orden != Orden.Mover) Ocupar(p);
                 esquiva.Ir(p);
             }
             if (!esquiva.Yendo(u.Posicion, dt, out var meta)) return false;

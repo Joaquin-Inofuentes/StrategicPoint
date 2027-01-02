@@ -11,9 +11,10 @@ namespace SP.Rts
         Vector3 meta;
         float resta;
 
-        // Una granada a su radio real a la que todavia no reacciono.
-        public bool Nueva(Vector3 yo, out Vector3 donde)
+        // Una granada a su radio real (ya caida y sin nada solido en medio: la onda no dobla esquinas) a la que todavia no reacciono.
+        public bool Nueva(Transform cuerpo, out Vector3 donde)
         {
+            var yo = cuerpo.position;
             donde = default;
             for (int i = 0; i < Granada.Activas.Count; i++)
             {
@@ -21,7 +22,8 @@ namespace SP.Rts
                 if (g == null || g == ultima || g == anterior) continue;
                 var p = g.transform.position;
                 float x = p.x - yo.x, z = p.z - yo.z;
-                if (x * x + z * z > Granada.RadioDeExplosion * Granada.RadioDeExplosion) continue;
+                if (p.y > 1.2f || x * x + z * z > Granada.RadioDeExplosion * Granada.RadioDeExplosion) continue;
+                if (!SP.Core.NavService.HayLineaDeTiro(p + Vector3.up * 0.15f, yo, g.transform, cuerpo)) continue;
                 anterior = ultima; ultima = g; donde = p;
                 return true;
             }
