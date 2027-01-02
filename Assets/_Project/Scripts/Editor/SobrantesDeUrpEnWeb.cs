@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.IO;
-using System.Text.RegularExpressions;
 using UnityEditor;
 
 namespace SP.EditorTools
@@ -9,6 +8,8 @@ namespace SP.EditorTools
     // mientras dura el build y vuelven al terminar.
     static class SobrantesDeUrpEnWeb
     {
+        // Un hueco vacio lo vuelve a llenar URP solo: se pone en su lugar una imagen de 1 KB que ya viaja (Textures/SMAA/SearchTex.tga).
+        const string Chiquita = "51eee22c2a633ef4aada830eed57c3fd";
         const string Ajustes = "Assets/Settings/UniversalRenderPipelineGlobalSettings.asset";
 
         public static List<(string ruta, string antes)> Sacar()
@@ -16,8 +17,7 @@ namespace SP.EditorTools
             AssetDatabase.SaveAssets();
             var antes = new List<(string, string)> { (Ajustes, File.ReadAllText(Ajustes)) };
             string t = antes[0].Item2;
-            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Packages/com.unity.render-pipelines.universal/Textures/FilmGrain" }))
-                t = Regex.Replace(t, @"\{fileID: 2800000, guid: " + guid + @", type: 3\}", "{fileID: 0}");
+            foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { "Packages/com.unity.render-pipelines.universal/Textures/FilmGrain" })) t = t.Replace(guid, Chiquita);
             Escribir(Ajustes, t);
             return antes;
         }
