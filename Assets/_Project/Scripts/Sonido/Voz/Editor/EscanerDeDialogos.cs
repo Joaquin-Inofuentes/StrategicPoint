@@ -11,7 +11,7 @@ namespace SP.EditorTools
     // Fase 4 (H): inventario de TODO texto que se dice. Recorre las salidas de texto del codigo (las funciones que muestran avisos,
     // carteles, subtitulos y ordenes) y los guiones de datos. Lo usan la prueba F4-H-DIALOGOS y el generador de voces.
     // Criterio: es dialogo lo que un personaje o el narrador le dice al jugador (historia, radio, ordenes, avisos, tutorial, pistas,
-    // diario, fichas). No lo es: rotulos, botones, contadores, marcadores, rachas, [E] de interaccion ni las etiquetas de sonido.
+    // diario, fichas). No lo es: los carteles de Rts/Tutorial (pedido: ahi solo hablan las ordenes), rotulos, botones, contadores, marcadores, rachas, [E] de interaccion ni las etiquetas de sonido.
     public static class EscanerDeDialogos
     {
         public const string Raiz = "Assets/_Project/Scripts";
@@ -22,7 +22,6 @@ namespace SP.EditorTools
         // Carteles de aviso que se escriben a mano (el texto se les asigna).
         static readonly Regex Asignacion = new Regex(@"(?<![\w.])(?:aviso|avisoTexto)\.text\s*=(?!=)");
 
-        // Rts/Tutorial: carteles con icono. El usuario pidio que en el RTS la unica voz sea la de las ordenes de mover y atacar.
         static readonly string[] Afuera = { "/Rts/Tutorial/", "/Presentation/PauseController", "/Bestiario/DesfileDeBestiario", "/Operacion/AnilloDeSubida", "/Editor/", "/Metricas/", "/Core/", "/Operacion/MenuDeTrampas", "/Operacion/CinematicaDeRapel", "/UI/Transiciones", "/Vida/", "/Tutorial/AutoplayRegistro", "/Galerias/", "/Sonido/", "/Mil/", "/UI/CreditosDeMenu", "/Presentation/AjustesDeNivel" };
 
         public sealed class Parte
