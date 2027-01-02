@@ -201,6 +201,7 @@ namespace DaVinci.VFXFinal.Integration.SP.Bootstrap
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetStatics()
         {
+            global::DaVinci.VFXFinal.Cursada.CursadaRecursos.Fuera = global::SP.Core.PaquetesWeb.Buscar<Object>;
             SceneManager.sceneLoaded -= OnSceneLoaded;
             SceneManager.sceneUnloaded -= OnSceneUnloaded;
             SpIntegrationSwitch.Changed -= OnSwitchChanged;

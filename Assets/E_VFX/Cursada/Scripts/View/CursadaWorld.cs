@@ -387,7 +387,7 @@ namespace DaVinci.VFXFinal.Cursada.View
             beacon.transform.position = new Vector3(b.center.x, b.max.y + 0.2f, b.center.z);
             Part(beacon.transform, PrimitiveType.Cube, "VFXF_Cursada_BaseBaliza", Vector3.zero, new Vector3(1f, 0.18f, 0.4f), Flat("BaseBaliza", new Color(0.08f, 0.08f, 0.09f, 1f)));
 
-            Shader haloShader = Resources.Load<Shader>(HaloShaderName);
+            Shader haloShader = CursadaRecursos.Cargar<Shader>(HaloShaderName);
             var glow = new Material[2];
             var lights = new Light[2];
             var colors = new[] { _settings.LeftLight, _settings.RightLight };
@@ -436,7 +436,7 @@ namespace DaVinci.VFXFinal.Cursada.View
 
             if (_outline == null)
             {
-                Shader overlay = Resources.Load<Shader>(OutlineShaderName);
+                Shader overlay = CursadaRecursos.Cargar<Shader>(OutlineShaderName);
                 if (_binding.OutlineGeometry == null || overlay == null)
                 {
                     _log?.Warn("Cursada: contorno (CU-05) omitido: falta material o shader.");

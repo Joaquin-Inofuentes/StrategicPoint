@@ -49,7 +49,7 @@ namespace DaVinci.VFXFinal.Cursada.View
 
         public static CursadaBindingAsset Load()
         {
-            return Resources.Load<CursadaBindingAsset>(ResourceName);
+            return CursadaRecursos.Cargar<CursadaBindingAsset>(ResourceName);
         }
     }
 }

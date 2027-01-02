@@ -34,6 +34,8 @@ namespace SP.EditorTools
         // Los efectos (sombreadores, mallas, sonidos) cuelgan de un solo prefab que se pide al entrar a un nivel.
         const string RaizDeEfectos = "Assets/E_VFX/Final/Integration/SP/Resources/";
         static readonly Grupo Efectos = new Grupo { nombre = "comun", raiz = RaizDeEfectos, carpetas = new[] { "VFXFinal/" }, extensiones = new[] { ".prefab" } };
+        // Una "carpeta" que no existe vale como principio del nombre.
+        static readonly Grupo Cursada = new Grupo { nombre = "comun", raiz = "Assets/E_VFX/Cursada/Resources/", carpetas = new[] { "VFXF_Cursada" }, extensiones = new[] { ".asset", ".shader" } };
         // Lo que un nivel espera en su pantalla de carga ademas de lo suyo. La musica no: entra cuando llega.
         static readonly string[] ParaTodoNivel = { "comun", "sonidos", "historia", "apoyo", "voces" };
 
@@ -48,8 +50,10 @@ namespace SP.EditorTools
             var armado = new List<AssetBundleBuild>();
             foreach (var g in Grupos) armado.Add(Sacar(g, movidos));
             var tropa = Sacar(Tropa, movidos);
-            var efectos = Sacar(Efectos, movidos);
-            tropa.assetNames = tropa.assetNames.Concat(efectos.assetNames).ToArray(); tropa.addressableNames = tropa.addressableNames.Concat(efectos.addressableNames).ToArray();
+            foreach (var efectos in new[] { Sacar(Efectos, movidos), Sacar(Cursada, movidos) })
+            {
+                tropa.assetNames = tropa.assetNames.Concat(efectos.assetNames).ToArray(); tropa.addressableNames = tropa.addressableNames.Concat(efectos.addressableNames).ToArray();
+            }
             AssetDatabase.Refresh();
 
             var escenas = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes).Where(e => !EnElArranque.Contains(Path.GetFileNameWithoutExtension(e))).ToArray();
@@ -71,7 +75,7 @@ namespace SP.EditorTools
             Manifiesto = Temporal + "/" + Path.GetFileName(Temporal) + ".manifest";
 
             foreach (var g in Grupos) indice.paquetes.Add(Ficha(m, g.nombre, g.deFondo, g.carpetas));
-            indice.paquetes.Insert(1, Ficha(m, "comun", true, Tropa.carpetas.Concat(Efectos.carpetas).ToArray()));
+            indice.paquetes.Insert(1, Ficha(m, "comun", true, Tropa.carpetas.Concat(Efectos.carpetas).Concat(Cursada.carpetas).ToArray()));
             foreach (var n in niveles)
             {
                 indice.paquetes.Add(Ficha(m, n.Key, false));
@@ -124,8 +128,9 @@ namespace SP.EditorTools
             var archivos = new List<string>(); var nombres = new List<string>();
             foreach (var c in g.carpetas)
             {
-                if (!Directory.Exists(g.raiz + c)) continue;
-                foreach (var f in Directory.GetFiles(g.raiz + c, "*", SearchOption.AllDirectories).Select(x => x.Replace('\\', '/')).OrderBy(x => x, System.StringComparer.Ordinal))
+                bool carpeta = Directory.Exists(g.raiz + c);
+                if (!carpeta && !Directory.Exists(Path.GetDirectoryName(g.raiz + c))) continue;
+                foreach (var f in Directory.GetFiles(carpeta ? g.raiz + c : Path.GetDirectoryName(g.raiz + c), carpeta ? "*" : Path.GetFileName(c) + "*", SearchOption.AllDirectories).Select(x => x.Replace('\\', '/')).OrderBy(x => x, System.StringComparer.Ordinal))
                 {
                     if (!g.extensiones.Contains(Path.GetExtension(f).ToLowerInvariant())) continue;
                     if (c == "Audio/Usuario/" && MusicaDelMenu.Any(m => Path.GetFileName(f).StartsWith(m))) continue;

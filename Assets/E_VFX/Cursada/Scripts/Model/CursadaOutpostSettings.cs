@@ -46,7 +46,7 @@ namespace DaVinci.VFXFinal.Cursada.Model
         /// <summary>El asset de <c>Resources</c> si existe; si no, una copia en memoria con los valores por omisión.</summary>
         public static CursadaOutpostSettings LoadOrDefault()
         {
-            CursadaOutpostSettings asset = Resources.Load<CursadaOutpostSettings>(ResourceName);
+            CursadaOutpostSettings asset = CursadaRecursos.Cargar<CursadaOutpostSettings>(ResourceName);
             if (asset != null)
             {
                 return asset;
