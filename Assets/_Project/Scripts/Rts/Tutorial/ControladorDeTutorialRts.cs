@@ -69,7 +69,6 @@ namespace SP.Rts
         void AlOrdenar(OrdenEnRts e)
         {
             if (Modelo.Paso == PasoDeTutorialRts.Listo) return;
-            Suena.Voz(SfxKind.OrderBark, 0.4f, 0.85f);   // la voz de siempre al mandar mover o atacar
             Modelo.Orden(e.Punto.x, e.Punto.z, e.Ataque);
         }
 

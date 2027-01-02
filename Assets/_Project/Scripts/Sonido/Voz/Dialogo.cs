@@ -36,8 +36,14 @@ namespace SP.Sonido.Voz
         }
 
         // Las indicaciones de tecla ("[E] Subir al vehiculo", "Mantener [E] ...", "· [Q] mantener: radial") se muestran pero no
-        // son dialogo: se sacan antes de publicar. null = no queda nada que decir.
+        // son dialogo: se sacan antes de publicar. null = no queda nada que decir (o es un aviso sin voz).
         public static string LoDicho(string texto)
+        {
+            texto = SinTeclas(texto);
+            return AvisosSinVoz.Es(texto) ? null : texto;
+        }
+
+        static string SinTeclas(string texto)
         {
             if (string.IsNullOrEmpty(texto)) return null;
             if (texto.TrimStart().StartsWith("Mantener [")) return null;
