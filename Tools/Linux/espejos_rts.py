@@ -15,7 +15,8 @@ COLUMNAS = "mapa invertidas semilla nivel_azul nivel_rojo ganador segundos por a
 
 # Lo que decide una partida: la misma lista que ChecksCoherencia.Rts.cs (HuellaDelRts).
 CODIGO = ["Rts/RtsIA.cs", "Rts/RtsOrdenes.cs", "Rts/RtsCatalogo.cs", "Rts/RtsDirector.cs", "Rts/RtsMapas.cs", "Combat/Bandos.cs",
-          "Rts/Combate/ModeloDeCobertura.cs", "Rts/Combate/ReglasDeCombate.cs", "Rts/Combate/CombateRts.cs", "Rts/Combate/SoldadoEnCombate.cs", "Rts/Combate/EsquivaDeGranada.cs"]
+          "Rts/Combate/ModeloDeCobertura.cs", "Rts/Combate/ReglasDeCombate.cs", "Rts/Combate/CombateRts.cs", "Rts/Combate/SoldadoEnCombate.cs", "Rts/Combate/EsquivaDeGranada.cs",
+            "Rts/Combate/GranadasDelSoldado.cs", "Rts/Combate/TiroDeFrancotirador.cs", "Rts/Combate/CaminoDeCombate.cs"]
 def huella(): return hashlib.md5(b"".join(open(os.path.join(RAIZ, "Assets/_Project/Scripts", f), "rb").read() for f in CODIGO)).hexdigest()[:12]
 
 def wilson(k, n, z=1.96):

@@ -94,8 +94,6 @@ namespace SP.EditorTools
                     bool parado = paso.magnitude < 0.5f / PorSegundo && Time.time - tiro > 0.5f && Cercano(tropa, u, out _) <= u.Ficha.Alcance;
                     m.Inactivo = parado ? m.Inactivo + 1f / PorSegundo : 0f;
                     m.PeorInactivo = Mathf.Max(m.PeorInactivo, m.Inactivo);
-                    if (SimulacionDeBatalla.Diagnostico && (cuadro % (5 * PorSegundo) == 0 && cuadro <= 20 * PorSegundo || Mathf.Abs(m.Inactivo - SegundosDeInactivo) < 0.5f / PorSegundo))
-                        Debug.Log($"[diag] t={cuadro / PorSegundo} {u.Bando} inactivo={m.Inactivo:0} {d.Combate.Describir(u)}");
                 }
                 if (GrabadorDeJuego.Pedido) Seguir(tropa);
                 if (cuadro % (5 * PorSegundo) == 0) Empujar(d, tropa);
@@ -108,7 +106,6 @@ namespace SP.EditorTools
                     .Append(AiBrain.HuidasDeGranada + d.Combate.Esquivadas).Append('\n');
                 if (fin >= 0f && cuadro / PorSegundo >= fin + 3f && !GrabadorDeJuego.Pedido) break;
             }
-            if (SimulacionDeBatalla.Diagnostico) Debug.Log("[motivos] orden,timeout,sinTiro,flanco,nuevo,suelta,granada = " + string.Join(",", d.Combate.Motivos));
             int inactivos = 0;
             float peor = 0f;
             foreach (var m in tropa) { if (m.PeorInactivo > SegundosDeInactivo) inactivos++; peor = Mathf.Max(peor, m.PeorInactivo); }
@@ -174,8 +171,6 @@ namespace SP.EditorTools
                 float cerca = Cercano(tropa, u, out var rival);
                 bool tapado = cerca <= 35f && m.Tapa(u.Posicion, rival);
                 if (tapado) cubiertos++;
-                if (SimulacionDeBatalla.Diagnostico)
-                    Debug.Log($"[cub] {(tapado ? "SI" : "NO")} {(cerca > 35f ? "lejos" : "cerca")} {d.Combate.Describir(u)}");
             }
             return 100f * cubiertos / Mathf.Max(1, azul + rojo);
         }
@@ -221,8 +216,6 @@ namespace SP.EditorTools
                 {
                     var a = azules[i].Posicion - metas[i]; a.y = 0f;
                     llego[i] |= azules[i].Viva && a.magnitude < 3f;
-                    if (SimulacionDeBatalla.Diagnostico && cuadro % (3 * PorSegundo) == 0 && azules[i].Viva)
-                        Debug.Log($"[diag] cruce t={cuadro / PorSegundo} meta={metas[i].x:0},{metas[i].z:0} {d.Combate.Describir(azules[i])}");
                 }
             }
             int n = 0, vivos = 0, vivosRojos = 0;

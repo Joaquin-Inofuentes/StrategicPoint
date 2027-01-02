@@ -13,7 +13,7 @@ namespace SP.Rts
         readonly CombateRts combate;
         readonly RtsUnidad u;
         readonly TiroDeFrancotirador tirador;
-        readonly EsquivaDeGranada esquiva = new EsquivaDeGranada();
+        readonly GranadasDelSoldado granadas;
         readonly CaminoDeCombate camino = new CaminoDeCombate();
         readonly IConductaDeIA anterior;
         RtsUnidad enemigo;
@@ -21,7 +21,7 @@ namespace SP.Rts
         Vector3 puesto, destino, ancla, llegada;
         Orden orden;
         bool tienePuesto, llego, retirado, hayTiro, cumplioOrden;
-        float sinBlanco, flanqueado, sinTiro, enElPuesto, enCamino, sinGolpes = 99f, reintento, proximaGranada, sinTiroSuelto;
+        float sinBlanco, flanqueado, sinTiro, enElPuesto, enCamino, sinGolpes = 99f, reintento, sinTiroSuelto;
         int vida;
 
         public float UltimoTiroDeFrancotirador => tirador != null ? tirador.UltimoTiro : -100f;
@@ -34,6 +34,7 @@ namespace SP.Rts
             this.u = u;
             vida = u.Salud.Current;
             destino = ancla = u.Posicion;
+            granadas = new GranadasDelSoldado(combate, u);
             if (u.Tipo == TipoDeUnidad.Francotirador) tirador = new TiroDeFrancotirador(combate, u);
             anterior = u.Soldado.Brain.Conducta;
             u.Soldado.Brain.Conducta = this;
@@ -47,9 +48,6 @@ namespace SP.Rts
 
         float Alcance => u.Ficha.Alcance;
         static float Plano(Vector3 a, Vector3 b) { float x = a.x - b.x, z = a.z - b.z; return Mathf.Sqrt(x * x + z * z); }
-
-        // Para el diagnostico de la simulacion.
-        public string Describir() => $"{u.Tipo} {orden} tomado={Tomado} puesto={tienePuesto} llego={llego} tiro={hayTiro} d={(enemigo != null ? Plano(u.Posicion, enemigo.Posicion) : -1f):0} bal={u.Soldado.Weapon.CurrentAmmo} pos={u.Posicion.x:0.0},{u.Posicion.z:0.0} spot={puesto.x:0.0},{puesto.z:0.0} camino={enCamino:0} {tirador?.Describir()}";
 
         // ------------------------------------------------------------ cada paso del director
         public bool Decidir(float dt)
@@ -74,7 +72,7 @@ namespace SP.Rts
             if (sinBlanco >= RtsCatalogo.SegundosSinBlanco || enemigo == null && orden == Orden.Atacar) { Soltar(); return false; }
             if (orden == Orden.Mover || orden == Orden.AtacarMover) Llegar();
             sinTiroSuelto = !hayTiro && !tienePuesto ? sinTiroSuelto + dt : 0f;
-            if (orden != Orden.Mover && enemigo != null) { Puesto(dt); Granada(); }
+            if (orden != Orden.Mover && enemigo != null) { Puesto(dt); granadas.Tirar(enemigo); }
             return true;
         }
 
@@ -87,7 +85,6 @@ namespace SP.Rts
             cumplioOrden = false;
             ancla = u.Posicion;
             retirado = false;
-            if (tienePuesto) combate.Motivos[0]++;
             SoltarPuesto();
         }
 
@@ -147,17 +144,18 @@ namespace SP.Rts
             if (tienePuesto)
             {
                 // Si no logra llegar (camino tapado) lo deja.
-                if (!llego) { enCamino += dt; if (enCamino > 8f) { combate.Motivos[1]++; SoltarPuesto(); } return; }
+                if (!llego) { enCamino += dt; if (enCamino > 8f) SoltarPuesto(); return; }
                 enElPuesto += dt;
                 var estado = combate.Cobertura.Evaluar(puesto, e);
                 // Flanqueado: el blanco o el enemigo mas cercano ya no tienen el obstaculo de por medio.
                 bool expuesto = estado == EstadoDeCobertura.Descubierto || masCercano.HasValue && !combate.Cobertura.Tapa(puesto, masCercano.Value);
                 flanqueado = expuesto ? flanqueado + dt : 0f;
-                sinTiro = !hayTiro || d > Alcance ? sinTiro + dt : 0f;
+                // Tampoco se queda mas de unos segundos sin poder disparar (tiro que aparece y desaparece en el borde).
+                float ultimo = Mathf.Max(u.Soldado.Weapon.TiempoDelUltimoDisparo, UltimoTiroDeFrancotirador);
+                sinTiro = !hayTiro || d > Alcance || Time.time - ultimo > 5f ? sinTiro + dt : 0f;
                 if (!ReglasDeCombate.DebeReubicarse(flanqueado, sinTiro, enElPuesto)) return;
                 // Se muda solo si hay adonde: flanqueado sin otro puesto, aguanta; sin tiro y sin otro, sale a buscarlo.
                 if (!combate.PuedeBuscar()) return;
-                combate.Motivos[sinTiro >= RtsCatalogo.SegundosSinTiro ? 2 : 3]++;
                 if (Elegir(e, d, out var otro) && Plano(otro, puesto) > ModeloDeCobertura.SeparacionEntrePuestos) Ocupar(otro);
                 else if (sinTiro >= RtsCatalogo.SegundosSinTiro) SoltarPuesto();
                 else flanqueado = 0f;
@@ -166,7 +164,7 @@ namespace SP.Rts
             reintento -= dt;
             if (reintento > 0f || !combate.PuedeBuscar()) return;
             reintento = 1f;
-            if (Elegir(e, d, out var p)) { combate.Motivos[4]++; Ocupar(p); }
+            if (Elegir(e, d, out var p)) Ocupar(p);
         }
 
         bool Elegir(Vector3 e, float d, out Vector3 p)
@@ -191,22 +189,6 @@ namespace SP.Rts
         {
             if (tienePuesto) combate.Cobertura.Soltar(u.Soldado.Id);
             tienePuesto = llego = false;
-        }
-
-        void Granada()
-        {
-            var director = combate.Director;
-            var arma = u.Soldado.Weapon;
-            int b = (int)u.Bando;
-            if (arma == null || director.Tiempo < combate.GranadaDelBando[b] || director.Tiempo < proximaGranada) return;
-            var e = enemigo.Posicion;
-            combate.Contar(u, e, RtsCatalogo.RadioDeGrupo, out int juntos, out _);
-            combate.Contar(u, e, SP.Combat.Granada.RadioDeExplosion + 1f, out _, out int propios);
-            bool aCubierto = combate.Cobertura.Evaluar(e, u.Posicion) == EstadoDeCobertura.Cubierto;
-            if (!ReglasDeCombate.PuedeGranada(director.Tiempo, combate.GranadaDelBando[b], proximaGranada, Plano(u.Posicion, e), juntos, aCubierto, propios, arma.Granadas)) return;
-            if (!u.Soldado.Brain.OrdenLanzarGranada(e)) { proximaGranada = director.Tiempo + 2f; return; }
-            combate.GranadaDelBando[b] = director.Tiempo + RtsCatalogo.SegundosDeGranadaPorBando;
-            proximaGranada = director.Tiempo + RtsCatalogo.SegundosDeGranadaPorUnidad;
         }
 
         // ------------------------------------------------------------ cada cuadro
@@ -251,27 +233,15 @@ namespace SP.Rts
             arma.TryFire(yo.transform.position, (Coberturas.PuntoDeTiro(blanco) - boca).normalized, 0f, boca);
         }
 
-        // Una granada a su alcance real: se corre una vez, unos metros y hacia una cobertura, y vuelve a pelear.
         bool Esquivar(float dt)
         {
             // El que cumple una orden de ir ya va corriendo: sigue.
-            if (orden != Orden.Mover && esquiva.Nueva(u.Raiz, out var bomba))
+            if (orden != Orden.Mover && granadas.Esquivar(enemigo, out var p, out bool aCubierto))
             {
-                combate.Esquivadas++;
-                float radio = SP.Combat.Granada.RadioDeExplosion;
-                var contra = enemigo != null ? enemigo.Posicion : u.Posicion - u.Raiz.forward * 10f;
-                bool aCubierto = combate.Cobertura.Buscar(u.Soldado.Id, u.Posicion, u.Posicion, radio + 2f, contra, 0f, 60f, out var p, bomba, radio);
-                if (!aCubierto)
-                {
-                    var lejos = u.Posicion - bomba; lejos.y = 0f;
-                    p = bomba + (lejos.sqrMagnitude > 0.01f ? lejos.normalized : -u.Raiz.forward) * (radio + 0.7f);
-                }
-                combate.Motivos[6]++;
                 SoltarPuesto();
                 if (aCubierto && Tomado) Ocupar(p);
-                esquiva.Ir(p);
             }
-            if (!esquiva.Yendo(u.Posicion, dt, out var meta)) return false;
+            if (!granadas.Yendo(dt, out var meta)) return false;
             tirador?.Cortar(dt);
             var motor = u.Soldado.Motor;
             motor.SetCrouching(false);
@@ -295,7 +265,6 @@ namespace SP.Rts
         {
             if (!Tomado) return;
             Tomado = false;
-            if (tienePuesto) combate.Motivos[5]++;
             SoltarPuesto();
             tirador?.Cortar(0f);
             var cerebro = u.Soldado != null ? u.Soldado.Brain : null;

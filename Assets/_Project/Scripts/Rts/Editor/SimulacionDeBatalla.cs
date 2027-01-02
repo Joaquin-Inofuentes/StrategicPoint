@@ -25,7 +25,6 @@ namespace SP.EditorTools
         static readonly int[] Semillas = { 8, 21, 47 };
         static IEnumerator rutina;
 
-        internal static bool Diagnostico => Hay("-simdiag");
         static bool Hay(string nombre) => Array.IndexOf(Environment.GetCommandLineArgs(), nombre) >= 0;
         static int Numero(string nombre, int porDefecto)
         {
