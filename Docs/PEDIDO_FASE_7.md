@@ -28,3 +28,11 @@ Arranque (MB hasta el menú), descarga total, wasm, datos, peso por categoría c
 - itch (sin confirmar): 200 MB por archivo, 500 MB extraídos, ~1.000 archivos. No subir miles de audios sueltos.
 - Probar texturas ASTC/ETC2 para móvil (riesgo de memoria con DXT).
 - Sin Cloudflare. No aflojar pruebas.
+
+## Agregado del usuario (textual)
+"Para la fase 7 quiero q agregues un tutorial muy simple para el rts y revisa que el catástrofes falta que sea con los mismos modelos"
+
+- Tutorial de RTS muy corto: seleccionar, mover, atacar. Poco texto, iconos claros; con teclado/ratón y táctil; con voz solo
+  donde ya haya orden de mover o atacar. MVC, SÓLID y event bus.
+- Modo Catástrofes: soldados y personajes con los mismos modelos que el resto del juego. Entregar captura antes/después.
+- Hacerlo después de la tabla antes/después de peso, y volver a medir al final, para no mezclar las dos cosas.
