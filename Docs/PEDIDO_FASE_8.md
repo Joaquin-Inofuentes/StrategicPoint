@@ -55,3 +55,13 @@ Análisis (lectura de código, sin probar en navegador):
   FPS y memoria, Commit que lo resuelve.
 - Copia en servicios de Unity (estadísticas, progreso y pedidos), por event bus: analytics (consultable con SQL) y Cloud
   Save; confirmar límites antes de diseñar.
+
+## Agregado: 30 iteraciones de peso
+Textual: "Ok y en la fase 8 agrega treinta iteraciones para bajar el peso de la build final"
+
+- 30 iteraciones, cada una un cambio concreto para bajar el peso de la build (total y arranque), medido antes y después.
+- Registro en Docs/FASE_8/PESO_ITERACIONES.md: número, cambio, MB totales, MB de arranque, segundos al menú,
+  resultado (queda o se descarta) y por qué.
+- Se descarta lo que rompa pruebas o cambie visiblemente el juego (comparar fotos de todos los modos). No quitar
+  contenido ni modos sin preguntar al usuario.
+- Partida: los números finales de la fase 7. Entregar tabla antes/después al terminar.
