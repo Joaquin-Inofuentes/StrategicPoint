@@ -64,6 +64,7 @@ namespace SP.Rts
             if (listo) { marca.SetActive(false); return; }
             icono.Poner(paso, tactil);
             titulo.text = TextosDeTutorialRts.De(paso, tactil);
+            ((RectTransform)cartel.transform).anchoredPosition = new Vector2(tactil ? -190f : 0f, -110f);   // con el dedo, a la derecha estan los botones
             for (int i = 0; i < puntos.Length; i++) puntos[i].color = i < (int)paso ? Verde : i == (int)paso ? Color.white : new Color(0.35f, 0.38f, 0.45f);
         }
 

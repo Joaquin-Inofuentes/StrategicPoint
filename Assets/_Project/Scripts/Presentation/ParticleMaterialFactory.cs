@@ -85,6 +85,8 @@ namespace SP.Presentation
                 if (mat.HasProperty("_ColorMode")) mat.SetFloat("_ColorMode", 0f); // Multiply: respeta colorOverLifetime
                 mat.SetInt("_SrcBlend", (int)BlendMode.SrcAlpha);
                 mat.SetInt("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+                // El alfa de la pantalla queda como esta: si se lo pisa el de la textura, el borde vacio se ve como un cuadrado negro.
+                if (mat.HasProperty("_DstBlendAlpha")) mat.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
                 mat.SetInt("_ZWrite", 0);
                 mat.SetOverrideTag("RenderType", "Transparent");
                 mat.renderQueue = (int)RenderQueue.Transparent;
