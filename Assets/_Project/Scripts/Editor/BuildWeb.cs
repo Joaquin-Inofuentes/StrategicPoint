@@ -25,6 +25,7 @@ namespace SP.EditorTools
             bool datos = PlayerSettings.WebGL.dataCaching;
             var excepciones = PlayerSettings.WebGL.exceptionSupport;
             var recorte = PlayerSettings.GetManagedStrippingLevel(NamedBuildTarget.WebGL);
+            string optimizacion = EditorUserBuildSettings.GetPlatformSettings("WebGL", "CodeOptimization");
             int ancho = PlayerSettings.defaultWebScreenWidth, alto = PlayerSettings.defaultWebScreenHeight;
             var simbolos = PlayerSettings.WebGL.debugSymbolMode;
             bool bloquesPropios = PlayerSettings.GetOverrideShaderChunkSettingsForPlatform(BuildTarget.WebGL);
@@ -46,6 +47,7 @@ namespace SP.EditorTools
                 // "-trazas": errores con la linea exacta (mas pesado y lento; solo para investigar).
                 PlayerSettings.WebGL.exceptionSupport = System.Array.IndexOf(args, "-trazas") >= 0 ? WebGLExceptionSupport.FullWithStacktrace : WebGLExceptionSupport.ExplicitlyThrownExceptionsOnly;
                 PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, ManagedStrippingLevel.High);
+                EditorUserBuildSettings.SetPlatformSettings("WebGL", "CodeOptimization", "disksizelto");   // programa lo mas chico posible
                 PlayerSettings.defaultWebScreenWidth = 1280;
                 PlayerSettings.defaultWebScreenHeight = 720;
                 PlayerSettings.WebGL.debugSymbolMode = System.Array.IndexOf(args, "-simbolos") >= 0 ? WebGLDebugSymbolMode.Embedded : WebGLDebugSymbolMode.Off;
@@ -76,6 +78,7 @@ namespace SP.EditorTools
                 PlayerSettings.WebGL.dataCaching = datos;
                 PlayerSettings.WebGL.exceptionSupport = excepciones;
                 PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.WebGL, recorte);
+                EditorUserBuildSettings.SetPlatformSettings("WebGL", "CodeOptimization", optimizacion);
                 PlayerSettings.defaultWebScreenWidth = ancho;
                 PlayerSettings.defaultWebScreenHeight = alto;
                 PlayerSettings.WebGL.debugSymbolMode = simbolos;
