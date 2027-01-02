@@ -4,6 +4,10 @@ using static SP.Presentation.AudioDirectorReloj;
 
 namespace SP.Presentation
 {
+#if UNITY_EDITOR
+    // El grabador de video (en batch AudioRenderer da silencio) anota cada voz que arranca, ya con su clip, volumen y tono finales.
+    public static class EscuchaDeAudio { public static System.Action<AudioSource> Sono; }
+#endif
     // Reproduccion: elegir voz (tope por tipo y robo de la menos audible), configurarla y darle Play.
     internal sealed class AudioDirectorVoces : AudioDirectorContexto
     {
@@ -121,6 +125,9 @@ namespace SP.Presentation
             src.pitch = tono;   // ANTES de Play(), y con Play(), no PlayOneShot
             src.Play();
             Registrar(clip);
+#if UNITY_EDITOR
+            EscuchaDeAudio.Sono?.Invoke(src);
+#endif
             // sub37: la cola del lugar donde suena (interior, bajo techo o campo abierto), por una voz aparte.
             if (channel == SfxChannel.Sfx || channel == SfxChannel.Voice)
                 SP.Sonido.EntornoSonoro.Acompanar(clip, position, src.volume, perfil.min, perfil.max, perfil.rolloff, tono, src.ignoreListenerVolume);
@@ -168,6 +175,9 @@ namespace SP.Presentation
             src.pitch = tono;
             src.Play();
             Registrar(clip);
+#if UNITY_EDITOR
+            EscuchaDeAudio.Sono?.Invoke(src);
+#endif
 
             voices2D[slot].Free = false;
             voices2D[slot].Audibility = audibility;

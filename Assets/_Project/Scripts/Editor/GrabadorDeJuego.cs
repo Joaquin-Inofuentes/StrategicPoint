@@ -32,6 +32,7 @@ namespace SP.EditorTools
 
         public static string Raiz => Environment.GetEnvironmentVariable("SP_VIDEO");
         public static bool Pedido => !string.IsNullOrEmpty(Raiz);
+        public static int Numero => actual != null ? actual.cuadro : 0;   // el .jpg que se guarda a continuacion
 
         // Antes de entrar a Play: la vista de juego al tamano del celular, y que una recompilacion pendiente no recargue el codigo a mitad de la grabacion.
         public static void PrepararPantalla()
