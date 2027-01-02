@@ -6,7 +6,18 @@ Cada cambio se arma y se mide solo, encima de los anteriores que quedaron. Si al
 
 | # | Cambio | Total | Arranque | Menú (s) | Quedó | Por qué |
 |---|---|---|---|---|---|---|
-| 0 | Punto de partida | 139,3 | 43,8 | 23,5 | sí | final de la fase 7 |
+| 0 | Punto de partida (código de la fase 8) | 139,4 | 43,8 | 23,4 | sí | |
+| 1 | Sacar Visual Scripting | 139,4 | 43,8 | 22,8 | no | Unity ya lo recortaba entero |
+| 2 | Sonidos de partida en un archivo aparte | 139,4 | 36,3 | 21,1 | sí | bajan con el menú a la vista |
+| 3 | Efectos (sombreadores, mallas, sonidos) con los niveles | 140,1 | 31,2 | 18,8 | sí | el total sube 0,7: algo quedó repetido |
+| 4 | Granos de película de URP vacíos | 140,1 | 31,2 | 18,1 | no | URP vuelve a llenar los huecos; se corrige en el 11 |
+| 5 | Paquetes sin descripción de tipos | 140,0 | 31,2 | 18,5 | sí | 0,1 menos |
+| 6 | Sacar Unity Pipeline y el compilador de C# | 140,0 | 31,2 | 18,3 | no | ya estaba recortado |
+| 7 | Sacar el asistente de IA del Editor | 140,0 | 31,2 | 18,7 | no | ya estaba recortado |
+| 8 | Sacar la inferencia de redes | 140,0 | 31,2 | 18,0 | no | ya estaba recortado |
+| 9 | Sacar las pruebas de Collections | 140,0 | 31,2 | 18,6 | no | ya estaba recortado |
+| 10 | Paquetes con LZMA | 140,0 | 31,2 | 17,8 | no | en web Unity lo ignora y usa LZ4 |
+| 18 | Paquetes cerrados con gzip después del build y abiertos en la página | 125,1 | 31,2 | | sí | la Operación baja de 10,1 a 5,9; probado en la aldea y en zombis |
 
 ## De qué está hecho el arranque hoy
 

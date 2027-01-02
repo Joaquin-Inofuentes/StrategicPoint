@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hace que la version web se adapte al marco (itch.io, pantalla completa, celular).
 Uso: ajustar_web.py <carpeta_del_build_webgl>. Reescribe index.html; no toca Build/."""
-import pathlib, re, sys
+import concurrent.futures, gzip, json, pathlib, re, sys
 
 d = pathlib.Path(sys.argv[1])
 html = (d / "index.html").read_text(encoding="utf-8")
@@ -54,6 +54,21 @@ html,body{margin:0;padding:0;width:100%;height:100%;overflow:hidden;background:#
   Element.prototype.requestPointerLock = function (...a) {
     try { const r = pedir.apply(this, a); return r && r.catch ? r.catch(() => {}) : r; }
     catch (e) { if (e.name !== "SecurityError") throw e; }
+  };
+})();
+</script>
+<script>
+// Los paquetes de niveles viajan comprimidos (gzip) y se abren aca, al vuelo. El numero es el tamano ya abierto, para la barra de carga.
+(() => {
+  const TAM = @PAQUETES@, pedir = window.fetch;
+  window.fetch = async (u, o) => {
+    const r = await pedir(u, o), n = String(typeof u === "string" ? u : u.url).split("?")[0].split("/").pop();
+    if (!r.ok || !r.body || !(n in TAM)) return r;
+    const [mirar, resto] = r.body.tee(), lector = mirar.getReader(), { value } = await lector.read();
+    lector.cancel();
+    const cerrado = value && value[0] === 0x1f && value[1] === 0x8b;   // si el servidor ya lo abrio, pasa como vino
+    const h = new Headers(r.headers); h.delete("content-encoding"); h.set("content-length", TAM[n]);
+    return new Response(cerrado ? resto.pipeThrough(new DecompressionStream("gzip")) : resto, { status: 200, headers: h });
   };
 })();
 </script>
@@ -213,7 +228,26 @@ createUnityInstance(canvas, {
 </body>
 </html>
 """
-for k, v in {"@LOADER@": archivo(".loader.js"), "@DATA@": archivo(".data.unityweb"), "@FRAMEWORK@": archivo(".framework.js.unityweb"),
+def apretar(datos):
+    """gzip lo mas chico posible: zopfli si esta instalado (mismo formato, unos minutos mas), si no el de siempre."""
+    try:
+        import zopfli.gzip
+        return zopfli.gzip.compress(datos, numiterations=5)
+    except ImportError:
+        return gzip.compress(datos, 9, mtime=0)
+
+def paquete(p):
+    datos = p.read_bytes()
+    if datos[:2] != b"\x1f\x8b":
+        p.write_bytes(apretar(datos))
+    else:
+        datos = gzip.decompress(datos)
+    return p.name, len(datos)
+
+with concurrent.futures.ProcessPoolExecutor() as ej:
+    tam = dict(ej.map(paquete, sorted((d / "StreamingAssets/paquetes").glob("*.paquete"))))
+
+for k, v in {"@PAQUETES@": json.dumps(tam), "@LOADER@": archivo(".loader.js"), "@DATA@": archivo(".data.unityweb"), "@FRAMEWORK@": archivo(".framework.js.unityweb"),
              "@WASM@": archivo(".wasm.unityweb"), "@VERSION@": version.group(1) if version else "0.1.0"}.items():
     pagina = pagina.replace(k, v)
 (d / "index.html").write_text(pagina, encoding="utf-8")
