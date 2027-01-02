@@ -47,6 +47,8 @@ namespace SP.Rts
             return s.Decidir(dt);
         }
 
+        public string Describir(RtsUnidad u) => soldados.TryGetValue(u, out var s) ? s.Describir() : u.Orden + " sin combate";
+
         public float FactorDe(RtsUnidad u) => !Apagado && soldados.TryGetValue(u, out var s) ? s.FactorDeDano : 1f;
 
         // Escalonado: pocas busquedas de puesto por paso.

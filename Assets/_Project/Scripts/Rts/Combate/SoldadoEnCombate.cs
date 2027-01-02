@@ -46,6 +46,9 @@ namespace SP.Rts
         float Alcance => u.Ficha.Alcance;
         static float Plano(Vector3 a, Vector3 b) { float x = a.x - b.x, z = a.z - b.z; return Mathf.Sqrt(x * x + z * z); }
 
+        // Para el diagnostico de la simulacion.
+        public string Describir() => $"{u.Tipo} {orden} tomado={Tomado} puesto={tienePuesto} llego={llego} tiro={hayTiro} d={(enemigo != null ? Plano(u.Posicion, enemigo.Posicion) : -1f):0} bal={u.Soldado.Weapon.CurrentAmmo} pos={u.Posicion.x:0},{u.Posicion.z:0}";
+
         // ------------------------------------------------------------ cada paso del director
         public bool Decidir(float dt)
         {

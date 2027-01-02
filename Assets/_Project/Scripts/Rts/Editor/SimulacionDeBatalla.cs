@@ -25,6 +25,7 @@ namespace SP.EditorTools
         static readonly int[] Semillas = { 8, 21, 47 };
         static IEnumerator rutina;
 
+        internal static bool Diagnostico => Hay("-simdiag");
         static bool Hay(string nombre) => Array.IndexOf(Environment.GetCommandLineArgs(), nombre) >= 0;
         static int Numero(string nombre, int porDefecto)
         {
@@ -92,6 +93,9 @@ namespace SP.EditorTools
         static IEnumerator Casos()
         {
             Time.captureDeltaTime = 1f / GrabadorDeJuego.PorSegundo;
+            // Los paneles del juego que sobreviven a la recarga de escena fallan cada cuadro: sin pila el registro no frena la corrida.
+            Application.SetStackTraceLogType(LogType.Log, StackTraceLogType.None);
+            Application.SetStackTraceLogType(LogType.Exception, StackTraceLogType.None);
             Directory.CreateDirectory("Logs/sim");
             bool lote = Hay("-simlote");
             var batallas = new StringBuilder(BatallaDeSimulacion.Columnas + "\n");
