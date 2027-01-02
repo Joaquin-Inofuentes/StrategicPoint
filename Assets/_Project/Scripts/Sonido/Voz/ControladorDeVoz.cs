@@ -29,12 +29,14 @@ namespace SP.Sonido.Voz
         float ultimaOrden = -100f;
 
         public readonly List<string> SinVoz = new List<string>();
+        public Func<IQuienPuedeHablar> Quien = () => QuienHabla.Todos;
 
         public ControladorDeVoz(ArmadoDeFrases armado, Func<string, bool> existe, ISalidaDeVoz salida, Func<float> reloj)
         { this.armado = armado; this.existe = existe; this.salida = salida; this.reloj = reloj; }
 
         public void Recibir(DialogoEvent e)
         {
+            if (!Quien().Dialogos) return;
             var clips = e.Id != null && existe("Audio/" + e.Id) ? new List<string> { "Audio/" + e.Id } : armado.Resolver(e.Texto);
             if (clips == null)
             {
@@ -58,6 +60,7 @@ namespace SP.Sonido.Voz
 
         public void Orden()
         {
+            if (!Quien().Ordenes) return;
             if (reloj() - ultimaOrden < SegundosEntreOrdenes || salida.Sonando && actual > PrioridadDeVoz.Aviso) return;
             var clip = ArmadoDeFrases.Voces + "orden_" + (turno % Ordenes + 1);
             if (!existe(clip)) return;

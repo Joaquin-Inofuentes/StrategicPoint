@@ -40,10 +40,11 @@ namespace SP.Sonido.Voz
             var duraciones = RecursosCache.Cargar<TextAsset>(ArmadoDeFrases.Voces + "duraciones");
             tabla = new TablaDeDuraciones(duraciones != null ? duraciones.text : "");
             fila = new FilaDeVoz(Estado, Pedir, () => Time.unscaledTime) { AlSaltear = (ruta, motivo) => GameLog.Line($"[Voz] no sono {ruta}: {motivo}") };
-            controlador = new ControladorDeVoz(new ArmadoDeFrases(tabla.Existe, plantillas != null ? plantillas.text : ""), tabla.Existe, this, () => Time.unscaledTime);
+            controlador = new ControladorDeVoz(new ArmadoDeFrases(tabla.Existe, plantillas != null ? plantillas.text : ""), tabla.Existe, this, () => Time.unscaledTime) { Quien = QuienHabla.EnLaEscenaActiva };
             EventBus.Instance.Subscribe<DialogoEvent>(AlDecir);
             EventBus.Instance.Subscribe<CallarVozEvent>(AlCallar);
             EventBus.Instance.Subscribe<OrdenHabladaEvent>(AlOrdenar);
+            EventBus.Instance.Subscribe<SP.Mensajeria.OrdenEnRts>(AlOrdenarEnRts);   // mover o atacar en el RTS
             UnityEngine.SceneManagement.SceneManager.sceneLoaded += AlCargar;
         }
 
@@ -98,6 +99,7 @@ namespace SP.Sonido.Voz
         }
         void AlCallar(CallarVozEvent e) => controlador.Callar();
         void AlOrdenar(OrdenHabladaEvent e) { if (GainDeVoz > 0f) controlador.Orden(); }
+        void AlOrdenarEnRts(SP.Mensajeria.OrdenEnRts e) { if (GainDeVoz > 0f) controlador.Orden(); }
         // Cambiar de escena corta la voz y suelta todo lo cargado.
         void AlCargar(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m)
         {

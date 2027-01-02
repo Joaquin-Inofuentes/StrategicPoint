@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Text;
+using static SP.Rts.PiezasDeHud;
 using UnityEngine;
 using SP.UI;
 using UnityEngine.EventSystems;
@@ -17,29 +18,31 @@ namespace SP.Rts
         RtsControles c;
         RtsDirector d;
         public Canvas Lienzo { get; private set; }
-        Font fuente;
-        Text recursos, ficha, aviso, ayuda, textoArbol, textoFinal, textoModo;
+        Text aviso, textoArbol, textoFinal;
+        readonly Text[] recursos = new Text[4];
+        static readonly string[] iconosDeRecursos = { "chatarra", "combustible", "cupo", "reloj" };
+        VistaDeComandos comandos;
+        FichaRts ficha;
+        VistaDeProduccion produccion;
+        IconoRts iconoDeModo;
         RectTransform recuadro, minimapa, barras;
         // Referencias para pruebas con entrada simulada: se guardan al crear el HUD en vez de buscarlas por nombre (integracion).
         public RectTransform PanelDelMinimapa { get; private set; }
-        readonly System.Collections.Generic.List<RectTransform> panelesDeComando = new System.Collections.Generic.List<RectTransform>();
-        public RectTransform PanelDeComando(int i) => i >= 0 && i < panelesDeComando.Count ? panelesDeComando[i] : null;
+        public RectTransform PanelDeComando(int i) => comandos.Panel(i);
+        public bool SobreLaLista(Vector2 pantalla) => produccion.Contiene(pantalla);
+        public VistaDeProduccion Produccion => produccion;
         GameObject panelArbol, panelFinal;
         Texture2D mapa, niebla;
         Color32[] pixeles, pixelesDeNiebla;
-        readonly List<Button> botones = new List<Button>();
-        readonly List<Text> textos = new List<Text>();
-        readonly List<System.Action> acciones = new List<System.Action>();
         readonly List<(Image fondo, Image lleno)> vidas = new List<(Image, Image)>();
         float relojDeAviso, relojDeMapa;
 
-        public string TextoDeRecursos => recursos.text;
+        public string TextoDeRecursos => recursos[0].text + " " + recursos[1].text + " " + recursos[2].text + " " + recursos[3].text;
         public bool FinalVisible => panelFinal.activeSelf;
 
         public void Iniciar(RtsControles controles)
         {
             c = controles; d = c.Director;
-            fuente = SP.Presentation.FuentesBelicas.Para(0);
             d.AvisoDeTexto += Mostrar;
             var go = new GameObject("HudRts", typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
             go.transform.SetParent(transform, false);
@@ -52,13 +55,15 @@ namespace SP.Rts
             barras = Nodo(go.transform, "Barras", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             barras.offsetMin = barras.offsetMax = Vector2.zero;
 
-            var arriba = Panel(go.transform, "Recursos", new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(760f, 36f), 0.88f);
-            recursos = Texto(arriba, "", 20, TextAnchor.MiddleCenter);
-            aviso = Texto(Nodo(go.transform, "Aviso", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -66f), new Vector2(900f, 34f)), "", 24, TextAnchor.MiddleCenter);
+            var arriba = Panel(go.transform, "Recursos", new Vector2(0.5f, 1f), new Vector2(0f, -20f), new Vector2(520f, 36f), 0.88f);
+            for (int i = 0; i < recursos.Length; i++)
+            {
+                IconoRts.Crear(arriba, 28f, new Vector2(-232f + i * 130f, 0f)).Poner(iconosDeRecursos[i]);
+                recursos[i] = Texto(Nodo(arriba, "Valor" + i, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-165f + i * 130f, 0f), new Vector2(96f, 30f)), "", 20, TextAnchor.MiddleLeft);
+            }
+            aviso = Texto(Nodo(go.transform, "Aviso", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -60f), new Vector2(900f, 30f)), "", 18, TextAnchor.MiddleCenter);
             aviso.color = new Color(1f, 0.86f, 0.3f);
-            textoModo = Texto(Nodo(go.transform, "Modo", new Vector2(0.5f, 1f), new Vector2(0.5f, 1f), new Vector2(0f, -100f), new Vector2(900f, 28f)), "", 18, TextAnchor.MiddleCenter);
-            ayuda = Texto(Nodo(go.transform, "Ayuda", new Vector2(0f, 1f), new Vector2(0f, 1f), new Vector2(150f, -86f), new Vector2(284f, 142f)), "", 13, TextAnchor.UpperLeft);
-            ayuda.text = TutorialDeRts.Para(c) ? "" : SP.Tutorial.TextosTactiles.De("Flechas/bordes: camara  Rueda: zoom\nG mantenida + 1-9 guarda grupo\nF1 obrero libre  F2 ejercito  Z arsenal\nA atacar  P patrullar  S parar  H mantener\nT arbol de mejoras  Espacio base  Esc pausa\nCada 30 s sale un miliciano. Sin orden, defienden solos");
+            iconoDeModo = IconoRts.Crear(go.transform, 44f, new Vector2(0f, -100f), new Vector2(0.5f, 1f));
 
             var mm = Panel(go.transform, "Minimapa", new Vector2(0f, 0f), new Vector2(113f, 113f), new Vector2(218f, 218f), 1f);
             PanelDelMinimapa = mm as RectTransform;
@@ -68,21 +73,9 @@ namespace SP.Rts
             pixeles = new Color32[PixelesDeMinimapa * PixelesDeMinimapa];
             raw.texture = mapa;
 
-            var sel = Panel(go.transform, "Seleccion", new Vector2(0.5f, 0f), new Vector2(-80f, 68f), new Vector2(520f, 128f), 0.9f);
-            ficha = Texto(sel, "", 17, TextAnchor.UpperLeft);
-            ficha.rectTransform.offsetMin = new Vector2(12f, 6f); ficha.rectTransform.offsetMax = new Vector2(-12f, -8f);
-
-            for (int i = 0; i < 15; i++)
-            {
-                var p = Panel(go.transform, "Comando" + i, new Vector2(1f, 0f), new Vector2(-320f + (i % 3) * 126f, 254f - (i / 3) * 54f), new Vector2(122f, 50f), 0.95f);
-                panelesDeComando.Add(p as RectTransform);
-                var b = p.gameObject.AddComponent<Button>();
-                int k = i;
-                b.onClick.AddListener(() => { if (k < acciones.Count && acciones[k] != null) acciones[k](); });
-                botones.Add(b);
-                textos.Add(Texto(p, "", 13, TextAnchor.MiddleCenter));
-                acciones.Add(null);
-            }
+            ficha = new FichaRts(Panel(go.transform, "Seleccion", new Vector2(0.5f, 0f), new Vector2(-80f, 52f), new Vector2(520f, 96f), 0.9f));
+            comandos = new VistaDeComandos(go.transform);
+            produccion = new VistaDeProduccion(go.transform, c);
 
             recuadro = Nodo(go.transform, "Recuadro", Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
             recuadro.pivot = Vector2.zero;
@@ -92,10 +85,12 @@ namespace SP.Rts
 
             var arbol = Panel(go.transform, "Arbol", new Vector2(0.5f, 0.5f), new Vector2(0f, 30f), new Vector2(760f, 460f), 0.97f);
             textoArbol = Texto(arbol, "", 17, TextAnchor.MiddleCenter);
+            textoArbol.horizontalOverflow = HorizontalWrapMode.Wrap;
             panelArbol = arbol.gameObject;
 
             var fin = Panel(go.transform, "Final", new Vector2(0.5f, 0.5f), new Vector2(0f, 20f), new Vector2(620f, 380f), 0.97f);
             textoFinal = Texto(fin, "", 20, TextAnchor.UpperCenter);
+            textoFinal.horizontalOverflow = HorizontalWrapMode.Wrap;
             textoFinal.rectTransform.offsetMin = new Vector2(20f, 90f); textoFinal.rectTransform.offsetMax = new Vector2(-20f, -24f);
             Boton(fin, "REVANCHA", new Vector2(-130f, -140f), () => Recargar(RtsDirector.Escena));
             Boton(fin, "MENU PRINCIPAL", new Vector2(130f, -140f), () => Recargar("SC_MainMenu"));
@@ -134,32 +129,6 @@ namespace SP.Rts
             pixelesDeNiebla = new Color32[RtsNiebla.Lado * RtsNiebla.Lado];
             r.sharedMaterial = new Material(Shader.Find("Sprites/Default")) { mainTexture = niebla };
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        }
-
-        static RectTransform Nodo(Transform padre, string nombre, Vector2 min, Vector2 max, Vector2 pos, Vector2 tam)
-        {
-            var rt = (RectTransform)new GameObject(nombre, typeof(RectTransform)).transform;
-            rt.SetParent(padre, false);
-            rt.anchorMin = min; rt.anchorMax = max; rt.anchoredPosition = pos; rt.sizeDelta = tam;
-            return rt;
-        }
-
-        static RectTransform Panel(Transform padre, string nombre, Vector2 ancla, Vector2 pos, Vector2 tam, float alfa)
-        {
-            var rt = Nodo(padre, nombre, ancla, ancla, pos, tam);
-            rt.gameObject.AddComponent<Image>().color = new Color(0.07f, 0.09f, 0.12f, alfa);
-            rt.gameObject.AddComponent<Outline>().effectColor = new Color(0.45f, 0.55f, 0.65f, 0.6f);
-            return rt;
-        }
-
-        Text Texto(Transform padre, string contenido, int tam, TextAnchor ancla)
-        {
-            var rt = Nodo(padre, "Texto", Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            var t = rt.gameObject.AddComponent<Text>();
-            t.font = fuente; t.fontSize = tam; t.alignment = ancla; t.color = Color.white; t.text = contenido; t.raycastTarget = false;
-            t.horizontalOverflow = HorizontalWrapMode.Wrap; t.verticalOverflow = VerticalWrapMode.Overflow;
-            t.gameObject.AddComponent<Shadow>().effectColor = new Color(0f, 0f, 0f, 0.9f);
-            return t;
         }
 
         void Boton(Transform padre, string texto, Vector2 pos, System.Action accion)
@@ -205,82 +174,37 @@ namespace SP.Rts
             var yo = d.Vista;
             var b = d.Bando(yo);
             int s = (int)d.Tiempo;
-            sb.Clear().Append("CHATARRA ").Num(b.Chatarra).Append("     COMBUSTIBLE ").Num(b.Combustible).Append("     CUPO ").Num(d.CupoUsado(yo)).Append('/').Num(d.CupoTotal(yo))
-              .Append("     ").Num(s / 60, 2).Append(':').Num(s % 60, 2).Append("     ").Append(d.Mapa.Nombre);
-            TextoSinBasura.Poner(recursos, sb);
-            sb.Clear();
-            if (c.Modo == ModoDeClic.Construir) sb.Append("Elegí donde construir: ").Append(RtsCatalogo.De(c.Obra).Nombre).Append(" (clic derecho cancela)");
-            else sb.Append(c.Modo == ModoDeClic.AtacarMover ? "Mover atacando: clic en el destino" : c.Modo == ModoDeClic.Patrullar ? "Patrullar: clic en el otro extremo"
-                : c.Modo == ModoDeClic.Reunion ? "Punto de reunion: clic" : "");
-            TextoSinBasura.Poner(textoModo, sb);
-            Ficha();
-            Comandos();
+            sb.Clear().Num(b.Chatarra); TextoSinBasura.Poner(recursos[0], sb);
+            sb.Clear().Num(b.Combustible); TextoSinBasura.Poner(recursos[1], sb);
+            sb.Clear().Num(d.CupoUsado(yo)).Append('/').Num(d.CupoTotal(yo)); TextoSinBasura.Poner(recursos[2], sb);
+            sb.Clear().Num(s / 60, 2).Append(':').Num(s % 60, 2); TextoSinBasura.Poner(recursos[3], sb);
+            iconoDeModo.Poner(IconoDelModo());
+            ficha.Pintar(c);
+            comandos.Pintar(c.Comandos());
+            produccion.Pintar();
             Barras();
             if (todo || relojDeMapa <= 0f) { relojDeMapa = 0.3f; Minimapa(); PintarNiebla(); }
             panelArbol.SetActive(c.Arbol);
-            if (c.Arbol) textoArbol.text = TextoDelArbol(b);
+            if (c.Arbol) textoArbol.text = TextosDeRts.Arbol(d, b);
             bool finalYaEstaba = panelFinal.activeSelf;
             panelFinal.SetActive(d.Terminada);
             if (d.Terminada && !finalYaEstaba) SP.UI.Transiciones.Entrar(panelFinal);   // fase 3: fundido (el sonido lo pone SonidosDeRts.Fin)
-            if (d.Terminada) { d.MedirFin(); textoFinal.text = TextoFinal(); }   // fase 3: el fin de partida se mide antes de armar el texto (dice si fue record)
+            if (d.Terminada) { d.MedirFin(); textoFinal.text = TextosDeRts.Final(d); }   // fase 3: el fin de partida se mide antes de armar el texto (dice si fue record)
             if (d.Terminada && d.Ganador == d.Vista && !SP.UI.Modos.CatalogoDeModos.Completado("rts")) SP.UI.Modos.CatalogoDeModos.MarcarGanado("rts");
         }
 
-        readonly StringBuilder sb = new StringBuilder(512);   // sub06: textos sin pedir memoria cada cuadro
-        static readonly System.Collections.Generic.Dictionary<UnityEngine.InputSystem.Key, string> nombresDeTecla = new System.Collections.Generic.Dictionary<UnityEngine.InputSystem.Key, string>();
-        static readonly string[] nombresDeOrden = System.Enum.GetNames(typeof(Orden));
+        readonly StringBuilder sb = new StringBuilder(64);   // sub06: textos sin pedir memoria cada cuadro
 
-        void Ficha()
+        // El modo armado, en un icono (el cursor dice lo mismo; con el dedo no hay cursor).
+        string IconoDelModo()
         {
-            sb.Clear();
-            var e = c.Edificio;
-            if (e != null)
+            switch (c.Modo)
             {
-                sb.Append(TextoSinBasura.Mayus(e.Nombre)).Append("   ").Num(e.Salud.Current).Append('/').Num(e.Salud.MaxHealth).Append(" HP\n").Append(e.Ficha.Ayuda).Append('\n');
-                if (!e.Listo) sb.Append("En obra ").Num(Mathf.RoundToInt(e.Avance * 100f)).Append('%');
-                for (int i = 0; i < e.Cola.Count; i++)
-                {
-                    var q = e.Cola[i];
-                    sb.Append(i == 0 ? "Cola: " : ", ").Append(q.EsMejora ? RtsCatalogo.De(q.Mejora).Nombre : RtsCatalogo.De(q.Unidad).Nombre);
-                    if (i == 0) sb.Append(' ').Num(Mathf.RoundToInt(100f * (1f - q.Resta / q.Total))).Append('%');
-                }
-            }
-            else if (c.Seleccion.Count == 1)
-            {
-                var u = c.Seleccion[0];
-                sb.Append(TextoSinBasura.Mayus(u.Nombre)).Append("   ").Num(u.Salud.Current).Append('/').Num(u.Salud.MaxHealth).Append(" HP\nOrden: ").Append(nombresDeOrden[(int)u.Orden]);
-                if (u.Tipo == TipoDeUnidad.Obrero) sb.Append("   Carga: ").Num(u.Carga);
-            }
-            else if (c.Seleccion.Count > 1)
-            {
-                sb.Num(c.Seleccion.Count).Append(" UNIDADES\n");
-                foreach (var f in RtsCatalogo.Unidades)
-                {
-                    int n = 0;
-                    foreach (var u in c.Seleccion) if (u.Tipo == f.Tipo) n++;
-                    if (n > 0) sb.Append(f.Nombre).Append(" x").Num(n).Append("   ");
-                }
-            }
-            else sb.Append(SP.Player.PerfilesEnPantalla.EsTactil ? "Mantené SELECCIONAR y arrastrá un recuadro." : "Seleccioná con clic o arrastrando un recuadro.");
-            bool linea = false;
-            for (int i = 1; i <= 9; i++)
-                if (c.Grupos[i].Count > 0) { sb.Append(linea ? "   " : "\nGrupos: ").Append('[').Num(i).Append("] ").Num(c.Grupos[i].Count); linea = true; }
-            TextoSinBasura.Poner(ficha, sb);
-        }
-
-        void Comandos()
-        {
-            var l = c.Comandos();
-            for (int i = 0; i < botones.Count; i++)
-            {
-                bool hay = i < l.Count;
-                botones[i].gameObject.SetActive(hay);
-                if (!hay) { acciones[i] = null; continue; }
-                sb.Clear(); if (!SP.Player.PerfilesEnPantalla.EsTactil) sb.Append('[').Append(nombresDeTecla.TryGetValue(l[i].Tecla, out var t) ? t : nombresDeTecla[l[i].Tecla] = l[i].Tecla.ToString()).Append("] "); sb.Append(l[i].Texto);
-                TextoSinBasura.Poner(textos[i], sb);
-                textos[i].color = l[i].Activo ? Color.white : new Color(0.62f, 0.62f, 0.66f);
-                botones[i].GetComponent<Image>().color = l[i].Activo ? new Color(0.16f, 0.28f, 0.4f, 0.96f) : new Color(0.12f, 0.13f, 0.16f, 0.92f);
-                acciones[i] = l[i].Accion;
+                case ModoDeClic.AtacarMover: return "atacar-mover";
+                case ModoDeClic.Patrullar: return "patrullar";
+                case ModoDeClic.Reunion: return "reunion";
+                case ModoDeClic.Construir: return DibujoDeIconosRts.De(c.Obra);
+                default: return c.Secuencia && c.Seleccion.Count > 0 ? "secuencia-si" : "";
             }
         }
 
@@ -379,35 +303,6 @@ namespace SP.Rts
                 }
             niebla.SetPixels32(pixelesDeNiebla);
             niebla.Apply(false);
-        }
-
-        string TextoDelArbol(RtsBando b)
-        {
-            var sb = new StringBuilder("ARBOL DE TECNOLOGIA\n\nEDIFICIOS\n");
-            foreach (var f in RtsCatalogo.Edificios)
-                sb.Append(f.Nombre).Append(f.Requiere.HasValue ? " (pide " + RtsCatalogo.De(f.Requiere.Value).Nombre + ")" : "").Append(d.TieneEdificio(d.Vista, f.Tipo) ? "  [construido]" : "").Append('\n');
-            sb.Append("\nMEJORAS (en el Arsenal)\n");
-            foreach (var m in RtsCatalogo.Mejoras)
-            {
-                sb.Append(m.Previa.HasValue ? "   " + RtsCatalogo.De(m.Previa.Value).Nombre + " > " : "").Append(m.Nombre).Append(": ").Append(m.Efecto).Append("  ").Append(m.Costo);
-                if (m.Requiere.HasValue) sb.Append(" (pide ").Append(RtsCatalogo.De(m.Requiere.Value).Nombre).Append(')');
-                sb.Append(b.Tiene(m.Id) ? "  [lista]" : b.EnCurso.Contains(m.Id) ? "  [en curso]" : "").Append('\n');
-            }
-            return sb.Append("\n[T] cerrar").ToString();
-        }
-
-        string TextoFinal()
-        {
-            var sb = new StringBuilder(d.Ganador == d.Vista ? "VICTORIA" : "DERROTA");
-            if (SP.Metricas.Partida.UltimaFueRecord) sb.Append("  ·  ").Append(SP.Metricas.Partida.TextoDeRecord);
-            int s = (int)d.Tiempo;
-            sb.Append("\n").Append(d.MotivoDeFin).Append($"\nDuracion {s / 60:00}:{s % 60:00}\n\n");
-            foreach (var t in new[] { TeamId.Player, TeamId.Enemy })
-            {
-                var b = d.Bando(t);
-                sb.Append(t == TeamId.Player ? "AZUL" : "ROJO").Append($": recolectado {b.Recolectado}, unidades {b.UnidadesCreadas}, perdidas {b.UnidadesPerdidas},\nedificios perdidos {b.EdificiosPerdidos}, puntos {d.Puntaje(t)}\n");
-            }
-            return sb.ToString();
         }
     }
 }

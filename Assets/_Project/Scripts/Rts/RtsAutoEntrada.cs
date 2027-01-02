@@ -123,8 +123,8 @@ namespace SP.Rts
             yield return Clic(() => c.EnPantalla(obreros[0].Posicion), MouseButton.Left, true);
             Comprobar(c.Seleccion.Count == 4, "doble clic selecciona los obreros a la vista (" + c.Seleccion.Count + ")");
 
-            yield return Tecla(Key.S);
-            Comprobar(c.Seleccion.TrueForAll(u => u.Orden == Orden.Quieto), "S detiene");
+            yield return Tecla(Key.X);
+            Comprobar(c.Seleccion.TrueForAll(u => u.Orden == Orden.Quieto), "X detiene");
             yield return Tecla(Key.F1);
             Comprobar(c.Seleccion.Count == 1 && c.Seleccion[0].Orden == Orden.Quieto, "F1 toma un obrero libre");
             yield return Tecla(Key.Digit3);
@@ -137,10 +137,10 @@ namespace SP.Rts
             yield return Mirar(casa * 0.85f, 44f);
             yield return Clic(Vacio, MouseButton.Right);
             Comprobar(c.Seleccion.TrueForAll(u => u.Orden == Orden.Mover), "clic derecho en el suelo manda a mover");
-            yield return Tecla(Key.A);
-            Comprobar(c.Modo == ModoDeClic.AtacarMover, "A arma mover atacando");
+            yield return Tecla(Key.M);
+            Comprobar(c.Modo == ModoDeClic.AtacarMover, "M arma mover atacando");
             yield return Clic(Vacio);
-            Comprobar(c.Modo == ModoDeClic.Normal && c.Seleccion.TrueForAll(u => u.Orden == Orden.AtacarMover), "A + clic ordena mover atacando (" + string.Join(" ", c.Seleccion.ConvertAll(u => u.Orden.ToString())) + ")");
+            Comprobar(c.Modo == ModoDeClic.Normal && c.Seleccion.TrueForAll(u => u.Orden == Orden.AtacarMover), "M + clic ordena mover atacando (" + string.Join(" ", c.Seleccion.ConvertAll(u => u.Orden.ToString())) + ")");
             yield return Tecla(Key.P);
             yield return Clic(Vacio);
             Comprobar(c.Seleccion.TrueForAll(u => u.Orden == Orden.Patrullar), "P + clic ordena patrullar");
@@ -158,8 +158,8 @@ namespace SP.Rts
             var sitio = new RtsIA(d, TeamId.Player, 1).Sitio(TipoDeEdificio.Vivienda, 12f);
             yo.FactorDeIngreso = 1f;
             yield return Mirar(sitio.Value, 40f);
-            yield return Tecla(Key.E);
-            Comprobar(c.Modo == ModoDeClic.Construir && c.Obra == TipoDeEdificio.Vivienda, "E elige construir vivienda");
+            yield return Tecla(Key.F);
+            Comprobar(c.Modo == ModoDeClic.Construir && c.Obra == TipoDeEdificio.Vivienda, "F elige construir vivienda");
             int antes = d.Edificios.Count;
             yield return Clic(() => c.EnPantalla(sitio.Value));
             Comprobar(d.Edificios.Count == antes + 1 && c.Modo == ModoDeClic.Normal, "clic coloca la obra");
@@ -177,19 +177,19 @@ namespace SP.Rts
             yield return Clic(Vacio, MouseButton.Right);
             Comprobar(Vector3.Distance(centro.Reunion, reunion) > 1f, "clic derecho con edificio fija la reunion");
 
-            // Camara.
             yield return Mirar(casa * 0.6f, 40f);
-            var f0 = c.Foco;
-            yield return Teclas(10, Key.RightArrow);
-            Comprobar(c.Foco.x > f0.x + 0.5f, $"flecha derecha mueve la camara ({c.Foco.x - f0.x:0.0})");
-            f0 = c.Foco;
-            yield return Teclas(10, Key.UpArrow);
-            Comprobar(c.Foco.z > f0.z + 0.5f, $"flecha arriba mueve la camara ({c.Foco.z - f0.z:0.0})");
+            foreach (var k in new[] { Key.RightArrow, Key.D, Key.UpArrow, Key.W })
+            {
+                var antesDeMover = c.Foco;
+                yield return Teclas(10, k);
+                var paso = c.Foco - antesDeMover;
+                Comprobar((k == Key.RightArrow || k == Key.D ? paso.x : paso.z) > 0.5f, $"{k} mueve la camara");
+            }
             float dist = c.Distancia;
             yield return Raton(Vacio(), -1, default, 120f);
             yield return Raton(cursor);
             Comprobar(c.Distancia < dist, $"la rueda acerca ({dist:0} -> {c.Distancia:0})");
-            f0 = c.Foco;
+            var f0 = c.Foco;
             var medio = new Vector2(Screen.width * 0.5f, Screen.height * 0.55f);
             yield return Raton(medio, (int)MouseButton.Middle);
             yield return Raton(medio + new Vector2(60f, 40f), (int)MouseButton.Middle, new Vector2(60f, 40f));

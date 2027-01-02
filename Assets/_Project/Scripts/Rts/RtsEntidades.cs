@@ -62,11 +62,12 @@ namespace SP.Rts
         public TipoDeRecurso TipoDeCarga;
         public float Reloj, RelojDeDisparo, RelojDeReorden, SegundosCaida;
         public int PatrullasCumplidas;
+        public bool Adentro;                     // metida en un vehiculo o edificio (Guarniciones): no cuenta como viva
 
         protected override bool ConRombo => Vehiculo != null;
         public FichaDeUnidad Ficha => RtsCatalogo.De(Tipo);
         public override string Nombre => Ficha.Nombre;
-        public override bool Viva => Vehiculo != null ? !Vehiculo.IsDestroyed : base.Viva;
+        public override bool Viva => !Adentro && (Vehiculo != null ? !Vehiculo.IsDestroyed : base.Viva);
     }
 
     public struct EnCola { public bool EsMejora; public TipoDeUnidad Unidad; public Mejora Mejora; public float Resta, Total; }
