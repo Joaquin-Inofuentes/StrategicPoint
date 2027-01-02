@@ -32,12 +32,14 @@ namespace SP.EditorTools
             var ok = false;
             var apartados = new System.Collections.Generic.List<(string de, string a)>();
             var aparte = new System.Collections.Generic.List<(string de, string a)>();
+            var urp = new System.Collections.Generic.List<(string ruta, string antes)>();
             bool entero = System.Array.IndexOf(args, "-entero") >= 0;   // todo en el arranque, sin paquetes
             string graficos = ConservarNieblaYLuzHorneada();
             try
             {
                 apartados = ApartarVariantesNoElegidas();
                 SelloDelBuild.Poner();
+                urp = SobrantesDeUrpEnWeb.Sacar();
                 PlayerSettings.WebGL.compressionFormat = System.Array.IndexOf(args, "-brotli") >= 0 ? WebGLCompressionFormat.Brotli : WebGLCompressionFormat.Gzip;
                 PlayerSettings.WebGL.decompressionFallback = true;
                 PlayerSettings.WebGL.dataCaching = true;
@@ -81,6 +83,7 @@ namespace SP.EditorTools
                 PlayerSettings.SetShaderChunkCountForPlatform(BuildTarget.WebGL, bloques);
                 PlayerSettings.SetOverrideShaderChunkSettingsForPlatform(BuildTarget.WebGL, bloquesPropios);
                 SelloDelBuild.Sacar();
+                SobrantesDeUrpEnWeb.Devolver(urp);
                 DevolverVariantes(apartados);
                 AssetDatabase.SaveAssets();
                 DevolverCalidades(calidades);
