@@ -54,6 +54,8 @@ namespace SP.EditorTools
             {
                 tropa.assetNames = tropa.assetNames.Concat(efectos.assetNames).ToArray(); tropa.addressableNames = tropa.addressableNames.Concat(efectos.addressableNames).ToArray();
             }
+            CieloDeFabricaEnWeb.Crear();
+            tropa.assetNames = tropa.assetNames.Append(CieloDeFabricaEnWeb.Copia).ToArray(); tropa.addressableNames = tropa.addressableNames.Append("cielo_de_fabrica").ToArray();
             AssetDatabase.Refresh();
 
             var escenas = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes).Where(e => !EnElArranque.Contains(Path.GetFileNameWithoutExtension(e))).ToArray();
