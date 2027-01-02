@@ -1,6 +1,6 @@
 {
  "fecha": "2 de enero de 2027",
- "resumen": "Los archivos más grandes del juego quedaron repartidos en piezas chicas y los pedidos de sonido, estadísticas y efectos pasan por un canal único. El juego da los mismos resultados en las pruebas y en los recorridos. Tres clases siguen siendo muy grandes: el modo Operación, la inteligencia de los soldados y el control del jugador.",
+ "resumen": "Los archivos más grandes del juego quedaron repartidos en piezas chicas y los pedidos de sonidos y estadísticas, y casi todos los de efectos, pasan por canales únicos. El juego da los mismos resultados en las pruebas y en los recorridos. Tres clases siguen siendo muy grandes: el modo Operación, la inteligencia de los soldados y el control del jugador.",
  "ficha_pruebas": [
   "12 de 12",
   "capítulos de la campaña ganados por el jugador automático"
@@ -74,10 +74,10 @@
  ],
  "hecho": [
   "Nueve clases gigantes repartidas en clases chicas de un solo tema. El código se movió tal cual, con una herramienta que compara línea por línea, en vez de reescribirlo.",
-  "Seis de las nueve quedaron terminadas: tutorial, vehículos, director de sonido, generador de sonidos, proyectiles y cámara.",
-  "Un canal único para sonidos, otro para estadísticas y otro para efectos visuales. Quien quiere un sonido lo pide por el canal y no conoce a quien lo reproduce.",
+  "Seis de las nueve quedaron terminadas (clase principal de menos de 400 líneas): tutorial, vehículos, director de sonido, generador de sonidos, proyectiles y cámara.",
+  "Un canal para sonidos, otro para estadísticas y otro para efectos visuales. Quien quiere un sonido lo pide por su canal y no conoce a quien lo reproduce.",
   "Controles automáticos nuevos que no dejan que los archivos vuelvan a crecer ni que se agreguen pedidos directos.",
-  "Dos errores de la versión web que ya estaban publicados, arreglados: uno intermitente al cargar sonidos, que podía cortar los sonidos o cerrar el juego, y la tecla U, que colgaba la página al enviar un reporte."
+  "Dos errores de la versión web que ya estaban publicados, arreglados y subidos a itch.io el 2 de enero: uno intermitente al cargar sonidos, que podía cortar los sonidos o cerrar el juego, y la tecla U, que colgaba la página al enviar un reporte."
  ],
  "pruebas": [
   [
@@ -85,11 +85,11 @@
    "12 de 12 capítulos ganados, sin errores"
   ],
   [
-   "Tutorial en modo celular",
+   "Tutorial en modo celular (simulado)",
    "10 de 10 pasos"
   ],
   [
-   "Modo Dominio en modo celular",
+   "Modo Dominio en modo celular (simulado)",
    "Sin fallas"
   ],
   [
@@ -97,16 +97,16 @@
    "200 de 200 comprobaciones"
   ],
   [
-   "Comprobaciones automáticas",
-   "PENDIENTE"
+   "Comprobaciones automáticas completas",
+   "853 + 254. Siguen en rojo las 12 que ya lo estaban antes de la fase 5. Otras 2 de tiempo quedaron en rojo y dan lo mismo con el código de antes: las causa la máquina. La tabla de arriba cuenta solo las de un tipo; al correr todas son más"
   ],
   [
-   "Navegador en modo celular: entrar, moverse y disparar",
-   "12 de 12 recorridos sin errores (la versión publicada falló en 1 de 5)"
+   "Navegador en modo celular (simulado): entrar, moverse y disparar",
+   "12 de 12 recorridos sin errores (la versión anterior falló en 1 de 5)"
   ],
   [
    "Navegador en modo PC: menú, modos y Supervivencia",
-   "Sin errores; se ve igual que la versión publicada"
+   "Sin errores; se ve igual que la versión anterior"
   ],
   [
    "Tecla U en el navegador",
@@ -120,7 +120,7 @@
  "no_logrado": [
   "Tres clases siguen siendo muy grandes: modo Operación (8.126 líneas), inteligencia de los soldados (3.225) y control del jugador (3.001).",
   "Quedan 8 efectos pedidos en forma directa, a propósito: devuelven un objeto que se sigue usando.",
-  "Quedan 25 pedidos de archivos de sonido y 35 cálculos de volumen fuera del canal. No figuran en las medidas de arriba.",
+  "Ningún sonido se reproduce salteando el canal, pero 25 lugares todavía buscan el archivo de sonido por su cuenta y 35 calculan el volumen. La tabla no los cuenta.",
   "El orden por capas no se alcanzó en todo el juego: bajó de 221 a 184 mezclas, no a cero.",
   "El juego tiene más líneas que antes, y no se midió que sea más rápido ni que gaste menos memoria."
  ],
