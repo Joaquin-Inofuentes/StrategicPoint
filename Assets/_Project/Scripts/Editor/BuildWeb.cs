@@ -20,6 +20,7 @@ namespace SP.EditorTools
             int i = System.Array.IndexOf(args, "-salida");
             var salida = i >= 0 && i + 1 < args.Length ? args[i + 1] : "Builds/WebGL";
             var compresion = PlayerSettings.WebGL.compressionFormat;
+            string calidades = SacarCalidadDePc();
             bool respaldo = PlayerSettings.WebGL.decompressionFallback;
             bool datos = PlayerSettings.WebGL.dataCaching;
             var excepciones = PlayerSettings.WebGL.exceptionSupport;
@@ -74,9 +75,30 @@ namespace SP.EditorTools
                 PlayerSettings.SetOverrideShaderChunkSettingsForPlatform(BuildTarget.WebGL, bloquesPropios);
                 DevolverVariantes(apartados);
                 AssetDatabase.SaveAssets();
+                DevolverCalidades(calidades);
             }
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
+
+        // La web usa siempre la calidad 0 ("Mobile", ver WebGlOptimizador): con la de PC adentro viajaban tambien todas sus variantes.
+        const string Calidades = "ProjectSettings/QualitySettings.asset";
+        static string SacarCalidadDePc()
+        {
+            string antes = System.IO.File.ReadAllText(Calidades);
+            var so = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath(Calidades)[0]);
+            var niveles = so.FindProperty("m_QualitySettings");
+            for (int n = 1; n < niveles.arraySize; n++)
+            {
+                var fuera = niveles.GetArrayElementAtIndex(n).FindPropertyRelative("excludedTargetPlatforms");
+                fuera.InsertArrayElementAtIndex(fuera.arraySize);
+                fuera.GetArrayElementAtIndex(fuera.arraySize - 1).stringValue = NamedBuildTarget.WebGL.TargetName;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+            return antes;
+        }
+
+        static void DevolverCalidades(string antes) => System.IO.File.WriteAllText(Calidades, antes);
 
         static int Entero(string[] args, string nombre, int porDefecto)
         {
