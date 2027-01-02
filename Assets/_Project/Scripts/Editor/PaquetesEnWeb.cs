@@ -21,10 +21,13 @@ namespace SP.EditorTools
         static readonly Grupo[] Grupos =
         {
             new Grupo { nombre = "historia", deFondo = true, carpetas = new[] { "Audio/Historia/", "Audio/Cine/" }, extensiones = new[] { ".ogg", ".wav" } },
-            new Grupo { nombre = "apoyo", deFondo = true, carpetas = new[] { "Ayudas/", "Minimapas/", "UI/Impactos/" }, extensiones = new[] { ".png", ".jpg" } },
+            new Grupo { nombre = "apoyo", deFondo = true, carpetas = new[] { "Ayudas/", "UI/Impactos/" }, extensiones = new[] { ".png", ".jpg" } },
             new Grupo { nombre = "voces", deFondo = true, carpetas = new[] { "Audio/Voces/", "Audio/Zombis/" }, extensiones = new[] { ".ogg", ".wav" } },
             new Grupo { nombre = "musica", deFondo = true, carpetas = new[] { "Audio/Usuario/", "Audio/Music/" }, extensiones = new[] { ".ogg", ".wav" } },
         };
+        // Lo que usan todos los niveles y no el menu: va con "comun", asi no se repite lo que ya comparten las escenas.
+        static readonly Grupo Tropa = new Grupo { nombre = "comun", deFondo = true, carpetas = new[] { "Soldados/", "Weapons/", "Pickups/", "Campana/", "Mil/", "Minimapas/" },
+            extensiones = new[] { ".prefab", ".mat", ".asset", ".controller", ".png" } };
         // Lo que un nivel espera en su pantalla de carga ademas de lo suyo. La musica no: entra cuando llega.
         static readonly string[] ParaTodoNivel = { "comun", "historia", "apoyo", "voces" };
 
@@ -38,6 +41,7 @@ namespace SP.EditorTools
             var indice = new IndiceDePaquetes();
             var armado = new List<AssetBundleBuild>();
             foreach (var g in Grupos) armado.Add(Sacar(g, movidos));
+            var tropa = Sacar(Tropa, movidos);
             AssetDatabase.Refresh();
 
             var escenas = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes).Where(e => !EnElArranque.Contains(Path.GetFileNameWithoutExtension(e))).ToArray();
@@ -45,11 +49,12 @@ namespace SP.EditorTools
             var usos = new Dictionary<string, int>();
             foreach (var n in niveles)
                 foreach (var d in AssetDatabase.GetDependencies(n.Value.ToArray(), true).Where(Empaquetable)) { usos.TryGetValue(d, out int u); usos[d] = u + 1; }
-            var yaPuestos = new HashSet<string>(armado.SelectMany(a => a.assetNames));
+            var yaPuestos = new HashSet<string>(armado.SelectMany(a => a.assetNames).Concat(tropa.assetNames));
             var comunes = usos.Where(u => u.Value > 1 && !yaPuestos.Contains(u.Key)).Select(u => u.Key).OrderBy(x => x, System.StringComparer.Ordinal).ToArray();
-            armado.Add(new AssetBundleBuild { assetBundleName = "comun", assetNames = comunes });
+            armado.Add(new AssetBundleBuild { assetBundleName = "comun", assetNames = tropa.assetNames.Concat(comunes).ToArray(),
+                addressableNames = tropa.addressableNames.Concat(comunes).ToArray() });
             foreach (var n in niveles) armado.Add(new AssetBundleBuild { assetBundleName = n.Key, assetNames = n.Value.ToArray() });
-            PonerVariantes(usos.Keys.Concat(yaPuestos));
+            PonerVariantes(usos.Keys.Concat(AssetDatabase.GetDependencies(tropa.assetNames, true)));
 
             if (Directory.Exists(Temporal)) Directory.Delete(Temporal, true);
             Directory.CreateDirectory(Temporal);
@@ -58,7 +63,7 @@ namespace SP.EditorTools
             Manifiesto = Temporal + "/" + Path.GetFileName(Temporal) + ".manifest";
 
             foreach (var g in Grupos) indice.paquetes.Add(Ficha(m, g.nombre, g.deFondo, g.carpetas));
-            indice.paquetes.Insert(1, Ficha(m, "comun", true));
+            indice.paquetes.Insert(1, Ficha(m, "comun", true, Tropa.carpetas));
             foreach (var n in niveles)
             {
                 indice.paquetes.Add(Ficha(m, n.Key, false));
@@ -119,6 +124,8 @@ namespace SP.EditorTools
                     string a = Destino(f);
                     Directory.CreateDirectory(Path.GetDirectoryName(a));
                     Mover(f, a); movidos.Add((f, a));
+                    // El minimapa se pide por su prefab; la imagen y el material de igual nombre entran detras de el.
+                    if (c == "Minimapas/" && !f.EndsWith(".prefab")) continue;
                     archivos.Add(a); nombres.Add(Path.ChangeExtension(f.Substring(Raiz.Length), null).ToLowerInvariant());
                 }
             }

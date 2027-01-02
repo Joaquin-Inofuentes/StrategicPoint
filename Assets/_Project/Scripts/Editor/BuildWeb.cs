@@ -10,7 +10,7 @@ namespace SP.EditorTools
     // El recorte de codigo es medio y Assets/_Project/link.xml deja entero lo nuestro: el juego busca clases por reflexion (fuentes
     // de fichas, catalogos) y sin eso no llegan al navegador ("no hay ninguna IFuenteDeFichas" al abrir el menu).
     // Las excepciones lanzadas a mano se dejan atrapables: hay codigo que cuenta con sus try/catch.
-    //   -executeMethod SP.EditorTools.BuildWeb.Construir -salida ruta/carpeta [-simbolos] [-entero]
+    //   -executeMethod SP.EditorTools.BuildWeb.Construir -salida ruta/carpeta [-simbolos] [-entero] [-brotli]
     // -simbolos deja los nombres de las funciones dentro del wasm, para ver en el depurador del navegador donde se traba algo.
     public static class BuildWeb
     {
@@ -37,7 +37,7 @@ namespace SP.EditorTools
             try
             {
                 apartados = ApartarVariantesNoElegidas();
-                PlayerSettings.WebGL.compressionFormat = WebGLCompressionFormat.Gzip;
+                PlayerSettings.WebGL.compressionFormat = System.Array.IndexOf(args, "-brotli") >= 0 ? WebGLCompressionFormat.Brotli : WebGLCompressionFormat.Gzip;
                 PlayerSettings.WebGL.decompressionFallback = true;
                 PlayerSettings.WebGL.dataCaching = true;
                 // "-trazas": errores con la linea exacta (mas pesado y lento; solo para investigar).

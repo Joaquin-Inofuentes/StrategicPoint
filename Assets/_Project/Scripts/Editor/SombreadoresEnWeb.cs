@@ -33,7 +33,7 @@ namespace SP.EditorTools
         public void OnProcessShader(Shader shader, ShaderSnippetData parte, IList<ShaderCompilerData> variantes)
         {
             if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.WebGL || variantes.Count == 0) return;
-            bool pase = PasesSinUso.Contains(parte.passName);
+            bool pase = PasesSinUso.Contains(parte.passName) || shader.name.StartsWith("Hidden/Sentis");   // inferencia: nadie la usa en el juego
             string clave = shader.name + "\t" + parte.passName + "\t" + parte.shaderType;
             for (int i = variantes.Count - 1; i >= 0; i--)
             {

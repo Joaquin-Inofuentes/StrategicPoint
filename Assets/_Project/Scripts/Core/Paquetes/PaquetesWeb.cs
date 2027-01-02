@@ -75,6 +75,7 @@ namespace SP.Core
                 if (b.paquete == null) yield return new WaitForSecondsRealtime(EsperaEntreIntentos);
             }
             b.avance = 1f; b.lista = true;
+            if (p.nombre == "comun") RecursosCache.Precargar();   // al arrancar no estaba
             GameLog.Line("Paquete listo: " + p.nombre + " (" + p.bytes / 1024 + " KB)");
         }
 
