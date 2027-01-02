@@ -14,7 +14,8 @@ COLUMNAS_DOMINIO = "escena semilla dificultad ganador segundos puntos_jugador pu
 COLUMNAS = "mapa invertidas semilla nivel_azul nivel_rojo ganador segundos por ataques_azul ataques_rojo primer_ataque_azul primer_ataque_rojo bajas_azul bajas_rojo errores".split()
 
 # Lo que decide una partida: la misma lista que ChecksCoherencia.Rts.cs (HuellaDelRts).
-CODIGO = ["Rts/RtsIA.cs", "Rts/RtsOrdenes.cs", "Rts/RtsCatalogo.cs", "Rts/RtsDirector.cs", "Rts/RtsMapas.cs", "Combat/Bandos.cs"]
+CODIGO = ["Rts/RtsIA.cs", "Rts/RtsOrdenes.cs", "Rts/RtsCatalogo.cs", "Rts/RtsDirector.cs", "Rts/RtsMapas.cs", "Combat/Bandos.cs",
+          "Rts/Combate/ModeloDeCobertura.cs", "Rts/Combate/ReglasDeCombate.cs", "Rts/Combate/CombateRts.cs", "Rts/Combate/SoldadoEnCombate.cs"]
 def huella(): return hashlib.md5(b"".join(open(os.path.join(RAIZ, "Assets/_Project/Scripts", f), "rb").read() for f in CODIGO)).hexdigest()[:12]
 
 def wilson(k, n, z=1.96):

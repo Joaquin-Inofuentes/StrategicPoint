@@ -150,7 +150,8 @@ namespace SP.EditorTools
         const int MinimoDeEspejos = 48;
 
         // Huella de lo que decide una partida: si cambia, la tabla es de otro juego y hay que volver a correrla. Igual en espejos_rts.py.
-        static readonly string[] CodigoDelRts = { "Rts/RtsIA.cs", "Rts/RtsOrdenes.cs", "Rts/RtsCatalogo.cs", "Rts/RtsDirector.cs", "Rts/RtsMapas.cs", "Combat/Bandos.cs" };
+        static readonly string[] CodigoDelRts = { "Rts/RtsIA.cs", "Rts/RtsOrdenes.cs", "Rts/RtsCatalogo.cs", "Rts/RtsDirector.cs", "Rts/RtsMapas.cs", "Combat/Bandos.cs",
+            "Rts/Combate/ModeloDeCobertura.cs", "Rts/Combate/ReglasDeCombate.cs", "Rts/Combate/CombateRts.cs", "Rts/Combate/SoldadoEnCombate.cs" };
         static string HuellaDelRts()
         {
             using var md5 = System.Security.Cryptography.MD5.Create();
