@@ -56,9 +56,9 @@ namespace SP.Rts
         public const float AlcanceDeTorreta = 18f, CadenciaDeTorreta = 0.45f; public const int DanoDeTorreta = 14;
 
         // Combate de la infanteria: fraccion del dano que entra, cobertura, retirada, granadas y francotirador.
-        public const float DanoACubierto = 0.5f, DanoAvanzando = 0.4f, AnticipoDeCobertura = 10f, VidaDeRetirada = 0.2f;
+        public const float DanoACubierto = 0.5f, DanoAvanzando = 0.4f, AnticipoDeCobertura = 18f, RadioDeLaPelea = 34f, VidaDeRetirada = 0.2f;
         public const float RadioDeCobertura = 12f, RadioAlLlegar = 8f, MinimoEnElPuesto = 6f, SegundosFlanqueado = 3f, SegundosSinTiro = 4f, SegundosSinBlanco = 2.5f;
-        public const float SegundosDeGranadaPorBando = 35f, SegundosDeGranadaPorUnidad = 40f, RadioDeGrupo = 4f;
+        public const float SegundosDeGranadaPorBando = 50f, SegundosDeGranadaPorUnidad = 40f, RadioDeGrupo = 4f;
         public const int EnemigosParaGranada = 3;
         public const float CargaDeFrancotirador = 2.5f, EsperaDeFrancotirador = 4f;
 
