@@ -157,6 +157,8 @@ namespace SP.Rts
             // No meterse encima del enemigo para cubrirse.
             float minima = Mathf.Max(4f, Mathf.Min(d - 1f, Alcance * 0.6f));
             if (combate.Cobertura.Buscar(u.Soldado.Id, u.Posicion, ancla, radio, e, minima, Alcance, out var p)) Ocupar(p);
+            // Sin puesto a tiro y todavia lejos: avanza de cobertura en cobertura (espera tapado en la segunda linea).
+            else if (d > Alcance && orden != Orden.Mantener && combate.Cobertura.Buscar(u.Soldado.Id, u.Posicion, ancla, radio, e, Alcance * 0.6f, d + 1f, out p)) Ocupar(p);
         }
 
         void Ocupar(Vector3 p)
