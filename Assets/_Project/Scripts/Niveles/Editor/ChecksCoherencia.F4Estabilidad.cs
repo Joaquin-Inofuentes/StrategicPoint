@@ -197,7 +197,10 @@ namespace SP.EditorTools
         static List<string> F4SinCtrl()
         {
             var f = new List<string>();
-            string[] salvo = { "ReporteDeBug.cs", "KeyCapView.cs", "KeyBindings.cs", "AyudaDebugger.cs", "TablaDeControles.cs", "TutorialUI.cs" };
+            string[] salvo = { "ReporteDeBug.cs", "KeyCapView.cs", "KeyBindings.cs", "AyudaDebugger.cs", "TablaDeControles.cs", "TutorialUI.cs", "EntradaRts.cs" };
+            // En el RTS el dueno del juego pidio Ctrl + clics como en Red Alert. Solo con el raton: con Ctrl no se lee ninguna letra.
+            string rts = File.ReadAllText(Path.Combine(Application.dataPath, "_Project/Scripts/Rts/EntradaRts.cs"));
+            if (!rts.Contains("if (ctrl) return;") || Regex.Matches(rts, @"(?<!!ctrl && )kb\.[wasd]Key").Count > 0) f.Add("EntradaRts.cs lee letras con Ctrl apretado: Ctrl+W cierra la pestana");
             var lee = new Regex(@"\b(left|right)?[cC]trlKey\b|Key\.(Left|Right)Ctrl|""[^""]*\bCtrl ?\+[^""]*""", RegexOptions.IgnoreCase);
             foreach (var ruta in Directory.GetFiles(Path.Combine(Application.dataPath, "_Project/Scripts"), "*.cs", SearchOption.AllDirectories))
             {
