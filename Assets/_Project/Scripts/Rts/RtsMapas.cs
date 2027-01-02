@@ -68,10 +68,7 @@ namespace SP.Rts
                 m.Veta(-52f, 8f, TipoDeRecurso.Chatarra, 2000);
                 m.Veta(-52f, 16f, TipoDeRecurso.Combustible, 1500);
                 m.Veta(-8f, -8f, TipoDeRecurso.Chatarra, 2500);
-                m.Parapetos(-4f, 6f);
-                m.Parapetos(-9f, 12f);
-                m.Parapetos(-15f, 18f);
-                m.Parapetos(-21f, 18f);
+                for (int i = 0; i < 5; i++) m.Parapetos(-4f - 4.5f * i, i == 0 ? 6f : 18f);
             }
             else
             {
@@ -88,10 +85,7 @@ namespace SP.Rts
                 m.Veta(-6f, -6f, TipoDeRecurso.Combustible, 2500);
                 m.Veta(-52f, 14f, TipoDeRecurso.Chatarra, 2000);
                 m.Veta(-20f, 50f, TipoDeRecurso.Combustible, 1500);
-                m.Parapetos(-6f, 18f);
-                m.Parapetos(-11f, 21f);
-                m.Parapetos(-17f, 21f);
-                m.Parapetos(-23f, 21f);
+                for (int i = 0; i < 5; i++) m.Parapetos(-5.5f - 4.5f * i, i == 0 ? 18f : 21f);
             }
             return m;
         }

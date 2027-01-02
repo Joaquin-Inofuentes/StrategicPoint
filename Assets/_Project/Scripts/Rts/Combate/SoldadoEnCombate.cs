@@ -149,7 +149,9 @@ namespace SP.Rts
                 if (!llego) { enCamino += dt; if (enCamino > 8f) { combate.Motivos[1]++; SoltarPuesto(); } return; }
                 enElPuesto += dt;
                 var estado = combate.Cobertura.Evaluar(puesto, e);
-                flanqueado = estado == EstadoDeCobertura.Descubierto ? flanqueado + dt : 0f;
+                // Flanqueado: el blanco o el enemigo mas cercano ya no tienen el obstaculo de por medio.
+                bool expuesto = estado == EstadoDeCobertura.Descubierto || masCercano.HasValue && !combate.Cobertura.Tapa(puesto, masCercano.Value);
+                flanqueado = expuesto ? flanqueado + dt : 0f;
                 sinTiro = !hayTiro || d > Alcance ? sinTiro + dt : 0f;
                 if (!ReglasDeCombate.DebeReubicarse(flanqueado, sinTiro, enElPuesto)) return;
                 // Se muda solo si hay adonde: flanqueado sin otro puesto, aguanta; sin tiro y sin otro, sale a buscarlo.
