@@ -147,18 +147,29 @@ namespace SP.Rts
                 var estado = combate.Cobertura.Evaluar(puesto, e);
                 flanqueado = estado == EstadoDeCobertura.Descubierto ? flanqueado + dt : 0f;
                 sinTiro = !hayTiro || d > Alcance ? sinTiro + dt : 0f;
-                if (ReglasDeCombate.DebeReubicarse(flanqueado, sinTiro, enElPuesto)) SoltarPuesto();
-                else return;
+                if (!ReglasDeCombate.DebeReubicarse(flanqueado, sinTiro, enElPuesto)) return;
+                // Se muda solo si hay adonde: flanqueado sin otro puesto, aguanta; sin tiro y sin otro, sale a buscarlo.
+                if (!combate.PuedeBuscar()) return;
+                if (Elegir(e, d, out var otro) && Plano(otro, puesto) > ModeloDeCobertura.SeparacionEntrePuestos) Ocupar(otro);
+                else if (sinTiro >= RtsCatalogo.SegundosSinTiro) SoltarPuesto();
+                else flanqueado = 0f;
+                return;
             }
             reintento -= dt;
             if (reintento > 0f || !combate.PuedeBuscar()) return;
-            reintento = 1.5f;
+            reintento = 1f;
+            if (Elegir(e, d, out var p)) Ocupar(p);
+        }
+
+        bool Elegir(Vector3 e, float d, out Vector3 p)
+        {
             float radio = orden == Orden.Mantener ? 1.5f : cumplioOrden ? RtsCatalogo.RadioAlLlegar : RtsCatalogo.RadioDeCobertura;
+            var modelo = combate.Cobertura;
             // No meterse encima del enemigo para cubrirse.
             float minima = Mathf.Max(4f, Mathf.Min(d - 1f, Alcance * 0.6f));
-            if (combate.Cobertura.Buscar(u.Soldado.Id, u.Posicion, ancla, radio, e, minima, Alcance, out var p)) Ocupar(p);
+            if (modelo.Buscar(u.Soldado.Id, u.Posicion, ancla, radio, e, minima, Alcance, out p)) return true;
             // Sin puesto a tiro y todavia lejos: avanza de cobertura en cobertura (espera tapado en la segunda linea).
-            else if (d > Alcance && orden != Orden.Mantener && combate.Cobertura.Buscar(u.Soldado.Id, u.Posicion, ancla, radio, e, Alcance * 0.6f, d + 1f, out p)) Ocupar(p);
+            return d > Alcance && orden != Orden.Mantener && modelo.Buscar(u.Soldado.Id, u.Posicion, ancla, radio, e, Alcance * 0.6f, d + 1f, out p);
         }
 
         void Ocupar(Vector3 p)
@@ -202,7 +213,7 @@ namespace SP.Rts
             bool rodear = blanco != null && sinTiroSuelto > 2f && orden != Orden.Mover && orden != Orden.Mantener;
             var meta = orden == Orden.Mover ? llegada : tienePuesto ? puesto : rodear ? enemigo.Posicion : destino;
             bool marcha = (tienePuesto || rodear || orden == Orden.Mover || orden == Orden.AtacarMover && (blanco == null || Plano(u.Posicion, enemigo.Posicion) > Alcance))
-                          && Plano(u.Posicion, meta) > Llegada;
+                          && Plano(u.Posicion, meta) > (llego ? 1f : Llegada);   // ya en el puesto, un empujon no lo hace caminar
             if (marcha)
             {
                 llego = false;
