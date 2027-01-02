@@ -5,7 +5,7 @@ namespace SP.Rts
     {
         public const string Listo = "LISTO", Jugar = "JUGAR", Volver = "VOLVER", Saltar = "SALTAR";
 
-        public static string Cartel(PasoDeTutorialRts paso, bool tactil)
+        public static string LeyendaDePaso(PasoDeTutorialRts paso, bool tactil)
         {
             switch (paso)
             {
