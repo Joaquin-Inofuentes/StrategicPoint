@@ -27,14 +27,14 @@ namespace SP.Rts
             c.sortingOrder = 110;
             SP.Core.EscalaDeUi.Aplicar(lienzo.GetComponent<CanvasScaler>(), new Vector2(1280f, 720f));
 
-            // Debajo de los recursos y de los avisos, lejos de los botones tactiles de los costados.
-            cartel = Caja(lienzo.transform, "Paso", new Vector2(0.5f, 1f), new Vector2(0f, -205f), new Vector2(340f, 180f));
+            // Arriba de todo (los soldados quedan al medio), lejos de los botones tactiles de los costados.
+            cartel = Caja(lienzo.transform, "Paso", new Vector2(0.5f, 1f), new Vector2(0f, -110f), new Vector2(340f, 184f));
             var g = new GameObject("Icono", typeof(RectTransform), typeof(CanvasRenderer));
             g.transform.SetParent(cartel.transform, false);
             icono = g.AddComponent<IconoDeTutorialRts>();
             icono.raycastTarget = false;
-            Ubicar(icono.rectTransform, new Vector2(0f, 36f), new Vector2(170f, 100f));
-            titulo = Texto(cartel.transform, "", 24, new Vector2(0f, -30f), new Vector2(330f, 32f));
+            Ubicar(icono.rectTransform, new Vector2(0f, 42f), new Vector2(170f, 90f));
+            titulo = Texto(cartel.transform, "", 24, new Vector2(0f, -20f), new Vector2(330f, 30f));
             for (int i = 0; i < puntos.Length; i++)
             {
                 puntos[i] = Caja(cartel.transform, "Punto" + i, new Vector2(0.5f, 0.5f), new Vector2(-130f + i * 20f, -66f), new Vector2(12f, 12f)).GetComponent<Image>();

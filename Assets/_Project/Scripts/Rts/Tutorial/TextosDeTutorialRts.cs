@@ -10,7 +10,7 @@ namespace SP.Rts
             switch (paso)
             {
                 case PasoDeTutorialRts.Seleccionar: return tactil ? "TOCÁ UN SOLDADO" : "ARRASTRÁ SOBRE TUS SOLDADOS";
-                case PasoDeTutorialRts.Mover: return tactil ? "TOCÁ LA MARCA" : "CLIC DERECHO: MARCA";
+                case PasoDeTutorialRts.Mover: return tactil ? "TOCÁ LA MARCA" : "CLIC DERECHO ACÁ";
                 case PasoDeTutorialRts.Atacar: return tactil ? "TOCÁ AL ENEMIGO" : "CLIC DERECHO AL ENEMIGO";
                 default: return Listo;
             }

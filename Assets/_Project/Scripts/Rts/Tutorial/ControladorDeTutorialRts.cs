@@ -13,8 +13,8 @@ namespace SP.Rts
     public sealed class ControladorDeTutorialRts : MonoBehaviour
     {
         public const int Soldados = 4, VidaDelObjetivo = 150;
-        // Sobre VALLE PARTIDO, al lado de la base azul. El objetivo queda fuera del alcance desde la marca: no cae solo.
-        public static readonly Vector3 Partida = new Vector3(-43f, 0f, -44f), Marca = new Vector3(-32f, 0f, -44f), Objetivo = new Vector3(-12f, 0f, -44f);
+        // Sobre VALLE PARTIDO, en campo abierto al lado de la base azul (mas cerca, nacen adentro). El objetivo queda fuera del alcance desde la marca: no cae solo.
+        public static readonly Vector3 Partida = new Vector3(-37f, 0f, -44f), Marca = new Vector3(-30f, 0f, -44f), Objetivo = new Vector3(-12f, 0f, -44f);
 
         public ModeloDeTutorialRts Modelo { get; private set; }
         RtsControles c;
@@ -41,6 +41,8 @@ namespace SP.Rts
             subSeleccion = EventBus.Instance.Subscribe<SeleccionEnRts>(e => Modelo.Seleccion(e.Unidades));
             subOrden = EventBus.Instance.Subscribe<OrdenEnRts>(AlOrdenar);
             tactil = SP.Tutorial.TextosTactiles.Activo;
+            // Aca no se junta ni se construye: esos dos paneles solo distraen.
+            foreach (var panel in new[] { "Recursos", "Seleccion" }) c.Hud.Lienzo.transform.Find(panel).gameObject.SetActive(false);
             Pintar();
         }
 
@@ -91,7 +93,7 @@ namespace SP.Rts
             else if (paso == PasoDeTutorialRts.Atacar && objetivo.Viva) vista.Marcar(Objetivo, true);
             else vista.Desmarcar();
             if (paso == PasoDeTutorialRts.Listo) return;
-            c.Foco = paso == PasoDeTutorialRts.Seleccionar ? Partida + Vector3.right * 3f
+            c.Foco = paso == PasoDeTutorialRts.Seleccionar ? Partida + new Vector3(1f, 0f, 1f)
                 : paso == PasoDeTutorialRts.Mover ? (Partida + Marca) * 0.5f : (Marca + Objetivo) * 0.5f;
             c.Encuadrar();
         }
