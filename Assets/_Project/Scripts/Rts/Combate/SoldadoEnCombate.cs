@@ -150,9 +150,7 @@ namespace SP.Rts
                 // Flanqueado: el blanco o el enemigo mas cercano ya no tienen el obstaculo de por medio.
                 bool expuesto = estado == EstadoDeCobertura.Descubierto || masCercano.HasValue && !combate.Cobertura.Tapa(puesto, masCercano.Value);
                 flanqueado = expuesto ? flanqueado + dt : 0f;
-                // Tampoco se queda mas de unos segundos sin poder disparar (tiro que aparece y desaparece en el borde).
-                float ultimo = Mathf.Max(u.Soldado.Weapon.TiempoDelUltimoDisparo, UltimoTiroDeFrancotirador);
-                sinTiro = !hayTiro || d > Alcance || Time.time - ultimo > 5f ? sinTiro + dt : 0f;
+                sinTiro = !hayTiro || d > Alcance ? sinTiro + dt : 0f;
                 if (!ReglasDeCombate.DebeReubicarse(flanqueado, sinTiro, enElPuesto)) return;
                 // Se muda solo si hay adonde: flanqueado sin otro puesto, aguanta; sin tiro y sin otro, sale a buscarlo.
                 if (!combate.PuedeBuscar()) return;
