@@ -14,11 +14,15 @@
 - Abrir Unity reescribe UniversalRenderPipelineGlobalSettings.asset: devolverlo con `git checkout` (la guardia lo marca).
 - `Docs/FASE_5/mapa_pruebas.tsv` y `ranking.tsv`. Reglas: `REGLAS_REFACTOR.md`.
 
-## Sigue (auditoría 2, 1/1)
-1. Hecho (rama claude/f5-partes): mover.py con reenvíos y piloto a profundidad 2. Sigue AudioDirector, que cierra el bus de sonido.
-2. PlayerInputDriver: solo Radial y Vehiculo, cada rebanada unida por separado.
-3. Vehicle o PlayerInputDriver Rts, según el cupo. Fuera: OperacionDirector y AiBrain.
-- Corte: no abrir sesión si no queda su costo más 25 %; al 60 % del tiempo sin compilar, o tras dos arreglos fallidos, se descarta.
+## Cierre (2/1)
+- Nueve gigantes: de 26.789 a 16.354 líneas en la clase principal. Terminados: tutorial, vehículos, sonido (2), proyectiles,
+  cámara. A medias: OperacionDirector (8.126), AiBrain (3.225), PlayerInputDriver (3.001). Siguen con la misma receta.
+- Canales: audio y analytics en 0 directas; vfx en 8, a propósito. Fuera del canal: 25 `GenericSfx.Get` y 35 `GainFor`.
+- Control final (rama claude/f5-control): campaña 12/12, táctil 10/10, Dominio táctil 0 fallas, 200 tipos, TOT-VFX-COSTO 4/4.
+- Dos errores de la versión web que ya estaban publicados, arreglados acá:
+  1. `AudioClip.GetData` de Unity: un mono recién cargado puede figurar como estéreo y escribir el doble de lo pedido (borra
+     memoria ajena: RankException, IndexOutOfRange o "null function"). Siempre leer por `LecturaDeMuestras`.
+  2. La tecla U usaba `HttpClient`, que cuelga la página. En web todo pedido de red va por `UnityWebRequest` (`EnvioDeReporte`).
 - El PDF no afirma: MVC/SOLID logrado en todo, menor acoplamiento, mejor rendimiento, menos líneas ni tokens exactos. Dice "mismos
   resultados en pruebas y recorridos", no "comportamiento idéntico".
 
@@ -113,12 +117,13 @@
 - Verificación: `porton.sh f5-proyectil --rapido`: suite OK, 812 de coherencia, 14 rojas: las 12 conocidas,
   TOT-HIS-CAMPANA (pide JugarCampana) y VIDA-ZOM-COSTO (tiempo de esta máquina). Táctil: 10/10, 0 fallas. Sin build.
 - Visto y no tocado: `Projectile.ChocoContraElMundo` y `SpawnSangre` no los llama nadie (quedaron en Mundo y Soldados).
+
 ## Hecho: canal de efectos (Etapa 4, rama claude/f5-efectos)
 - Catálogo y fachada `Dibuja.*` en `Mensajeria/EventosDeEfectos.cs`; un suscriptor: `Efectos/Canal/SuscriptorDeEfectos.cs`.
   No se llama `Efecto` porque `AtaqueZombi.Efecto` e `InteractuableMil.Efecto` la taparían.
-- Directas vfx: 205 → 25. Script: `Tools/Fase5/efectos_al_bus.py` (en tipos de más de 300 líneas escribe `SP.Mensajeria.Dibuja`).
+- Directas vfx: 205 → 25; con las pendientes de abajo ya pasadas, 8. Script: `Tools/Fase5/efectos_al_bus.py` (en tipos de más de 300 líneas escribe `SP.Mensajeria.Dibuja`).
 - Directas a propósito (8): `SelectionRingFx.Spawn` (7) y `OrderMarkerFx.SpawnPlan` (1), devuelven un objeto que se sigue usando.
-- Pendientes (17, otra sesión las tenía abiertas): `Projectile.cs` 5, `PlayerInputDriver.cs` 1, `OperacionDirector.*` 11.
+- Pasadas después (17, otra sesión las tenía abiertas): `Projectile.cs` 5, `PlayerInputDriver.cs` 1, `OperacionDirector.*` 11.
   Pasar el script con esos archivos como argumentos.
 - Código nuevo: pedir efectos por `Dibuja.*`.
 - `VFX-CANAL-SINMEMORIA`: 7 clases de pedido, 0 B (Edit mode, sin dibujar: mide el canal, no el efecto).
