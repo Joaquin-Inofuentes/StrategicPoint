@@ -39,6 +39,7 @@ namespace SP.Rts
             if (NavMesh.CalculatePath(desde.position, hasta.position, NavMesh.AllAreas, ruta)) cuantas = ruta.GetCornersNonAlloc(esquinas);
         }
 
+        public string Describir() => $"ruta={ruta.status} esq={cuantas} i={siguiente} s=({(siguiente < cuantas ? esquinas[siguiente].x : 0):0.0},{(siguiente < cuantas ? esquinas[siguiente].z : 0):0.0})";
         static Vector3 Plano(Vector3 v) { v.y = 0f; return v; }
     }
 }

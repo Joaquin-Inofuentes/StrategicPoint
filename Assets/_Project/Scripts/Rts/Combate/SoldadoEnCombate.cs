@@ -147,7 +147,7 @@ namespace SP.Rts
             if (tienePuesto)
             {
                 // Si no logra llegar (camino tapado) lo deja.
-                if (!llego) { enCamino += dt; if (enCamino > 8f) { combate.Motivos[1]++; SoltarPuesto(); } return; }
+                if (!llego) { enCamino += dt; if (enCamino > 8f) { combate.Motivos[1]++; Debug.Log($"[trabado] {Describir()} y={u.Posicion.y:0.0} {camino.Describir()} marcha={orden}"); SoltarPuesto(); } return; }
                 enElPuesto += dt;
                 var estado = combate.Cobertura.Evaluar(puesto, e);
                 // Flanqueado: el blanco o el enemigo mas cercano ya no tienen el obstaculo de por medio.
