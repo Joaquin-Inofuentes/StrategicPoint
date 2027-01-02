@@ -1,0 +1,17 @@
+{
+ "fecha": "2 de enero de 2027",
+ "resumen": "Los archivos más grandes del juego quedaron repartidos en piezas chicas y los pedidos de sonido, estadísticas y efectos pasan por un canal único. El juego da los mismos resultados en las pruebas y en los recorridos. Tres clases siguen siendo muy grandes: el modo Operación, la inteligencia de los soldados y el control del jugador.",
+ "ficha_pruebas": ["12 de 12", "capítulos de la campaña ganados por el jugador automático"],
+ "gigantes": [
+  {"nombre": "Control del jugador", "base": "Player/PlayerInputDriver", "partes": ["Player/PlayerInputDriver", "Player/Mando"]},
+  {"nombre": "Tutorial", "base": "Tutorial/TutorialManager", "solo": true, "partes": ["Tutorial/TutorialManager"]},
+  {"nombre": "Modo Operación", "base": "Operacion/OperacionDirector", "partes": ["Operacion/(OperacionDirector|TerminalDeLasCeldas|CamaraDeLaTomaFinal|PlazaDeResistir|RezagadosDeLaMansion)"]},
+  {"nombre": "Inteligencia de los soldados", "base": "Ai/AiBrain", "partes": ["Ai/Ai"]},
+  {"nombre": "Vehículos", "base": "Vehicles/Vehicle", "partes": ["Vehicles/Vehicle"]},
+  {"nombre": "Director de sonido", "base": "Presentation/AudioDirector", "partes": ["Presentation/AudioDirector"]},
+  {"nombre": "Generador de sonidos", "base": "Presentation/GenericSfx", "partes": ["Presentation/GenericSfx"]},
+  {"nombre": "Proyectiles", "base": "Combat/Projectile", "partes": ["Combat/Projectile"]},
+  {"nombre": "Cámara", "base": "Camera/CameraRig", "partes": ["Camera/CameraRig"]}
+ ],
+ "hecho": [], "pruebas": [], "no_logrado": [], "seguir": []
+}
