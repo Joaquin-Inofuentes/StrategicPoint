@@ -14,6 +14,7 @@ namespace SP.Rts
         readonly RtsUnidad u;
         readonly TiroDeFrancotirador tirador;
         readonly EsquivaDeGranada esquiva = new EsquivaDeGranada();
+        readonly CaminoDeCombate camino = new CaminoDeCombate();
         readonly IConductaDeIA anterior;
         RtsUnidad enemigo;
         Vector3? masCercano;
@@ -213,7 +214,6 @@ namespace SP.Rts
         {
             if (Esquivar(dt)) return true;
             if (!Tomado) return false;
-            var cerebro = u.Soldado.Brain;
             var motor = u.Soldado.Motor;
             var blanco = enemigo != null && enemigo.Viva ? enemigo.Soldado : null;
             // Sin puesto y sin tiro un rato: va hacia el blanco hasta verlo.
@@ -225,7 +225,8 @@ namespace SP.Rts
             {
                 llego = false;
                 motor.SetRunning(orden == Orden.Mover || tienePuesto && Plano(u.Posicion, puesto) > 1.5f);   // cruza o se cubre corriendo
-                cerebro.GoapMover(meta, blanco, Llegada, dt);
+                motor.SetCrouching(false);
+                camino.Ir(u.Raiz, motor, meta, blanco != null ? blanco.transform.position : (Vector3?)null, dt);
                 tirador?.Cortar(dt);
                 if (blanco != null) Tirar(blanco, dt);
                 return true;
@@ -271,8 +272,10 @@ namespace SP.Rts
             }
             if (!esquiva.Yendo(u.Posicion, dt, out var meta)) return false;
             tirador?.Cortar(dt);
-            u.Soldado.Motor.SetRunning(true);
-            u.Soldado.Brain.GoapMover(meta, null, Llegada, dt);
+            var motor = u.Soldado.Motor;
+            motor.SetCrouching(false);
+            motor.SetRunning(true);
+            camino.Ir(u.Raiz, motor, meta, null, dt);
             return true;
         }
 
