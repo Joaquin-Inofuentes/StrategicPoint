@@ -114,9 +114,8 @@ namespace SP.Ambiente
             arma = SP.Enemigos.KitDeEnemigo.Nodo(Camara.transform, "Arma", new Vector3(0.22f, -0.22f, 0.45f));
             var acero = KitDeAmbiente.Solido("chasis", new Color(0.12f, 0.12f, 0.13f), 0.3f, 0.4f);
             var manga = KitDeAmbiente.Solido("manga", new Color(0.2f, 0.27f, 0.18f));
-            KitDeAmbiente.Caja(arma, "Cuerpo", Vector3.zero, new Vector3(0.06f, 0.09f, 0.34f), acero, false);
-            KitDeAmbiente.Caja(arma, "Canon", new Vector3(0f, 0.02f, 0.3f), new Vector3(0.025f, 0.025f, 0.28f), acero, false);
-            KitDeAmbiente.Caja(arma, "Cargador", new Vector3(0f, -0.1f, 0.05f), new Vector3(0.04f, 0.14f, 0.07f), acero, false);
+            if (AspectoDeAmbiente.Arma(arma, WeaponKind.Rifle, new Vector3(0f, 0f, 0.08f)) == null)
+                KitDeAmbiente.Caja(arma, "Cuerpo", Vector3.zero, new Vector3(0.06f, 0.09f, 0.34f), acero, false);
             KitDeAmbiente.Caja(arma, "Manga", new Vector3(0.07f, -0.11f, -0.2f), new Vector3(0.1f, 0.1f, 0.32f), manga, false, new Vector3(-10f, -18f, 0f));
         }
 

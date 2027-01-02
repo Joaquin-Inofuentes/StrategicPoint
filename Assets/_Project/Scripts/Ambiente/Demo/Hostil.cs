@@ -49,8 +49,10 @@ namespace SP.Ambiente
             KitDeEnemigo.Pieza(cuerpo.Torso, "Pecho", MallaProcedural.Caja(new Vector3(0.46f, 0.55f, 0.27f), 0.06f), ropa, new Vector3(0f, 0.32f, 0f));
             KitDeEnemigo.Pieza(cuerpo.Cabeza, "Cara", MallaProcedural.Caja(new Vector3(0.24f, 0.26f, 0.24f), 0.07f), piel, Vector3.zero);
             KitDeEnemigo.Pieza(cuerpo.Cabeza, "Panuelo", MallaProcedural.Caja(new Vector3(0.27f, 0.11f, 0.27f), 0.03f), naranja, new Vector3(0f, -0.07f, 0f));
-            KitDeEnemigo.Pieza(cuerpo.Torso, "Fusil", MallaProcedural.Caja(new Vector3(0.07f, 0.1f, 0.85f), 0.02f), negro, new Vector3(0.18f, 0.32f, 0.38f));
-            SP.Tropa.PielDeSoldado.Vestir(SP.Tropa.NodosDePose.De(cuerpo), SP.Tropa.ClaseDeTropa.Fusilero, SP.Tropa.HornoDeSoldados.Uniforme(new Color(0.85f, 0.45f, 0.32f)), "Pecho", "Cara");
+            cuerpo.Brazos[0].Pose(-75f, -35f); cuerpo.Brazos[1].Pose(-55f, -60f);   // arma cruzada al frente
+            if (AspectoDeAmbiente.Arma(cuerpo.Torso, WeaponKind.Rifle, new Vector3(0.14f, 0.34f, 0.36f)) == null)
+                KitDeEnemigo.Pieza(cuerpo.Torso, "Fusil", MallaProcedural.Caja(new Vector3(0.07f, 0.1f, 0.85f), 0.02f), negro, new Vector3(0.18f, 0.32f, 0.38f));
+            AspectoDeAmbiente.VestirSaqueador(cuerpo);
             var t = new GameObject("Trazo"); t.transform.SetParent(transform, false);
             trazo = t.AddComponent<LineRenderer>();
             trazo.sharedMaterial = KitDeAmbiente.Solido("trazo_saq", Color.black, 0f, 0f, new Color(3.5f, 0.5f, 0.1f));

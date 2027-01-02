@@ -39,8 +39,6 @@ namespace SP.Actors
             var malla = SP.Core.RecursosCache.Cargar<Mesh>(RutaDeMalla(def.Malla));
             if (smr != null && malla != null)
             {
-                if (matAliado == null) matAliado = SP.Core.RecursosCache.Cargar<Material>("Soldados/MAT_Trimsheet_Aliado");
-                if (matEnemigo == null) matEnemigo = SP.Core.RecursosCache.Cargar<Material>("Soldados/MAT_Trimsheet_Enemigo");
                 var mat = MaterialDe(s.Role == RoleType.Civilian ? SP.Tropa.PaletaDeTropa.Civil : def.Paleta);
                 smr.sharedMesh = malla;
                 if (mat != null) smr.sharedMaterial = mat;
@@ -56,12 +54,14 @@ namespace SP.Actors
             }
             if (s.Role == RoleType.Civilian || def.Nombre == "PERRO") OcultarArma();
             if (def.Nombre == "PERRO" && smr != null) smr.enabled = false;   // el perro lleva su propio modelo (PerroEnemigo)
-            if (def.Enemigo && def.Nombre != "PERRO" && s.Role != RoleType.Civilian) PonerInsignias();
+            if (def.Enemigo && def.Nombre != "PERRO" && s.Role != RoleType.Civilian) PonerInsignias(gameObject);
             Aplicado = true;
         }
 
-        static Material MaterialDe(SP.Tropa.PaletaDeTropa paleta)
+        public static Material MaterialDe(SP.Tropa.PaletaDeTropa paleta)
         {
+            if (matAliado == null) matAliado = SP.Core.RecursosCache.Cargar<Material>("Soldados/MAT_Trimsheet_Aliado");
+            if (matEnemigo == null) matEnemigo = SP.Core.RecursosCache.Cargar<Material>("Soldados/MAT_Trimsheet_Enemigo");
             switch (paleta)
             {
                 case SP.Tropa.PaletaDeTropa.Asalto: return MaterialAsalto();
@@ -105,9 +105,9 @@ namespace SP.Actors
             return matInsignia;
         }
 
-        void PonerInsignias()
+        public static void PonerInsignias(GameObject cuerpo)
         {
-            var anim = GetComponentInChildren<Animator>(true);
+            var anim = cuerpo.GetComponentInChildren<Animator>(true);
             if (anim == null || !anim.isHuman) return;
             PonerInsignia(anim.GetBoneTransform(HumanBodyBones.LeftUpperArm), NombreInsigniaBrazal, new Vector3(0.08f, 0.10f, 0.10f), Vector3.zero);
             PonerInsignia(anim.GetBoneTransform(HumanBodyBones.Head), NombreInsigniaCasco, new Vector3(0.22f, 0.03f, 0.18f), new Vector3(0f, 0.12f, 0f));
