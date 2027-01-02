@@ -38,7 +38,7 @@ namespace SP.Presentation
                 if (n > 0 && SePuedeLeer(clip) && clip.loadState == AudioDataLoadState.Loaded)
                 {
                     var datos = new float[clip.samples * clip.channels];
-                    if (clip.GetData(datos, 0))
+                    if (!LecturaDeMuestras.Leer(clip, datos)) return 1f;   // todavia no sirve: se mide en la proxima
                     {
                         int total = n * clip.channels; double suma = 0;
                         for (int i = 0; i < total; i++) suma += datos[i] * datos[i];

@@ -98,7 +98,7 @@ namespace SP.Sonido
             if (clip.loadState != AudioDataLoadState.Loaded || clip.samples <= 0) return false;
             int canales = Mathf.Max(1, clip.channels);
             var d = new float[clip.samples * canales];
-            if (!clip.GetData(d, 0)) return false;
+            if (!SP.Presentation.LecturaDeMuestras.Leer(clip, d)) return false;
             if (canales == 1) { mono = d; return true; }
             mono = new float[clip.samples];
             for (int i = 0; i < mono.Length; i++) { float a = 0f; for (int c = 0; c < canales; c++) a += d[i * canales + c]; mono[i] = a / canales; }

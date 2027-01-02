@@ -37,6 +37,24 @@ namespace SP.EditorTools
             return f;
         }
 
+        // En web, GetData directo sobre un mono recien cargado escribia fuera del arreglo (ver LecturaDeMuestras).
+        [Coherencia("SON-LECTURA-SEGURA las muestras de un sonido se leen solo por LecturaDeMuestras y vuelven iguales")]
+        static List<string> SonLecturaSegura()
+        {
+            var f = new List<string>();
+            var puestas = new float[1000];
+            for (int i = 0; i < puestas.Length; i++) puestas[i] = Mathf.Sin(i * 0.05f);
+            var clip = AudioClip.Create("lectura", puestas.Length, 1, 22050, false);
+            clip.SetData(puestas, 0);
+            var leidas = new float[puestas.Length];
+            if (!LecturaDeMuestras.LeerConMargen(clip, leidas)) f.Add("un sonido sano no se pudo leer");
+            for (int i = 0; i < leidas.Length; i++) if (Mathf.Abs(leidas[i] - puestas[i]) > 0.001f) { f.Add("la muestra " + i + " volvio distinta"); break; }
+            UnityEngine.Object.DestroyImmediate(clip);
+            foreach (var ruta in new[] { "Presentation/AudioDirectorNivel.cs", "Presentation/GenericSfxHorneado.cs", "Sonido/Propio/EntornoSonoro.cs" })
+                if (System.IO.File.ReadAllText(Application.dataPath + "/_Project/Scripts/" + ruta).Contains(".GetData(")) f.Add(ruta + " lee las muestras directo");
+            return f;
+        }
+
         static void Llamar(AudioDirector d, string metodo)
             => typeof(AudioDirector).GetMethod(metodo, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(d, null);
 

@@ -19,7 +19,7 @@ namespace SP.Presentation
             if (clip.loadState == AudioDataLoadState.Unloaded) clip.LoadAudioData();
             if (clip.loadState != AudioDataLoadState.Loaded || clip.samples <= 0) return false;
             var d = new float[clip.samples * clip.channels];
-            if (!AudioDirector.SePuedeLeer(clip) || !clip.GetData(d, 0)) return false;
+            if (!AudioDirector.SePuedeLeer(clip) || !LecturaDeMuestras.Leer(clip, d)) return false;
             datos = d;
             return true;
         }
