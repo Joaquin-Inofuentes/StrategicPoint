@@ -22,7 +22,7 @@ namespace SP.EditorTools
         // Carteles de aviso que se escriben a mano (el texto se les asigna).
         static readonly Regex Asignacion = new Regex(@"(?<![\w.])(?:aviso|avisoTexto)\.text\s*=(?!=)");
 
-        static readonly string[] Afuera = { "/Rts/Tutorial/", "/Presentation/PauseController", "/Bestiario/DesfileDeBestiario", "/Operacion/AnilloDeSubida", "/Editor/", "/Metricas/", "/Core/", "/Operacion/MenuDeTrampas", "/Operacion/CinematicaDeRapel", "/UI/Transiciones", "/Vida/", "/Tutorial/AutoplayRegistro", "/Galerias/", "/Sonido/", "/Mil/", "/UI/CreditosDeMenu", "/Presentation/AjustesDeNivel" };
+        static readonly string[] Afuera = { "/Rts/", "/Tutorial/Modos/ModoRts", "/Presentation/PauseController", "/Bestiario/DesfileDeBestiario", "/Operacion/AnilloDeSubida", "/Editor/", "/Metricas/", "/Core/", "/Operacion/MenuDeTrampas", "/Operacion/CinematicaDeRapel", "/UI/Transiciones", "/Vida/", "/Tutorial/AutoplayRegistro", "/Galerias/", "/Sonido/", "/Mil/", "/UI/CreditosDeMenu", "/Presentation/AjustesDeNivel" };
 
         public sealed class Parte
         {
