@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -39,7 +38,7 @@ namespace SP.Core
         const string Token = "0f7f4acca98639e0bd01e3079924b1195d58918e864ed932";
 
         const int MaxTexto = 4000;           // limite del script para descripcion y comentarios
-        const int AnchoMaximo = 1920;
+        static readonly int AnchoMaximo = Application.platform == RuntimePlatform.WebGLPlayer ? 1280 : 1920;   // en web todo va en un hilo
         const int CalidadJpg = 85;
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
 
@@ -51,10 +50,6 @@ namespace SP.Core
         public static int UltimoBugSubido { get; private set; }
         // (numero de bug, ok, detalle)
         public static event Action<int, bool, string> Terminado;
-
-        static HttpClient http;
-        // Un solo cliente para todo el juego; AllowAutoRedirect sigue el 302 con el que responde Apps Script.
-        static HttpClient Http => http ??= new HttpClient(new HttpClientHandler { AllowAutoRedirect = true }) { Timeout = TimeSpan.FromMinutes(4) };
 
         [Serializable] class Respuesta { public bool ok; public int fila; public string error; }
         [Serializable]
@@ -310,8 +305,7 @@ namespace SP.Core
             }
         }
 
-        // El POST en si. Todo el armado del JSON ocurre antes del primer await (hilo principal, pocos ms);
-        // la red usa ConfigureAwait(false) para no tocar el hilo del juego.
+        // El POST en si. Todo el armado del JSON ocurre antes del primer await (hilo principal, pocos ms).
         static async Task<string> Enviar(ReporteSubida r)
         {
             string b64 = Convert.ToBase64String(r.imagen);
@@ -330,11 +324,7 @@ namespace SP.Core
             sb.Append(",\"imagen_base64\":\"").Append(b64).Append("\"}");
             b64 = null;
 
-            using (var contenido = new StringContent(sb.ToString(), new UTF8Encoding(false), "application/json"))
-            using (var resp = await Http.PostAsync(Url, contenido).ConfigureAwait(false))
-            {
-                return await resp.Content.ReadAsStringAsync().ConfigureAwait(false);
-            }
+            return await EnvioDeReporte.Enviar(Url, sb.ToString());
         }
 
         static void EscaparJson(StringBuilder sb, string s)

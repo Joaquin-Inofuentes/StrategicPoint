@@ -715,11 +715,11 @@ namespace SP.Core
             UltimoArchivoBug = json;
             e.captura = Path.GetFileName(png);
             bool capturaGuardada = false;
-            if (captura != null)
-            {
+            // En web nadie puede abrir ese archivo y armarlo traba el juego: ahi la captura viaja solo en el envio.
+            if (captura != null && Application.platform == RuntimePlatform.WebGLPlayer) capturaGuardada = true;
+            else if (captura != null)
                 try { Directory.CreateDirectory(Carpeta); File.WriteAllBytes(png, captura.EncodeToPNG()); capturaGuardada = true; }
                 catch (Exception ex) { Debug.LogWarning("[SesionLog] No se pudo guardar la captura: " + ex.Message); }
-            }
             string jsonTexto = JsonUtility.ToJson(e, true);
             // Columnas nuevas (plan de Opus): se arman SIEMPRE (tambien en el Editor), con el estado exacto del instante.
             List<KeyValuePair<string, string>> columnasExtra = null;

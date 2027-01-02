@@ -210,12 +210,12 @@ namespace SP.Core
 
             titulo = Texto(caja.transform, "Titulo", font, 28, FontStyle.Bold, new Color(1f, 0.82f, 0.25f), new Vector2(0f, 248f), new Vector2(780f, 40f), TextAnchor.MiddleCenter);
             Texto(caja.transform, "Pausa", font, 14, FontStyle.Italic, new Color(0.75f, 0.8f, 0.85f), new Vector2(0f, 220f), new Vector2(780f, 22f), TextAnchor.MiddleCenter)
-                .text = "JUEGO EN PAUSA · la captura y el estado ya se tomaron en el instante en que apretaste [U]";
+                .text = "JUEGO EN PAUSA · la captura ya se tomó";
 
             // Miniatura de la captura
             var marco = Panel(caja.transform, "Marco", new Color(0f, 0f, 0f, 1f));
-            marco.rectTransform.anchoredPosition = new Vector2(0f, 75f);
-            marco.rectTransform.sizeDelta = new Vector2(480f, 270f);
+            marco.rectTransform.anchoredPosition = new Vector2(0f, 72f);
+            marco.rectTransform.sizeDelta = new Vector2(430f, 242f);
             var mgo = new GameObject("Miniatura", typeof(RectTransform), typeof(RawImage), typeof(AspectRatioFitter));
             mgo.transform.SetParent(marco.transform, false);
             miniatura = mgo.GetComponent<RawImage>();
@@ -226,7 +226,7 @@ namespace SP.Core
 
             // Campo de texto
             Texto(caja.transform, "EtiquetaNota", font, 15, FontStyle.Bold, Color.white, new Vector2(0f, -92f), new Vector2(740f, 22f), TextAnchor.MiddleLeft)
-                .text = "¿Qué pasó? (describí el bug)";
+                .text = "¿Qué pasó o qué te gustaría que tenga el juego?";
             var fondoCampo = Panel(caja.transform, "Campo", new Color(1f, 1f, 1f, 0.95f));
             fondoCampo.rectTransform.anchoredPosition = new Vector2(0f, -150f);
             fondoCampo.rectTransform.sizeDelta = new Vector2(740f, 90f);
@@ -243,10 +243,10 @@ namespace SP.Core
             campo.characterLimit = 1000;
 
             // Botones
-            Boton(caja.transform, "CONFIRMAR  (Shift+Enter)", new Vector2(-150f, -237f), new Color(0.2f, 0.62f, 0.3f), font, () => Confirmar(campo.text));
-            Boton(caja.transform, "CANCELAR  (Esc)", new Vector2(150f, -237f), new Color(0.55f, 0.2f, 0.2f), font, Cancelar);
-            ayuda = Texto(caja.transform, "Ayuda", font, 11, FontStyle.Normal, new Color(0.6f, 0.65f, 0.7f), new Vector2(0f, -268f), new Vector2(780f, 18f), TextAnchor.MiddleCenter);
-            ayuda.text = "se guarda: captura · posicion/vida/orden de cada soldado · enemigos y cazadores · curacion · minimapa · ultimos eventos · tu nota";
+            Boton(caja.transform, "CONFIRMAR  (Shift+Enter)", new Vector2(-150f, -224f), new Color(0.2f, 0.62f, 0.3f), font, () => Confirmar(campo.text));
+            Boton(caja.transform, "CANCELAR  (Esc)", new Vector2(150f, -224f), new Color(0.55f, 0.2f, 0.2f), font, Cancelar);
+            ayuda = Texto(caja.transform, "Ayuda", font, 11, FontStyle.Normal, new Color(0.6f, 0.65f, 0.7f), new Vector2(0f, -263f), new Vector2(780f, 18f), TextAnchor.MiddleCenter);
+            ayuda.text = "se envía la captura, el estado de la partida y tu nota";
             raiz.SetActive(false);
         }
 
