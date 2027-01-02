@@ -71,6 +71,7 @@ namespace SP.Rts
                 m.Parapetos(-4f, 6f);
                 m.Parapetos(-9f, 12f);
                 m.Parapetos(-15f, 18f);
+                m.Parapetos(-21f, 18f);
             }
             else
             {
@@ -90,6 +91,7 @@ namespace SP.Rts
                 m.Parapetos(-6f, 18f);
                 m.Parapetos(-11f, 21f);
                 m.Parapetos(-17f, 21f);
+                m.Parapetos(-23f, 21f);
             }
             return m;
         }

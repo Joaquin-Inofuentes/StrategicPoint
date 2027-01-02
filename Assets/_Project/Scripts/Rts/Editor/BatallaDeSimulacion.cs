@@ -98,6 +98,7 @@ namespace SP.EditorTools
                         Debug.Log($"[diag] t={cuadro / PorSegundo} {u.Bando} inactivo={m.Inactivo:0} {d.Combate.Describir(u)}");
                 }
                 if (GrabadorDeJuego.Pedido) Seguir(tropa);
+                if (cuadro % (5 * PorSegundo) == 0) Empujar(d, tropa);
                 if (cuadro % PorSegundo != 0) continue;
                 float pct = Contar(d, medida, tropa, out azul, out rojo);
                 if (primer >= 0f && azul > 0 && rojo > 0) { cubiertos += pct; muestras++; }
@@ -117,6 +118,14 @@ namespace SP.EditorTools
                 .Append(azul).Append('\t').Append(rojo).Append('\t').Append(N(fin)).Append('\t').Append(inactivos).Append('\t').Append(N(peor)).Append('\n');
             Debug.Log("[SimulacionDeBatalla] " + resumen);
             TerminarVideo();
+        }
+
+        // Hace de comandante: al que llego y quedo sin nadie a tiro lo manda hacia el enemigo mas cercano (si no, dos restos no se encuentran).
+        static void Empujar(RtsDirector d, List<Medida> tropa)
+        {
+            foreach (var m in tropa)
+                if (m.U.Viva && m.U.Orden == Orden.Quieto && Cercano(tropa, m.U, out var rival) > m.U.Ficha.Alcance && rival != default)
+                    d.Ordenar(m.U, Orden.AtacarMover, rival);
         }
 
         // 30 por bando en 5 filas de 6, sobre la diagonal del mapa y mirandose. La semilla corre un poco a cada uno.

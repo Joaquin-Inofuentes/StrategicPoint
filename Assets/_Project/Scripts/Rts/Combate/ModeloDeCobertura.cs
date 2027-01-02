@@ -106,14 +106,14 @@ namespace SP.Rts
             return true;
         }
 
-        struct Pedido { public int Quien; public Vector3 Desde, Ancla, Enemigo, Peligro, Punto; public float Radio, Minima, Alcance, RadioDePeligro, Mejor; }
+        struct Pedido { public int Quien; public Vector3 Desde, Ancla, Enemigo, Peligro, Punto; public Vector3? Otro; public float Radio, Minima, Alcance, RadioDePeligro, Mejor; }
 
         // El mejor puesto libre para tirarle a 'enemigo': cerca de 'desde', a no mas de 'radio' de 'ancla', entre las distancias dadas
         // y fuera del circulo de peligro (una granada).
         public bool Buscar(int quien, Vector3 desde, Vector3 ancla, float radio, Vector3 enemigo, float minima, float alcance, out Vector3 punto,
-            Vector3 peligro = default, float radioDePeligro = 0f)
+            Vector3 peligro = default, float radioDePeligro = 0f, Vector3? otro = null)
         {
-            var q = new Pedido { Quien = quien, Desde = desde, Ancla = ancla, Enemigo = enemigo, Peligro = peligro, Radio = radio, Minima = minima,
+            var q = new Pedido { Otro = otro, Quien = quien, Desde = desde, Ancla = ancla, Enemigo = enemigo, Peligro = peligro, Radio = radio, Minima = minima,
                 Alcance = alcance, RadioDePeligro = radioDePeligro, Mejor = float.MaxValue };
             for (int i = 0; i < Cajas.Count; i++)
             {
@@ -143,6 +143,9 @@ namespace SP.Rts
             if (q.RadioDePeligro > 0f && Plano(p, q.Peligro) <= q.RadioDePeligro) return;
             float puntaje = Plano(p, q.Desde) + 0.2f * Mathf.Abs(alEnemigo - 0.75f * q.Alcance);
             if (puntaje >= q.Mejor || !Libre(p) || Ocupado(p, q.Quien) || Evaluar(p, q.Enemigo) != EstadoDeCobertura.Cubierto) return;
+            // Mejor si tambien tapa del enemigo que esta mas cerca (aunque hoy no lo vea).
+            if (q.Otro.HasValue && !Tapa(p, q.Otro.Value)) puntaje += 6f;
+            if (puntaje >= q.Mejor) return;
             q.Mejor = puntaje; q.Punto = p;
         }
 

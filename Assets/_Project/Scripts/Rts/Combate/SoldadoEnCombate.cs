@@ -16,6 +16,7 @@ namespace SP.Rts
         readonly EsquivaDeGranada esquiva = new EsquivaDeGranada();
         readonly IConductaDeIA anterior;
         RtsUnidad enemigo;
+        Vector3? masCercano;
         Vector3 puesto, destino, ancla, llegada;
         Orden orden;
         bool tienePuesto, llego, retirado, hayTiro, cumplioOrden;
@@ -122,6 +123,7 @@ namespace SP.Rts
             if (enemigo != null && enemigo.Viva && enemigo != conTiro && enemigo.Soldado != null && niebla.Visible(enemigo.Posicion)
                 && (enemigo.Posicion - u.Posicion).sqrMagnitude < dt * 1.5f && Linea(enemigo)) conTiro = enemigo;
             enemigo = conTiro != null ? conTiro : cercano;
+            masCercano = cercano != null ? cercano.Posicion : (Vector3?)null;
             hayTiro = conTiro != null;
         }
 
@@ -167,9 +169,9 @@ namespace SP.Rts
             var modelo = combate.Cobertura;
             // No meterse encima del enemigo para cubrirse.
             float minima = Mathf.Max(4f, Mathf.Min(d - 1f, Alcance * 0.6f));
-            if (modelo.Buscar(u.Soldado.Id, u.Posicion, ancla, radio, e, minima, Alcance, out p)) return true;
+            if (modelo.Buscar(u.Soldado.Id, u.Posicion, ancla, radio, e, minima, Alcance, out p, otro: masCercano)) return true;
             // Sin puesto a tiro y todavia lejos: avanza de cobertura en cobertura (espera tapado en la segunda linea).
-            return d > Alcance && orden != Orden.Mantener && modelo.Buscar(u.Soldado.Id, u.Posicion, ancla, radio, e, Alcance * 0.6f, d + 1f, out p);
+            return d > Alcance && orden != Orden.Mantener && modelo.Buscar(u.Soldado.Id, u.Posicion, ancla, radio, e, Alcance * 0.6f, d + 1f, out p, otro: masCercano);
         }
 
         void Ocupar(Vector3 p)
