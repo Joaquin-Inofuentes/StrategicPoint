@@ -210,7 +210,7 @@ namespace SP.EditorTools
                     case 2:
                         c.Seleccionar(obreros.Take(3).ToList());
                         var sitio = ayuda.Sitio(SP.Rts.TipoDeEdificio.Cuartel, 12f);
-                        if (sitio.HasValue && Tecla(UnityEngine.InputSystem.Key.D)) c.Colocar(sitio.Value);
+                        if (sitio.HasValue && Tecla(UnityEngine.InputSystem.Key.Z)) c.Colocar(sitio.Value);
                         break;
                     case 3:
                         var cuartel = d.Buscar(yo, SP.Rts.TipoDeEdificio.Cuartel);
@@ -218,7 +218,7 @@ namespace SP.EditorTools
                         break;
                     case 4:
                         c.SeleccionarEjercito();
-                        if (c.Seleccion.Count > 0) { Tecla(UnityEngine.InputSystem.Key.A); c.OrdenEn(Vector3.zero, null, null); }
+                        if (c.Seleccion.Count > 0) { Tecla(UnityEngine.InputSystem.Key.M); c.OrdenEn(Vector3.zero, null, null); }
                         break;
                     case 5: c.AlternarArbol(); break;
                     default:

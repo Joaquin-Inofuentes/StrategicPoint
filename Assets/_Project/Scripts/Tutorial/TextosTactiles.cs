@@ -134,7 +134,7 @@ namespace SP.Tutorial
         static readonly Dictionary<string, string> Layouts = new Dictionary<string, string>
         {
             { "W A S D", "STICK" }, { "W A S D E", "STICK USAR" }, { "LMB W A S D", "FUEGO STICK" }, { "Tab RMB", "VISTA TOCÁ" },
-            { "F2 A + LMB", "EJÉRCITO TOCÁ" }, { "D + LMB", "CUARTEL TOCÁ" }, { "Ñ Enter", "TIENDA" }, { "LMB + Q", "TOCÁ" }, { "A + LMB", "TOCÁ" }, { "LMB F1", "OBRERO TOCÁ" },
+            { "F2 M + LMB", "EJÉRCITO TOCÁ" }, { "Z + LMB", "CUARTEL TOCÁ" }, { "Ñ Enter", "TIENDA" }, { "LMB + Q", "TOCÁ" }, { "M + LMB", "TOCÁ" }, { "LMB F1", "OBRERO TOCÁ" },
         };
         static readonly Dictionary<string, string> Ficha = new Dictionary<string, string>
         {
@@ -209,7 +209,7 @@ namespace SP.Tutorial
             // ---- primeros pasos de cada modo
             { "CLIC SOBRE UNO, O F1", "MANTENÉ SELECCIONAR Y TOCÁ UNO, O TOCÁ OBRERO." },
             { "CON EL OBRERO ELEGIDO, CLIC DERECHO", "CON EL OBRERO ELEGIDO, TOCÁ UNA VETA DE COMBUSTIBLE." },
-            { "OBRERO ELEGIDO: APRETÁ D", "OBRERO ELEGIDO: TOCÁ CUARTEL EN EL PANEL Y DESPUÉS UN LUGAR LIBRE." },
+            { "OBRERO ELEGIDO: APRETÁ Z", "OBRERO ELEGIDO: TOCÁ CUARTEL EN EL PANEL Y DESPUÉS UN LUGAR LIBRE." },
             { "CLIC EN EL CUARTEL Y APRETÁ Q.", "MANTENÉ SELECCIONAR, TOCÁ EL CUARTEL Y ELEGÍ UN SOLDADO EN EL PANEL. SI FALTA CUPO, VIVIENDA." },
             { "SIN ORDEN SE DEFIENDEN SOLOS.", "SIN ORDEN SE DEFIENDEN SOLOS. PARA ATACAR: EJÉRCITO, MOVER ATACANDO Y TOCÁ." },
             { "T ABRE EL ARBOL.", "EL BOTÓN ÁRBOL LO ABRE. SE INVESTIGAN EN EL ARSENAL." },
