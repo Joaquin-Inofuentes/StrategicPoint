@@ -39,7 +39,8 @@ namespace SP.Sonido
             int n = 0;
             if (Cargar(Nombre(p)) != null) n = 1;
             else while (Cargar(Nombre(p) + (n + 1) + "-loop") != null) n++;
-            return cantidades[i] = n;
+            // En web la musica llega despues del menu: hasta entonces la cuenta no es definitiva.
+            return PaquetesWeb.EnCamino(Carpeta + Nombre(p)) ? n : cantidades[i] = n;
         }
 
         public static TemaDeMusica Tema(Pista p, int indice)

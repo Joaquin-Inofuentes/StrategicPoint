@@ -188,7 +188,7 @@ namespace SP.UI
             if (!hay) return false;
             if (!cache.TryGetValue(id, out var fr))
             {
-                var tex = Resources.LoadAll<Texture2D>("Ayudas/" + id);
+                var tex = SP.Core.RecursosCache.CargarTodos<Texture2D>("Ayudas/" + id);
                 System.Array.Sort(tex, (a, b) => string.CompareOrdinal(a.name, b.name));
                 fr = new Sprite[tex.Length];
                 for (int i = 0; i < tex.Length; i++) fr[i] = Sprite.Create(tex[i], new Rect(0, 0, tex[i].width, tex[i].height), new Vector2(0.5f, 0.5f), 100f);

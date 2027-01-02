@@ -27,7 +27,7 @@ namespace SP.Zombis
 
         public static AudioClip[] Grabaciones(string id)
         {
-            if (!grabadas.TryGetValue(id, out var g)) grabadas[id] = g = Resources.LoadAll<AudioClip>("Audio/Zombis/" + id);
+            if (!grabadas.TryGetValue(id, out var g)) grabadas[id] = g = SP.Core.RecursosCache.CargarTodos<AudioClip>("Audio/Zombis/" + id);
             return g;
         }
 

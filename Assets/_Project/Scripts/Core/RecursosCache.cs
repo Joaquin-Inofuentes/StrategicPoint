@@ -16,9 +16,17 @@ namespace SP.Core
             string clave = typeof(T).Name + ":" + ruta;
             if (cache.TryGetValue(clave, out var o) && o != null) { Aciertos++; return (T)o; }
             var r = Resources.Load<T>(ruta);
+            if (r == null) r = PaquetesWeb.Buscar<T>(ruta);   // web: los que viajan aparte del arranque
             Cargas++;
             if (r != null) cache[clave] = r;
             return r;
+        }
+
+        // Todos los de una carpeta. Sin memoria: lo guarda el que pregunta.
+        public static T[] CargarTodos<T>(string carpeta) where T : Object
+        {
+            var r = Resources.LoadAll<T>(carpeta);
+            return r.Length > 0 ? r : PaquetesWeb.BuscarTodos<T>(carpeta);
         }
 
         public static bool EstaEnCache<T>(string ruta) where T : Object => cache.TryGetValue(typeof(T).Name + ":" + ruta, out var o) && o != null;

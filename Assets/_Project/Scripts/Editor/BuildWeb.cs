@@ -10,7 +10,7 @@ namespace SP.EditorTools
     // El recorte de codigo va al minimo: el juego busca clases por reflexion (fuentes de fichas, catalogos) y con el recorte alto
     // del proyecto esas clases no llegan al navegador ("no hay ninguna IFuenteDeFichas" al abrir el menu).
     // Las excepciones lanzadas a mano se dejan atrapables: hay codigo que cuenta con sus try/catch.
-    //   -executeMethod SP.EditorTools.BuildWeb.Construir -salida ruta/carpeta [-simbolos]
+    //   -executeMethod SP.EditorTools.BuildWeb.Construir -salida ruta/carpeta [-simbolos] [-entero]
     // -simbolos deja los nombres de las funciones dentro del wasm, para ver en el depurador del navegador donde se traba algo.
     public static class BuildWeb
     {
@@ -31,6 +31,9 @@ namespace SP.EditorTools
             int bloqueMb = PlayerSettings.GetShaderChunkSizeInMBForPlatform(BuildTarget.WebGL), bloques = PlayerSettings.GetShaderChunkCountForPlatform(BuildTarget.WebGL);
             var ok = false;
             var apartados = new System.Collections.Generic.List<(string de, string a)>();
+            var aparte = new System.Collections.Generic.List<(string de, string a)>();
+            bool entero = System.Array.IndexOf(args, "-entero") >= 0;   // todo en el arranque, sin paquetes
+            string graficos = ConservarNieblaYLuzHorneada();
             try
             {
                 apartados = ApartarVariantesNoElegidas();
@@ -50,14 +53,17 @@ namespace SP.EditorTools
                 PlayerSettings.SetOverrideShaderChunkSettingsForPlatform(BuildTarget.WebGL, true);
                 PlayerSettings.SetShaderChunkSizeInMBForPlatform(BuildTarget.WebGL, Entero(args, "-bloquemb", 4));
                 PlayerSettings.SetShaderChunkCountForPlatform(BuildTarget.WebGL, Entero(args, "-bloques", 4));
+                var indice = entero ? null : PaquetesEnWeb.Armar(aparte);
                 var s = BuildPipeline.BuildPlayer(new BuildPlayerOptions
                 {
-                    scenes = EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes),
+                    scenes = entero ? EditorBuildSettingsScene.GetActiveSceneList(EditorBuildSettings.scenes) : PaquetesEnWeb.EscenasDelArranque,
+                    assetBundleManifestPath = entero ? null : PaquetesEnWeb.Manifiesto,
                     locationPathName = salida,
                     target = BuildTarget.WebGL,
                     options = BuildOptions.None
                 }).summary;
                 ok = s.result == BuildResult.Succeeded;
+                if (ok && !entero) PaquetesEnWeb.Copiar(indice, salida);
                 Debug.Log($"[BuildWeb] Resultado: {s.result} | Errores: {s.totalErrors} | Tamaño: {s.totalSize / (1024 * 1024)} MB | Salida: {s.outputPath}");
             }
             finally
@@ -76,6 +82,8 @@ namespace SP.EditorTools
                 DevolverVariantes(apartados);
                 AssetDatabase.SaveAssets();
                 DevolverCalidades(calidades);
+                System.IO.File.WriteAllText(Graficos, graficos);
+                PaquetesEnWeb.Devolver(aparte);
             }
             if (Application.isBatchMode) EditorApplication.Exit(ok ? 0 : 1);
         }
@@ -93,6 +101,22 @@ namespace SP.EditorTools
                 fuera.InsertArrayElementAtIndex(fuera.arraySize);
                 fuera.GetArrayElementAtIndex(fuera.arraySize - 1).stringValue = NamedBuildTarget.WebGL.TargetName;
             }
+            so.ApplyModifiedPropertiesWithoutUndo();
+            AssetDatabase.SaveAssets();
+            return antes;
+        }
+
+        // En automatico Unity mira solo las escenas del arranque, que no tienen niebla ni luz horneada, y sacaria esas variantes.
+        const string Graficos = "ProjectSettings/GraphicsSettings.asset";
+        static string ConservarNieblaYLuzHorneada()
+        {
+            string antes = System.IO.File.ReadAllText(Graficos);
+            var so = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath(Graficos)[0]);
+            void Poner(string que, int v) => so.FindProperty(que).intValue = v;
+            void Si(string que, bool v) => so.FindProperty(que).boolValue = v;
+            Poner("m_FogStripping", 1); Si("m_FogKeepLinear", true); Si("m_FogKeepExp", false); Si("m_FogKeepExp2", true);
+            Poner("m_LightmapStripping", 1); Si("m_LightmapKeepPlain", true); Si("m_LightmapKeepDirCombined", true); Si("m_LightmapKeepShadowMask", true);
+            Si("m_LightmapKeepDynamicPlain", false); Si("m_LightmapKeepDynamicDirCombined", false); Si("m_LightmapKeepSubtractive", false);
             so.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
             return antes;
