@@ -117,6 +117,7 @@ namespace SP.EditorTools
             Poner("m_FogStripping", 1); Si("m_FogKeepLinear", true); Si("m_FogKeepExp", false); Si("m_FogKeepExp2", true);
             Poner("m_LightmapStripping", 1); Si("m_LightmapKeepPlain", true); Si("m_LightmapKeepDirCombined", true); Si("m_LightmapKeepShadowMask", true);
             Si("m_LightmapKeepDynamicPlain", false); Si("m_LightmapKeepDynamicDirCombined", false); Si("m_LightmapKeepSubtractive", false);
+            Poner("m_InstancingStripping", 2);   // todas: el terreno se dibuja por lotes y sin esas variantes el suelo no se ve
             so.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
             return antes;
