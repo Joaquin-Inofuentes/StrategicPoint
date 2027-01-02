@@ -161,7 +161,11 @@ namespace SP.EditorTools
                 var u = x.U;
                 if (!u.Viva) continue;
                 if (u.Bando == TeamId.Player) azul++; else rojo++;
-                if (Cercano(tropa, u, out var rival) <= 35f && m.Tapa(u.Posicion, rival)) cubiertos++;
+                float cerca = Cercano(tropa, u, out var rival);
+                bool tapado = cerca <= 35f && m.Tapa(u.Posicion, rival);
+                if (tapado) cubiertos++;
+                if (SimulacionDeBatalla.Diagnostico)
+                    Debug.Log($"[cub] {(tapado ? "SI" : "NO")} {(cerca > 35f ? "lejos" : "cerca")} {d.Combate.Describir(u)}");
             }
             return 100f * cubiertos / Mathf.Max(1, azul + rojo);
         }
