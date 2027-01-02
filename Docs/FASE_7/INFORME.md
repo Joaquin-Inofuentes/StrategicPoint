@@ -8,7 +8,7 @@ Medido con `Tools/Fase7/medir_arranque.js` (Chromium sin ventana, red simulada d
 | Paso 1: sombreadores | 119,1 MB | 100,0 | 19,0 | 55,1 | 307 MB |
 | Paso 3: niveles, voces y música aparte | 50,1 MB | 30,9 | 19,1 | 25,5 | 307 MB |
 | Pasos 3 y 5: soldados y piezas aparte, recorte de código | 42,7 MB | 24,3 | 18,2 | 22,2 | 307 MB |
-| Final | pendiente | | | | |
+| Final (publicado, itch #3044114, código e1367ee4c, 2/1 08:54 BA) | 43,8 MB | 25,4 | 18,2 | 23,5 | 307 MB |
 
 ## Qué se hizo
 1. `Editor/SombreadoresEnWeb`: la web lleva solo las variantes que puede pedir. De 154 MB a 1,6 MB. Afuera: calidad PC (`BuildWeb.SacarCalidadDePc`),
@@ -32,3 +32,10 @@ Medido con `Tools/Fase7/medir_arranque.js` (Chromium sin ventana, red simulada d
 - Catástrofes: saqueadores y fusil con los modelos del juego (`Ambiente/Demo/AspectoDeAmbiente`).
 - Humo y quemaduras sin cuadrados negros (`_DstBlendAlpha` en `ParticleMaterialFactory`): error anterior a esta fase.
 - Video del tutorial: `GrabarTutorialRts` + `Tools/Linux/montar_tutorial_rts.sh`.
+
+## Cierre (2/1)
+
+Control sobre `cbd4f73a7`: suite bien; campaña 12 de 12 (2022 s); táctil básico 10 de 10 y completo 30 de 36, con los mismos 6 pendientes de la fase 6.
+Coherencia y ChecksTotal: fuera de la lista conocida quedan rojas solo pruebas de tiempo que también pasan el tope en lo publicado antes (`90c965ee8`), medidas
+alternadas: MIL-PRE-COSTO, TOT-AMB-COSTO-OLEADA, VIDA-ZOM-COSTO, VIDA-ANI-TOPE y MIL-GEO-COSTO (mediana 2,09 contra 2,10 ms, tope 2). UNI-TIPO-OBSERVABLE falló una vez por azar.
+Lo publicado es `e1367ee4c`; después solo cambiaron el escáner de voces y cómo el tutorial de RTS esconde dos paneles (se ve igual).
