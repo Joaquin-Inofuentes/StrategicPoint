@@ -7,7 +7,7 @@ namespace SP.EditorTools
     // Paquetes que sirven en el Editor y que el juego no usa: igual viajaban en el build del navegador, con todos sus nombres.
     sealed class EnsambladosFueraDeWeb : IFilterBuildAssemblies
     {
-        public static readonly string[] Sobran = { "Unity.VisualScripting", "Unity.Pipeline", "Microsoft.CodeAnalysis", "Unity.AI.MCP", "Unity.AI.Tracing", "Unity.AI.Assistant" };
+        public static readonly string[] Sobran = { "Unity.VisualScripting", "Unity.Pipeline", "Microsoft.CodeAnalysis", "Unity.AI.MCP", "Unity.AI.Tracing", "Unity.AI.Assistant", "Unity.InferenceEngine" };
 
         public int callbackOrder => 0;
 
