@@ -288,7 +288,7 @@ namespace SP.Rts
             if (Arbol) { Arbol = false; return true; }
             return false;
         }
-        void SP.Presentation.IAnfitrionDePausa.AlCambiarLaPausa(bool abierta) { Pausado = abierta; if (!abierta) AyudaRts.Cerrar(transform); }
+        void SP.Presentation.IAnfitrionDePausa.AlCambiarLaPausa(bool abierta) { Pausado = abierta; if (!abierta) AyudaRts.Cerrar(); }
         void SP.Presentation.IAnfitrionDePausa.AccionesDePausa(List<SP.Presentation.AccionDePausa> lista)
         {
             lista.Add(new SP.Presentation.AccionDePausa("REINICIAR", () => Hud.Recargar(RtsDirector.Escena)));

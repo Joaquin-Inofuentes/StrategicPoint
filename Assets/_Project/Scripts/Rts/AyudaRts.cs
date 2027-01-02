@@ -20,20 +20,19 @@ namespace SP.Rts
             ("reloj", "T: mejoras · Espacio: base · Esc: pausa", "ARBOL · BASE · ATRAS"),
         };
 
-        public static bool Abierta(Transform padre) => padre.Find(Nombre) != null;
+        static GameObject ventana;
 
-        public static void Cerrar(Transform padre)
+        public static void Cerrar()
         {
-            var t = padre.Find(Nombre);
-            if (t == null) return;
-            t.name = Nombre + "_vieja";
-            RtsMundo.Quitar(t.gameObject);
+            if (ventana != null) RtsMundo.Quitar(ventana);
+            ventana = null;
         }
 
         public static void Alternar(Transform padre)
         {
-            if (Abierta(padre)) { Cerrar(padre); return; }
+            if (ventana != null) { Cerrar(); return; }
             var go = new GameObject(Nombre, typeof(Canvas), typeof(CanvasScaler), typeof(GraphicRaycaster));
+            ventana = go;
             go.transform.SetParent(padre, false);
             var c = go.GetComponent<Canvas>();
             c.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -50,7 +49,7 @@ namespace SP.Rts
             }
             var cerrar = PiezasDeHud.Panel(panel, "CerrarAyuda", new Vector2(0.5f, 0.5f), new Vector2(0f, -208f), new Vector2(72f, 48f), 1f);
             IconoRts.Crear(cerrar, 34f, Vector2.zero).Poner("cancelar");
-            cerrar.gameObject.AddComponent<Button>().onClick.AddListener(() => Cerrar(padre));
+            cerrar.gameObject.AddComponent<Button>().onClick.AddListener(Cerrar);
         }
     }
 }
