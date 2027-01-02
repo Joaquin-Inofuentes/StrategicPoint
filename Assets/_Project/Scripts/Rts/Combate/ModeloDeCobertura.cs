@@ -17,7 +17,7 @@ namespace SP.Rts
     // Buscar no pide memoria: los puntos se calculan al vuelo alrededor de las cajas cercanas.
     public sealed class ModeloDeCobertura
     {
-        public const float AltoQueTapaElTiro = 1.25f, SeparacionDelBorde = 0.75f, PasoDeResguardo = 2.5f,
+        public const float AltoQueTapaElTiro = 1.25f, PasoSobreMuroBajo = 0.7f, SeparacionDelBorde = 0.75f, PasoDeResguardo = 2.5f,
             DistanciaAlObstaculo = 2.5f, SeparacionEntrePuestos = 1.4f, HolguraDelTiro = 0.2f, RadioLibre = 0.55f;
         // Cuanto pasa (negativo: le falta) cada puesto de la punta de la cara.
         static readonly float[] Salientes = { -1.7f, -0.9f, -0.2f, 0.5f, 1.3f, 2.2f };
@@ -106,36 +106,55 @@ namespace SP.Rts
             return true;
         }
 
-        // El mejor puesto libre para tirarle a 'enemigo': cerca de 'desde', a no mas de 'radio' de 'ancla' y entre las distancias dadas.
-        public bool Buscar(int quien, Vector3 desde, Vector3 ancla, float radio, Vector3 enemigo, float minima, float alcance, out Vector3 punto)
+        struct Pedido { public int Quien; public Vector3 Desde, Ancla, Enemigo, Peligro, Punto; public Vector3? Otro; public float Radio, Minima, Alcance, RadioDePeligro, Mejor; }
+
+        // El mejor puesto libre para tirarle a 'enemigo': cerca de 'desde', a no mas de 'radio' de 'ancla', entre las distancias dadas
+        // y fuera del circulo de peligro (una granada).
+        public bool Buscar(int quien, Vector3 desde, Vector3 ancla, float radio, Vector3 enemigo, float minima, float alcance, out Vector3 punto,
+            Vector3 peligro = default, float radioDePeligro = 0f, Vector3? otro = null)
         {
-            punto = default;
-            float mejor = float.MaxValue;
+            var q = new Pedido { Otro = otro, Quien = quien, Desde = desde, Ancla = ancla, Enemigo = enemigo, Peligro = peligro, Radio = radio, Minima = minima,
+                Alcance = alcance, RadioDePeligro = radioDePeligro, Mejor = float.MaxValue };
             for (int i = 0; i < Cajas.Count; i++)
             {
                 var c = Cajas[i];
                 if (Distancia(ancla, c) > radio + DistanciaAlObstaculo) continue;
                 for (int cara = 0; cara < 4; cara++)
-                    for (int punta = -1; punta <= 1; punta += 2)
-                        for (int k = 0; k < Salientes.Length; k++)
-                        {
-                            var p = Punto(c, cara, punta, Salientes[k]);
-                            float alAncla = Plano(p, ancla), alEnemigo = Plano(p, enemigo);
-                            if (alAncla > radio || alEnemigo < minima || alEnemigo > alcance * 0.95f) continue;
-                            float puntaje = Plano(p, desde) + 0.2f * Mathf.Abs(alEnemigo - 0.75f * alcance);
-                            if (puntaje >= mejor || !Libre(p) || Ocupado(p, quien) || Evaluar(p, enemigo) != EstadoDeCobertura.Cubierto) continue;
-                            mejor = puntaje; punto = p;
-                        }
+                {
+                    // Sobre un muro bajo sirve toda la cara; detras de uno alto, solo cerca de las puntas.
+                    if (c.Alto < AltoQueTapaElTiro)
+                    {
+                        float largo = cara % 2 == 0 ? c.Mz : c.Mx;
+                        for (float t = -largo; t <= largo + 0.01f; t += PasoSobreMuroBajo) Probar(Punto(c, cara, t), ref q);
+                    }
+                    else
+                        for (int punta = -1; punta <= 1; punta += 2)
+                            for (int k = 0; k < Salientes.Length; k++) Probar(Punto(c, cara, punta * ((cara % 2 == 0 ? c.Mz : c.Mx) + Salientes[k])), ref q);
+                }
             }
-            return mejor < float.MaxValue;
+            punto = q.Punto;
+            return q.Mejor < float.MaxValue;
         }
 
-        static Vector3 Punto(in CajaDeCobertura c, int cara, int punta, float saliente)
+        void Probar(Vector3 p, ref Pedido q)
+        {
+            float alEnemigo = Plano(p, q.Enemigo);
+            if (Plano(p, q.Ancla) > q.Radio || alEnemigo < q.Minima || alEnemigo > q.Alcance * 0.95f) return;
+            if (q.RadioDePeligro > 0f && Plano(p, q.Peligro) <= q.RadioDePeligro) return;
+            float puntaje = Plano(p, q.Desde) + 0.2f * Mathf.Abs(alEnemigo - 0.75f * q.Alcance);
+            if (puntaje >= q.Mejor || !Libre(p) || Ocupado(p, q.Quien) || Evaluar(p, q.Enemigo) != EstadoDeCobertura.Cubierto) return;
+            // Mejor si tambien tapa del enemigo que esta mas cerca (aunque hoy no lo vea).
+            if (q.Otro.HasValue && !Tapa(p, q.Otro.Value)) puntaje += 6f;
+            if (puntaje >= q.Mejor) return;
+            q.Mejor = puntaje; q.Punto = p;
+        }
+
+        // Punto junto a una cara de la caja, corrido 't' desde su medio.
+        static Vector3 Punto(in CajaDeCobertura c, int cara, float t)
         {
             float lado = cara < 2 ? -1f : 1f;
-            return cara % 2 == 0
-                ? new Vector3(c.X + lado * (c.Mx + SeparacionDelBorde), 0f, c.Z + punta * (c.Mz + saliente))
-                : new Vector3(c.X + punta * (c.Mx + saliente), 0f, c.Z + lado * (c.Mz + SeparacionDelBorde));
+            return cara % 2 == 0 ? new Vector3(c.X + lado * (c.Mx + SeparacionDelBorde), 0f, c.Z + t)
+                : new Vector3(c.X + t, 0f, c.Z + lado * (c.Mz + SeparacionDelBorde));
         }
 
         static float Plano(Vector3 a, Vector3 b) { float x = a.x - b.x, z = a.z - b.z; return Mathf.Sqrt(x * x + z * z); }

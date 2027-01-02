@@ -12,13 +12,15 @@ namespace SP.Rts
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void Reiniciar() => Apagado = false;
 
-        const int BusquedasPorPaso = 6;
+        const int BusquedasPorPaso = 14;
 
         public readonly RtsDirector Director;
         public readonly ModeloDeCobertura Cobertura = new ModeloDeCobertura();
         readonly Dictionary<RtsUnidad, SoldadoEnCombate> soldados = new Dictionary<RtsUnidad, SoldadoEnCombate>(128);
         internal readonly float[] GranadaDelBando = new float[2];
         public int Retiradas { get; internal set; }
+        public int Esquivadas { get; internal set; }   // carreras para salir del radio de una granada
+        public float UltimoTiroDeFrancotirador(RtsUnidad u) => soldados.TryGetValue(u, out var s) ? s.UltimoTiroDeFrancotirador : -100f;
         float cajasDe = -99f, busquedasDe = -99f;
         int busquedas;
 

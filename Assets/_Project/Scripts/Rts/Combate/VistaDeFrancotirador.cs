@@ -16,13 +16,15 @@ namespace SP.Rts
         readonly Renderer dibujoDelRadial;
         readonly Color color;
         readonly SP.Combat.TeamId bando;
+        readonly SP.Actors.Soldier soldado;
         AudioClip estampido;
 
         public VistaDeFrancotirador(RtsUnidad u)
         {
             bando = u.Bando;
             color = bando == SP.Combat.TeamId.Player ? new Color(0.35f, 0.9f, 1f, 0.85f) : new Color(1f, 0.55f, 0.1f, 0.85f);
-            var arma = u.Soldado.Weapon;
+            soldado = u.Soldado;
+            var arma = soldado.Weapon;
             if (arma != null && arma.WeaponVisualRenderer != null) arma.WeaponVisualRenderer.transform.localScale *= EscalaDelRifle;
             marca = Cuadro("MarcaDeFrancotirador", u.Raiz, 3.6f, out var r);
             marca.transform.position = new Vector3(u.Posicion.x, 0.1f, u.Posicion.z);
@@ -87,6 +89,8 @@ namespace SP.Rts
 
         public void Quitar()
         {
+            var arma = soldado != null ? soldado.Weapon : null;
+            if (arma != null && arma.WeaponVisualRenderer != null) arma.WeaponVisualRenderer.transform.localScale /= EscalaDelRifle;
             if (marca != null) RtsMundo.Quitar(marca);
             if (radial != null) RtsMundo.Quitar(radial);
         }

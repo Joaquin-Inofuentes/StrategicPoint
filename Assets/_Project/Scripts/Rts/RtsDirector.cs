@@ -204,7 +204,7 @@ namespace SP.Rts
             relojDeNiebla -= dt;
             if (relojDeNiebla <= 0f) { relojDeNiebla = IntervaloDeNiebla; ActualizarNiebla(); ActualizarFactores(); }
             for (int i = 0; i < Comandantes.Count; i++) Comandantes[alReves ? Comandantes.Count - 1 - i : i].Tick(dt);
-            SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);
+            if (Combate == null || CombateRts.Apagado) SP.Ai.Goap.ActivadorGoap.Revisar(this, dt);   // con el combate propio, GOAP dejaba plantados a sus elegidos
             RevisarFinal();
         }
 

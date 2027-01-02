@@ -151,7 +151,8 @@ namespace SP.EditorTools
 
         // Huella de lo que decide una partida: si cambia, la tabla es de otro juego y hay que volver a correrla. Igual en espejos_rts.py.
         static readonly string[] CodigoDelRts = { "Rts/RtsIA.cs", "Rts/RtsOrdenes.cs", "Rts/RtsCatalogo.cs", "Rts/RtsDirector.cs", "Rts/RtsMapas.cs", "Combat/Bandos.cs",
-            "Rts/Combate/ModeloDeCobertura.cs", "Rts/Combate/ReglasDeCombate.cs", "Rts/Combate/CombateRts.cs", "Rts/Combate/SoldadoEnCombate.cs" };
+            "Rts/Combate/ModeloDeCobertura.cs", "Rts/Combate/ReglasDeCombate.cs", "Rts/Combate/CombateRts.cs", "Rts/Combate/SoldadoEnCombate.cs", "Rts/Combate/EsquivaDeGranada.cs",
+            "Rts/Combate/GranadasDelSoldado.cs", "Rts/Combate/TiroDeFrancotirador.cs", "Rts/Combate/CaminoDeCombate.cs" };
         static string HuellaDelRts()
         {
             using var md5 = System.Security.Cryptography.MD5.Create();

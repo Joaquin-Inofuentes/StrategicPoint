@@ -58,7 +58,7 @@ for c in "$dir"/*/; do
     for l in "${lineas[@]}"; do
       printf %s "$l" > "$tmp/r${i}_${r}_$k.txt"
       # portada: grande al centro; paso: abajo, entre el minimapa y los botones de orden.
-      if [ "$tipo" = portada ]; then tam=54; y="(h-$total*80)/2+$k*80"; else tam=28; y="h-14-($total-$k)*46"; fi
+      if [ "$tipo" = portada ]; then tam=54; y="(h-$total*80)/2+$k*80"; elif [ "$tipo" = titulo ]; then tam=34; y="16+$k*46"; else tam=28; y="h-14-($total-$k)*46"; fi
       vf+="drawtext=fontfile=$font:textfile=$tmp/r${i}_${r}_$k.txt:expansion=none:fontsize=$tam:fontcolor=white:box=1:boxcolor=black@0.72:boxborderw=9:x=(w-tw)/2:y=$y:y_align=font:enable='between(n,$ini,$fin)',"
       k=$((k+1))
     done

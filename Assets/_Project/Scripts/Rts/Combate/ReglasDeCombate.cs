@@ -25,6 +25,8 @@ namespace SP.Rts
         float carga, espera;
         public float Fraccion => carga / RtsCatalogo.CargaDeFrancotirador;
 
+        public void Heredar(int id) => blanco = id;
+
         // id < 0: sin blanco a la vista. True en el paso en que sale el tiro.
         public bool Avanzar(float dt, int id)
         {
