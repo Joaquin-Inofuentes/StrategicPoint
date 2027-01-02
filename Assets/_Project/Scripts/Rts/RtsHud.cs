@@ -34,6 +34,7 @@ namespace SP.Rts
         float relojDeAviso, relojDeMapa;
 
         public string TextoDeRecursos => recursos.text;
+        public GameObject[] PanelesDePartida { get; private set; }   // recursos y seleccion: el tutorial los esconde
         public bool FinalVisible => panelFinal.activeSelf;
 
         public void Iniciar(RtsControles controles)
@@ -67,8 +68,7 @@ namespace SP.Rts
             mapa = new Texture2D(PixelesDeMinimapa, PixelesDeMinimapa, TextureFormat.RGBA32, false) { filterMode = FilterMode.Point };
             pixeles = new Color32[PixelesDeMinimapa * PixelesDeMinimapa];
             raw.texture = mapa;
-
-            var sel = Panel(go.transform, "Seleccion", new Vector2(0.5f, 0f), new Vector2(-80f, 68f), new Vector2(520f, 128f), 0.9f);
+            var sel = Panel(go.transform, "Seleccion", new Vector2(0.5f, 0f), new Vector2(-80f, 68f), new Vector2(520f, 128f), 0.9f); PanelesDePartida = new[] { arriba.gameObject, sel.gameObject };
             ficha = Texto(sel, "", 17, TextAnchor.UpperLeft);
             ficha.rectTransform.offsetMin = new Vector2(12f, 6f); ficha.rectTransform.offsetMax = new Vector2(-12f, -8f);
 
