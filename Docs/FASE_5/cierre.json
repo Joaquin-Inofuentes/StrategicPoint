@@ -79,7 +79,44 @@
   "Controles automáticos nuevos que no dejan que los archivos vuelvan a crecer ni que se agreguen pedidos directos.",
   "Dos errores de la versión web que ya estaban publicados, arreglados: uno intermitente al cargar sonidos, que podía cortar los sonidos o cerrar el juego, y la tecla U, que colgaba la página al enviar un reporte."
  ],
- "pruebas": [],
+ "pruebas": [
+  [
+   "Campaña completa jugada sola",
+   "12 de 12 capítulos ganados, sin errores"
+  ],
+  [
+   "Tutorial en modo celular",
+   "10 de 10 pasos"
+  ],
+  [
+   "Modo Dominio en modo celular",
+   "Sin fallas"
+  ],
+  [
+   "50 tipos de personaje, jugados en 4 lugares cada uno",
+   "200 de 200 comprobaciones"
+  ],
+  [
+   "Comprobaciones automáticas",
+   "PENDIENTE"
+  ],
+  [
+   "Navegador en modo celular: entrar, moverse y disparar",
+   "12 de 12 recorridos sin errores (la versión publicada falló en 1 de 5)"
+  ],
+  [
+   "Navegador en modo PC: menú, modos y Supervivencia",
+   "Sin errores; se ve igual que la versión publicada"
+  ],
+  [
+   "Tecla U en el navegador",
+   "Envío real aceptado por la planilla, sin trabar el juego"
+  ],
+  [
+   "Costo de los efectos visuales",
+   "4 de 4 escenas bajo el tope de 0,5 ms"
+  ]
+ ],
  "no_logrado": [
   "Tres clases siguen siendo muy grandes: modo Operación (8.126 líneas), inteligencia de los soldados (3.225) y control del jugador (3.001).",
   "Quedan 8 efectos pedidos en forma directa, a propósito: devuelven un objeto que se sigue usando.",
